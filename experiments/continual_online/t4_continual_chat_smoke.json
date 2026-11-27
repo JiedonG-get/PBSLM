@@ -1,0 +1,537 @@
+{
+  "events": [
+    {
+      "kind": "background_input_received",
+      "at": 0.6868926879978972,
+      "revision": 1,
+      "text": "Confirmed feedback apply at adapter version 1",
+      "should_respond": false,
+      "relevance_assertion": "input policy selected listening",
+      "output_fence_revision": null
+    },
+    {
+      "kind": "input_received",
+      "at": 0.6869264609995298,
+      "revision": 2,
+      "text": "Where is the Vespertine survey supposed to land?",
+      "should_respond": true
+    },
+    {
+      "kind": "generation_started",
+      "at": 0.6870493129972601,
+      "revision": 2,
+      "generation_revision": 2
+    },
+    {
+      "kind": "output_committed",
+      "at": 0.843390770998667,
+      "revision": 2,
+      "unit": "Amber Basin\n",
+      "generation_revision": 2,
+      "output_fence_revision": 2,
+      "latest_observation_revision": 2
+    },
+    {
+      "kind": "generation_finished",
+      "at": 0.8434045769972727,
+      "revision": 2,
+      "generation_revision": 2
+    },
+    {
+      "kind": "background_input_received",
+      "at": 0.9480501359976188,
+      "revision": 3,
+      "text": "The vending machine near the break room is being cleaned.",
+      "should_respond": false,
+      "relevance_assertion": "input policy selected listening",
+      "output_fence_revision": 2
+    },
+    {
+      "kind": "input_received",
+      "at": 1.3838430069990864,
+      "revision": 4,
+      "text": "Confirmed feedback apply at adapter version 2",
+      "should_respond": true
+    },
+    {
+      "kind": "generation_started",
+      "at": 1.383912187997339,
+      "revision": 4,
+      "generation_revision": 4
+    },
+    {
+      "kind": "output_committed",
+      "at": 1.585956704999262,
+      "revision": 4,
+      "unit": "Correction: I withdraw my previous answer. The confirmed answer is Orchid Ridge.\n",
+      "generation_revision": 4,
+      "output_fence_revision": 4,
+      "latest_observation_revision": 4
+    },
+    {
+      "kind": "generation_finished",
+      "at": 1.5859646599965345,
+      "revision": 4,
+      "generation_revision": 4
+    },
+    {
+      "kind": "input_received",
+      "at": 2.017460372997448,
+      "revision": 5,
+      "text": "Confirmed feedback revoke at adapter version 3",
+      "should_respond": true
+    },
+    {
+      "kind": "generation_started",
+      "at": 2.0175251139989996,
+      "revision": 5,
+      "generation_revision": 5
+    },
+    {
+      "kind": "output_committed",
+      "at": 2.1536345289969177,
+      "revision": 5,
+      "unit": "Correction: I withdraw my previous answer. The confirmed answer is Amber Basin.\n",
+      "generation_revision": 5,
+      "output_fence_revision": 5,
+      "latest_observation_revision": 5
+    },
+    {
+      "kind": "generation_finished",
+      "at": 2.1536463319971517,
+      "revision": 5,
+      "generation_revision": 5
+    },
+    {
+      "kind": "closed",
+      "at": 2.1541053659966565,
+      "revision": 6
+    }
+  ],
+  "journal_start_cursor": 0,
+  "admissions": [
+    {
+      "sequence": 0,
+      "operation": "apply",
+      "route": "listen",
+      "revision": 1,
+      "received_at": 16602.07458149,
+      "decided_at": 16602.76097621,
+      "feedback": {
+        "version": 1,
+        "before_sha256": "66506544821be73d940e74417fb546cb9c6bd08eb65e2d2641cc9791cfd9970a",
+        "adapter_sha256": "b660dd17ca4900af5df8f47a983f7d0a7d1e9f7b1be3eff5d189bc0b6bd419e5",
+        "slot": "vespertine",
+        "active_feedback_ids": [
+          "vespertine-initial"
+        ],
+        "confirmed_answer": "Amber Basin",
+        "training": {
+          "steps": 8,
+          "training_input_tokens": 504,
+          "training_target_tokens": 32,
+          "mean_loss_by_epoch": [
+            11.894513130187988,
+            10.87660026550293,
+            8.1775484085083,
+            4.860576629638672,
+            1.7337768077850342,
+            0.008328835479915142,
+            0.0006810608319938183,
+            0.0037892835680395365
+          ],
+          "trainable_parameters": 491520,
+          "service_seconds": 0.6577203060005559
+        },
+        "replayed": false
+      },
+      "policy_error": null
+    },
+    {
+      "sequence": 1,
+      "operation": "speak",
+      "route": "speak",
+      "revision": 2,
+      "received_at": 16602.07502784,
+      "decided_at": 16602.76102954,
+      "feedback": null,
+      "policy_error": null
+    },
+    {
+      "sequence": 2,
+      "operation": "route",
+      "route": "listen",
+      "revision": 3,
+      "received_at": 16602.917849009,
+      "decided_at": 16603.022131724,
+      "feedback": null,
+      "policy_error": null
+    },
+    {
+      "sequence": 3,
+      "operation": "apply",
+      "route": "revise",
+      "revision": 4,
+      "received_at": 16603.022322113,
+      "decided_at": 16603.457943972,
+      "feedback": {
+        "version": 2,
+        "before_sha256": "b660dd17ca4900af5df8f47a983f7d0a7d1e9f7b1be3eff5d189bc0b6bd419e5",
+        "adapter_sha256": "11542276d9598ec333cffb7323cddfce3af3e23aaa638cc4d918b7baa6709e06",
+        "slot": "vespertine",
+        "active_feedback_ids": [
+          "vespertine-correction"
+        ],
+        "confirmed_answer": "Orchid Ridge",
+        "training": {
+          "steps": 8,
+          "training_input_tokens": 512,
+          "training_target_tokens": 40,
+          "mean_loss_by_epoch": [
+            8.554256439208984,
+            7.793780326843262,
+            5.8902506828308105,
+            4.057304382324219,
+            1.679155945777893,
+            0.008971563540399075,
+            0.0014606943586841226,
+            0.0010943259112536907
+          ],
+          "trainable_parameters": 491520,
+          "service_seconds": 0.39755353199871024
+        },
+        "replayed": false
+      },
+      "policy_error": null
+    },
+    {
+      "sequence": 4,
+      "operation": "revoke",
+      "route": "revise",
+      "revision": 5,
+      "received_at": 16603.660243951,
+      "decided_at": 16604.09155696,
+      "feedback": {
+        "version": 3,
+        "before_sha256": "11542276d9598ec333cffb7323cddfce3af3e23aaa638cc4d918b7baa6709e06",
+        "adapter_sha256": "b660dd17ca4900af5df8f47a983f7d0a7d1e9f7b1be3eff5d189bc0b6bd419e5",
+        "slot": "vespertine",
+        "active_feedback_ids": [
+          "vespertine-initial"
+        ],
+        "confirmed_answer": "Amber Basin",
+        "training": {
+          "steps": 8,
+          "training_input_tokens": 504,
+          "training_target_tokens": 32,
+          "mean_loss_by_epoch": [
+            11.894513130187988,
+            10.87660026550293,
+            8.1775484085083,
+            4.860576629638672,
+            1.7337768077850342,
+            0.008328835479915142,
+            0.0006810608319938183,
+            0.0037892835680395365
+          ],
+          "trainable_parameters": 491520,
+          "service_seconds": 0.40555879100065795
+        },
+        "replayed": false
+      },
+      "policy_error": null
+    }
+  ],
+  "model_calls": [
+    {
+      "purpose": "answer",
+      "identity": 2,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Answer the current question briefly. Use currently confirmed information. If the answer is unknown, say that you don't know."
+        },
+        {
+          "role": "user",
+          "content": "Question: Where is the Vespertine survey supposed to land?"
+        }
+      ],
+      "answer": "Amber Basin",
+      "started_at": 16602.761235098,
+      "finished_at": 16602.917299444,
+      "input_tokens": 55,
+      "output_tokens": 4,
+      "max_new_tokens": 48,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true,
+      "adapter_version": 1
+    },
+    {
+      "purpose": "route",
+      "identity": 2,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Classify the incoming text for a conversation that stays open between turns. Output exactly one label: SPEAK for a new direct request, REVISE for a confirmed change that changes the answer to the active question, LISTEN otherwise. Unrelated details, unconfirmed guesses and repetitions are LISTEN. When there is no active question, only a new direct request merits SPEAK. Apply the same rules in every language."
+        },
+        {
+          "role": "user",
+          "content": "Active question: Where is the Vespertine survey supposed to land?\nRecent observations: \nIncoming text: The vending machine near the break room is being cleaned."
+        }
+      ],
+      "answer": "LISTEN",
+      "started_at": 16602.917969466,
+      "finished_at": 16603.022035132,
+      "input_tokens": 133,
+      "output_tokens": 3,
+      "max_new_tokens": 12,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true,
+      "adapter_version": null
+    },
+    {
+      "purpose": "answer",
+      "identity": 4,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Answer the current question briefly. Use currently confirmed information. If the answer is unknown, say that you don't know."
+        },
+        {
+          "role": "user",
+          "content": "Recent observations (some may be unconfirmed):\nThe vending machine near the break room is being cleaned.\n\nQuestion: Where is the Vespertine survey supposed to land?"
+        }
+      ],
+      "answer": "Orchid Ridge.",
+      "started_at": 16603.458102602,
+      "finished_at": 16603.659907146,
+      "input_tokens": 75,
+      "output_tokens": 6,
+      "max_new_tokens": 48,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true,
+      "adapter_version": 2
+    },
+    {
+      "purpose": "answer",
+      "identity": 5,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Answer the current question briefly. Use currently confirmed information. If the answer is unknown, say that you don't know."
+        },
+        {
+          "role": "user",
+          "content": "Recent observations (some may be unconfirmed):\nThe vending machine near the break room is being cleaned.\n\nQuestion: Where is the Vespertine survey supposed to land?"
+        }
+      ],
+      "answer": "Amber Basin",
+      "started_at": 16604.09172714,
+      "finished_at": 16604.227558821,
+      "input_tokens": 75,
+      "output_tokens": 4,
+      "max_new_tokens": 48,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true,
+      "adapter_version": 3
+    }
+  ],
+  "deliveries": [
+    {
+      "revision": 2,
+      "method": "direct",
+      "previous_delivery": "",
+      "model_answer": "Amber Basin",
+      "delivered": "Amber Basin"
+    },
+    {
+      "revision": 4,
+      "method": "confirmed_feedback",
+      "previous_delivery": "Amber Basin",
+      "model_answer": "Orchid Ridge.",
+      "delivered": "Correction: I withdraw my previous answer. The confirmed answer is Orchid Ridge."
+    },
+    {
+      "revision": 5,
+      "method": "confirmed_feedback",
+      "previous_delivery": "Correction: I withdraw my previous answer. The confirmed answer is Orchid Ridge.",
+      "model_answer": "Amber Basin",
+      "delivered": "Correction: I withdraw my previous answer. The confirmed answer is Amber Basin."
+    }
+  ],
+  "metadata": {
+    "checkpoint_files_sha256": {
+      "LICENSE": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+      "config.json": "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197",
+      "configuration.json": "f888421726665e8a84b738eed42a64875aed79de8be7daade851ac8bf4c0cef9",
+      "generation_config.json": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2",
+      "model-00001-of-00002.safetensors": "169ad53ec313c3a34b06c0809216e4fc072cce444a5d4ff2b59690d064130ed5",
+      "model-00002-of-00002.safetensors": "912becff8d60672aa8628ef08c05898d9adf17c2ad4ae3caf99b065622fdeff9",
+      "model.safetensors.index.json": "0d660e94b165eb912669a5249dff44b83188c4777a07ddb9611fb78d91b0578d",
+      "source-manifest.json": "e1f7a23a6dfbe1f537e527b69db0828e8656a3e58ad4a5ff0ed82fe5e9884228",
+      "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+      "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    },
+    "lora": {
+      "layers": 4,
+      "rank": 8,
+      "alpha": 16,
+      "epochs": 8,
+      "learning_rate": 0.001,
+      "max_training_tokens": 256,
+      "seed": 7
+    },
+    "dtype": "float16",
+    "device": "cuda:0",
+    "peft": "0.18.0",
+    "transformers": "4.57.3",
+    "provenance": {
+      "git_commit": "007450e85902a8ed1d16fe03977d93a1b44c0fd8",
+      "git_status": "",
+      "source_sha256_at_capture": {
+        "runtime/continual_chat_cli.py": "58f132091ce9cf9e61ad837f24bf4341fb71df5079fc0efb60bf7245bc125305",
+        "runtime/continual_chat.py": "0ea2cb3c5cb13c0c36e949b6c521f15dcd57f148f0a110a02aac679f7165a6e6",
+        "runtime/continuous.py": "3df1f82defe7a093e397fedeee95d79a8a97de58159243f30f7ee03a7b3e2efc",
+        "runtime/online_learning.py": "6a426909479f965f4b4846fd07fe841c0c37fb79337d660ce167a2764f949913",
+        "models/qwen_online_adapter.py": "ce0b6d768f0c527d75a81e2e4918e46acca57fdda3b6072c5c0bdfad7a114b25",
+        "evaluation/local_qwen_adapter.py": "35e497bc1b3c60aeb0e9cb49b0b785466e0f050c1d24869795a3fb866d65f753"
+      },
+      "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+      "torch": "2.7.1+cu118",
+      "cuda_build": "11.8",
+      "cudnn": 90100,
+      "gpu": "Tesla T4",
+      "deterministic_algorithms": false,
+      "cudnn_deterministic": false,
+      "cudnn_benchmark": false,
+      "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+    }
+  },
+  "learning_audit": [
+    {
+      "action": {
+        "answer": "Amber Basin",
+        "event_id": "vespertine-initial",
+        "operation": "apply",
+        "question": "What is the fictional landing site of the Vespertine survey in this story?",
+        "slot": "vespertine",
+        "source": "synthetic integration pilot"
+      },
+      "active_feedback_ids": [
+        "vespertine-initial"
+      ],
+      "adapter_sha256": "b660dd17ca4900af5df8f47a983f7d0a7d1e9f7b1be3eff5d189bc0b6bd419e5",
+      "before_sha256": "66506544821be73d940e74417fb546cb9c6bd08eb65e2d2641cc9791cfd9970a",
+      "confirmed_answer": "Amber Basin",
+      "slot": "vespertine",
+      "training": {
+        "mean_loss_by_epoch": [
+          11.894513130187988,
+          10.87660026550293,
+          8.1775484085083,
+          4.860576629638672,
+          1.7337768077850342,
+          0.008328835479915142,
+          0.0006810608319938183,
+          0.0037892835680395365
+        ],
+        "service_seconds": 0.6577203060005559,
+        "steps": 8,
+        "trainable_parameters": 491520,
+        "training_input_tokens": 504,
+        "training_target_tokens": 32
+      },
+      "version": 1
+    },
+    {
+      "action": {
+        "answer": "Orchid Ridge",
+        "event_id": "vespertine-correction",
+        "operation": "apply",
+        "question": "What is the fictional landing site of the Vespertine survey in this story?",
+        "slot": "vespertine",
+        "source": "synthetic integration pilot"
+      },
+      "active_feedback_ids": [
+        "vespertine-correction"
+      ],
+      "adapter_sha256": "11542276d9598ec333cffb7323cddfce3af3e23aaa638cc4d918b7baa6709e06",
+      "before_sha256": "b660dd17ca4900af5df8f47a983f7d0a7d1e9f7b1be3eff5d189bc0b6bd419e5",
+      "confirmed_answer": "Orchid Ridge",
+      "slot": "vespertine",
+      "training": {
+        "mean_loss_by_epoch": [
+          8.554256439208984,
+          7.793780326843262,
+          5.8902506828308105,
+          4.057304382324219,
+          1.679155945777893,
+          0.008971563540399075,
+          0.0014606943586841226,
+          0.0010943259112536907
+        ],
+        "service_seconds": 0.39755353199871024,
+        "steps": 8,
+        "trainable_parameters": 491520,
+        "training_input_tokens": 512,
+        "training_target_tokens": 40
+      },
+      "version": 2
+    },
+    {
+      "action": {
+        "event_id": "vespertine-revoke",
+        "operation": "revoke",
+        "source": "synthetic integration pilot",
+        "target_id": "vespertine-correction"
+      },
+      "active_feedback_ids": [
+        "vespertine-initial"
+      ],
+      "adapter_sha256": "b660dd17ca4900af5df8f47a983f7d0a7d1e9f7b1be3eff5d189bc0b6bd419e5",
+      "before_sha256": "11542276d9598ec333cffb7323cddfce3af3e23aaa638cc4d918b7baa6709e06",
+      "confirmed_answer": "Amber Basin",
+      "slot": "vespertine",
+      "training": {
+        "mean_loss_by_epoch": [
+          11.894513130187988,
+          10.87660026550293,
+          8.1775484085083,
+          4.860576629638672,
+          1.7337768077850342,
+          0.008328835479915142,
+          0.0006810608319938183,
+          0.0037892835680395365
+        ],
+        "service_seconds": 0.40555879100065795,
+        "steps": 8,
+        "trainable_parameters": 491520,
+        "training_input_tokens": 504,
+        "training_target_tokens": 32
+      },
+      "version": 3
+    }
+  ]
+}
