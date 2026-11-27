@@ -113,6 +113,7 @@ class ContinuousLearningChat:
         self._queue = asyncio.Queue(maxsize=queue_limit)
         self._delivery_allowed = asyncio.Event()
         self._delivery_allowed.set()
+        self._active_generation_stop = None
         self._worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix="continual-chat")
         self._consumer = asyncio.create_task(self._admit_inputs())
 
@@ -130,6 +131,10 @@ class ContinuousLearningChat:
         self._queue.put_nowait(item)
         self._next_sequence += 1
         self._delivery_allowed.clear()
+        # Explicit controls supersede the current stream even while an earlier input
+        # is waiting for a policy decision on the same inference worker.
+        if operation in ("speak", "interrupt", "resume") and self._active_generation_stop is not None:
+            self._active_generation_stop.set()
         return done
 
     def receive(self, text):
@@ -286,6 +291,7 @@ class ContinuousLearningChat:
         loop = asyncio.get_running_loop()
         fragments = asyncio.Queue()
         stop = Event()
+        self._active_generation_stop = stop
         previous = turn.last_delivery
         held = delivered = ""
         answer = None
@@ -330,6 +336,8 @@ class ContinuousLearningChat:
                 yield "\n"
             complete = True
         finally:
+            if self._active_generation_stop is stop:
+                self._active_generation_stop = None
             if not worker.done():
                 stop.set()
             if delivered:

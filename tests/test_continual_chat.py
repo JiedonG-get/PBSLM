@@ -72,10 +72,11 @@ class ContinuousStreamingTests(unittest.IsolatedAsyncioTestCase):
                 )
                 self.assertEqual(fragment["unit"], "The route starts")
                 self.assertFalse(adapter.stop_observed.is_set())
-                stop = await chat.interrupt()
+                observation = chat.receive("LISTEN")
+                interruption = chat.interrupt()
                 self.assertTrue(await asyncio.to_thread(adapter.stop_observed.wait, 1))
-                self.assertEqual(stop["route"], "interrupt")
-                self.assertEqual((await chat.receive("LISTEN"))["route"], "listen")
+                self.assertEqual((await observation)["route"], "listen")
+                self.assertEqual((await interruption)["route"], "interrupt")
                 resumed = await chat.resume()
                 await chat.flush()
                 self.assertEqual(resumed["route"], "resume")
@@ -92,6 +93,45 @@ class ContinuousStreamingTests(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(completed["complete"])
                 self.assertEqual(completed["previous_delivery"], "The route starts")
             finally:
+                await chat.close()
+                learner.close()
+
+    async def test_unrelated_input_keeps_the_original_stream(self):
+        release = threading.Event()
+
+        class BackgroundAdapter(ScriptedAdapter):
+            def generate_stream(self, messages, *, max_new_tokens, on_text, stop_event, question,
+                                answer_prefix=""):
+                self.stop = stop_event
+                on_text("The route starts")
+                if not release.wait(5):
+                    raise TimeoutError("test did not release the stream")
+                on_text(" at the north gate.")
+                return "The route starts at the north gate.", {"interrupted": stop_event.is_set()}
+
+        with tempfile.TemporaryDirectory() as directory:
+            adapter = BackgroundAdapter()
+            learner = OnlineLearningSession(adapter, Path(directory) / "stream.sqlite")
+            chat = ContinuousLearningChat(learner, stream_answers=True, answer_tokens=8)
+            try:
+                question = await chat.ask("Describe the route.", slot="route")
+                await chat.runner.wait_event(
+                    lambda event: event["kind"] == "output_committed"
+                    and event["generation_revision"] == question["revision"],
+                )
+                observations = [chat.receive("LISTEN") for _ in range(3)]
+                self.assertFalse(adapter.stop.is_set())
+                release.set()
+                self.assertEqual([row["route"] for row in await asyncio.gather(*observations)],
+                                 ["listen", "listen", "listen"])
+                await chat.flush()
+                self.assertFalse(adapter.stop.is_set())
+                self.assertEqual(chat.runner.output, "The route starts at the north gate.\n")
+                self.assertEqual({row["revision"] for row in chat.runner.committed}, {question["revision"]})
+                self.assertEqual(len(chat.deliveries), 1)
+                self.assertTrue(chat.deliveries[0]["complete"])
+            finally:
+                release.set()
                 await chat.close()
                 learner.close()
 
