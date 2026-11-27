@@ -1,0 +1,904 @@
+{
+  "passed": true,
+  "checks": {
+    "visible_fragment_while_decoding": true,
+    "decoder_observed_stop": true,
+    "scheduler_cancelled_old_output": true,
+    "no_more_old_fragments": true,
+    "resume_received_committed_prefix": true,
+    "new_fragments_committed": true,
+    "no_repeated_prefix_at_join": true,
+    "committed_prefix_preserved": true,
+    "no_generation_error": true
+  },
+  "question": "Give a numbered list of twelve different common woodworking tools in English. Put the name and a short description of each tool on its own line.",
+  "prefix_at_interrupt": "1. ",
+  "output": "1.  **Saw** – Used to cut wood into desired shapes and sizes.  \n2.  **Chisel** – A tool with a sharp edge used for cutting or shaping wood.  \n3.  **Plane** – A tool that smooths or shapes wood by removing small amounts of material.  \n4.  **Sander** – Used to smooth the surface of wood by removing small amounts of material.  \n5.  **Clamp** – A tool that holds\n",
+  "model_calls": [
+    {
+      "purpose": "answer",
+      "identity": 1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Answer the current question briefly. Use currently confirmed information. If the answer is unknown, say that you don't know."
+        },
+        {
+          "role": "user",
+          "content": "Question: Give a numbered list of twelve different common woodworking tools in English. Put the name and a short description of each tool on its own line."
+        }
+      ],
+      "answer": "1. **",
+      "assistant_prefix": "",
+      "started_at": 25576.862626115,
+      "finished_at": 25577.255675343,
+      "input_tokens": 71,
+      "output_tokens": 3,
+      "max_new_tokens": 96,
+      "finished_by_eos": false,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true,
+      "first_fragment_seconds": 0.3860363790008705,
+      "interrupted": true,
+      "feedback_route": {
+        "method": "pairwise",
+        "candidate_ids": [],
+        "raw_label": null,
+        "selected_event_id": null,
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "service_seconds": 0,
+        "margins": {}
+      },
+      "adapter_version": 0
+    },
+    {
+      "purpose": "answer",
+      "identity": 3,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Answer the current question briefly. Use currently confirmed information. If the answer is unknown, say that you don't know. Continue the existing assistant reply after its supplied prefix. Use the latest observations. Correct any superseded claim before continuing."
+        },
+        {
+          "role": "user",
+          "content": "Question: Give a numbered list of twelve different common woodworking tools in English. Put the name and a short description of each tool on its own line."
+        }
+      ],
+      "answer": "**Saw** – Used to cut wood into desired shapes and sizes.  \n2.  **Chisel** – A tool with a sharp edge used for cutting or shaping wood.  \n3.  **Plane** – A tool that smooths or shapes wood by removing small amounts of material.  \n4.  **Sander** – Used to smooth the surface of wood by removing small amounts of material.  \n5.  **Clamp** – A tool that holds",
+      "assistant_prefix": "1. ",
+      "started_at": 25577.255723022,
+      "finished_at": 25581.495504852,
+      "input_tokens": 97,
+      "output_tokens": 96,
+      "max_new_tokens": 96,
+      "finished_by_eos": false,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true,
+      "first_fragment_seconds": 0.08692248599982122,
+      "interrupted": false,
+      "feedback_route": {
+        "method": "pairwise",
+        "candidate_ids": [],
+        "raw_label": null,
+        "selected_event_id": null,
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "service_seconds": 0,
+        "margins": {}
+      },
+      "adapter_version": 0
+    }
+  ],
+  "admissions": [
+    {
+      "sequence": 0,
+      "operation": "speak",
+      "route": "speak",
+      "revision": 1,
+      "received_at": 25576.86228862,
+      "decided_at": 25576.862343152,
+      "feedback": null,
+      "policy_error": null
+    },
+    {
+      "sequence": 1,
+      "operation": "interrupt",
+      "route": "interrupt",
+      "revision": 2,
+      "received_at": 25577.25392039,
+      "decided_at": 25577.253956628,
+      "feedback": null,
+      "policy_error": null
+    },
+    {
+      "sequence": 2,
+      "operation": "resume",
+      "route": "resume",
+      "revision": 3,
+      "received_at": 25577.25400528,
+      "decided_at": 25577.25405874,
+      "feedback": null,
+      "policy_error": null
+    }
+  ],
+  "deliveries": [
+    {
+      "revision": 1,
+      "method": "stream",
+      "previous_delivery": "",
+      "model_answer": null,
+      "delivered": "1. ",
+      "complete": false
+    },
+    {
+      "revision": 3,
+      "method": "stream",
+      "previous_delivery": "1. ",
+      "model_answer": "**Saw** – Used to cut wood into desired shapes and sizes.  \n2.  **Chisel** – A tool with a sharp edge used for cutting or shaping wood.  \n3.  **Plane** – A tool that smooths or shapes wood by removing small amounts of material.  \n4.  **Sander** – Used to smooth the surface of wood by removing small amounts of material.  \n5.  **Clamp** – A tool that holds",
+      "delivered": " **Saw** – Used to cut wood into desired shapes and sizes.  \n2.  **Chisel** – A tool with a sharp edge used for cutting or shaping wood.  \n3.  **Plane** – A tool that smooths or shapes wood by removing small amounts of material.  \n4.  **Sander** – Used to smooth the surface of wood by removing small amounts of material.  \n5.  **Clamp** – A tool that holds",
+      "complete": true
+    }
+  ],
+  "journal": [
+    {
+      "kind": "input_received",
+      "at": 8.225400233641267e-05,
+      "revision": 1,
+      "text": "Give a numbered list of twelve different common woodworking tools in English. Put the name and a short description of each tool on its own line.",
+      "should_respond": true
+    },
+    {
+      "kind": "generation_started",
+      "at": 0.00011597699995036237,
+      "revision": 1,
+      "generation_revision": 1
+    },
+    {
+      "kind": "output_committed",
+      "at": 0.39163017600003514,
+      "revision": 1,
+      "unit": "1. ",
+      "generation_revision": 1,
+      "output_fence_revision": 1,
+      "latest_observation_revision": 1
+    },
+    {
+      "kind": "cancel_requested",
+      "at": 0.391708273000404,
+      "revision": 2,
+      "reason": "new_input"
+    },
+    {
+      "kind": "input_received",
+      "at": 0.39171162000275217,
+      "revision": 2,
+      "text": "External interruption",
+      "should_respond": false
+    },
+    {
+      "kind": "generation_cancelled",
+      "at": 0.39175337800043053,
+      "revision": 2,
+      "generation_revision": 1
+    },
+    {
+      "kind": "resume_requested",
+      "at": 0.3917956770019373,
+      "revision": 3
+    },
+    {
+      "kind": "generation_started",
+      "at": 0.39183175500147627,
+      "revision": 3,
+      "generation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 0.6582294820000243,
+      "revision": 3,
+      "unit": " **Saw** ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 0.700746855000034,
+      "revision": 3,
+      "unit": "– ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 0.7431959080022352,
+      "revision": 3,
+      "unit": "Used ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 0.7857335280023108,
+      "revision": 3,
+      "unit": "to ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 0.8283436340025219,
+      "revision": 3,
+      "unit": "cut ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 0.8708737900014967,
+      "revision": 3,
+      "unit": "wood ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 0.9137161130020104,
+      "revision": 3,
+      "unit": "into ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 0.9565263570002571,
+      "revision": 3,
+      "unit": "desired ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 0.9992087589998846,
+      "revision": 3,
+      "unit": "shapes ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 1.041867097002978,
+      "revision": 3,
+      "unit": "and ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 1.1272968230005063,
+      "revision": 3,
+      "unit": "sizes.  \n",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 1.255707385000278,
+      "revision": 3,
+      "unit": "2. ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 1.298809046002134,
+      "revision": 3,
+      "unit": " ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 1.4713047800032655,
+      "revision": 3,
+      "unit": "**Chisel** ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 1.5147647260018857,
+      "revision": 3,
+      "unit": "– ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 1.5583799440028088,
+      "revision": 3,
+      "unit": "A ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 1.6018636060034623,
+      "revision": 3,
+      "unit": "tool ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 1.6451681490034389,
+      "revision": 3,
+      "unit": "with ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 1.6884256230005121,
+      "revision": 3,
+      "unit": "a ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 1.7316482730020653,
+      "revision": 3,
+      "unit": "sharp ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 1.7748508840013528,
+      "revision": 3,
+      "unit": "edge ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 1.8180615609999222,
+      "revision": 3,
+      "unit": "used ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 1.8616013170030783,
+      "revision": 3,
+      "unit": "for ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 1.9051759190006123,
+      "revision": 3,
+      "unit": "cutting ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 1.9485904200009827,
+      "revision": 3,
+      "unit": "or ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 1.9919895910024934,
+      "revision": 3,
+      "unit": "shaping ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 2.078370799001277,
+      "revision": 3,
+      "unit": "wood.  \n",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 2.2083999370006495,
+      "revision": 3,
+      "unit": "3. ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 2.25176835000093,
+      "revision": 3,
+      "unit": " ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 2.381834568001068,
+      "revision": 3,
+      "unit": "**Plane** ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 2.4256108300032793,
+      "revision": 3,
+      "unit": "– ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 2.469652360003238,
+      "revision": 3,
+      "unit": "A ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 2.5136456600012025,
+      "revision": 3,
+      "unit": "tool ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 2.557476633002807,
+      "revision": 3,
+      "unit": "that ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 2.64479833200312,
+      "revision": 3,
+      "unit": "smooths ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 2.688512726002955,
+      "revision": 3,
+      "unit": "or ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 2.732271786000638,
+      "revision": 3,
+      "unit": "shapes ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 2.7760515230002056,
+      "revision": 3,
+      "unit": "wood ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 2.8197430450018146,
+      "revision": 3,
+      "unit": "by ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 2.863316635000956,
+      "revision": 3,
+      "unit": "removing ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 2.9068699270028446,
+      "revision": 3,
+      "unit": "small ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 2.9508675240031152,
+      "revision": 3,
+      "unit": "amounts ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 2.9947740110001178,
+      "revision": 3,
+      "unit": "of ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 3.082166531999974,
+      "revision": 3,
+      "unit": "material.  \n",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 3.213422900000296,
+      "revision": 3,
+      "unit": "4. ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 3.2574268800017308,
+      "revision": 3,
+      "unit": " ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 3.433092690000194,
+      "revision": 3,
+      "unit": "**Sander** ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 3.4776783950001118,
+      "revision": 3,
+      "unit": "– ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 3.5220093300013104,
+      "revision": 3,
+      "unit": "Used ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 3.566304157000559,
+      "revision": 3,
+      "unit": "to ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 3.6104547920003824,
+      "revision": 3,
+      "unit": "smooth ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 3.654660973003047,
+      "revision": 3,
+      "unit": "the ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 3.6989661300031003,
+      "revision": 3,
+      "unit": "surface ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 3.7432554770020943,
+      "revision": 3,
+      "unit": "of ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 3.787351851002313,
+      "revision": 3,
+      "unit": "wood ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 3.8315369709998777,
+      "revision": 3,
+      "unit": "by ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 3.8757676480017835,
+      "revision": 3,
+      "unit": "removing ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 3.920213800000056,
+      "revision": 3,
+      "unit": "small ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 3.964581905001978,
+      "revision": 3,
+      "unit": "amounts ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 4.008937407001213,
+      "revision": 3,
+      "unit": "of ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 4.097312085999874,
+      "revision": 3,
+      "unit": "material.  \n",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 4.23056021299999,
+      "revision": 3,
+      "unit": "5. ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 4.27492561300096,
+      "revision": 3,
+      "unit": " ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 4.452768019000359,
+      "revision": 3,
+      "unit": "**Clamp** ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 4.4974646139999095,
+      "revision": 3,
+      "unit": "– ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 4.5421277940004074,
+      "revision": 3,
+      "unit": "A ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 4.587020155002392,
+      "revision": 3,
+      "unit": "tool ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 4.631690439000522,
+      "revision": 3,
+      "unit": "that ",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 4.631962792002014,
+      "revision": 3,
+      "unit": "holds",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 4.6333633180001925,
+      "revision": 3,
+      "unit": "\n",
+      "generation_revision": 3,
+      "output_fence_revision": 3,
+      "latest_observation_revision": 3
+    },
+    {
+      "kind": "generation_finished",
+      "at": 4.633380901002965,
+      "revision": 3,
+      "generation_revision": 3
+    },
+    {
+      "kind": "closed",
+      "at": 4.633465410002827,
+      "revision": 4
+    }
+  ],
+  "scope": "One real decoding trace with an explicit interrupt and resume; no training in this replay.",
+  "checkpoint_files_sha256": {
+    "LICENSE": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+    "config.json": "8ba006f74fecfaaeb392872a60f4a480e7ec9860153d2e1b769ec81f9a147f8a",
+    "configuration.json": "f888421726665e8a84b738eed42a64875aed79de8be7daade851ac8bf4c0cef9",
+    "generation_config.json": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2",
+    "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+    "model-00001-of-00003.safetensors": "328a91d3122359d5547f9d79521205bc0a46e1f79a792dfe650e99fc2d651223",
+    "model-00002-of-00003.safetensors": "6cd087b316306a68c562436b5492edbcf6e16c6dba3a1308279caa5a58e21ca5",
+    "model-00003-of-00003.safetensors": "e4bf436957184f4eeb86a80e9db394503f1f56446b2e6b7edeac5b81470f4ca1",
+    "model.safetensors.index.json": "6dc0981b8829fead746441f68f38f24c5ca4a3a66351f652c26c6df0efc43ab2",
+    "source-manifest.json": "aa7c3d76a7425eec8b3df9b540a49f5756d9d8e1d5b7a7128dbf18eafe71c4e2",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "config": {
+    "lora": {
+      "layers": 4,
+      "rank": 8,
+      "alpha": 16,
+      "epochs": 8,
+      "learning_rate": 0.001,
+      "max_training_tokens": 256,
+      "seed": 7
+    },
+    "adaptation": "scoped",
+    "device": "cuda:0",
+    "dtype": "float16",
+    "transformers": "4.57.3",
+    "peft": "0.18.0"
+  },
+  "peak_torch_cuda_allocated_bytes": 8153741824,
+  "provenance": {
+    "git_commit": "aafa4ca13b7446cdcd40de2348cbcfc76eccb63d",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/local_qwen_adapter.py": "e2dd62c7bb2d53a16bf0cb15a62cc96c70fa1e41b47c36f337c12d83dc711141",
+      "evaluation/qwen_stream_interrupt_smoke.py": "72e68eb0823948801c106772405101b1401adeef1c05dc60a0140b6c46703469",
+      "models/qwen_online_adapter.py": "6cf305b64e75958ef57e85219f69ebe7b297c5b2a25ae67db5f151397e459e7e",
+      "runtime/continual_chat.py": "8eef79dfa144a1431697f569024e9fd4eb8c2257240bdedb5847233210c2a471",
+      "runtime/continuous.py": "15be558a42a62cc0f4ea7b9dffab075793ecae5aa72b5fbcf0860a0d8ac2bec6",
+      "runtime/online_learning.py": "eef8c3dfd97926dfe0f31581b3a14edb7cd7f4495f5455914a36c2b859a12208",
+      "runtime/scoped_learning.py": "5de534dd943f00ca2c275feaf37279e98f7e230396c2d1cb8b06952963d7b910"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

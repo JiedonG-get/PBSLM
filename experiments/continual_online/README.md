@@ -66,3 +66,5 @@
 [冻结底座上的监督分类探针](FROZEN_DIALOGUE_PROBE_RESULTS.md)与生成式提示作了独立对照。
 
 [配对难例的路由对照](DIALOGUE_CONTRAST_RESULTS.md)记录新留出集上的开口、静默和误更正。
+
+[Qwen3 底座规模对照](QWEN_SCALE_RESULTS.md)保存已核验的 4B 结果及同协议的 1.7B 对照。
