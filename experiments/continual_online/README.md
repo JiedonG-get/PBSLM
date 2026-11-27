@@ -52,3 +52,5 @@
 
     python -m evaluation.qwen_stream_interrupt_smoke --model-dir /path/to/Qwen3-1.7B \
       --output tmp/stream-interrupt.json
+
+[T4 流式打断预检](T4_STREAM_INTERRUPT_RESULTS.md)包含两个适配器模式下的原始时序、解码状态和已提交文本。
