@@ -3,8 +3,10 @@
 import asyncio
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import aclosing
 from dataclasses import dataclass
 from functools import partial
+from threading import Event
 from time import perf_counter
 from unicodedata import normalize
 
@@ -39,6 +41,7 @@ def _claim_text(value):
 class _Turn:
     question: str
     slot: str | None
+    output_start: int
     last_delivery: str = ""
     last_claim: str | None = None
 
@@ -48,6 +51,7 @@ class _Response:
     turn: _Turn
     evidence: str
     feedback: dict | None
+    resume: bool = False
 
 
 def _confirmed_delivery(turn, confirmed):
@@ -86,13 +90,17 @@ class ContinuousLearningChat:
     The same serial worker owns model calls and learning updates.
     """
 
-    def __init__(self, learner, *, queue_limit=32, journal_limit=2048, answer_tokens=48):
+    def __init__(self, learner, *, queue_limit=32, journal_limit=2048, answer_tokens=48,
+                 stream_answers=False):
         if type(queue_limit) is not int or queue_limit < 1:
             raise ValueError("positive input queue limit required")
         if type(answer_tokens) is not int or not 1 <= answer_tokens <= 256:
             raise ValueError("answer token budget must be in 1..256")
+        if stream_answers and not learner.supports_streaming:
+            raise ValueError("the learner does not support answer streaming")
         self.learner = learner
         self.answer_tokens = answer_tokens
+        self.stream_answers = stream_answers
         self.runner = ContinuousRunner(self, max_committed_chars=4096, rolling_output=True,
                                        journal_limit=journal_limit)
         self.inputs = deque(maxlen=16)
@@ -145,6 +153,9 @@ class ContinuousLearningChat:
 
     def interrupt(self):
         return self._submit("interrupt", "External interruption")
+
+    def resume(self):
+        return self._submit("resume", "External resume")
 
     async def flush(self, *, timeout=90):
         async def wait():
@@ -229,11 +240,16 @@ class ContinuousLearningChat:
             text = f"Confirmed feedback {item.operation} at adapter version {receipt['version']}"
 
         if route == "speak":
-            self._turn = _Turn(text, item.slot)
-        if route in ("speak", "revise"):
+            self._turn = _Turn(text, item.slot, self.runner.committed_end_offset)
+        if route in ("speak", "revise", "resume"):
+            if self._turn is None:
+                raise RuntimeError("resume requires an active question")
             evidence = "\n".join(self.inputs)[-1800:]
-            context = _Response(self._turn, evidence, receipt)
-            revision = await self.runner.observe(text, context=context)
+            context = _Response(self._turn, evidence, receipt, resume=route == "resume")
+            if context.resume:
+                revision = await self.runner.resume(context=context)
+            else:
+                revision = await self.runner.observe(text, context=context)
         elif route == "interrupt":
             revision = await self.runner.observe(text, should_respond=False)
         else:
@@ -257,11 +273,68 @@ class ContinuousLearningChat:
                     item.done.set_result(result)
             except Exception as exc:
                 if not item.done.done():
-                    item.done.set_exception(exc)
+                    # Keep the live queue consumer frame out of a caller's traceback.
+                    item.done.set_exception(exc.with_traceback(exc.__traceback__.tb_next))
             finally:
                 self._queue.task_done()
                 if self._queue.empty():
                     self._delivery_allowed.set()
+
+    async def _stream_answer(self, request, messages):
+        response = request.context
+        turn = response.turn
+        loop = asyncio.get_running_loop()
+        fragments = asyncio.Queue()
+        stop = Event()
+        previous = turn.last_delivery
+        held = delivered = ""
+        answer = None
+        complete = False
+
+        def invoke():
+            started = perf_counter()
+            result, metrics = self.learner.generate_stream(
+                messages, max_new_tokens=self.answer_tokens, question=turn.question,
+                stop_event=stop, on_text=lambda text: loop.call_soon_threadsafe(fragments.put_nowait, text),
+            )
+            self.model_calls.append({
+                "purpose": "answer", "identity": request.revision, "messages": messages,
+                "answer": result, "started_at": started, "finished_at": perf_counter(), **metrics,
+            })
+            return result
+
+        def finish(future):
+            if not future.cancelled():
+                future.exception()
+            fragments.put_nowait(None)
+
+        worker = loop.run_in_executor(self._worker, invoke)
+        worker.add_done_callback(finish)
+        try:
+            while (chunk := await fragments.get()) is not None:
+                if not delivered:
+                    held += chunk
+                    if "listen".startswith(_claim_text(held)):
+                        continue
+                    chunk = held.lstrip()
+                await self._delivery_allowed.wait()
+                yield chunk
+                delivered += chunk
+                turn.last_delivery = previous + delivered if response.resume else delivered
+                turn.last_claim = turn.last_delivery.strip()
+            answer = worker.result()
+            if delivered and not delivered.endswith("\n"):
+                await self._delivery_allowed.wait()
+                yield "\n"
+            complete = True
+        finally:
+            if not worker.done():
+                stop.set()
+            if delivered:
+                self.deliveries.append({
+                    "revision": request.revision, "method": "stream", "previous_delivery": previous,
+                    "model_answer": answer, "delivered": delivered, "complete": complete,
+                })
 
     async def generate(self, request):
         turn = request.context.turn
@@ -273,6 +346,19 @@ class ContinuousLearningChat:
                 f"Recent observations (some may be unconfirmed):\n{evidence}\n\n"
                 f"{messages[-1]['content']}"
             )
+        if request.context.resume:
+            start = max(0, turn.output_start - request.committed_prefix_offset)
+            prefix = request.committed_prefix[start:][-1800:]
+            if prefix:
+                messages[-1]["content"] += (
+                    f"\n\nAlready delivered:\n{prefix}\nContinue the response from this text "
+                    "without repeating it. Use the latest observations."
+                )
+        if self.stream_answers and feedback is None and (request.context.resume or not turn.last_delivery):
+            async with aclosing(self._stream_answer(request, messages)) as stream:
+                async for fragment in stream:
+                    yield fragment
+            return
         answer = await self._model_call(
             "answer", messages, max_new_tokens=self.answer_tokens, identity=request.revision,
             question=turn.question,
@@ -283,7 +369,7 @@ class ContinuousLearningChat:
             claim = feedback["confirmed_answer"]
             delivery = _confirmed_delivery(turn, claim)
             method = "confirmed_feedback"
-        elif turn.last_delivery and answer:
+        elif turn.last_delivery and answer and not request.context.resume:
             messages = _messages(
                 REPAIR_INSTRUCTION,
                 f"Question: {turn.question}\nPrevious delivered answer:\n{turn.last_delivery[-1200:]}\n"
@@ -299,8 +385,8 @@ class ContinuousLearningChat:
         previous = turn.last_delivery
         yield delivery + "\n"
         # The runner advances the generator again only after committing the unit.
-        turn.last_delivery = delivery
-        turn.last_claim = claim
+        turn.last_delivery = previous + "\n" + delivery if request.context.resume and previous else delivery
+        turn.last_claim = turn.last_delivery if request.context.resume else claim
         self.deliveries.append({
             "revision": request.revision, "method": method, "previous_delivery": previous,
             "model_answer": answer, "delivered": delivery,

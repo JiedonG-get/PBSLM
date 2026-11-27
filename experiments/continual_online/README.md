@@ -45,3 +45,10 @@
       --arms explicit_state lora routed_state scoped_lora --output tmp/scoped-dev.json
 
 [路由开发对照](ROUTING_DEVELOPMENT.md)记录列表和逐对打分的结果。[隔离 LoRA 留出协议](SCOPED_HOLDOUT_V2_PROTOCOL.md)冻结新的样本、路由标签及比较配置。[留出结果](SCOPED_HOLDOUT_V2_RESULTS.md)报告已保住的旧能力，以及新知识与撤销恢复的缺口。
+
+## 可打断的实时文本
+
+终端加 `--stream-answers` 会在 Qwen 解码期间交付文本片段，支持 `/interrupt` 和 `/resume`。打断后，下一次解码步检查停止信号；恢复请求包含本轮已经提交的文本。新输入等待相关性判断期间暂停交付，普通文本的路由仍与解码共用串行模型线程。正式更正仍按整条短答提交。
+
+    python -m evaluation.qwen_stream_interrupt_smoke --model-dir /path/to/Qwen3-1.7B \
+      --output tmp/stream-interrupt.json

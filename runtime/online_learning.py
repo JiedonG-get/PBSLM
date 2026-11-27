@@ -130,18 +130,34 @@ class OnlineLearningSession:
                 for action, receipt in self._db.execute("SELECT action, receipt FROM updates ORDER BY version")
             ]
 
+    def _require_current_version(self, expected_version=None):
+        if expected_version is not None and expected_version != self._version:
+            raise RuntimeError("adapter revision expired before inference")
+        (stored_version,) = self._db.execute("SELECT version FROM adapter_state").fetchone()
+        if stored_version != self._version:
+            raise RuntimeError("feedback database changed through another session; reopen it")
+
     def generate(self, messages, *, max_new_tokens=96, expected_version=None, question=None):
         with self._lock:
-            if expected_version is not None and expected_version != self._version:
-                raise RuntimeError("adapter revision expired before inference")
-            (stored_version,) = self._db.execute("SELECT version FROM adapter_state").fetchone()
-            if stored_version != self._version:
-                raise RuntimeError("feedback database changed through another session; reopen it")
+            self._require_current_version(expected_version)
             route = getattr(self.adapter, "generate_for", None)
             if question is not None and route is not None:
                 answer, metrics = route(question, messages, max_new_tokens=max_new_tokens)
             else:
                 answer, metrics = self.adapter.generate(messages, max_new_tokens=max_new_tokens)
+            return answer, {**metrics, "adapter_version": self._version}
+
+    @property
+    def supports_streaming(self):
+        return callable(getattr(self.adapter, "generate_stream", None))
+
+    def generate_stream(self, messages, *, max_new_tokens, on_text, stop_event, question=None):
+        with self._lock:
+            self._require_current_version()
+            answer, metrics = self.adapter.generate_stream(
+                messages, max_new_tokens=max_new_tokens, on_text=on_text,
+                stop_event=stop_event, question=question,
+            )
             return answer, {**metrics, "adapter_version": self._version}
 
     def generate_frozen(self, messages, *, max_new_tokens):

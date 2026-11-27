@@ -1,9 +1,35 @@
 """Load a fixed local Qwen3 checkpoint and generate direct answers."""
 import hashlib
 from pathlib import Path
+from time import perf_counter
 
 import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers import AutoModelForCausalLM, AutoTokenizer, TextStreamer
+from transformers.generation.stopping_criteria import StoppingCriteria, StoppingCriteriaList
+
+
+class _StopOnInput(StoppingCriteria):
+    def __init__(self, requested):
+        self.requested = requested
+        self.observed = False
+
+    def __call__(self, input_ids, scores, **kwargs):
+        self.observed = self.requested.is_set()
+        return self.observed
+
+
+class _VisibleTextStreamer(TextStreamer):
+    def __init__(self, tokenizer, on_text, stop_event):
+        super().__init__(tokenizer, skip_prompt=True, skip_special_tokens=True)
+        self.on_text = on_text
+        self.stop_event = stop_event
+        self.first_fragment_at = None
+
+    def on_finalized_text(self, text, stream_end=False):
+        if text and not self.stop_event.is_set():
+            if self.first_fragment_at is None:
+                self.first_fragment_at = perf_counter()
+            self.on_text(text)
 
 
 class LocalQwenAdapter:
@@ -61,8 +87,7 @@ class LocalQwenAdapter:
             raise ValueError('Qwen3 checkpoint template did not disable thinking')
         return prompt
 
-    @torch.inference_mode()
-    def generate(self, messages, *, max_new_tokens=96):
+    def _generation_inputs(self, messages, max_new_tokens):
         if type(max_new_tokens) is not int or not 1 <= max_new_tokens <= 256:
             raise ValueError('generation token budget must be an integer in 1..256')
         prompt = self.render_prompt(messages)
@@ -70,11 +95,17 @@ class LocalQwenAdapter:
         input_tokens = batch['input_ids'].shape[1]
         if input_tokens + max_new_tokens > self.limit:
             raise ValueError('context plus generation budget too long')
+        return batch, input_tokens
+
+    def _generate_tokens(self, batch, max_new_tokens, **options):
         output = self.model.generate(
             **batch, max_new_tokens=max_new_tokens, do_sample=False,
             temperature=None, top_k=None, top_p=None, eos_token_id=self.eos_ids,
+            **options,
         )
-        generated = output[0, input_tokens:].tolist()
+        return output[0, batch['input_ids'].shape[1]:].tolist()
+
+    def _generation_result(self, generated, input_tokens, max_new_tokens):
         answer_ids = generated
         thinking_detected = self.think_start in generated or self.think_end in generated
         if self.think_end in generated:
@@ -95,4 +126,37 @@ class LocalQwenAdapter:
             'checkpoint_type': str(self.dtype).removeprefix('torch.'),
             'device': self.device,
             'local_files_only': True,
+        }
+
+    @torch.inference_mode()
+    def generate(self, messages, *, max_new_tokens=96):
+        batch, input_tokens = self._generation_inputs(messages, max_new_tokens)
+        generated = self._generate_tokens(batch, max_new_tokens)
+        return self._generation_result(generated, input_tokens, max_new_tokens)
+
+    @torch.inference_mode()
+    def generate_stream(self, messages, *, max_new_tokens, on_text, stop_event):
+        """Emit visible fragments from the calling inference thread."""
+        started = perf_counter()
+        batch, input_tokens = self._generation_inputs(messages, max_new_tokens)
+        streamer = _VisibleTextStreamer(self.tokenizer, on_text, stop_event)
+        stop = _StopOnInput(stop_event)
+        skip = stop_event.is_set()
+        if skip:
+            generated = []
+        else:
+            # Once a fragment is delivered it cannot be recalled. Disallow opening
+            # or closing a hidden thought block on this visible streaming path.
+            suppressed = {self.think_start, self.think_end} - {*self.eos_ids, None}
+            generated = self._generate_tokens(
+                batch, max_new_tokens, streamer=streamer,
+                stopping_criteria=StoppingCriteriaList([stop]),
+                suppress_tokens=sorted(suppressed),
+            )
+        answer, metrics = self._generation_result(generated, input_tokens, max_new_tokens)
+        first = streamer.first_fragment_at
+        return answer, {
+            **metrics,
+            'first_fragment_seconds': None if first is None else first - started,
+            'interrupted': skip or stop.observed,
         }

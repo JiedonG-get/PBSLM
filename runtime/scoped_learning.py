@@ -212,3 +212,17 @@ class ScopedOnlineAdapter:
             self._adapter.restore(record.weights)
             answer, metrics = self._adapter.generate(messages, max_new_tokens=max_new_tokens)
         return answer, {**metrics, "feedback_route": route}
+
+    def generate_stream(self, messages, *, max_new_tokens, on_text, stop_event, question=None):
+        record, route = (None, None)
+        if question is not None and not stop_event.is_set():
+            record, route = route_feedback(self._adapter, question, self._slots.values(), method=self._router)
+        if record is None:
+            generate = self._adapter.generate_frozen_stream
+        else:
+            self._adapter.restore(record.weights)
+            generate = self._adapter.generate_stream
+        answer, metrics = generate(
+            messages, max_new_tokens=max_new_tokens, on_text=on_text, stop_event=stop_event,
+        )
+        return answer, {**metrics, "feedback_route": route}

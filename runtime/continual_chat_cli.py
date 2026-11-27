@@ -12,8 +12,8 @@ from .continuous import JournalCursorExpired
 from .online_learning import Feedback, OnlineLearningSession
 
 
-async def serve(learner, trace, *, metadata=None):
-    chat = ContinuousLearningChat(learner)
+async def serve(learner, trace, *, metadata=None, stream_answers=False):
+    chat = ContinuousLearningChat(learner, stream_answers=stream_answers)
 
     async def display():
         cursor = chat.runner.oldest_event_cursor
@@ -56,6 +56,8 @@ async def serve(learner, trace, *, metadata=None):
                     continue
                 if command == "/interrupt":
                     ticket = chat.interrupt()
+                elif command == "/resume":
+                    ticket = chat.resume()
                 elif command == "/ask":
                     ticket = chat.ask(**json.loads(argument)) if argument.startswith("{") else chat.ask(argument)
                 elif command == "/feedback":
@@ -93,9 +95,13 @@ def main():
     parser.add_argument("--dtype", choices=("float16", "bfloat16", "float32"), default="float16")
     parser.add_argument("--epochs", default=8, type=int)
     parser.add_argument("--adaptation", choices=("shared", "scoped"), default="shared")
+    parser.add_argument("--stream-answers", action="store_true")
     args = parser.parse_args()
     if args.trace is not None and args.trace.exists():
         parser.error("trace already exists")
+    args.database.parent.mkdir(parents=True, exist_ok=True)
+    if args.trace is not None:
+        args.trace.parent.mkdir(parents=True, exist_ok=True)
 
     from evaluation.local_qwen_adapter import LocalQwenAdapter
     from models.qwen_online_adapter import OnlineLoraConfig, QwenOnlineAdapter
@@ -116,6 +122,7 @@ def main():
         metadata = {
             "checkpoint_files_sha256": base.file_hashes,
             "lora": asdict(config), "dtype": args.dtype, "device": device, "adaptation": args.adaptation,
+            "stream_answers": args.stream_answers,
             "peft": peft.__version__, "transformers": transformers.__version__,
             "provenance": capture([
                 "runtime/continual_chat_cli.py", "runtime/continual_chat.py",
@@ -125,7 +132,7 @@ def main():
         }
     session = OnlineLearningSession(adapter, args.database)
     try:
-        asyncio.run(serve(session, args.trace, metadata=metadata))
+        asyncio.run(serve(session, args.trace, metadata=metadata, stream_answers=args.stream_answers))
     finally:
         session.close()
 

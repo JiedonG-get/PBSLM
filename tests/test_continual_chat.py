@@ -34,6 +34,65 @@ class ScriptedAdapter(MemoryAdapter):
         return label, {}
 
 
+class StreamingAdapter(ScriptedAdapter):
+    def __init__(self):
+        super().__init__()
+        self.stream_prompts = []
+        self.stop_observed = threading.Event()
+
+    def generate_stream(self, messages, *, max_new_tokens, on_text, stop_event, question):
+        self.stream_prompts.append(messages[-1]["content"])
+        if len(self.stream_prompts) == 1:
+            on_text("The route starts ")
+            if not stop_event.wait(3):
+                raise TimeoutError("explicit interruption did not reach the stream")
+            self.stop_observed.set()
+            on_text("OUTDATED SUFFIX")
+            return "The route starts", {"interrupted": True}
+        on_text("at the north gate.")
+        return "at the north gate.", {"interrupted": False}
+
+
+class ContinuousStreamingTests(unittest.IsolatedAsyncioTestCase):
+    async def test_interrupt_reaches_decoder_and_resume_receives_committed_prefix(self):
+        with tempfile.TemporaryDirectory() as directory:
+            adapter = StreamingAdapter()
+            learner = OnlineLearningSession(adapter, Path(directory) / "stream.sqlite")
+            chat = ContinuousLearningChat(learner, stream_answers=True)
+            try:
+                with self.assertRaisesRegex(RuntimeError, "active question"):
+                    await chat.resume()
+                first = await chat.ask("Describe the route.")
+                fragment = await chat.runner.wait_event(
+                    lambda event: event["kind"] == "output_committed"
+                    and event["generation_revision"] == first["revision"],
+                )
+                self.assertEqual(fragment["unit"], "The route starts ")
+                self.assertFalse(adapter.stop_observed.is_set())
+                stop = await chat.interrupt()
+                self.assertTrue(await asyncio.to_thread(adapter.stop_observed.wait, 1))
+                self.assertEqual(stop["route"], "interrupt")
+                self.assertEqual((await chat.receive("LISTEN"))["route"], "listen")
+                resumed = await chat.resume()
+                await chat.flush()
+                self.assertEqual(resumed["route"], "resume")
+                self.assertEqual(chat.runner.output, "The route starts at the north gate.\n")
+                self.assertIn("Already delivered:\nThe route starts ", adapter.stream_prompts[-1])
+                self.assertIn("LISTEN", adapter.stream_prompts[-1])
+                self.assertEqual(
+                    [item["unit"] for item in chat.runner.committed
+                     if item["revision"] == first["revision"]],
+                    ["The route starts "],
+                )
+                cancelled, completed = list(chat.deliveries)
+                self.assertFalse(cancelled["complete"])
+                self.assertTrue(completed["complete"])
+                self.assertEqual(completed["previous_delivery"], "The route starts ")
+            finally:
+                await chat.close()
+                learner.close()
+
+
 class ContinuousLearningChatTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.directory = tempfile.TemporaryDirectory()
