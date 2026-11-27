@@ -1,9 +1,12 @@
+from contextlib import closing
+from dataclasses import asdict
 import json
 from pathlib import Path
+import sqlite3
 import tempfile
 import unittest
 
-from runtime.online_learning import Feedback, OnlineLearningSession
+from runtime.online_learning import Feedback, OnlineLearningSession, active_feedback
 
 
 class MemoryAdapter:
@@ -108,6 +111,61 @@ class OnlineLearningTests(unittest.TestCase):
         self.assertEqual(self.session.version, 2)
         self.assertEqual(self.session.generate("when")[0], "unknown")
         self.assertEqual(self.adapter.fits, 2)
+
+    def test_existing_ledger_rebuilds_indexes_and_restores_per_slot_order(self):
+        self.session.apply(feedback("first"))
+        self.session.apply(feedback("other", "b", "who", "visitor"))
+        self.session.apply(feedback("second", answer="valley"))
+        self.session.apply(feedback("latest", answer="ridge"))
+        self.session.revoke("drop-second", target_id="second", source="verified")
+        with closing(sqlite3.connect(self.database)) as database, database:
+            database.execute("DROP INDEX updates_feedback_slot")
+            database.execute("DROP INDEX updates_revoked_target")
+
+        adapter = MemoryAdapter()
+        reopened = OnlineLearningSession(adapter, self.database, capacity=2)
+        self.addCleanup(reopened.close)
+        result = reopened.revoke("drop-latest", target_id="latest", source="verified")
+        self.assertEqual(result["confirmed_answer"], "hill")
+        self.assertEqual(result["active_feedback_ids"], ["first", "other"])
+        self.assertEqual(reopened.generate("who")[0], "visitor")
+        self.assertEqual(reopened.generate("where")[0], "hill")
+        self.assertEqual(
+            result["active_feedback_ids"],
+            [record.event_id for record in active_feedback(row["action"] for row in reopened.audit())],
+        )
+        self.assertEqual(
+            reopened.revoke("drop-latest", target_id="latest", source="verified"),
+            {**result, "replayed": True},
+        )
+        with self.assertRaisesRegex(ValueError, "unrevoked"):
+            reopened.revoke("drop-second-again", target_id="second", source="verified")
+
+    def test_indexed_updates_match_history_replay_with_interleaved_revocations(self):
+        actions = []
+
+        def apply(record):
+            return self.session.apply(record), {"operation": "apply", **asdict(record)}
+
+        def revoke(name, target):
+            action = {"operation": "revoke", "event_id": name, "target_id": target, "source": "verified"}
+            return self.session.revoke(name, target_id=target, source="verified"), action
+
+        def verify(result, action):
+            actions.append(action)
+            current = active_feedback(actions)
+            self.assertEqual(result["active_feedback_ids"], [record.event_id for record in current])
+            self.assertEqual(self.adapter.values, {record.question: record.answer for record in current})
+
+        for index in range(64):
+            first = feedback(f"{index}-first", answer=f"value {index}")
+            later = feedback(f"{index}-later", answer=f"revision {index}")
+            verify(*apply(first))
+            verify(*apply(feedback(f"{index}-other", "b", "who", f"person {index}")))
+            verify(*apply(later))
+            if index % 2:
+                verify(*revoke(f"{index}-archive", first.event_id))
+            verify(*revoke(f"{index}-undo", later.event_id))
 
 
 if __name__ == "__main__":

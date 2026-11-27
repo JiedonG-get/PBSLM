@@ -42,13 +42,17 @@ class Feedback:
             _require_text(value, field)
 
 
+def _feedback_from_action(action):
+    return Feedback(**{field: value for field, value in action.items() if field != "operation"})
+
+
 def active_feedback(actions):
     """Resolve the latest unrevoked feedback for each slot in arrival order."""
     records = {}
     revoked = set()
     for action in actions:
         if action["operation"] == "apply":
-            event = Feedback(**{field: value for field, value in action.items() if field != "operation"})
+            event = _feedback_from_action(action)
             records[event.event_id] = event
         elif action["operation"] == "revoke":
             target_id = action["target_id"]
@@ -99,6 +103,16 @@ class OnlineLearningSession:
             "version INTEGER PRIMARY KEY, event_id TEXT UNIQUE NOT NULL, "
             "action TEXT NOT NULL, receipt TEXT NOT NULL)"
         )
+        self._db.execute(
+            "CREATE INDEX IF NOT EXISTS updates_feedback_slot "
+            "ON updates (json_extract(action, '$.slot'), version DESC) "
+            "WHERE json_extract(action, '$.operation') = 'apply'"
+        )
+        self._db.execute(
+            "CREATE UNIQUE INDEX IF NOT EXISTS updates_revoked_target "
+            "ON updates (json_extract(action, '$.target_id')) "
+            "WHERE json_extract(action, '$.operation') = 'revoke'"
+        )
         config = _json({"schema": 1, "fingerprint": self.adapter.fingerprint, "capacity": self.capacity})
         current = self._db.execute("SELECT config, version, sha256, weights FROM adapter_state").fetchone()
         if current is None:
@@ -111,8 +125,73 @@ class OnlineLearningSession:
             saved_config, self._version, checksum, weights = current
             if saved_config != config or checksum != hashlib.sha256(weights).hexdigest():
                 raise ValueError("feedback database configuration or adapter checksum mismatch")
+        self._active = self._load_active()
+        if current is not None:
             self.adapter.restore(weights)
         self._db.commit()
+
+    def _load_active(self):
+        if not self._version:
+            return {}
+        row = self._db.execute("SELECT receipt FROM updates WHERE version = ?", (self._version,)).fetchone()
+        if row is None:
+            raise ValueError("adapter version has no audit receipt")
+        event_ids = json.loads(row[0])["active_feedback_ids"]
+        if not isinstance(event_ids, list) or len(event_ids) > self.capacity:
+            raise ValueError("invalid active feedback in audit receipt")
+        active = {}
+        previous_version = 0
+        for event_id in event_ids:
+            saved = self._db.execute("SELECT version, action FROM updates WHERE event_id = ?", (event_id,)).fetchone()
+            if saved is None:
+                raise ValueError("active feedback is missing from the audit")
+            version, payload = saved
+            action = json.loads(payload)
+            if action["operation"] != "apply" or not previous_version < version <= self._version:
+                raise ValueError("active feedback audit order is invalid")
+            record = _feedback_from_action(action)
+            if record.slot in active:
+                raise ValueError("audit receipt repeats an active feedback slot")
+            active[record.slot] = (version, record)
+            previous_version = version
+        return active
+
+    def _next_active(self, action, version):
+        active = self._active.copy()
+        if action["operation"] == "apply":
+            record = _feedback_from_action(action)
+            active[record.slot] = (version, record)
+            return record.slot, active
+        target = action["target_id"]
+        row = self._db.execute(
+            "SELECT version, action FROM updates WHERE event_id = ? "
+            "AND json_extract(action, '$.operation') = 'apply' "
+            "AND NOT EXISTS (SELECT 1 FROM updates AS revocation "
+            "WHERE json_extract(revocation.action, '$.operation') = 'revoke' "
+            "AND json_extract(revocation.action, '$.target_id') = ?)",
+            (target, target),
+        ).fetchone()
+        if row is None:
+            raise ValueError("revocation must target an existing, unrevoked feedback event")
+        target_version, payload = row
+        slot = json.loads(payload)["slot"]
+        if active.get(slot, (None, None))[0] != target_version:
+            return slot, active
+        previous = self._db.execute(
+            "SELECT entry.version, entry.action FROM updates AS entry "
+            "WHERE json_extract(entry.action, '$.operation') = 'apply' "
+            "AND json_extract(entry.action, '$.slot') = ? AND entry.version < ? "
+            "AND NOT EXISTS (SELECT 1 FROM updates AS revocation "
+            "WHERE json_extract(revocation.action, '$.operation') = 'revoke' "
+            "AND json_extract(revocation.action, '$.target_id') = entry.event_id) "
+            "ORDER BY entry.version DESC LIMIT 1",
+            (slot, target_version),
+        ).fetchone()
+        if previous is None:
+            del active[slot]
+        else:
+            active[slot] = (previous[0], _feedback_from_action(json.loads(previous[1])))
+        return slot, active
 
     def close(self):
         with self._lock:
@@ -193,48 +272,46 @@ class OnlineLearningSession:
                         raise ValueError("feedback event ID already has a different payload")
                     self._db.rollback()
                     return {**json.loads(prior[1]), "replayed": True}
-                version, previous_hash, weights = self._db.execute(
-                    "SELECT version, sha256, weights FROM adapter_state",
+                version, previous_hash = self._db.execute(
+                    "SELECT version, sha256 FROM adapter_state",
                 ).fetchone()
                 if version != self._version:
                     raise RuntimeError("feedback database changed through another session; reopen it")
-                actions = [json.loads(row[0]) for row in self._db.execute(
-                    "SELECT action FROM updates ORDER BY version",
-                )]
-                old_active = active_feedback(actions)
-                active = active_feedback((*actions, action))
+                slot, active = self._next_active(action, version + 1)
                 if len(active) > self.capacity:
                     raise ValueError("active feedback capacity exceeded")
-                slot = action.get("slot")
-                if slot is None:
-                    slot = next(item["slot"] for item in actions if item["event_id"] == action["target_id"])
-                if active == old_active:
+                records = tuple(record for _, record in sorted(active.values()))
+                if active == self._active:
                     training = {"steps": 0}
-                    new_weights = weights
+                    checksum = previous_hash
                 else:
-                    previous_weights = weights
-                    training = self.adapter.fit(active)
+                    (previous_weights,) = self._db.execute("SELECT weights FROM adapter_state").fetchone()
+                    training = self.adapter.fit(records)
                     new_weights = self.adapter.checkpoint()
-                checksum = hashlib.sha256(new_weights).hexdigest()
-                confirmed_answer = next((record.answer for record in active if record.slot == slot), None)
+                    checksum = hashlib.sha256(new_weights).hexdigest()
+                confirmed = active.get(slot)
                 receipt = {
                     "version": version + 1,
                     "before_sha256": previous_hash,
                     "adapter_sha256": checksum,
                     "slot": slot,
-                    "active_feedback_ids": [record.event_id for record in active],
-                    "confirmed_answer": confirmed_answer,
+                    "active_feedback_ids": [record.event_id for record in records],
+                    "confirmed_answer": confirmed[1].answer if confirmed is not None else None,
                     "training": training,
                 }
                 self._db.execute("INSERT INTO updates VALUES (?, ?, ?, ?)", (
                     receipt["version"], event_id, payload, _json(receipt),
                 ))
-                self._db.execute(
-                    "UPDATE adapter_state SET version = ?, sha256 = ?, weights = ? WHERE singleton = 1",
-                    (receipt["version"], checksum, new_weights),
-                )
+                if previous_weights is None:
+                    self._db.execute("UPDATE adapter_state SET version = ? WHERE singleton = 1", (receipt["version"],))
+                else:
+                    self._db.execute(
+                        "UPDATE adapter_state SET version = ?, sha256 = ?, weights = ? WHERE singleton = 1",
+                        (receipt["version"], checksum, new_weights),
+                    )
                 self._db.commit()
                 self._version = receipt["version"]
+                self._active = active
             except BaseException:
                 self._db.rollback()
                 if previous_weights is not None:
