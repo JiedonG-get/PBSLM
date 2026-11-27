@@ -58,3 +58,5 @@
 [流式恢复中的解码前缀](T4_STREAM_PREFILL_RESULTS.md)对比了同一场景加入实际解码前缀前后的输出。
 
 [持续交互与在线更新留出协议](TIMED_FEEDBACK_PROTOCOL.md)冻结实时输入和在线更新的混合对照。
+
+[持续交互与在线更新留出结果](TIMED_FEEDBACK_RESULTS.md)记录两组的打断、撤销恢复、自主说听和普通更正结果，以及独立进程反序复跑。
