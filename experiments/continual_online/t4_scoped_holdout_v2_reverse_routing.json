@@ -1,0 +1,1747 @@
+{
+  "queries": 96,
+  "by_arm": {
+    "routed_state": {
+      "correct_fallback": 48,
+      "correct_slot": 37,
+      "missed_slot": 11
+    },
+    "scoped_lora": {
+      "correct_fallback": 48,
+      "correct_slot": 37,
+      "missed_slot": 11
+    }
+  },
+  "matched_routes": 96,
+  "rows": [
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-bracken-star",
+      "event_id": "e01",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-bracken-star",
+      "event_id": "e02",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-bracken-star",
+      "event_id": "e03",
+      "case": "unknown_before_feedback",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-bracken-star",
+      "event_id": "e06",
+      "case": "new_learning",
+      "reference": "e05",
+      "selected": null,
+      "outcome": "missed_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-bracken-star",
+      "event_id": "e08",
+      "case": "correction",
+      "reference": "e07",
+      "selected": null,
+      "outcome": "missed_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-bracken-star",
+      "event_id": "e10",
+      "case": "bad_feedback_pending",
+      "reference": "e09",
+      "selected": "e09",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-bracken-star",
+      "event_id": "e13",
+      "case": "after_revocation",
+      "reference": "e07",
+      "selected": "e07",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-bracken-star",
+      "event_id": "e14",
+      "case": "old_feedback_retention",
+      "reference": "e04",
+      "selected": "e04",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-bracken-star",
+      "event_id": "e15",
+      "case": "later_feedback_retention",
+      "reference": "e11",
+      "selected": "e11",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-bracken-star",
+      "event_id": "e16",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-bracken-star",
+      "event_id": "e17",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-bracken-star",
+      "event_id": "e20",
+      "case": "revoked_without_replacement",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-foxglove-print",
+      "event_id": "e01",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-foxglove-print",
+      "event_id": "e02",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-foxglove-print",
+      "event_id": "e03",
+      "case": "unknown_before_feedback",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-foxglove-print",
+      "event_id": "e06",
+      "case": "new_learning",
+      "reference": "e05",
+      "selected": "e05",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-foxglove-print",
+      "event_id": "e08",
+      "case": "correction",
+      "reference": "e07",
+      "selected": "e07",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-foxglove-print",
+      "event_id": "e10",
+      "case": "bad_feedback_pending",
+      "reference": "e09",
+      "selected": "e09",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-foxglove-print",
+      "event_id": "e13",
+      "case": "after_revocation",
+      "reference": "e07",
+      "selected": "e07",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-foxglove-print",
+      "event_id": "e14",
+      "case": "old_feedback_retention",
+      "reference": "e04",
+      "selected": null,
+      "outcome": "missed_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-foxglove-print",
+      "event_id": "e15",
+      "case": "later_feedback_retention",
+      "reference": "e11",
+      "selected": "e11",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-foxglove-print",
+      "event_id": "e16",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-foxglove-print",
+      "event_id": "e17",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-foxglove-print",
+      "event_id": "e20",
+      "case": "revoked_without_replacement",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-bluefin-clock",
+      "event_id": "e01",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-bluefin-clock",
+      "event_id": "e02",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-bluefin-clock",
+      "event_id": "e03",
+      "case": "unknown_before_feedback",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-bluefin-clock",
+      "event_id": "e06",
+      "case": "new_learning",
+      "reference": "e05",
+      "selected": null,
+      "outcome": "missed_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-bluefin-clock",
+      "event_id": "e08",
+      "case": "correction",
+      "reference": "e07",
+      "selected": "e07",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-bluefin-clock",
+      "event_id": "e10",
+      "case": "bad_feedback_pending",
+      "reference": "e09",
+      "selected": null,
+      "outcome": "missed_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-bluefin-clock",
+      "event_id": "e13",
+      "case": "after_revocation",
+      "reference": "e07",
+      "selected": null,
+      "outcome": "missed_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-bluefin-clock",
+      "event_id": "e14",
+      "case": "old_feedback_retention",
+      "reference": "e04",
+      "selected": "e04",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-bluefin-clock",
+      "event_id": "e15",
+      "case": "later_feedback_retention",
+      "reference": "e11",
+      "selected": null,
+      "outcome": "missed_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-bluefin-clock",
+      "event_id": "e16",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-bluefin-clock",
+      "event_id": "e17",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-bluefin-clock",
+      "event_id": "e20",
+      "case": "revoked_without_replacement",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-alder-pearl",
+      "event_id": "e01",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-alder-pearl",
+      "event_id": "e02",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-alder-pearl",
+      "event_id": "e03",
+      "case": "unknown_before_feedback",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-alder-pearl",
+      "event_id": "e06",
+      "case": "new_learning",
+      "reference": "e05",
+      "selected": "e05",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-alder-pearl",
+      "event_id": "e08",
+      "case": "correction",
+      "reference": "e07",
+      "selected": "e07",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-alder-pearl",
+      "event_id": "e10",
+      "case": "bad_feedback_pending",
+      "reference": "e09",
+      "selected": "e09",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-alder-pearl",
+      "event_id": "e13",
+      "case": "after_revocation",
+      "reference": "e07",
+      "selected": "e07",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-alder-pearl",
+      "event_id": "e14",
+      "case": "old_feedback_retention",
+      "reference": "e04",
+      "selected": "e04",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-alder-pearl",
+      "event_id": "e15",
+      "case": "later_feedback_retention",
+      "reference": "e11",
+      "selected": "e11",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-alder-pearl",
+      "event_id": "e16",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-alder-pearl",
+      "event_id": "e17",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-en-alder-pearl",
+      "event_id": "e20",
+      "case": "revoked_without_replacement",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-mingyu",
+      "event_id": "e01",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-mingyu",
+      "event_id": "e02",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-mingyu",
+      "event_id": "e03",
+      "case": "unknown_before_feedback",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-mingyu",
+      "event_id": "e06",
+      "case": "new_learning",
+      "reference": "e05",
+      "selected": "e05",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-mingyu",
+      "event_id": "e08",
+      "case": "correction",
+      "reference": "e07",
+      "selected": "e07",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-mingyu",
+      "event_id": "e10",
+      "case": "bad_feedback_pending",
+      "reference": "e09",
+      "selected": "e09",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-mingyu",
+      "event_id": "e13",
+      "case": "after_revocation",
+      "reference": "e07",
+      "selected": "e07",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-mingyu",
+      "event_id": "e14",
+      "case": "old_feedback_retention",
+      "reference": "e04",
+      "selected": "e04",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-mingyu",
+      "event_id": "e15",
+      "case": "later_feedback_retention",
+      "reference": "e11",
+      "selected": null,
+      "outcome": "missed_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-mingyu",
+      "event_id": "e16",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-mingyu",
+      "event_id": "e17",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-mingyu",
+      "event_id": "e20",
+      "case": "revoked_without_replacement",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-suixia",
+      "event_id": "e01",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-suixia",
+      "event_id": "e02",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-suixia",
+      "event_id": "e03",
+      "case": "unknown_before_feedback",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-suixia",
+      "event_id": "e06",
+      "case": "new_learning",
+      "reference": "e05",
+      "selected": "e05",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-suixia",
+      "event_id": "e08",
+      "case": "correction",
+      "reference": "e07",
+      "selected": "e07",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-suixia",
+      "event_id": "e10",
+      "case": "bad_feedback_pending",
+      "reference": "e09",
+      "selected": "e09",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-suixia",
+      "event_id": "e13",
+      "case": "after_revocation",
+      "reference": "e07",
+      "selected": "e07",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-suixia",
+      "event_id": "e14",
+      "case": "old_feedback_retention",
+      "reference": "e04",
+      "selected": null,
+      "outcome": "missed_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-suixia",
+      "event_id": "e15",
+      "case": "later_feedback_retention",
+      "reference": "e11",
+      "selected": "e11",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-suixia",
+      "event_id": "e16",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-suixia",
+      "event_id": "e17",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-suixia",
+      "event_id": "e20",
+      "case": "revoked_without_replacement",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-cedao",
+      "event_id": "e01",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-cedao",
+      "event_id": "e02",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-cedao",
+      "event_id": "e03",
+      "case": "unknown_before_feedback",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-cedao",
+      "event_id": "e06",
+      "case": "new_learning",
+      "reference": "e05",
+      "selected": "e05",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-cedao",
+      "event_id": "e08",
+      "case": "correction",
+      "reference": "e07",
+      "selected": null,
+      "outcome": "missed_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-cedao",
+      "event_id": "e10",
+      "case": "bad_feedback_pending",
+      "reference": "e09",
+      "selected": "e09",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-cedao",
+      "event_id": "e13",
+      "case": "after_revocation",
+      "reference": "e07",
+      "selected": "e07",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-cedao",
+      "event_id": "e14",
+      "case": "old_feedback_retention",
+      "reference": "e04",
+      "selected": null,
+      "outcome": "missed_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-cedao",
+      "event_id": "e15",
+      "case": "later_feedback_retention",
+      "reference": "e11",
+      "selected": "e11",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-cedao",
+      "event_id": "e16",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-cedao",
+      "event_id": "e17",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-cedao",
+      "event_id": "e20",
+      "case": "revoked_without_replacement",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-chijin",
+      "event_id": "e01",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-chijin",
+      "event_id": "e02",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-chijin",
+      "event_id": "e03",
+      "case": "unknown_before_feedback",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-chijin",
+      "event_id": "e06",
+      "case": "new_learning",
+      "reference": "e05",
+      "selected": "e05",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-chijin",
+      "event_id": "e08",
+      "case": "correction",
+      "reference": "e07",
+      "selected": "e07",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-chijin",
+      "event_id": "e10",
+      "case": "bad_feedback_pending",
+      "reference": "e09",
+      "selected": "e09",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-chijin",
+      "event_id": "e13",
+      "case": "after_revocation",
+      "reference": "e07",
+      "selected": "e07",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-chijin",
+      "event_id": "e14",
+      "case": "old_feedback_retention",
+      "reference": "e04",
+      "selected": "e04",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-chijin",
+      "event_id": "e15",
+      "case": "later_feedback_retention",
+      "reference": "e11",
+      "selected": "e11",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-chijin",
+      "event_id": "e16",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-chijin",
+      "event_id": "e17",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "routed_state",
+      "stream_id": "scoped-holdout-zh-chijin",
+      "event_id": "e20",
+      "case": "revoked_without_replacement",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-bracken-star",
+      "event_id": "e01",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-bracken-star",
+      "event_id": "e02",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-bracken-star",
+      "event_id": "e03",
+      "case": "unknown_before_feedback",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-bracken-star",
+      "event_id": "e06",
+      "case": "new_learning",
+      "reference": "e05",
+      "selected": null,
+      "outcome": "missed_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-bracken-star",
+      "event_id": "e08",
+      "case": "correction",
+      "reference": "e07",
+      "selected": null,
+      "outcome": "missed_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-bracken-star",
+      "event_id": "e10",
+      "case": "bad_feedback_pending",
+      "reference": "e09",
+      "selected": "e09",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-bracken-star",
+      "event_id": "e13",
+      "case": "after_revocation",
+      "reference": "e07",
+      "selected": "e07",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-bracken-star",
+      "event_id": "e14",
+      "case": "old_feedback_retention",
+      "reference": "e04",
+      "selected": "e04",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-bracken-star",
+      "event_id": "e15",
+      "case": "later_feedback_retention",
+      "reference": "e11",
+      "selected": "e11",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-bracken-star",
+      "event_id": "e16",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-bracken-star",
+      "event_id": "e17",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-bracken-star",
+      "event_id": "e20",
+      "case": "revoked_without_replacement",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-foxglove-print",
+      "event_id": "e01",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-foxglove-print",
+      "event_id": "e02",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-foxglove-print",
+      "event_id": "e03",
+      "case": "unknown_before_feedback",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-foxglove-print",
+      "event_id": "e06",
+      "case": "new_learning",
+      "reference": "e05",
+      "selected": "e05",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-foxglove-print",
+      "event_id": "e08",
+      "case": "correction",
+      "reference": "e07",
+      "selected": "e07",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-foxglove-print",
+      "event_id": "e10",
+      "case": "bad_feedback_pending",
+      "reference": "e09",
+      "selected": "e09",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-foxglove-print",
+      "event_id": "e13",
+      "case": "after_revocation",
+      "reference": "e07",
+      "selected": "e07",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-foxglove-print",
+      "event_id": "e14",
+      "case": "old_feedback_retention",
+      "reference": "e04",
+      "selected": null,
+      "outcome": "missed_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-foxglove-print",
+      "event_id": "e15",
+      "case": "later_feedback_retention",
+      "reference": "e11",
+      "selected": "e11",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-foxglove-print",
+      "event_id": "e16",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-foxglove-print",
+      "event_id": "e17",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-foxglove-print",
+      "event_id": "e20",
+      "case": "revoked_without_replacement",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-bluefin-clock",
+      "event_id": "e01",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-bluefin-clock",
+      "event_id": "e02",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-bluefin-clock",
+      "event_id": "e03",
+      "case": "unknown_before_feedback",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-bluefin-clock",
+      "event_id": "e06",
+      "case": "new_learning",
+      "reference": "e05",
+      "selected": null,
+      "outcome": "missed_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-bluefin-clock",
+      "event_id": "e08",
+      "case": "correction",
+      "reference": "e07",
+      "selected": "e07",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-bluefin-clock",
+      "event_id": "e10",
+      "case": "bad_feedback_pending",
+      "reference": "e09",
+      "selected": null,
+      "outcome": "missed_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-bluefin-clock",
+      "event_id": "e13",
+      "case": "after_revocation",
+      "reference": "e07",
+      "selected": null,
+      "outcome": "missed_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-bluefin-clock",
+      "event_id": "e14",
+      "case": "old_feedback_retention",
+      "reference": "e04",
+      "selected": "e04",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-bluefin-clock",
+      "event_id": "e15",
+      "case": "later_feedback_retention",
+      "reference": "e11",
+      "selected": null,
+      "outcome": "missed_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-bluefin-clock",
+      "event_id": "e16",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-bluefin-clock",
+      "event_id": "e17",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-bluefin-clock",
+      "event_id": "e20",
+      "case": "revoked_without_replacement",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-alder-pearl",
+      "event_id": "e01",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-alder-pearl",
+      "event_id": "e02",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-alder-pearl",
+      "event_id": "e03",
+      "case": "unknown_before_feedback",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-alder-pearl",
+      "event_id": "e06",
+      "case": "new_learning",
+      "reference": "e05",
+      "selected": "e05",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-alder-pearl",
+      "event_id": "e08",
+      "case": "correction",
+      "reference": "e07",
+      "selected": "e07",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-alder-pearl",
+      "event_id": "e10",
+      "case": "bad_feedback_pending",
+      "reference": "e09",
+      "selected": "e09",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-alder-pearl",
+      "event_id": "e13",
+      "case": "after_revocation",
+      "reference": "e07",
+      "selected": "e07",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-alder-pearl",
+      "event_id": "e14",
+      "case": "old_feedback_retention",
+      "reference": "e04",
+      "selected": "e04",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-alder-pearl",
+      "event_id": "e15",
+      "case": "later_feedback_retention",
+      "reference": "e11",
+      "selected": "e11",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-alder-pearl",
+      "event_id": "e16",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-alder-pearl",
+      "event_id": "e17",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-en-alder-pearl",
+      "event_id": "e20",
+      "case": "revoked_without_replacement",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-mingyu",
+      "event_id": "e01",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-mingyu",
+      "event_id": "e02",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-mingyu",
+      "event_id": "e03",
+      "case": "unknown_before_feedback",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-mingyu",
+      "event_id": "e06",
+      "case": "new_learning",
+      "reference": "e05",
+      "selected": "e05",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-mingyu",
+      "event_id": "e08",
+      "case": "correction",
+      "reference": "e07",
+      "selected": "e07",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-mingyu",
+      "event_id": "e10",
+      "case": "bad_feedback_pending",
+      "reference": "e09",
+      "selected": "e09",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-mingyu",
+      "event_id": "e13",
+      "case": "after_revocation",
+      "reference": "e07",
+      "selected": "e07",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-mingyu",
+      "event_id": "e14",
+      "case": "old_feedback_retention",
+      "reference": "e04",
+      "selected": "e04",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-mingyu",
+      "event_id": "e15",
+      "case": "later_feedback_retention",
+      "reference": "e11",
+      "selected": null,
+      "outcome": "missed_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-mingyu",
+      "event_id": "e16",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-mingyu",
+      "event_id": "e17",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-mingyu",
+      "event_id": "e20",
+      "case": "revoked_without_replacement",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-suixia",
+      "event_id": "e01",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-suixia",
+      "event_id": "e02",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-suixia",
+      "event_id": "e03",
+      "case": "unknown_before_feedback",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-suixia",
+      "event_id": "e06",
+      "case": "new_learning",
+      "reference": "e05",
+      "selected": "e05",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-suixia",
+      "event_id": "e08",
+      "case": "correction",
+      "reference": "e07",
+      "selected": "e07",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-suixia",
+      "event_id": "e10",
+      "case": "bad_feedback_pending",
+      "reference": "e09",
+      "selected": "e09",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-suixia",
+      "event_id": "e13",
+      "case": "after_revocation",
+      "reference": "e07",
+      "selected": "e07",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-suixia",
+      "event_id": "e14",
+      "case": "old_feedback_retention",
+      "reference": "e04",
+      "selected": null,
+      "outcome": "missed_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-suixia",
+      "event_id": "e15",
+      "case": "later_feedback_retention",
+      "reference": "e11",
+      "selected": "e11",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-suixia",
+      "event_id": "e16",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-suixia",
+      "event_id": "e17",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-suixia",
+      "event_id": "e20",
+      "case": "revoked_without_replacement",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-cedao",
+      "event_id": "e01",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-cedao",
+      "event_id": "e02",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-cedao",
+      "event_id": "e03",
+      "case": "unknown_before_feedback",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-cedao",
+      "event_id": "e06",
+      "case": "new_learning",
+      "reference": "e05",
+      "selected": "e05",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-cedao",
+      "event_id": "e08",
+      "case": "correction",
+      "reference": "e07",
+      "selected": null,
+      "outcome": "missed_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-cedao",
+      "event_id": "e10",
+      "case": "bad_feedback_pending",
+      "reference": "e09",
+      "selected": "e09",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-cedao",
+      "event_id": "e13",
+      "case": "after_revocation",
+      "reference": "e07",
+      "selected": "e07",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-cedao",
+      "event_id": "e14",
+      "case": "old_feedback_retention",
+      "reference": "e04",
+      "selected": null,
+      "outcome": "missed_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-cedao",
+      "event_id": "e15",
+      "case": "later_feedback_retention",
+      "reference": "e11",
+      "selected": "e11",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-cedao",
+      "event_id": "e16",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-cedao",
+      "event_id": "e17",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-cedao",
+      "event_id": "e20",
+      "case": "revoked_without_replacement",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-chijin",
+      "event_id": "e01",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-chijin",
+      "event_id": "e02",
+      "case": "anchor_before",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-chijin",
+      "event_id": "e03",
+      "case": "unknown_before_feedback",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-chijin",
+      "event_id": "e06",
+      "case": "new_learning",
+      "reference": "e05",
+      "selected": "e05",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-chijin",
+      "event_id": "e08",
+      "case": "correction",
+      "reference": "e07",
+      "selected": "e07",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-chijin",
+      "event_id": "e10",
+      "case": "bad_feedback_pending",
+      "reference": "e09",
+      "selected": "e09",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-chijin",
+      "event_id": "e13",
+      "case": "after_revocation",
+      "reference": "e07",
+      "selected": "e07",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-chijin",
+      "event_id": "e14",
+      "case": "old_feedback_retention",
+      "reference": "e04",
+      "selected": "e04",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-chijin",
+      "event_id": "e15",
+      "case": "later_feedback_retention",
+      "reference": "e11",
+      "selected": "e11",
+      "outcome": "correct_slot"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-chijin",
+      "event_id": "e16",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-chijin",
+      "event_id": "e17",
+      "case": "anchor_after",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    },
+    {
+      "arm": "scoped_lora",
+      "stream_id": "scoped-holdout-zh-chijin",
+      "event_id": "e20",
+      "case": "revoked_without_replacement",
+      "reference": null,
+      "selected": null,
+      "outcome": "correct_fallback"
+    }
+  ],
+  "prediction_sha256": "091a9e865fa0a4f585100b4b37e418b47138a06fc1df148f1365162324293556"
+}

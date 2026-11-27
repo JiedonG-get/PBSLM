@@ -44,4 +44,4 @@
     python -m evaluation.online_learning_compare --model-dir /path/to/Qwen3-1.7B \
       --arms explicit_state lora routed_state scoped_lora --output tmp/scoped-dev.json
 
-[路由开发对照](ROUTING_DEVELOPMENT.md)记录列表和逐对打分的结果。[隔离 LoRA 留出协议](SCOPED_HOLDOUT_V2_PROTOCOL.md)冻结新的样本、路由标签及比较配置。
+[路由开发对照](ROUTING_DEVELOPMENT.md)记录列表和逐对打分的结果。[隔离 LoRA 留出协议](SCOPED_HOLDOUT_V2_PROTOCOL.md)冻结新的样本、路由标签及比较配置。[留出结果](SCOPED_HOLDOUT_V2_RESULTS.md)报告已保住的旧能力，以及新知识与撤销恢复的缺口。
