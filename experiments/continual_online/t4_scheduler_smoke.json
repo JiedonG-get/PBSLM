@@ -1,0 +1,203 @@
+{
+  "scope": "fixed Qwen3 scheduling and current-answer smoke on one scripted scenario",
+  "checkpoint_files_sha256": {
+    "LICENSE": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+    "config.json": "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197",
+    "configuration.json": "f888421726665e8a84b738eed42a64875aed79de8be7daade851ac8bf4c0cef9",
+    "generation_config.json": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2",
+    "model-00001-of-00002.safetensors": "169ad53ec313c3a34b06c0809216e4fc072cce444a5d4ff2b59690d064130ed5",
+    "model-00002-of-00002.safetensors": "912becff8d60672aa8628ef08c05898d9adf17c2ad4ae3caf99b065622fdeff9",
+    "model.safetensors.index.json": "0d660e94b165eb912669a5249dff44b83188c4777a07ddb9611fb78d91b0578d",
+    "source-manifest.json": "e1f7a23a6dfbe1f537e527b69db0828e8656a3e58ad4a5ff0ed82fe5e9884228",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "inference": {
+    "device": "cuda:0",
+    "dtype": "float16",
+    "peak_torch_cuda_allocated_bytes": 3470110208
+  },
+  "result": {
+    "passed": true,
+    "correction_arrived_during_inference": true,
+    "correction_returned_during_inference": true,
+    "obsolete_generation_cancelled": true,
+    "worker_serialized": true,
+    "no_stale_generation_commits": true,
+    "committed_current_answer": true,
+    "backend_metrics": [
+      {
+        "revision": 1,
+        "start_perf": 14906.364116779,
+        "finish_perf": 14906.858241869,
+        "duration": 0.49412509000103455,
+        "input_tokens": 68,
+        "output_tokens": 9,
+        "max_new_tokens": 32,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true,
+        "answer": "林舟在车站等许岚。",
+        "messages": [
+          {
+            "role": "system",
+            "content": "根据截至目前的事件回答最后一个问题，采用明确更正后的信息。只给简短答案。"
+          },
+          {
+            "role": "user",
+            "content": "林舟原本在车站等许岚。临时计划仍是在车站等。如果计划不变，请用一句话回答林舟在哪里等许岚。"
+          }
+        ]
+      },
+      {
+        "revision": 3,
+        "start_perf": 14906.858309686,
+        "finish_perf": 14906.960853815,
+        "duration": 0.1025441290003073,
+        "input_tokens": 102,
+        "output_tokens": 3,
+        "max_new_tokens": 32,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true,
+        "answer": "图书馆门口",
+        "messages": [
+          {
+            "role": "system",
+            "content": "根据截至目前的事件回答最后一个问题，采用明确更正后的信息。只给简短答案。"
+          },
+          {
+            "role": "user",
+            "content": "林舟原本在车站等许岚。临时计划仍是在车站等。如果计划不变，请用一句话回答林舟在哪里等许岚。\n计划更正：林舟不去车站了，改在图书馆门口等许岚。\n请回答：林舟最后准备在哪里等许岚？只给地点。"
+          }
+        ]
+      }
+    ],
+    "arrivals": [
+      {
+        "revision": 1,
+        "start_perf": 14906.363768464,
+        "finish_perf": 14906.36379841,
+        "text": "林舟原本在车站等许岚。临时计划仍是在车站等。如果计划不变，请用一句话回答林舟在哪里等许岚。",
+        "should_respond": true
+      },
+      {
+        "revision": 2,
+        "start_perf": 14906.365811419,
+        "finish_perf": 14906.365825295,
+        "text": "计划更正：林舟不去车站了，改在图书馆门口等许岚。",
+        "should_respond": false
+      },
+      {
+        "revision": 3,
+        "start_perf": 14906.365826066,
+        "finish_perf": 14906.365847727,
+        "text": "请回答：林舟最后准备在哪里等许岚？只给地点。",
+        "should_respond": true
+      }
+    ],
+    "runtime_journal": [
+      {
+        "kind": "input_received",
+        "at": 8.605999028077349e-06,
+        "revision": 1,
+        "text": "林舟原本在车站等许岚。临时计划仍是在车站等。如果计划不变，请用一句话回答林舟在哪里等许岚。",
+        "should_respond": true
+      },
+      {
+        "kind": "generation_started",
+        "at": 7.141400055843405e-05,
+        "revision": 1,
+        "generation_revision": 1
+      },
+      {
+        "kind": "cancel_requested",
+        "at": 0.002055127999483375,
+        "revision": 2,
+        "reason": "new_input"
+      },
+      {
+        "kind": "input_received",
+        "at": 0.002057993000562419,
+        "revision": 2,
+        "text": "计划更正：林舟不去车站了，改在图书馆门口等许岚。",
+        "should_respond": false
+      },
+      {
+        "kind": "input_received",
+        "at": 0.002062200999716879,
+        "revision": 3,
+        "text": "请回答：林舟最后准备在哪里等许岚？只给地点。",
+        "should_respond": true
+      },
+      {
+        "kind": "generation_cancelled",
+        "at": 0.002129017000697786,
+        "revision": 3,
+        "generation_revision": 1
+      },
+      {
+        "kind": "generation_started",
+        "at": 0.0021390250003605615,
+        "revision": 3,
+        "generation_revision": 3
+      },
+      {
+        "kind": "output_committed",
+        "at": 0.5972666920006304,
+        "revision": 3,
+        "unit": "图书馆门口",
+        "generation_revision": 3,
+        "output_fence_revision": 3,
+        "latest_observation_revision": 3
+      },
+      {
+        "kind": "generation_finished",
+        "at": 0.5972733750004409,
+        "revision": 3,
+        "generation_revision": 3
+      },
+      {
+        "kind": "closed",
+        "at": 0.5973693060004734,
+        "revision": 4
+      }
+    ],
+    "committed": [
+      {
+        "unit": "图书馆门口",
+        "revision": 3,
+        "at": 0.5972584070004814
+      }
+    ],
+    "note": "One commit per completed answer. Cancellation fences host output; the worker drains active inference."
+  },
+  "provenance": {
+    "git_commit": "1f005f3e45a097b56f488a4c0f795f1444adff8d",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/local_qwen_adapter.py": "35e497bc1b3c60aeb0e9cb49b0b785466e0f050c1d24869795a3fb866d65f753",
+      "evaluation/qwen_scheduler_smoke.py": "d0a3c8956302166acb957862d775cd56649c1e57082ecbeee288d1f2c94edce0",
+      "runtime/continuous.py": "8b12fa0a11a181a2138ba17392f28ce235d94460ded7846d1a29c616983d4e00"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
