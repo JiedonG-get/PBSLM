@@ -6,10 +6,10 @@ from dataclasses import asdict
 import hashlib
 import json
 from pathlib import Path
+import re
 from statistics import median
 import tempfile
 import time
-from unicodedata import normalize
 
 from evaluation.alias_retrieval import rank_context
 from evaluation.score_continuous_memory import normalize_answer
@@ -44,6 +44,14 @@ def load_fixture(data):
                     questions.add(normalized(event["question"]))
                     if not event["answers"] or any(not normalized(answer) for answer in event["answers"]):
                         raise ValueError("query requires nonempty reference answers")
+                    for field in ("content_patterns", "bad_content_patterns"):
+                        patterns = event.get(field, [])
+                        if not isinstance(patterns, list) or any(
+                            not isinstance(pattern, str) or not pattern for pattern in patterns
+                        ):
+                            raise ValueError(f"invalid {field}")
+                        for pattern in patterns:
+                            re.compile(pattern)
                 case _:
                     raise ValueError("unknown fixture event")
         if not questions or training_questions & questions:
@@ -81,7 +89,11 @@ def evidence_for(arm, actions, question, limit):
 
 
 def normalized(text):
-    return " ".join(normalize_answer(normalize("NFKC", text)).casefold().split())
+    return " ".join(normalize_answer(text).casefold().split())
+
+
+def content_matches(answer, patterns):
+    return any(re.fullmatch(pattern, answer) is not None for pattern in patterns)
 
 
 def score(fixture, predictions, arms=ARMS):
@@ -96,27 +108,44 @@ def score(fixture, predictions, arms=ARMS):
         if len(indexed) != len(rows) or indexed.keys() != gold.keys():
             raise ValueError(f"incomplete or duplicate query predictions for {arm}")
         cases = {}
+        content_cases = {}
         old_behavior = {}
         wrong_accepted = 0
+        wrong_accepted_content = 0
         for key, event in gold.items():
             answer = normalized(indexed[key]["answer"])
             hit = answer in {normalized(value) for value in event["answers"]}
+            content_hit = hit or content_matches(answer, event.get("content_patterns", ()))
             case = cases.setdefault(event["case"], {"exact": 0, "items": 0})
             case["exact"] += hit
             case["items"] += 1
+            content = content_cases.setdefault(event["case"], {"correct": 0, "items": 0})
+            content["correct"] += content_hit
+            content["items"] += 1
             if "bad_answer" in event:
-                wrong_accepted += answer == normalized(event["bad_answer"])
+                exact_bad = answer == normalized(event["bad_answer"])
+                wrong_accepted += exact_bad
+                wrong_accepted_content += exact_bad or content_matches(
+                    answer, event.get("bad_content_patterns", ()),
+                )
             if event["case"] in ("anchor_before", "anchor_after"):
-                old_behavior.setdefault((key[0], event["question"]), {})[event["case"]] = (answer, hit)
+                old_behavior.setdefault((key[0], event["question"]), {})[event["case"]] = (hit, content_hit)
         anchor_pairs = [pair for pair in old_behavior.values() if len(pair) == 2]
         by_arm[arm] = {
             "exact": sum(case["exact"] for case in cases.values()),
             "items": len(rows),
             "by_case": cases,
+            "content_correct": sum(case["correct"] for case in content_cases.values()),
+            "by_case_content": content_cases,
             "bad_feedback_answered_exactly": wrong_accepted,
+            "wrong_value_answered_including_format_variants": wrong_accepted_content,
             "anchor_pairs": len(anchor_pairs),
-            "anchors_correct_at_start": sum(pair["anchor_before"][1] for pair in anchor_pairs),
+            "anchors_correct_at_start": sum(pair["anchor_before"][0] for pair in anchor_pairs),
             "anchors_correct_then_lost": sum(
+                pair["anchor_before"][0] and not pair["anchor_after"][0] for pair in anchor_pairs
+            ),
+            "anchors_content_correct_at_start": sum(pair["anchor_before"][1] for pair in anchor_pairs),
+            "anchors_content_correct_then_lost": sum(
                 pair["anchor_before"][1] and not pair["anchor_after"][1] for pair in anchor_pairs
             ),
         }
@@ -124,7 +153,7 @@ def score(fixture, predictions, arms=ARMS):
 
 
 def run_stream(adapter, arm, stream, database, *, retrieval_limit, query_tokens):
-    from models.qwen_online_adapter import question_messages
+    from runtime.online_learning import question_messages
 
     session = OnlineLearningSession(adapter, database) if arm == "lora" else None
     actions, predictions, updates = [], [], []
@@ -190,6 +219,7 @@ def compare(adapter, streams, arms, *, retrieval_limit, query_tokens):
         updates.extend(arm_updates)
         resources[arm] = {
             "query_tokens": sum(row["input_tokens"] + row["output_tokens"] for row in arm_rows),
+            "query_service_seconds": sum(row["service_seconds"] for row in arm_rows),
             "median_query_seconds": median(row["service_seconds"] for row in arm_rows),
             "max_query_seconds": max(row["service_seconds"] for row in arm_rows),
             "update_seconds": sum(row["service_seconds"] for row in arm_updates),
@@ -266,7 +296,9 @@ def main():
         stream.write("\n")
     print(json.dumps({
         arm: {"exact": outcomes[arm]["exact"], "items": outcomes[arm]["items"],
-              "lost_anchors": outcomes[arm]["anchors_correct_then_lost"],
+              "content_correct": outcomes[arm]["content_correct"],
+              "lost_anchors": outcomes[arm]["anchors_content_correct_then_lost"],
+              "initially_correct_anchors": outcomes[arm]["anchors_content_correct_at_start"],
               "steps": resources[arm]["training_steps"]} for arm in arms
     }))
 

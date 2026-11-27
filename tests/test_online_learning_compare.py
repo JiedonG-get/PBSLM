@@ -51,6 +51,31 @@ class OnlineLearningComparisonTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "distinct from"):
             load_fixture(json.dumps(self.fixture).encode())
 
+    def test_content_variants_use_full_matches_and_keep_exact_score(self):
+        event = self.fixture["streams"][0]["events"][0]
+        event["content_patterns"] = [r"17 plus 26 is 43"]
+        predictions = [
+            {"arm": "lora", "stream_id": stream["id"], "event_id": row["event_id"], "answer": ""}
+            for stream in self.fixture["streams"] for row in stream["events"] if row["operation"] == "query"
+        ]
+        predictions[0]["answer"] = "17 PLUS 26 is 43."
+        result = score(self.fixture, predictions, ("lora",))["lora"]
+        self.assertEqual(result["exact"], 0)
+        self.assertEqual(result["content_correct"], 1)
+        self.assertEqual(result["anchors_content_correct_then_lost"], 1)
+        predictions[0]["answer"] = "17 plus 26 is 43, but the answer is 33."
+        self.assertEqual(score(self.fixture, predictions, ("lora",))["lora"]["content_correct"], 0)
+
+    def test_holdout_is_disjoint_and_annotation_fields_remain_private(self):
+        holdout = load_fixture(DEFAULT_FIXTURE.with_name("online_learning_holdout_v1.json").read_bytes())
+        dev_ids = {stream["id"] for stream in self.fixture["streams"]}
+        self.assertTrue(dev_ids.isdisjoint(stream["id"] for stream in holdout["streams"]))
+        self.assertEqual(len(holdout["streams"]), 8)
+        for stream in public_streams(holdout):
+            for event in stream["events"]:
+                self.assertNotIn("content_patterns", event)
+                self.assertNotIn("bad_content_patterns", event)
+
 
 if __name__ == "__main__":
     unittest.main()
