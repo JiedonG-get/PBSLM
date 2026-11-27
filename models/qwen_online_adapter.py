@@ -98,28 +98,36 @@ class QwenOnlineAdapter:
     @torch.inference_mode()
     def score_frozen_labels(self, conversations, labels):
         """Return first-token logits for the specified labels with LoRA disabled."""
+        if not conversations:
+            return [], {"model_calls": 0, "input_tokens": 0, "output_tokens": 0}
+        if any(not isinstance(row, (tuple, list)) or not row for row in conversations):
+            raise ValueError("each score input must be a nonempty message sequence")
         tokenizer = self.local_model.tokenizer
         label_ids = [tokenizer.encode(label, add_special_tokens=False) for label in labels]
-        if any(len(ids) != 1 for ids in label_ids):
-            raise ValueError("route labels must each be represented by one token")
+        if not labels or any(len(ids) != 1 for ids in label_ids):
+            raise ValueError("each comparison label must be a single token")
         ids = [row[0] for row in label_ids]
         prompts = [self.local_model.render_prompt(messages) for messages in conversations]
         scores = []
         input_tokens = model_calls = 0
         with self.model.disable_adapter():
             for start in range(0, len(prompts), 8):
+                texts = prompts[start:start + 8]
                 batch = tokenizer(
-                    prompts[start:start + 8], return_tensors="pt", padding=True,
-                    padding_side="left", add_special_tokens=False,
+                    texts, return_tensors="pt", padding=True, padding_side="left",
+                    add_special_tokens=False,
                 ).to(self.device)
-                if batch["input_ids"].shape[1] > self.local_model.limit:
+                if (batch["input_ids"].shape[1] > self.local_model.limit
+                        or any(len(text) + 8 > self.local_model.limit for text in texts)):
                     raise ValueError("routing input exceeds context budget")
-                output = self.model(**batch, logits_to_keep=1, use_cache=False)
+                output = self.model(
+                    input_ids=batch["input_ids"], attention_mask=batch["attention_mask"],
+                    logits_to_keep=1, use_cache=False,
+                )
                 scores.extend(output.logits[:, -1, ids].float().tolist())
                 input_tokens += batch["attention_mask"].sum().item()
-                model_calls += 1
         return scores, {
-            "model_calls": model_calls,
+            "model_calls": (len(prompts) + 7) // 8,
             "input_tokens": input_tokens,
             "output_tokens": 0,
         }
