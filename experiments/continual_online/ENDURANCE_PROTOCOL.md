@@ -8,3 +8,8 @@
 
     python -m evaluation.continual_online_endurance --model-dir /path/to/Qwen3-1.7B \
       --output-dir /path/to/new/endurance-run
+
+核验命令可在运行中读取已经完成的配对，按原记录重新汇总延迟、错误数量和续接结果。加上 --require-finished 时，还要求达到十小时及指定运行时长，核对终态汇总、固定源码、两个 SQLite 账本的哈希链、有效反馈和重开后的回答记录。
+
+    python -m evaluation.audit_continual_online_endurance /path/to/endurance-run
+    python -m evaluation.audit_continual_online_endurance /path/to/endurance-run --require-finished
