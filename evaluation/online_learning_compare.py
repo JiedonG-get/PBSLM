@@ -13,7 +13,7 @@ import time
 from evaluation.alias_retrieval import rank_context
 from evaluation.score_continuous_memory import normalize_answer
 from runtime.online_learning import Feedback, OnlineLearningSession, active_feedback, question_messages
-from runtime.scoped_learning import ScopedOnlineAdapter, route_question
+from runtime.scoped_learning import ROUTERS, ScopedOnlineAdapter, route_feedback
 
 
 ARMS = ("frozen", "explicit_state", "bm25", "lora")
@@ -153,7 +153,7 @@ def score(fixture, predictions, arms=ARMS):
     return by_arm
 
 
-def run_stream(adapter, arm, stream, database, *, retrieval_limit, query_tokens):
+def run_stream(adapter, arm, stream, database, *, retrieval_limit, query_tokens, router):
     session = OnlineLearningSession(adapter, database) if arm in ("lora", "scoped_lora") else None
     actions, predictions, updates = [], [], []
     try:
@@ -166,7 +166,9 @@ def run_stream(adapter, arm, stream, database, *, retrieval_limit, query_tokens)
                 evidence, selected = evidence_for(arm, actions, question, retrieval_limit)
                 route = None
                 if arm == "routed_state":
-                    record, route = route_question(adapter.generate_frozen, question, active_feedback(actions))
+                    record, route = route_feedback(
+                        adapter, question, active_feedback(actions), method=router,
+                    )
                     if record is not None:
                         evidence = f"Q: {record.question}\nA: {record.answer}"
                         selected = [record.event_id]
@@ -203,13 +205,13 @@ def run_stream(adapter, arm, stream, database, *, retrieval_limit, query_tokens)
             session.close()
 
 
-def compare(adapter, streams, arms, *, retrieval_limit, query_tokens):
+def compare(adapter, streams, arms, *, retrieval_limit, query_tokens, router="pairwise"):
     import torch
 
     predictions, updates, resources = [], [], {}
     for arm in arms:
         adapter.restore(adapter.initial_weights)
-        candidate = ScopedOnlineAdapter(adapter) if arm == "scoped_lora" else adapter
+        candidate = ScopedOnlineAdapter(adapter, router=router) if arm == "scoped_lora" else adapter
         device = adapter.device
         if device.type == "cuda":
             torch.cuda.reset_peak_memory_stats(device)
@@ -220,7 +222,7 @@ def compare(adapter, streams, arms, *, retrieval_limit, query_tokens):
                     candidate.restore(candidate.initial_weights)
                 rows, receipts, size = run_stream(
                     candidate, arm, stream, Path(directory) / f"{index}.sqlite3",
-                    retrieval_limit=retrieval_limit, query_tokens=query_tokens,
+                    retrieval_limit=retrieval_limit, query_tokens=query_tokens, router=router,
                 )
                 arm_rows.extend(rows)
                 arm_updates.extend(receipts)
@@ -246,6 +248,10 @@ def compare(adapter, streams, arms, *, retrieval_limit, query_tokens):
                 row.get("training", {}).get("training_target_tokens", 0) for row in arm_updates
             ),
             "max_persisted_bytes": max(storage),
+            "peak_active_adapter_weight_bytes": max(
+                (row.get("training", {}).get("active_weight_bytes", 0) for row in arm_updates),
+                default=0,
+            ),
             "peak_process_torch_cuda_allocated_bytes": (
                 torch.cuda.max_memory_allocated(device) if device.type == "cuda" else None
             ),
@@ -268,6 +274,7 @@ def main():
     parser.add_argument("--query-tokens", type=int, default=20)
     parser.add_argument("--reverse-arms", action="store_true")
     parser.add_argument("--arms", choices=ARMS + ADDITIONAL_ARMS, nargs="+", default=ARMS)
+    parser.add_argument("--router", choices=ROUTERS, default="pairwise")
     args = parser.parse_args()
     if args.output.exists() or args.retrieval_limit < 1 or not 1 <= args.query_tokens <= 256:
         parser.error("require a new output path, positive retrieval limit and query budget in 1..256")
@@ -290,7 +297,7 @@ def main():
     arms = args.arms[::-1] if args.reverse_arms else args.arms
     predictions, updates, resources = compare(
         adapter, public_streams(fixture), arms, retrieval_limit=args.retrieval_limit,
-        query_tokens=args.query_tokens,
+        query_tokens=args.query_tokens, router=args.router,
     )
     outcomes = score(fixture, predictions, arms)
     report = {
@@ -300,7 +307,7 @@ def main():
         "checkpoint_files_sha256": base.file_hashes,
         "config": {
             "arms": arms, "lora": asdict(config), "dtype": args.dtype, "device": str(adapter.device),
-            "retrieval_limit": args.retrieval_limit, "query_tokens": args.query_tokens,
+            "retrieval_limit": args.retrieval_limit, "query_tokens": args.query_tokens, "router": args.router,
             "transformers": transformers.__version__, "peft": peft.__version__,
         },
         "scores": outcomes,

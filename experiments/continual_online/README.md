@@ -39,7 +39,7 @@
 
 \`--adaptation scoped\` 为每个有效反馈槽保存独立的 LoRA 权重，共用同一底座与 GPU 上的适配器。冻结底座根据问题文本选择适配器，路由提示只包含候选问句。未选中槽时，固定底座直接回答。每次反馈只重训发生变化的槽，撤销时重训重新生效的旧槽，其他活跃槽的权重保持不变。共享模式和隔离模式分别使用自己的数据库。
 
-下列开发对照中，\`routed_state\` 和 \`scoped_lora\` 使用相同路由器。前者把选中的事实放入固定底座的上下文，后者加载选中的 LoRA 并从权重生成。资源记录包含路由 token、模型调用、推理耗时和更新成本。
+下列开发对照中，\`routed_state\` 和 \`scoped_lora\` 使用相同的底座。对每个候选问句，冻结底座给“相同事实”与“不同实体或属性”两个答案计算下一词 logit 差值，选最明确的正分候选。前者把选中的事实放入固定底座的上下文，后者加载选中的 LoRA 并从权重生成。资源记录包含所有路由比较的输入 token、模型调用、推理耗时和更新成本。
 
     python -m evaluation.online_learning_compare --model-dir /path/to/Qwen3-1.7B \
       --arms explicit_state lora routed_state scoped_lora --output tmp/scoped-dev.json

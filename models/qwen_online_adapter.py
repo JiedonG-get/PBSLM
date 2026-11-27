@@ -95,6 +95,35 @@ class QwenOnlineAdapter:
         with self.model.disable_adapter():
             return self.generate(messages, max_new_tokens=max_new_tokens)
 
+    @torch.inference_mode()
+    def score_frozen_labels(self, conversations, labels):
+        """Return first-token logits for the specified labels with LoRA disabled."""
+        tokenizer = self.local_model.tokenizer
+        label_ids = [tokenizer.encode(label, add_special_tokens=False) for label in labels]
+        if any(len(ids) != 1 for ids in label_ids):
+            raise ValueError("route labels must each be represented by one token")
+        ids = [row[0] for row in label_ids]
+        prompts = [self.local_model.render_prompt(messages) for messages in conversations]
+        scores = []
+        input_tokens = model_calls = 0
+        with self.model.disable_adapter():
+            for start in range(0, len(prompts), 8):
+                batch = tokenizer(
+                    prompts[start:start + 8], return_tensors="pt", padding=True,
+                    padding_side="left", add_special_tokens=False,
+                ).to(self.device)
+                if batch["input_ids"].shape[1] > self.local_model.limit:
+                    raise ValueError("routing input exceeds context budget")
+                output = self.model(**batch, logits_to_keep=1, use_cache=False)
+                scores.extend(output.logits[:, -1, ids].float().tolist())
+                input_tokens += batch["attention_mask"].sum().item()
+                model_calls += 1
+        return scores, {
+            "model_calls": model_calls,
+            "input_tokens": input_tokens,
+            "output_tokens": 0,
+        }
+
     def _training_row(self, question, answer):
         tokenizer = self.local_model.tokenizer
         prompt = self.local_model.render_prompt(question_messages(question))

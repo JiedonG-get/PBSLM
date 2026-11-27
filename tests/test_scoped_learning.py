@@ -4,7 +4,7 @@ import tempfile
 import unittest
 
 from runtime.online_learning import Feedback, OnlineLearningSession, question_messages
-from runtime.scoped_learning import ROUTING_INSTRUCTION, ScopedOnlineAdapter
+from runtime.scoped_learning import ROUTING_INSTRUCTION, ScopedOnlineAdapter, route_question_pairwise
 
 
 class Adapter:
@@ -44,7 +44,7 @@ class Adapter:
 class ScopedOnlineAdapterTests(unittest.TestCase):
     def setUp(self):
         self.model = Adapter()
-        self.adapter = ScopedOnlineAdapter(self.model)
+        self.adapter = ScopedOnlineAdapter(self.model, router="list")
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.database = Path(self.directory.name) / "ledger.sqlite"
@@ -90,7 +90,8 @@ class ScopedOnlineAdapterTests(unittest.TestCase):
     def test_unmatched_question_returns_frozen_answer_without_loading_a_slot(self):
         self.learner.apply(Feedback("a1", "a-site", "Where does exhibit A go?", "Copper Quay", "test"))
         question = "Where is a different item?"
-        for label in ("NONE", "2", "1 because the archive is related"):
+        for label in ("NONE", "2", "1 because the archive is related", '{"candidate":0}',
+                      '{"candidate":true}', '{"candidate":1,"candidate":1}'):
             with self.subTest(label=label):
                 self.model.routing_answers[question] = label
                 answer, metrics = self.learner.generate(question_messages(question), question=question)
@@ -102,7 +103,7 @@ class ScopedOnlineAdapterTests(unittest.TestCase):
         self.learner.apply(Feedback("a1", "a-site", "Where does exhibit A go?", "Copper Quay", "test"))
         self.learner.apply(Feedback("b1", "b-person", "Who files record B?", "Evelyn Hart", "test"))
         base = Adapter()
-        adapter = ScopedOnlineAdapter(base)
+        adapter = ScopedOnlineAdapter(base, router="list")
         reopened = OnlineLearningSession(adapter, self.database)
         self.addCleanup(reopened.close)
         self.assertEqual(reopened.version, 2)
@@ -117,10 +118,35 @@ class ScopedOnlineAdapterTests(unittest.TestCase):
 
     def test_single_candidate_uses_one_based_route_labels(self):
         self.learner.apply(Feedback("a1", "a-site", "Where does exhibit A go?", "Copper Quay", "test"))
-        self.model.routing_answers["Where does exhibit A go?"] = "1."
-        answer, _ = self.learner.generate(question_messages("Where does exhibit A go?"),
-                                         question="Where does exhibit A go?")
-        self.assertEqual(answer, "Copper Quay")
+        question = "Where does exhibit A go?"
+        for label in ("1.", '{"candidate":1}'):
+            self.model.routing_answers[question] = label
+            answer, _ = self.learner.generate(question_messages(question), question=question)
+            self.assertEqual(answer, "Copper Quay")
+
+    def test_pairwise_pass_is_ordered_and_excludes_answer_values(self):
+        a = Feedback("first", "a", "Where is the key?", "A hidden answer", "test")
+        b = Feedback("second", "b", "Who has the key?", "Another hidden answer", "test")
+        seen = []
+
+        def score(pairs, labels):
+            seen.extend(pair[-1]["content"] for pair in pairs)
+            self.assertEqual(labels, ("A", "B"))
+            return [(1, 4), (4, 2)], {"model_calls": 1, "input_tokens": 50, "output_tokens": 0}
+
+        selected, trace = route_question_pairwise(score, "Who keeps the key?", [b, a])
+        self.assertEqual(seen, [
+            "Question 1: Who keeps the key?\nQuestion 2: Where is the key?",
+            "Question 1: Who keeps the key?\nQuestion 2: Who has the key?",
+        ])
+        self.assertIs(selected, b)
+        self.assertEqual(trace["margins"], {"first": -3.0, "second": 2.0})
+        self.assertEqual(trace["input_tokens"], 50)
+
+        def tied(pairs, labels):
+            return [(4, 2)] * len(pairs), {}
+
+        self.assertIsNone(route_question_pairwise(tied, "Ambiguous", [a, b])[0])
 
 
 if __name__ == "__main__":
