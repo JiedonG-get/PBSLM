@@ -1,0 +1,219 @@
+{
+  "passed": true,
+  "checks": {
+    "initial_answer_absent_before_feedback": true,
+    "learned_initial_answer_exact": true,
+    "correction_addressed": true,
+    "revision_changed_checkpoint": true,
+    "revocation_restored_checkpoint": true,
+    "revocation_restored_answer": true
+  },
+  "training_question": "What is the fictional landing site of the Vespertine survey in this story?",
+  "untrained_question": "Where is the Vespertine survey supposed to land?",
+  "correction_exact": false,
+  "queries": {
+    "before": {
+      "answer": "The Vespertine survey is a hypothetical or fictional scenario, so there is",
+      "input_tokens": 55,
+      "output_tokens": 16,
+      "max_new_tokens": 16,
+      "finished_by_eos": false,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true,
+      "adapter_version": 0
+    },
+    "learned": {
+      "answer": "Amber Basin",
+      "input_tokens": 55,
+      "output_tokens": 4,
+      "max_new_tokens": 16,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true,
+      "adapter_version": 1
+    },
+    "corrected": {
+      "answer": "Orchid Ridge, Orchid Ridge, Orchid Ridge",
+      "input_tokens": 55,
+      "output_tokens": 15,
+      "max_new_tokens": 16,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true,
+      "adapter_version": 2
+    },
+    "restored": {
+      "answer": "Amber Basin",
+      "input_tokens": 55,
+      "output_tokens": 4,
+      "max_new_tokens": 16,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true,
+      "adapter_version": 3
+    }
+  },
+  "audit": [
+    {
+      "action": {
+        "answer": "Amber Basin",
+        "event_id": "initial",
+        "operation": "apply",
+        "question": "What is the fictional landing site of the Vespertine survey in this story?",
+        "slot": "vespertine",
+        "source": "synthetic-smoke"
+      },
+      "active_feedback_ids": [
+        "initial"
+      ],
+      "adapter_sha256": "b660dd17ca4900af5df8f47a983f7d0a7d1e9f7b1be3eff5d189bc0b6bd419e5",
+      "before_sha256": "66506544821be73d940e74417fb546cb9c6bd08eb65e2d2641cc9791cfd9970a",
+      "training": {
+        "mean_loss_by_epoch": [
+          11.894513130187988,
+          10.87660026550293,
+          8.1775484085083,
+          4.860576629638672,
+          1.7337768077850342,
+          0.008328835479915142,
+          0.0006810608319938183,
+          0.0037892835680395365
+        ],
+        "service_seconds": 0.4450159799998801,
+        "steps": 8,
+        "trainable_parameters": 491520,
+        "training_input_tokens": 504,
+        "training_target_tokens": 32
+      },
+      "version": 1
+    },
+    {
+      "action": {
+        "answer": "Orchid Ridge",
+        "event_id": "correction",
+        "operation": "apply",
+        "question": "What is the fictional landing site of the Vespertine survey in this story?",
+        "slot": "vespertine",
+        "source": "synthetic-smoke"
+      },
+      "active_feedback_ids": [
+        "correction"
+      ],
+      "adapter_sha256": "11542276d9598ec333cffb7323cddfce3af3e23aaa638cc4d918b7baa6709e06",
+      "before_sha256": "b660dd17ca4900af5df8f47a983f7d0a7d1e9f7b1be3eff5d189bc0b6bd419e5",
+      "training": {
+        "mean_loss_by_epoch": [
+          8.554256439208984,
+          7.793780326843262,
+          5.8902506828308105,
+          4.057304382324219,
+          1.679155945777893,
+          0.008971563540399075,
+          0.0014606943586841226,
+          0.0010943259112536907
+        ],
+        "service_seconds": 0.3993632060009986,
+        "steps": 8,
+        "trainable_parameters": 491520,
+        "training_input_tokens": 512,
+        "training_target_tokens": 40
+      },
+      "version": 2
+    },
+    {
+      "action": {
+        "event_id": "revoke",
+        "operation": "revoke",
+        "source": "synthetic-smoke",
+        "target_id": "correction"
+      },
+      "active_feedback_ids": [
+        "initial"
+      ],
+      "adapter_sha256": "b660dd17ca4900af5df8f47a983f7d0a7d1e9f7b1be3eff5d189bc0b6bd419e5",
+      "before_sha256": "11542276d9598ec333cffb7323cddfce3af3e23aaa638cc4d918b7baa6709e06",
+      "training": {
+        "mean_loss_by_epoch": [
+          11.894513130187988,
+          10.87660026550293,
+          8.1775484085083,
+          4.860576629638672,
+          1.7337768077850342,
+          0.008328835479915142,
+          0.0006810608319938183,
+          0.0037892835680395365
+        ],
+        "service_seconds": 0.4032968820010865,
+        "steps": 8,
+        "trainable_parameters": 491520,
+        "training_input_tokens": 504,
+        "training_target_tokens": 32
+      },
+      "version": 3
+    }
+  ],
+  "scope": "One synthetic development example and a paraphrase; no retention or coverage claim.",
+  "config": {
+    "layers": 4,
+    "rank": 8,
+    "alpha": 16,
+    "epochs": 8,
+    "learning_rate": 0.001,
+    "max_training_tokens": 256,
+    "seed": 7,
+    "dtype": "float16",
+    "device": "cuda:0"
+  },
+  "checkpoint_files_sha256": {
+    "LICENSE": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+    "config.json": "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197",
+    "configuration.json": "f888421726665e8a84b738eed42a64875aed79de8be7daade851ac8bf4c0cef9",
+    "generation_config.json": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2",
+    "model-00001-of-00002.safetensors": "169ad53ec313c3a34b06c0809216e4fc072cce444a5d4ff2b59690d064130ed5",
+    "model-00002-of-00002.safetensors": "912becff8d60672aa8628ef08c05898d9adf17c2ad4ae3caf99b065622fdeff9",
+    "model.safetensors.index.json": "0d660e94b165eb912669a5249dff44b83188c4777a07ddb9611fb78d91b0578d",
+    "source-manifest.json": "e1f7a23a6dfbe1f537e527b69db0828e8656a3e58ad4a5ff0ed82fe5e9884228",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "peak_torch_cuda_allocated_bytes": 3508081664,
+  "transformers": "4.57.3",
+  "peft": "0.18.0",
+  "provenance": {
+    "git_commit": "c89b7b6985bcf358124eb76bd20abe3aba805170",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/qwen_online_learning_smoke.py": "45eede68df6d732da3214cd336ca0cfb3806cc65a5e6a156bc68466d775b90b3",
+      "evaluation/local_qwen_adapter.py": "35e497bc1b3c60aeb0e9cb49b0b785466e0f050c1d24869795a3fb866d65f753",
+      "models/qwen_online_adapter.py": "fe0a55aa08c7048651badd5401f826152940eb0251b4d2eaddd4a7c6a675fdf3",
+      "runtime/online_learning.py": "d728ddb387806a702f0ce50f2273c15244576d9507cab84dfed81c5ca7412924"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

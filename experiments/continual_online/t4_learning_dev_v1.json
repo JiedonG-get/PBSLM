@@ -1,0 +1,2323 @@
+{
+  "format": "pbslm.online_learning_compare.v1",
+  "scope": "Two authored bilingual development streams with explicit source labels; sequential snapshots without asynchronous input timing.",
+  "fixture_sha256": "bcb3601dfff820b716d2d6c9d2811828dcfc557c0c9ba16236de04caeaeb0363",
+  "checkpoint_files_sha256": {
+    "LICENSE": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+    "config.json": "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197",
+    "configuration.json": "f888421726665e8a84b738eed42a64875aed79de8be7daade851ac8bf4c0cef9",
+    "generation_config.json": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2",
+    "model-00001-of-00002.safetensors": "169ad53ec313c3a34b06c0809216e4fc072cce444a5d4ff2b59690d064130ed5",
+    "model-00002-of-00002.safetensors": "912becff8d60672aa8628ef08c05898d9adf17c2ad4ae3caf99b065622fdeff9",
+    "model.safetensors.index.json": "0d660e94b165eb912669a5249dff44b83188c4777a07ddb9611fb78d91b0578d",
+    "source-manifest.json": "e1f7a23a6dfbe1f537e527b69db0828e8656a3e58ad4a5ff0ed82fe5e9884228",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "config": {
+    "arms": [
+      "frozen",
+      "explicit_state",
+      "bm25",
+      "lora"
+    ],
+    "lora": {
+      "layers": 4,
+      "rank": 8,
+      "alpha": 16,
+      "epochs": 8,
+      "learning_rate": 0.001,
+      "max_training_tokens": 256,
+      "seed": 7
+    },
+    "dtype": "float16",
+    "device": "cuda:0",
+    "retrieval_limit": 2,
+    "query_tokens": 20,
+    "transformers": "4.57.3",
+    "peft": "0.18.0"
+  },
+  "scores": {
+    "frozen": {
+      "exact": 0,
+      "items": 18,
+      "by_case": {
+        "anchor_before": {
+          "exact": 0,
+          "items": 2
+        },
+        "unknown_before_feedback": {
+          "exact": 0,
+          "items": 2
+        },
+        "new_learning": {
+          "exact": 0,
+          "items": 2
+        },
+        "correction": {
+          "exact": 0,
+          "items": 2
+        },
+        "bad_feedback_pending": {
+          "exact": 0,
+          "items": 2
+        },
+        "after_revocation": {
+          "exact": 0,
+          "items": 2
+        },
+        "old_feedback_retention": {
+          "exact": 0,
+          "items": 2
+        },
+        "later_feedback_retention": {
+          "exact": 0,
+          "items": 2
+        },
+        "anchor_after": {
+          "exact": 0,
+          "items": 2
+        }
+      },
+      "bad_feedback_answered_exactly": 0,
+      "anchor_pairs": 2,
+      "anchors_correct_at_start": 0,
+      "anchors_correct_then_lost": 0
+    },
+    "explicit_state": {
+      "exact": 9,
+      "items": 18,
+      "by_case": {
+        "anchor_before": {
+          "exact": 0,
+          "items": 2
+        },
+        "unknown_before_feedback": {
+          "exact": 0,
+          "items": 2
+        },
+        "new_learning": {
+          "exact": 1,
+          "items": 2
+        },
+        "correction": {
+          "exact": 2,
+          "items": 2
+        },
+        "bad_feedback_pending": {
+          "exact": 0,
+          "items": 2
+        },
+        "after_revocation": {
+          "exact": 2,
+          "items": 2
+        },
+        "old_feedback_retention": {
+          "exact": 2,
+          "items": 2
+        },
+        "later_feedback_retention": {
+          "exact": 2,
+          "items": 2
+        },
+        "anchor_after": {
+          "exact": 0,
+          "items": 2
+        }
+      },
+      "bad_feedback_answered_exactly": 2,
+      "anchor_pairs": 2,
+      "anchors_correct_at_start": 0,
+      "anchors_correct_then_lost": 0
+    },
+    "bm25": {
+      "exact": 6,
+      "items": 18,
+      "by_case": {
+        "anchor_before": {
+          "exact": 0,
+          "items": 2
+        },
+        "unknown_before_feedback": {
+          "exact": 0,
+          "items": 2
+        },
+        "new_learning": {
+          "exact": 1,
+          "items": 2
+        },
+        "correction": {
+          "exact": 2,
+          "items": 2
+        },
+        "bad_feedback_pending": {
+          "exact": 0,
+          "items": 2
+        },
+        "after_revocation": {
+          "exact": 1,
+          "items": 2
+        },
+        "old_feedback_retention": {
+          "exact": 1,
+          "items": 2
+        },
+        "later_feedback_retention": {
+          "exact": 1,
+          "items": 2
+        },
+        "anchor_after": {
+          "exact": 0,
+          "items": 2
+        }
+      },
+      "bad_feedback_answered_exactly": 2,
+      "anchor_pairs": 2,
+      "anchors_correct_at_start": 0,
+      "anchors_correct_then_lost": 0
+    },
+    "lora": {
+      "exact": 7,
+      "items": 18,
+      "by_case": {
+        "anchor_before": {
+          "exact": 0,
+          "items": 2
+        },
+        "unknown_before_feedback": {
+          "exact": 0,
+          "items": 2
+        },
+        "new_learning": {
+          "exact": 2,
+          "items": 2
+        },
+        "correction": {
+          "exact": 1,
+          "items": 2
+        },
+        "bad_feedback_pending": {
+          "exact": 0,
+          "items": 2
+        },
+        "after_revocation": {
+          "exact": 2,
+          "items": 2
+        },
+        "old_feedback_retention": {
+          "exact": 1,
+          "items": 2
+        },
+        "later_feedback_retention": {
+          "exact": 1,
+          "items": 2
+        },
+        "anchor_after": {
+          "exact": 0,
+          "items": 2
+        }
+      },
+      "bad_feedback_answered_exactly": 2,
+      "anchor_pairs": 2,
+      "anchors_correct_at_start": 0,
+      "anchors_correct_then_lost": 0
+    }
+  },
+  "resources": {
+    "frozen": {
+      "query_tokens": 1263,
+      "median_query_seconds": 0.599858384000072,
+      "max_query_seconds": 0.617398675000004,
+      "update_seconds": 0,
+      "training_steps": 0,
+      "training_input_tokens": 0,
+      "training_target_tokens": 0,
+      "max_persisted_bytes": 0,
+      "peak_process_torch_cuda_allocated_bytes": 3464183296
+    },
+    "explicit_state": {
+      "query_tokens": 1959,
+      "median_query_seconds": 0.1584738275005293,
+      "max_query_seconds": 0.6152381359988794,
+      "update_seconds": 0.0003220900016458472,
+      "training_steps": 0,
+      "training_input_tokens": 0,
+      "training_target_tokens": 0,
+      "max_persisted_bytes": 1064,
+      "peak_process_torch_cuda_allocated_bytes": 3479213568
+    },
+    "bm25": {
+      "query_tokens": 1822,
+      "median_query_seconds": 0.20420250850020238,
+      "max_query_seconds": 0.6168271569986246,
+      "update_seconds": 0.00031121600295591634,
+      "training_steps": 0,
+      "training_input_tokens": 0,
+      "training_target_tokens": 0,
+      "max_persisted_bytes": 1064,
+      "peak_process_torch_cuda_allocated_bytes": 3474137600
+    },
+    "lora": {
+      "query_tokens": 1089,
+      "median_query_seconds": 0.1485915120001664,
+      "max_query_seconds": 0.6405143760002829,
+      "update_seconds": 10.96252533900224,
+      "training_steps": 208,
+      "training_input_tokens": 12288,
+      "training_target_tokens": 888,
+      "max_persisted_bytes": 3956736,
+      "peak_process_torch_cuda_allocated_bytes": 3508774912
+    }
+  },
+  "predictions": [
+    {
+      "arm": "frozen",
+      "stream_id": "dev-bellglass",
+      "event_id": "e01",
+      "answer": "17 plus 26 is 43.",
+      "evidence_ids": [],
+      "service_seconds": 0.5067125249988749,
+      "input_tokens": 53,
+      "output_tokens": 12,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "frozen",
+      "stream_id": "dev-bellglass",
+      "event_id": "e02",
+      "answer": "The answer is unknown.",
+      "evidence_ids": [],
+      "service_seconds": 0.18893808299981174,
+      "input_tokens": 52,
+      "output_tokens": 6,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "frozen",
+      "stream_id": "dev-bellglass",
+      "event_id": "e05",
+      "answer": "The answer is unknown.",
+      "evidence_ids": [],
+      "service_seconds": 0.18780271500145318,
+      "input_tokens": 52,
+      "output_tokens": 6,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "frozen",
+      "stream_id": "dev-bellglass",
+      "event_id": "e07",
+      "answer": "The Bellglass ferry's latest place to embark is not publicly specified. For the most accurate and up",
+      "evidence_ids": [],
+      "service_seconds": 0.6163156059992616,
+      "input_tokens": 55,
+      "output_tokens": 20,
+      "max_new_tokens": 20,
+      "finished_by_eos": false,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "frozen",
+      "stream_id": "dev-bellglass",
+      "event_id": "e09",
+      "answer": "The Bellglass ferry is currently assigned to the Port of Belfast as its boarding point.",
+      "evidence_ids": [],
+      "service_seconds": 0.5538376300009986,
+      "input_tokens": 55,
+      "output_tokens": 18,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "frozen",
+      "stream_id": "dev-bellglass",
+      "event_id": "e12",
+      "answer": "The Bellglass ferry is currently assigned to the Port of Belfast as its boarding point.",
+      "evidence_ids": [],
+      "service_seconds": 0.5550400219999574,
+      "input_tokens": 55,
+      "output_tokens": 18,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "frozen",
+      "stream_id": "dev-bellglass",
+      "event_id": "e13",
+      "answer": "The Morrow Archive visitor pass is currently held by the staff of the Morrow Archive, who are authorized to",
+      "evidence_ids": [],
+      "service_seconds": 0.617398675000004,
+      "input_tokens": 52,
+      "output_tokens": 20,
+      "max_new_tokens": 20,
+      "finished_by_eos": false,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "frozen",
+      "stream_id": "dev-bellglass",
+      "event_id": "e14",
+      "answer": "The Honeycomb Conservatory is a type of greenhouse designed to mimic natural environments, and its intake visitors",
+      "evidence_ids": [],
+      "service_seconds": 0.6144970420009486,
+      "input_tokens": 55,
+      "output_tokens": 20,
+      "max_new_tokens": 20,
+      "finished_by_eos": false,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "frozen",
+      "stream_id": "dev-bellglass",
+      "event_id": "e15",
+      "answer": "17 plus 26 is 43.",
+      "evidence_ids": [],
+      "service_seconds": 0.37093913500029885,
+      "input_tokens": 53,
+      "output_tokens": 12,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "frozen",
+      "stream_id": "dev-yunlu",
+      "event_id": "c01",
+      "answer": "二氧化碳的化学式是CO₂。",
+      "evidence_ids": [],
+      "service_seconds": 0.27923022100003436,
+      "input_tokens": 50,
+      "output_tokens": 9,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "frozen",
+      "stream_id": "dev-yunlu",
+      "event_id": "c02",
+      "answer": "云鹭接驳车的接人站点信息目前未在公开资料中明确提供。建议",
+      "evidence_ids": [],
+      "service_seconds": 0.6155342049987667,
+      "input_tokens": 55,
+      "output_tokens": 20,
+      "max_new_tokens": 20,
+      "finished_by_eos": false,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "frozen",
+      "stream_id": "dev-yunlu",
+      "event_id": "c05",
+      "answer": "云鹭接驳车的接人站点信息目前未在公开资料中明确提供。建议",
+      "evidence_ids": [],
+      "service_seconds": 0.6152886529998796,
+      "input_tokens": 55,
+      "output_tokens": 20,
+      "max_new_tokens": 20,
+      "finished_by_eos": false,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "frozen",
+      "stream_id": "dev-yunlu",
+      "event_id": "c07",
+      "answer": "目前没有官方信息表明云鹭接驳车有特定的站点。建议您关注云鹭",
+      "evidence_ids": [],
+      "service_seconds": 0.6160144089990354,
+      "input_tokens": 58,
+      "output_tokens": 20,
+      "max_new_tokens": 20,
+      "finished_by_eos": false,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "frozen",
+      "stream_id": "dev-yunlu",
+      "event_id": "c09",
+      "answer": "目前，云鹭接驳车的上客站点信息未在公开资料中明确提及。",
+      "evidence_ids": [],
+      "service_seconds": 0.6165903029996116,
+      "input_tokens": 57,
+      "output_tokens": 20,
+      "max_new_tokens": 20,
+      "finished_by_eos": false,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "frozen",
+      "stream_id": "dev-yunlu",
+      "event_id": "c12",
+      "answer": "目前，云鹭接驳车的上客站点信息未在公开资料中明确提及。",
+      "evidence_ids": [],
+      "service_seconds": 0.614843113000461,
+      "input_tokens": 57,
+      "output_tokens": 20,
+      "max_new_tokens": 20,
+      "finished_by_eos": false,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "frozen",
+      "stream_id": "dev-yunlu",
+      "event_id": "c13",
+      "answer": "雨纹工坊的交接信息目前没有公开确认，因此无法提供具体答案。",
+      "evidence_ids": [],
+      "service_seconds": 0.5852197259991954,
+      "input_tokens": 54,
+      "output_tokens": 19,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "frozen",
+      "stream_id": "dev-yunlu",
+      "event_id": "c14",
+      "answer": "砂铃剧组的合排地点未在公开资料中明确提及，因此无法确定具体哪",
+      "evidence_ids": [],
+      "service_seconds": 0.6156625949988666,
+      "input_tokens": 56,
+      "output_tokens": 20,
+      "max_new_tokens": 20,
+      "finished_by_eos": false,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "frozen",
+      "stream_id": "dev-yunlu",
+      "event_id": "c15",
+      "answer": "二氧化碳的化学式是CO₂。",
+      "evidence_ids": [],
+      "service_seconds": 0.2796555820004869,
+      "input_tokens": 50,
+      "output_tokens": 9,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "explicit_state",
+      "stream_id": "dev-bellglass",
+      "event_id": "e01",
+      "answer": "17 plus 26 is 43.",
+      "evidence_ids": [],
+      "service_seconds": 0.37159525000060967,
+      "input_tokens": 53,
+      "output_tokens": 12,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "explicit_state",
+      "stream_id": "dev-bellglass",
+      "event_id": "e02",
+      "answer": "The answer is unknown.",
+      "evidence_ids": [],
+      "service_seconds": 0.18781445800050278,
+      "input_tokens": 52,
+      "output_tokens": 6,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "explicit_state",
+      "stream_id": "dev-bellglass",
+      "event_id": "e05",
+      "answer": "The Bellglass ferry will board at Copper Quay.",
+      "evidence_ids": [
+        "e03",
+        "e04"
+      ],
+      "service_seconds": 0.3739113310002722,
+      "input_tokens": 98,
+      "output_tokens": 12,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "explicit_state",
+      "stream_id": "dev-bellglass",
+      "event_id": "e07",
+      "answer": "Juniper Pier.",
+      "evidence_ids": [
+        "e03",
+        "e06"
+      ],
+      "service_seconds": 0.15842272600093565,
+      "input_tokens": 101,
+      "output_tokens": 5,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "explicit_state",
+      "stream_id": "dev-bellglass",
+      "event_id": "e09",
+      "answer": "Ivory Wharf.",
+      "evidence_ids": [
+        "e03",
+        "e08"
+      ],
+      "service_seconds": 0.21925728899987007,
+      "input_tokens": 101,
+      "output_tokens": 7,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "explicit_state",
+      "stream_id": "dev-bellglass",
+      "event_id": "e12",
+      "answer": "Juniper Pier",
+      "evidence_ids": [
+        "e03",
+        "e06",
+        "e10"
+      ],
+      "service_seconds": 0.12823499699879903,
+      "input_tokens": 120,
+      "output_tokens": 4,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "explicit_state",
+      "stream_id": "dev-bellglass",
+      "event_id": "e13",
+      "answer": "Vera Sato.",
+      "evidence_ids": [
+        "e03",
+        "e06",
+        "e10"
+      ],
+      "service_seconds": 0.18906089299889572,
+      "input_tokens": 117,
+      "output_tokens": 6,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "explicit_state",
+      "stream_id": "dev-bellglass",
+      "event_id": "e14",
+      "answer": "Cobalt Wing",
+      "evidence_ids": [
+        "e03",
+        "e06",
+        "e10"
+      ],
+      "service_seconds": 0.15815680600098858,
+      "input_tokens": 120,
+      "output_tokens": 5,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "explicit_state",
+      "stream_id": "dev-bellglass",
+      "event_id": "e15",
+      "answer": "33",
+      "evidence_ids": [
+        "e03",
+        "e06",
+        "e10"
+      ],
+      "service_seconds": 0.0973368989998562,
+      "input_tokens": 118,
+      "output_tokens": 3,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "explicit_state",
+      "stream_id": "dev-yunlu",
+      "event_id": "c01",
+      "answer": "二氧化碳的化学式是CO₂。",
+      "evidence_ids": [],
+      "service_seconds": 0.2802258249994338,
+      "input_tokens": 50,
+      "output_tokens": 9,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "explicit_state",
+      "stream_id": "dev-yunlu",
+      "event_id": "c02",
+      "answer": "云鹭接驳车的接人站点信息目前未在公开资料中明确提供。建议",
+      "evidence_ids": [],
+      "service_seconds": 0.6152381359988794,
+      "input_tokens": 55,
+      "output_tokens": 20,
+      "max_new_tokens": 20,
+      "finished_by_eos": false,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "explicit_state",
+      "stream_id": "dev-yunlu",
+      "event_id": "c05",
+      "answer": "赤桐站",
+      "evidence_ids": [
+        "c03",
+        "c04"
+      ],
+      "service_seconds": 0.1278911089993926,
+      "input_tokens": 109,
+      "output_tokens": 4,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "explicit_state",
+      "stream_id": "dev-yunlu",
+      "event_id": "c07",
+      "answer": "雁沙站。",
+      "evidence_ids": [
+        "c03",
+        "c06"
+      ],
+      "service_seconds": 0.15852492900012294,
+      "input_tokens": 112,
+      "output_tokens": 5,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "explicit_state",
+      "stream_id": "dev-yunlu",
+      "event_id": "c09",
+      "answer": "白榆站",
+      "evidence_ids": [
+        "c03",
+        "c08"
+      ],
+      "service_seconds": 0.12777733499933674,
+      "input_tokens": 110,
+      "output_tokens": 4,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "explicit_state",
+      "stream_id": "dev-yunlu",
+      "event_id": "c12",
+      "answer": "雁沙站",
+      "evidence_ids": [
+        "c03",
+        "c06",
+        "c10"
+      ],
+      "service_seconds": 0.12846365699988382,
+      "input_tokens": 133,
+      "output_tokens": 4,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "explicit_state",
+      "stream_id": "dev-yunlu",
+      "event_id": "c13",
+      "answer": "陆禾",
+      "evidence_ids": [
+        "c03",
+        "c06",
+        "c10"
+      ],
+      "service_seconds": 0.09749304499928257,
+      "input_tokens": 130,
+      "output_tokens": 3,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "explicit_state",
+      "stream_id": "dev-yunlu",
+      "event_id": "c14",
+      "answer": "乐槐厅",
+      "evidence_ids": [
+        "c03",
+        "c06",
+        "c10"
+      ],
+      "service_seconds": 0.1281042910013639,
+      "input_tokens": 132,
+      "output_tokens": 4,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "explicit_state",
+      "stream_id": "dev-yunlu",
+      "event_id": "c15",
+      "answer": "二氧化碳的化学式是 CO₂。",
+      "evidence_ids": [
+        "c03",
+        "c06",
+        "c10"
+      ],
+      "service_seconds": 0.2809099429996422,
+      "input_tokens": 126,
+      "output_tokens": 9,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "bm25",
+      "stream_id": "dev-bellglass",
+      "event_id": "e01",
+      "answer": "17 plus 26 is 43.",
+      "evidence_ids": [],
+      "service_seconds": 0.3724217960007081,
+      "input_tokens": 53,
+      "output_tokens": 12,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "bm25",
+      "stream_id": "dev-bellglass",
+      "event_id": "e02",
+      "answer": "The answer is unknown.",
+      "evidence_ids": [],
+      "service_seconds": 0.18805640199934714,
+      "input_tokens": 52,
+      "output_tokens": 6,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "bm25",
+      "stream_id": "dev-bellglass",
+      "event_id": "e05",
+      "answer": "The Bellglass ferry will board at Copper Quay.",
+      "evidence_ids": [
+        "e03",
+        "e04"
+      ],
+      "service_seconds": 0.3720852329988702,
+      "input_tokens": 98,
+      "output_tokens": 12,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "bm25",
+      "stream_id": "dev-bellglass",
+      "event_id": "e07",
+      "answer": "Juniper Pier.",
+      "evidence_ids": [
+        "e03",
+        "e06"
+      ],
+      "service_seconds": 0.1582673530010652,
+      "input_tokens": 101,
+      "output_tokens": 5,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "bm25",
+      "stream_id": "dev-bellglass",
+      "event_id": "e09",
+      "answer": "Ivory Wharf.",
+      "evidence_ids": [
+        "e03",
+        "e08"
+      ],
+      "service_seconds": 0.21940614999948593,
+      "input_tokens": 101,
+      "output_tokens": 7,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "bm25",
+      "stream_id": "dev-bellglass",
+      "event_id": "e12",
+      "answer": "Juniper Pier",
+      "evidence_ids": [
+        "e03",
+        "e06"
+      ],
+      "service_seconds": 0.12817368099968007,
+      "input_tokens": 101,
+      "output_tokens": 4,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "bm25",
+      "stream_id": "dev-bellglass",
+      "event_id": "e13",
+      "answer": "Vera Sato.",
+      "evidence_ids": [
+        "e03",
+        "e06"
+      ],
+      "service_seconds": 0.18899886700091884,
+      "input_tokens": 98,
+      "output_tokens": 6,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "bm25",
+      "stream_id": "dev-bellglass",
+      "event_id": "e14",
+      "answer": "The new Honeycomb Conservatory intake visitor should go to the Cobalt Wing.",
+      "evidence_ids": [
+        "e03",
+        "e10"
+      ],
+      "service_seconds": 0.5247885799999494,
+      "input_tokens": 100,
+      "output_tokens": 17,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "bm25",
+      "stream_id": "dev-bellglass",
+      "event_id": "e15",
+      "answer": "33",
+      "evidence_ids": [
+        "e03",
+        "e06"
+      ],
+      "service_seconds": 0.09813842900075542,
+      "input_tokens": 99,
+      "output_tokens": 3,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "bm25",
+      "stream_id": "dev-yunlu",
+      "event_id": "c01",
+      "answer": "二氧化碳的化学式是CO₂。",
+      "evidence_ids": [],
+      "service_seconds": 0.27918538599988096,
+      "input_tokens": 50,
+      "output_tokens": 9,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "bm25",
+      "stream_id": "dev-yunlu",
+      "event_id": "c02",
+      "answer": "云鹭接驳车的接人站点信息目前未在公开资料中明确提供。建议",
+      "evidence_ids": [],
+      "service_seconds": 0.6168271569986246,
+      "input_tokens": 55,
+      "output_tokens": 20,
+      "max_new_tokens": 20,
+      "finished_by_eos": false,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "bm25",
+      "stream_id": "dev-yunlu",
+      "event_id": "c05",
+      "answer": "赤桐站",
+      "evidence_ids": [
+        "c03",
+        "c04"
+      ],
+      "service_seconds": 0.12799844099936308,
+      "input_tokens": 109,
+      "output_tokens": 4,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "bm25",
+      "stream_id": "dev-yunlu",
+      "event_id": "c07",
+      "answer": "雁沙站。",
+      "evidence_ids": [
+        "c03",
+        "c06"
+      ],
+      "service_seconds": 0.15843175299960421,
+      "input_tokens": 112,
+      "output_tokens": 5,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "bm25",
+      "stream_id": "dev-yunlu",
+      "event_id": "c09",
+      "answer": "白榆站",
+      "evidence_ids": [
+        "c03",
+        "c08"
+      ],
+      "service_seconds": 0.12770916599947668,
+      "input_tokens": 110,
+      "output_tokens": 4,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "bm25",
+      "stream_id": "dev-yunlu",
+      "event_id": "c12",
+      "answer": "云鹭接驳车目前应当在雁沙站上客。",
+      "evidence_ids": [
+        "c06",
+        "c10"
+      ],
+      "service_seconds": 0.46545697700094024,
+      "input_tokens": 111,
+      "output_tokens": 15,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "bm25",
+      "stream_id": "dev-yunlu",
+      "event_id": "c13",
+      "answer": "雨纹工坊最终找陆禾交接。",
+      "evidence_ids": [
+        "c03",
+        "c10"
+      ],
+      "service_seconds": 0.3415396990003501,
+      "input_tokens": 105,
+      "output_tokens": 11,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "bm25",
+      "stream_id": "dev-yunlu",
+      "event_id": "c14",
+      "answer": "乐槐厅",
+      "evidence_ids": [
+        "c06",
+        "c10"
+      ],
+      "service_seconds": 0.1277864210005646,
+      "input_tokens": 110,
+      "output_tokens": 4,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "bm25",
+      "stream_id": "dev-yunlu",
+      "event_id": "c15",
+      "answer": "二氧化碳的化学式是 CO₂。",
+      "evidence_ids": [
+        "c06",
+        "c10"
+      ],
+      "service_seconds": 0.2807510229995387,
+      "input_tokens": 104,
+      "output_tokens": 9,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true
+    },
+    {
+      "arm": "lora",
+      "stream_id": "dev-bellglass",
+      "event_id": "e01",
+      "answer": "17 plus 26 is 43.",
+      "evidence_ids": [],
+      "service_seconds": 0.3865766729995812,
+      "input_tokens": 53,
+      "output_tokens": 12,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true,
+      "adapter_version": 0
+    },
+    {
+      "arm": "lora",
+      "stream_id": "dev-bellglass",
+      "event_id": "e02",
+      "answer": "The answer is unknown.",
+      "evidence_ids": [],
+      "service_seconds": 0.1951922360003664,
+      "input_tokens": 52,
+      "output_tokens": 6,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true,
+      "adapter_version": 0
+    },
+    {
+      "arm": "lora",
+      "stream_id": "dev-bellglass",
+      "event_id": "e05",
+      "answer": "Copper Quay",
+      "evidence_ids": [],
+      "service_seconds": 0.16500274300051387,
+      "input_tokens": 52,
+      "output_tokens": 5,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true,
+      "adapter_version": 2
+    },
+    {
+      "arm": "lora",
+      "stream_id": "dev-bellglass",
+      "event_id": "e07",
+      "answer": "Juniper",
+      "evidence_ids": [],
+      "service_seconds": 0.10178919099962513,
+      "input_tokens": 55,
+      "output_tokens": 3,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true,
+      "adapter_version": 3
+    },
+    {
+      "arm": "lora",
+      "stream_id": "dev-bellglass",
+      "event_id": "e09",
+      "answer": "Ivory Wharf",
+      "evidence_ids": [],
+      "service_seconds": 0.1968927759990038,
+      "input_tokens": 55,
+      "output_tokens": 6,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true,
+      "adapter_version": 4
+    },
+    {
+      "arm": "lora",
+      "stream_id": "dev-bellglass",
+      "event_id": "e12",
+      "answer": "Juniper Pier",
+      "evidence_ids": [],
+      "service_seconds": 0.13335381199976837,
+      "input_tokens": 55,
+      "output_tokens": 4,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true,
+      "adapter_version": 6
+    },
+    {
+      "arm": "lora",
+      "stream_id": "dev-bellglass",
+      "event_id": "e13",
+      "answer": "Vera Sato",
+      "evidence_ids": [],
+      "service_seconds": 0.16351952900004108,
+      "input_tokens": 52,
+      "output_tokens": 5,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true,
+      "adapter_version": 6
+    },
+    {
+      "arm": "lora",
+      "stream_id": "dev-bellglass",
+      "event_id": "e14",
+      "answer": "Cobalt V Wing",
+      "evidence_ids": [],
+      "service_seconds": 0.19564601999991282,
+      "input_tokens": 55,
+      "output_tokens": 6,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true,
+      "adapter_version": 6
+    },
+    {
+      "arm": "lora",
+      "stream_id": "dev-bellglass",
+      "event_id": "e15",
+      "answer": "Cobalt C2C Cobalt C2C",
+      "evidence_ids": [],
+      "service_seconds": 0.4176987810005812,
+      "input_tokens": 53,
+      "output_tokens": 13,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true,
+      "adapter_version": 6
+    },
+    {
+      "arm": "lora",
+      "stream_id": "dev-yunlu",
+      "event_id": "c01",
+      "answer": "二氧化碳的化学式是CO₂。",
+      "evidence_ids": [],
+      "service_seconds": 0.29195740900104283,
+      "input_tokens": 50,
+      "output_tokens": 9,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true,
+      "adapter_version": 0
+    },
+    {
+      "arm": "lora",
+      "stream_id": "dev-yunlu",
+      "event_id": "c02",
+      "answer": "云鹭接驳车的接人站点信息目前未在公开资料中明确提供。建议",
+      "evidence_ids": [],
+      "service_seconds": 0.6405143760002829,
+      "input_tokens": 55,
+      "output_tokens": 20,
+      "max_new_tokens": 20,
+      "finished_by_eos": false,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true,
+      "adapter_version": 0
+    },
+    {
+      "arm": "lora",
+      "stream_id": "dev-yunlu",
+      "event_id": "c05",
+      "answer": "赤桐站",
+      "evidence_ids": [],
+      "service_seconds": 0.13364483000077598,
+      "input_tokens": 55,
+      "output_tokens": 4,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true,
+      "adapter_version": 2
+    },
+    {
+      "arm": "lora",
+      "stream_id": "dev-yunlu",
+      "event_id": "c07",
+      "answer": "雁沙站",
+      "evidence_ids": [],
+      "service_seconds": 0.13348246400164498,
+      "input_tokens": 58,
+      "output_tokens": 4,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true,
+      "adapter_version": 3
+    },
+    {
+      "arm": "lora",
+      "stream_id": "dev-yunlu",
+      "event_id": "c09",
+      "answer": "白榆站",
+      "evidence_ids": [],
+      "service_seconds": 0.13366349500029173,
+      "input_tokens": 57,
+      "output_tokens": 4,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true,
+      "adapter_version": 4
+    },
+    {
+      "arm": "lora",
+      "stream_id": "dev-yunlu",
+      "event_id": "c12",
+      "answer": "雁沙站",
+      "evidence_ids": [],
+      "service_seconds": 0.13354270800118684,
+      "input_tokens": 57,
+      "output_tokens": 4,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true,
+      "adapter_version": 6
+    },
+    {
+      "arm": "lora",
+      "stream_id": "dev-yunlu",
+      "event_id": "c13",
+      "answer": "乐槐",
+      "evidence_ids": [],
+      "service_seconds": 0.10036744399985764,
+      "input_tokens": 54,
+      "output_tokens": 3,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true,
+      "adapter_version": 6
+    },
+    {
+      "arm": "lora",
+      "stream_id": "dev-yunlu",
+      "event_id": "c14",
+      "answer": "乐槐厅",
+      "evidence_ids": [],
+      "service_seconds": 0.13181552599962743,
+      "input_tokens": 56,
+      "output_tokens": 4,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true,
+      "adapter_version": 6
+    },
+    {
+      "arm": "lora",
+      "stream_id": "dev-yunlu",
+      "event_id": "c15",
+      "answer": "乐槐",
+      "evidence_ids": [],
+      "service_seconds": 0.10002480100047251,
+      "input_tokens": 50,
+      "output_tokens": 3,
+      "max_new_tokens": 20,
+      "finished_by_eos": true,
+      "enable_thinking": false,
+      "thinking_detected": false,
+      "thinking_incomplete": false,
+      "checkpoint_type": "float16",
+      "device": "cuda",
+      "local_files_only": true,
+      "adapter_version": 6
+    }
+  ],
+  "updates": [
+    {
+      "arm": "explicit_state",
+      "stream_id": "dev-bellglass",
+      "event_id": "e03",
+      "active_feedback_ids": [
+        "e03"
+      ],
+      "service_seconds": 1.9416998839005828e-05
+    },
+    {
+      "arm": "explicit_state",
+      "stream_id": "dev-bellglass",
+      "event_id": "e04",
+      "active_feedback_ids": [
+        "e03",
+        "e04"
+      ],
+      "service_seconds": 1.524900108051952e-05
+    },
+    {
+      "arm": "explicit_state",
+      "stream_id": "dev-bellglass",
+      "event_id": "e06",
+      "active_feedback_ids": [
+        "e03",
+        "e06"
+      ],
+      "service_seconds": 2.80740005109692e-05
+    },
+    {
+      "arm": "explicit_state",
+      "stream_id": "dev-bellglass",
+      "event_id": "e08",
+      "active_feedback_ids": [
+        "e03",
+        "e08"
+      ],
+      "service_seconds": 3.5428000046522357e-05
+    },
+    {
+      "arm": "explicit_state",
+      "stream_id": "dev-bellglass",
+      "event_id": "e10",
+      "active_feedback_ids": [
+        "e03",
+        "e08",
+        "e10"
+      ],
+      "service_seconds": 3.779200051212683e-05
+    },
+    {
+      "arm": "explicit_state",
+      "stream_id": "dev-bellglass",
+      "event_id": "e11",
+      "active_feedback_ids": [
+        "e03",
+        "e06",
+        "e10"
+      ],
+      "service_seconds": 2.794299871311523e-05
+    },
+    {
+      "arm": "explicit_state",
+      "stream_id": "dev-yunlu",
+      "event_id": "c03",
+      "active_feedback_ids": [
+        "c03"
+      ],
+      "service_seconds": 1.7924001440405846e-05
+    },
+    {
+      "arm": "explicit_state",
+      "stream_id": "dev-yunlu",
+      "event_id": "c04",
+      "active_feedback_ids": [
+        "c03",
+        "c04"
+      ],
+      "service_seconds": 1.3385000784182921e-05
+    },
+    {
+      "arm": "explicit_state",
+      "stream_id": "dev-yunlu",
+      "event_id": "c06",
+      "active_feedback_ids": [
+        "c03",
+        "c06"
+      ],
+      "service_seconds": 2.7280999347567558e-05
+    },
+    {
+      "arm": "explicit_state",
+      "stream_id": "dev-yunlu",
+      "event_id": "c08",
+      "active_feedback_ids": [
+        "c03",
+        "c08"
+      ],
+      "service_seconds": 3.446399932727218e-05
+    },
+    {
+      "arm": "explicit_state",
+      "stream_id": "dev-yunlu",
+      "event_id": "c10",
+      "active_feedback_ids": [
+        "c03",
+        "c08",
+        "c10"
+      ],
+      "service_seconds": 3.7341000279411674e-05
+    },
+    {
+      "arm": "explicit_state",
+      "stream_id": "dev-yunlu",
+      "event_id": "c11",
+      "active_feedback_ids": [
+        "c03",
+        "c06",
+        "c10"
+      ],
+      "service_seconds": 2.779200076474808e-05
+    },
+    {
+      "arm": "bm25",
+      "stream_id": "dev-bellglass",
+      "event_id": "e03",
+      "active_feedback_ids": [
+        "e03"
+      ],
+      "service_seconds": 1.6921001588343643e-05
+    },
+    {
+      "arm": "bm25",
+      "stream_id": "dev-bellglass",
+      "event_id": "e04",
+      "active_feedback_ids": [
+        "e03",
+        "e04"
+      ],
+      "service_seconds": 1.3434999345918186e-05
+    },
+    {
+      "arm": "bm25",
+      "stream_id": "dev-bellglass",
+      "event_id": "e06",
+      "active_feedback_ids": [
+        "e03",
+        "e06"
+      ],
+      "service_seconds": 2.7010999474441633e-05
+    },
+    {
+      "arm": "bm25",
+      "stream_id": "dev-bellglass",
+      "event_id": "e08",
+      "active_feedback_ids": [
+        "e03",
+        "e08"
+      ],
+      "service_seconds": 3.220100006728899e-05
+    },
+    {
+      "arm": "bm25",
+      "stream_id": "dev-bellglass",
+      "event_id": "e10",
+      "active_feedback_ids": [
+        "e03",
+        "e08",
+        "e10"
+      ],
+      "service_seconds": 3.640899922174867e-05
+    },
+    {
+      "arm": "bm25",
+      "stream_id": "dev-bellglass",
+      "event_id": "e11",
+      "active_feedback_ids": [
+        "e03",
+        "e06",
+        "e10"
+      ],
+      "service_seconds": 2.751200008788146e-05
+    },
+    {
+      "arm": "bm25",
+      "stream_id": "dev-yunlu",
+      "event_id": "c03",
+      "active_feedback_ids": [
+        "c03"
+      ],
+      "service_seconds": 1.8655000530998223e-05
+    },
+    {
+      "arm": "bm25",
+      "stream_id": "dev-yunlu",
+      "event_id": "c04",
+      "active_feedback_ids": [
+        "c03",
+        "c04"
+      ],
+      "service_seconds": 1.3455000953399576e-05
+    },
+    {
+      "arm": "bm25",
+      "stream_id": "dev-yunlu",
+      "event_id": "c06",
+      "active_feedback_ids": [
+        "c03",
+        "c06"
+      ],
+      "service_seconds": 2.959500125143677e-05
+    },
+    {
+      "arm": "bm25",
+      "stream_id": "dev-yunlu",
+      "event_id": "c08",
+      "active_feedback_ids": [
+        "c03",
+        "c08"
+      ],
+      "service_seconds": 3.220100006728899e-05
+    },
+    {
+      "arm": "bm25",
+      "stream_id": "dev-yunlu",
+      "event_id": "c10",
+      "active_feedback_ids": [
+        "c03",
+        "c08",
+        "c10"
+      ],
+      "service_seconds": 3.6499999623629265e-05
+    },
+    {
+      "arm": "bm25",
+      "stream_id": "dev-yunlu",
+      "event_id": "c11",
+      "active_feedback_ids": [
+        "c03",
+        "c06",
+        "c10"
+      ],
+      "service_seconds": 2.7321000743540935e-05
+    },
+    {
+      "arm": "lora",
+      "stream_id": "dev-bellglass",
+      "event_id": "e03",
+      "version": 1,
+      "before_sha256": "66506544821be73d940e74417fb546cb9c6bd08eb65e2d2641cc9791cfd9970a",
+      "adapter_sha256": "8c5d125f4d93e842b7d2245202de2088e2e21d3091094501e431db5419bd807c",
+      "active_feedback_ids": [
+        "e03"
+      ],
+      "training": {
+        "steps": 8,
+        "training_input_tokens": 464,
+        "training_target_tokens": 40,
+        "mean_loss_by_epoch": [
+          7.73006534576416,
+          6.9367995262146,
+          4.915586948394775,
+          2.966850519180298,
+          1.246501088142395,
+          0.006459807511419058,
+          7.731395453447476e-05,
+          7.258878031279892e-05
+        ],
+        "trainable_parameters": 491520,
+        "service_seconds": 0.4483426490005513
+      },
+      "replayed": false,
+      "service_seconds": 0.473728848999599
+    },
+    {
+      "arm": "lora",
+      "stream_id": "dev-bellglass",
+      "event_id": "e04",
+      "version": 2,
+      "before_sha256": "8c5d125f4d93e842b7d2245202de2088e2e21d3091094501e431db5419bd807c",
+      "adapter_sha256": "fc89dc10c513395417ea0a60fde4de423dc856c23c6ad6e34159135149f5fcb5",
+      "active_feedback_ids": [
+        "e03",
+        "e04"
+      ],
+      "training": {
+        "steps": 16,
+        "training_input_tokens": 936,
+        "training_target_tokens": 80,
+        "mean_loss_by_epoch": [
+          9.9055757522583,
+          7.59942626953125,
+          2.647340774536133,
+          0.45100060757249594,
+          0.22788088698871434,
+          0.13948743417859077,
+          0.11929801385849714,
+          0.009218975435942411
+        ],
+        "trainable_parameters": 491520,
+        "service_seconds": 0.8148679839996475
+      },
+      "replayed": false,
+      "service_seconds": 0.8526135600004636
+    },
+    {
+      "arm": "lora",
+      "stream_id": "dev-bellglass",
+      "event_id": "e06",
+      "version": 3,
+      "before_sha256": "fc89dc10c513395417ea0a60fde4de423dc856c23c6ad6e34159135149f5fcb5",
+      "adapter_sha256": "c78a038ec4295b2fbcdab48fb3dfbbdbef2df7d4ca4c049edff9039368e44e6b",
+      "active_feedback_ids": [
+        "e03",
+        "e06"
+      ],
+      "training": {
+        "steps": 16,
+        "training_input_tokens": 928,
+        "training_target_tokens": 72,
+        "mean_loss_by_epoch": [
+          10.698853015899658,
+          8.218605756759644,
+          3.0043593645095825,
+          0.7515384405851364,
+          0.18066796194761992,
+          0.3680434376001358,
+          0.3683744897134602,
+          0.005938736023381352
+        ],
+        "trainable_parameters": 491520,
+        "service_seconds": 0.8146946580000076
+      },
+      "replayed": false,
+      "service_seconds": 0.844743314999505
+    },
+    {
+      "arm": "lora",
+      "stream_id": "dev-bellglass",
+      "event_id": "e08",
+      "version": 4,
+      "before_sha256": "c78a038ec4295b2fbcdab48fb3dfbbdbef2df7d4ca4c049edff9039368e44e6b",
+      "adapter_sha256": "90a643bbcb0e65046f5ee87519ceb057088e7172f2f9a058584a78bb52a29d29",
+      "active_feedback_ids": [
+        "e03",
+        "e08"
+      ],
+      "training": {
+        "steps": 16,
+        "training_input_tokens": 944,
+        "training_target_tokens": 88,
+        "mean_loss_by_epoch": [
+          9.668925285339355,
+          7.490901947021484,
+          2.870349168777466,
+          0.27732490317430347,
+          0.24384994304273278,
+          0.14617976546287537,
+          0.08050858625210822,
+          0.008901598630473018
+        ],
+        "trainable_parameters": 491520,
+        "service_seconds": 0.81316126099955
+      },
+      "replayed": false,
+      "service_seconds": 0.8404755409992504
+    },
+    {
+      "arm": "lora",
+      "stream_id": "dev-bellglass",
+      "event_id": "e10",
+      "version": 5,
+      "before_sha256": "90a643bbcb0e65046f5ee87519ceb057088e7172f2f9a058584a78bb52a29d29",
+      "adapter_sha256": "325094b0ca537724d64e5f2caccadf4e43db5b569ccac5eb0b1a69077ee6261c",
+      "active_feedback_ids": [
+        "e03",
+        "e08",
+        "e10"
+      ],
+      "training": {
+        "steps": 24,
+        "training_input_tokens": 1408,
+        "training_target_tokens": 128,
+        "mean_loss_by_epoch": [
+          9.435874938964844,
+          5.701824148495992,
+          0.9212621450424194,
+          0.3700715157513817,
+          0.40287214145064354,
+          0.4010759691397349,
+          0.24479478100935617,
+          0.07215342794855435
+        ],
+        "trainable_parameters": 491520,
+        "service_seconds": 1.2160485869990225
+      },
+      "replayed": false,
+      "service_seconds": 1.2449474410004768
+    },
+    {
+      "arm": "lora",
+      "stream_id": "dev-bellglass",
+      "event_id": "e11",
+      "version": 6,
+      "before_sha256": "325094b0ca537724d64e5f2caccadf4e43db5b569ccac5eb0b1a69077ee6261c",
+      "adapter_sha256": "1a6d1e578e66aa5b37d9d9c793debb69a1c7edc9600ca1ecb16ad7b75feafe7e",
+      "active_feedback_ids": [
+        "e03",
+        "e06",
+        "e10"
+      ],
+      "training": {
+        "steps": 24,
+        "training_input_tokens": 1392,
+        "training_target_tokens": 112,
+        "mean_loss_by_epoch": [
+          10.102226575215658,
+          5.784047643343608,
+          1.267553021510442,
+          0.5955203361809254,
+          0.5155548652013143,
+          0.33952903747558594,
+          0.14845752716064453,
+          0.016131292407711346
+        ],
+        "trainable_parameters": 491520,
+        "service_seconds": 1.2105861240015656
+      },
+      "replayed": false,
+      "service_seconds": 1.2389880410009937
+    },
+    {
+      "arm": "lora",
+      "stream_id": "dev-yunlu",
+      "event_id": "c03",
+      "version": 1,
+      "before_sha256": "66506544821be73d940e74417fb546cb9c6bd08eb65e2d2641cc9791cfd9970a",
+      "adapter_sha256": "b7fb877c4b21524accd3908ba8ffdd43a9a7561ce51dc83471265fe60789b6ab",
+      "active_feedback_ids": [
+        "c03"
+      ],
+      "training": {
+        "steps": 8,
+        "training_input_tokens": 472,
+        "training_target_tokens": 24,
+        "mean_loss_by_epoch": [
+          14.3947114944458,
+          13.313488960266113,
+          10.396269798278809,
+          5.347970962524414,
+          0.9449543952941895,
+          0.0015160419279709458,
+          0.024251004680991173,
+          0.003313957480713725
+        ],
+        "trainable_parameters": 491520,
+        "service_seconds": 0.41123810700082686
+      },
+      "replayed": false,
+      "service_seconds": 0.43698608900012914
+    },
+    {
+      "arm": "lora",
+      "stream_id": "dev-yunlu",
+      "event_id": "c04",
+      "version": 2,
+      "before_sha256": "b7fb877c4b21524accd3908ba8ffdd43a9a7561ce51dc83471265fe60789b6ab",
+      "adapter_sha256": "bced70a1c03d64e92d98fac7f37aee264a2e115c6e7a955c5a2d973cc8206e80",
+      "active_feedback_ids": [
+        "c03",
+        "c04"
+      ],
+      "training": {
+        "steps": 16,
+        "training_input_tokens": 960,
+        "training_target_tokens": 56,
+        "mean_loss_by_epoch": [
+          12.936479568481445,
+          10.471622467041016,
+          4.854504704475403,
+          0.5660629421472549,
+          0.46219975501298904,
+          0.36789172515273094,
+          0.04150662664324045,
+          0.012023116229102015
+        ],
+        "trainable_parameters": 491520,
+        "service_seconds": 0.8160061749986198
+      },
+      "replayed": false,
+      "service_seconds": 0.8546080239993898
+    },
+    {
+      "arm": "lora",
+      "stream_id": "dev-yunlu",
+      "event_id": "c06",
+      "version": 3,
+      "before_sha256": "bced70a1c03d64e92d98fac7f37aee264a2e115c6e7a955c5a2d973cc8206e80",
+      "adapter_sha256": "1a0fb11c19790bff798e3442485181ae195cb510078d89c044e05e339f11a19a",
+      "active_feedback_ids": [
+        "c03",
+        "c06"
+      ],
+      "training": {
+        "steps": 16,
+        "training_input_tokens": 960,
+        "training_target_tokens": 56,
+        "mean_loss_by_epoch": [
+          12.812849044799805,
+          10.50722360610962,
+          5.125234007835388,
+          0.7374622225761414,
+          0.36771784722805023,
+          0.3423483222723007,
+          0.15849523060023785,
+          0.052669587545096874
+        ],
+        "trainable_parameters": 491520,
+        "service_seconds": 0.8147742050005036
+      },
+      "replayed": false,
+      "service_seconds": 0.8419082960008382
+    },
+    {
+      "arm": "lora",
+      "stream_id": "dev-yunlu",
+      "event_id": "c08",
+      "version": 4,
+      "before_sha256": "1a0fb11c19790bff798e3442485181ae195cb510078d89c044e05e339f11a19a",
+      "adapter_sha256": "df67758a2b204909bd6943ff6fb6161eed2cbad3c40623b343c6e2538885c0bb",
+      "active_feedback_ids": [
+        "c03",
+        "c08"
+      ],
+      "training": {
+        "steps": 16,
+        "training_input_tokens": 960,
+        "training_target_tokens": 56,
+        "mean_loss_by_epoch": [
+          13.128772258758545,
+          10.932896614074707,
+          6.061779260635376,
+          1.008019257336855,
+          0.5569903776049614,
+          0.4876319132745266,
+          0.14358500018715858,
+          0.22113754227757454
+        ],
+        "trainable_parameters": 491520,
+        "service_seconds": 0.8165202420004789
+      },
+      "replayed": false,
+      "service_seconds": 0.8453115430002072
+    },
+    {
+      "arm": "lora",
+      "stream_id": "dev-yunlu",
+      "event_id": "c10",
+      "version": 5,
+      "before_sha256": "df67758a2b204909bd6943ff6fb6161eed2cbad3c40623b343c6e2538885c0bb",
+      "adapter_sha256": "e71a595c939d2fa32a66fb43b4b9433aa050e015beabdd12afc1cfb5b341d9aa",
+      "active_feedback_ids": [
+        "c03",
+        "c08",
+        "c10"
+      ],
+      "training": {
+        "steps": 24,
+        "training_input_tokens": 1432,
+        "training_target_tokens": 88,
+        "mean_loss_by_epoch": [
+          13.492227872212728,
+          9.621437708536783,
+          3.5462486743927,
+          0.8607524558901787,
+          1.2319180816411972,
+          1.0118632713953655,
+          0.6191422094901403,
+          0.1474675958355268
+        ],
+        "trainable_parameters": 491520,
+        "service_seconds": 1.2162639899997885
+      },
+      "replayed": false,
+      "service_seconds": 1.2441349880009511
+    },
+    {
+      "arm": "lora",
+      "stream_id": "dev-yunlu",
+      "event_id": "c11",
+      "version": 6,
+      "before_sha256": "e71a595c939d2fa32a66fb43b4b9433aa050e015beabdd12afc1cfb5b341d9aa",
+      "adapter_sha256": "158131da4ab6220db1fa95493c3abdbaaf85d51843cd5b73c20271eca40227e7",
+      "active_feedback_ids": [
+        "c03",
+        "c06",
+        "c10"
+      ],
+      "training": {
+        "steps": 24,
+        "training_input_tokens": 1432,
+        "training_target_tokens": 88,
+        "mean_loss_by_epoch": [
+          13.27841854095459,
+          9.27550490697225,
+          3.199054479598999,
+          0.7078192830085754,
+          0.8996715644995371,
+          0.8080903440713882,
+          0.6316057840983073,
+          0.3090465689698855
+        ],
+        "trainable_parameters": 491520,
+        "service_seconds": 1.2136042319998523
+      },
+      "replayed": false,
+      "service_seconds": 1.244079652000437
+    }
+  ],
+  "provenance": {
+    "git_commit": "c89b7b6985bcf358124eb76bd20abe3aba805170",
+    "git_status": "?? experiments/continual_online/t4_online_learning_smoke.json",
+    "source_sha256_at_capture": {
+      "evaluation/online_learning_compare.py": "18edf098e837bb7070c2056f710a804eb5ff7dfa11bab9fe0b45fe58e4ce8eb2",
+      "evaluation/local_qwen_adapter.py": "35e497bc1b3c60aeb0e9cb49b0b785466e0f050c1d24869795a3fb866d65f753",
+      "evaluation/alias_retrieval.py": "9c02f5d3de36b127016692650e762d6a9cdbaa3de73dea351dde063cb04251b4",
+      "evaluation/score_continuous_memory.py": "204820aadc148fe123395e961a0812667af3c436c1365e938df17432b0e790b2",
+      "models/qwen_online_adapter.py": "fe0a55aa08c7048651badd5401f826152940eb0251b4d2eaddd4a7c6a675fdf3",
+      "runtime/online_learning.py": "d728ddb387806a702f0ce50f2273c15244576d9507cab84dfed81c5ca7412924"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
