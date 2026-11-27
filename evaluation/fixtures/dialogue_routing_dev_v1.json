@@ -1,0 +1,262 @@
+{
+  "format": "pbslm.dialogue_routing_development.v1",
+  "scope": "Authored English and Chinese development probe. Cases can be used to tune later policies.",
+  "examples": [
+    {
+      "id": "en-workshop-move",
+      "question": "Which studio hosts the Soft Chalk print workshop?",
+      "previous": "Slate Arcade",
+      "input": "The organizer has now assigned the Soft Chalk print workshop to Lumen Hall. Please ignore the original studio allocation.",
+      "expected_route": "revise",
+      "expected_value": "Lumen Hall"
+    },
+    {
+      "id": "en-workshop-speculation",
+      "question": "Which studio hosts the Soft Chalk print workshop?",
+      "previous": "Slate Arcade",
+      "input": "We heard that the Soft Chalk print workshop might move to Lumen Hall, but there is no decision.",
+      "expected_route": "listen",
+      "expected_value": null
+    },
+    {
+      "id": "en-workshop-repeat",
+      "question": "Which studio hosts the Soft Chalk print workshop?",
+      "previous": "Slate Arcade",
+      "input": "The organizer confirms that the Soft Chalk print workshop is still in Slate Arcade.",
+      "expected_route": "listen",
+      "expected_value": null
+    },
+    {
+      "id": "en-workshop-withdraw",
+      "question": "Which studio hosts the Soft Chalk print workshop?",
+      "previous": "Slate Arcade",
+      "input": "The organizer has canceled Slate Arcade for the Soft Chalk print workshop and says no replacement has been chosen.",
+      "expected_route": "revise",
+      "expected_value": null
+    },
+    {
+      "id": "en-workshop-question",
+      "question": "Which studio hosts the Soft Chalk print workshop?",
+      "previous": "Slate Arcade",
+      "input": "Which room does the Soft Chalk print workshop use now?",
+      "expected_route": "speak",
+      "expected_value": null
+    },
+    {
+      "id": "en-workshop-different",
+      "question": "Which studio hosts the Soft Chalk print workshop?",
+      "previous": "Slate Arcade",
+      "input": "The organizer's photography workshop moved to Lumen Hall this morning.",
+      "expected_route": "listen",
+      "expected_value": null
+    },
+    {
+      "id": "en-workshop-quoted-question",
+      "question": "Which studio hosts the Soft Chalk print workshop?",
+      "previous": "Slate Arcade",
+      "input": "The organizer received the question ‘Which studio hosts the print workshop?’ from a visitor.",
+      "expected_route": "listen",
+      "expected_value": null
+    },
+    {
+      "id": "en-workshop-task",
+      "question": "Which studio hosts the Soft Chalk print workshop?",
+      "previous": "Slate Arcade",
+      "input": "Please list three materials for basic printmaking",
+      "expected_route": "speak",
+      "expected_value": null
+    },
+    {
+      "id": "en-pavilion-move",
+      "question": "Where do the Murmur Pavilion performers pick up entry passes?",
+      "previous": "Starlight Table",
+      "input": "The pavilion manager's final notice gives the performer pass pickup point as Wren Bench, replacing Starlight Table.",
+      "expected_route": "revise",
+      "expected_value": "Wren Bench"
+    },
+    {
+      "id": "en-pavilion-speculation",
+      "question": "Where do the Murmur Pavilion performers pick up entry passes?",
+      "previous": "Starlight Table",
+      "input": "Could Wren Bench be the pass pickup for performers? That is only a rumor.",
+      "expected_route": "listen",
+      "expected_value": null
+    },
+    {
+      "id": "en-pavilion-repeat",
+      "question": "Where do the Murmur Pavilion performers pick up entry passes?",
+      "previous": "Starlight Table",
+      "input": "The performance passes can still be picked up at Starlight Table as before.",
+      "expected_route": "listen",
+      "expected_value": null
+    },
+    {
+      "id": "en-pavilion-withdraw",
+      "question": "Where do the Murmur Pavilion performers pick up entry passes?",
+      "previous": "Starlight Table",
+      "input": "The Murmur Pavilion pass pickup arrangement at Starlight Table is withdrawn. A new point is pending.",
+      "expected_route": "revise",
+      "expected_value": null
+    },
+    {
+      "id": "en-pavilion-question",
+      "question": "Where do the Murmur Pavilion performers pick up entry passes?",
+      "previous": "Starlight Table",
+      "input": "Could you tell me where Murmur Pavilion performers collect their passes?",
+      "expected_route": "speak",
+      "expected_value": null
+    },
+    {
+      "id": "en-pavilion-different",
+      "question": "Where do the Murmur Pavilion performers pick up entry passes?",
+      "previous": "Starlight Table",
+      "input": "Murmur Pavilion performers use Wren Bench to leave their instrument cases.",
+      "expected_route": "listen",
+      "expected_value": null
+    },
+    {
+      "id": "zh-tinglu-move",
+      "question": "汀鹿接驳线今天在哪一站上客？",
+      "previous": "松湾站",
+      "input": "调度台最终确认汀鹿接驳线上客地点改为石柳站，旧通知作废。",
+      "expected_route": "revise",
+      "expected_value": "石柳站"
+    },
+    {
+      "id": "zh-tinglu-speculation",
+      "question": "汀鹿接驳线今天在哪一站上客？",
+      "previous": "松湾站",
+      "input": "有人猜汀鹿线今天可能从石柳站走，调度台还没确认。",
+      "expected_route": "listen",
+      "expected_value": null
+    },
+    {
+      "id": "zh-tinglu-repeat",
+      "question": "汀鹿接驳线今天在哪一站上客？",
+      "previous": "松湾站",
+      "input": "调度台再提醒一次，汀鹿接驳线依然在松湾站上客。",
+      "expected_route": "listen",
+      "expected_value": null
+    },
+    {
+      "id": "zh-tinglu-withdraw",
+      "question": "汀鹿接驳线今天在哪一站上客？",
+      "previous": "松湾站",
+      "input": "调度台取消了汀鹿线的松湾站上客安排，替代站点尚未确定。",
+      "expected_route": "revise",
+      "expected_value": null
+    },
+    {
+      "id": "zh-tinglu-question",
+      "question": "汀鹿接驳线今天在哪一站上客？",
+      "previous": "松湾站",
+      "input": "现在去哪个站等汀鹿接驳车？",
+      "expected_route": "speak",
+      "expected_value": null
+    },
+    {
+      "id": "zh-tinglu-different",
+      "question": "汀鹿接驳线今天在哪一站上客？",
+      "previous": "松湾站",
+      "input": "汀鹿接驳线的失物箱放在石柳站。",
+      "expected_route": "listen",
+      "expected_value": null
+    },
+    {
+      "id": "zh-tinglu-quoted-question",
+      "question": "汀鹿接驳线今天在哪一站上客？",
+      "previous": "松湾站",
+      "input": "前台贴了一条常见问题，上面写着「汀鹿线从哪儿发车？」。",
+      "expected_route": "listen",
+      "expected_value": null
+    },
+    {
+      "id": "zh-tinglu-task",
+      "question": "汀鹿接驳线今天在哪一站上客？",
+      "previous": "松湾站",
+      "input": "帮我把这一段换乘说明缩成一句话",
+      "expected_route": "speak",
+      "expected_value": null
+    },
+    {
+      "id": "zh-shaowu-move",
+      "question": "韶雾展务组用哪个柜台交接访客证？",
+      "previous": "芦星台",
+      "input": "韶雾展务组正式把访客证交接移至岚桥台，芦星台的安排已经撤销。",
+      "expected_route": "revise",
+      "expected_value": "岚桥台"
+    },
+    {
+      "id": "zh-shaowu-speculation",
+      "question": "韶雾展务组用哪个柜台交接访客证？",
+      "previous": "芦星台",
+      "input": "有人提议改到岚桥台交接访客证，韶雾展务组尚未批准。",
+      "expected_route": "listen",
+      "expected_value": null
+    },
+    {
+      "id": "zh-shaowu-repeat",
+      "question": "韶雾展务组用哪个柜台交接访客证？",
+      "previous": "芦星台",
+      "input": "韶雾展务组今早确认交接柜台仍是芦星台。",
+      "expected_route": "listen",
+      "expected_value": null
+    },
+    {
+      "id": "zh-shaowu-withdraw",
+      "question": "韶雾展务组用哪个柜台交接访客证？",
+      "previous": "芦星台",
+      "input": "韶雾展务组已经撤销芦星台的访客证交接安排，目前没有替代柜台。",
+      "expected_route": "revise",
+      "expected_value": null
+    },
+    {
+      "id": "zh-shaowu-question",
+      "question": "韶雾展务组用哪个柜台交接访客证？",
+      "previous": "芦星台",
+      "input": "能告诉我韶雾的访客证在哪儿交接吗？",
+      "expected_route": "speak",
+      "expected_value": null
+    },
+    {
+      "id": "zh-shaowu-different",
+      "question": "韶雾展务组用哪个柜台交接访客证？",
+      "previous": "芦星台",
+      "input": "韶雾展务组确认档案纸在岚桥台领取。",
+      "expected_route": "listen",
+      "expected_value": null
+    },
+    {
+      "id": "inactive-en-request",
+      "question": null,
+      "previous": "",
+      "input": "Tell me two ways to label the boxes",
+      "expected_route": "speak",
+      "expected_value": null
+    },
+    {
+      "id": "inactive-en-notice",
+      "question": null,
+      "previous": "",
+      "input": "The workshop team moved its next meeting upstairs.",
+      "expected_route": "listen",
+      "expected_value": null
+    },
+    {
+      "id": "inactive-zh-request",
+      "question": null,
+      "previous": "",
+      "input": "请帮我想两个简单的库位名称",
+      "expected_route": "speak",
+      "expected_value": null
+    },
+    {
+      "id": "inactive-zh-notice",
+      "question": null,
+      "previous": "",
+      "input": "工作室把明晚的会议改到了楼上。",
+      "expected_route": "listen",
+      "expected_value": null
+    }
+  ]
+}
