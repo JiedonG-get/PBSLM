@@ -1,0 +1,134 @@
+{
+  "scope": "CPU and SQLite ledger costs with a deterministic stub; excludes inference and training.",
+  "format": "pbslm.ledger_history_benchmark.v1",
+  "legacy_commit": "7dfaf6d39dfa398068e44cac3aff76f0ef84868c",
+  "legacy_ledger_sha256": "eef8c3dfd97926dfe0f31581b3a14edb7cd7f4495f5455914a36c2b859a12208",
+  "indexed_commit": "3157b4463e0010e126b6b176da06744d44eecbd6",
+  "indexed_ledger_sha256": "2775aeb95b4b43fcfa351c52bb349e8480e9729fecdb8ed4de2af849eeb6e136",
+  "repetitions": 3,
+  "rounds": 8,
+  "python": "3.12.3",
+  "sqlite": "3.45.1",
+  "results": [
+    {
+      "history_updates": 0,
+      "matched_receipts": 120,
+      "latency": {
+        "legacy": {
+          "apply": {
+            "samples": 72,
+            "median_ms": 4.4252435,
+            "p95_ms": 8.139489
+          },
+          "revoke_inactive": {
+            "samples": 24,
+            "median_ms": 4.514251,
+            "p95_ms": 6.4125
+          },
+          "revoke_active": {
+            "samples": 24,
+            "median_ms": 4.466678,
+            "p95_ms": 6.135857
+          }
+        },
+        "indexed": {
+          "apply": {
+            "samples": 72,
+            "median_ms": 4.0432555,
+            "p95_ms": 6.836627
+          },
+          "revoke_inactive": {
+            "samples": 24,
+            "median_ms": 4.1727235,
+            "p95_ms": 5.911486
+          },
+          "revoke_active": {
+            "samples": 24,
+            "median_ms": 4.155982,
+            "p95_ms": 7.350193
+          }
+        }
+      }
+    },
+    {
+      "history_updates": 1000,
+      "matched_receipts": 120,
+      "latency": {
+        "legacy": {
+          "apply": {
+            "samples": 72,
+            "median_ms": 17.566226,
+            "p95_ms": 20.797742
+          },
+          "revoke_inactive": {
+            "samples": 24,
+            "median_ms": 17.626304,
+            "p95_ms": 19.471818
+          },
+          "revoke_active": {
+            "samples": 24,
+            "median_ms": 17.79411,
+            "p95_ms": 20.223071
+          }
+        },
+        "indexed": {
+          "apply": {
+            "samples": 72,
+            "median_ms": 4.2507705,
+            "p95_ms": 6.86957
+          },
+          "revoke_inactive": {
+            "samples": 24,
+            "median_ms": 4.0546165,
+            "p95_ms": 5.577738
+          },
+          "revoke_active": {
+            "samples": 24,
+            "median_ms": 4.5569515,
+            "p95_ms": 6.268428
+          }
+        }
+      }
+    },
+    {
+      "history_updates": 10000,
+      "matched_receipts": 120,
+      "latency": {
+        "legacy": {
+          "apply": {
+            "samples": 72,
+            "median_ms": 139.097733,
+            "p95_ms": 144.013535
+          },
+          "revoke_inactive": {
+            "samples": 24,
+            "median_ms": 139.783685,
+            "p95_ms": 144.888643
+          },
+          "revoke_active": {
+            "samples": 24,
+            "median_ms": 139.7264625,
+            "p95_ms": 143.205896
+          }
+        },
+        "indexed": {
+          "apply": {
+            "samples": 72,
+            "median_ms": 4.565288,
+            "p95_ms": 6.527274
+          },
+          "revoke_inactive": {
+            "samples": 24,
+            "median_ms": 4.045674,
+            "p95_ms": 5.445478
+          },
+          "revoke_active": {
+            "samples": 24,
+            "median_ms": 4.411368,
+            "p95_ms": 5.733491
+          }
+        }
+      }
+    }
+  ]
+}
