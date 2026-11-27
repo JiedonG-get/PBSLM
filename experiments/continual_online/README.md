@@ -62,3 +62,5 @@
 [持续交互与在线更新留出结果](TIMED_FEEDBACK_RESULTS.md)记录两组的打断、撤销恢复、自主说听和普通更正结果，以及独立进程反序复跑。
 
 [普通文本路由诊断](DIALOGUE_ROUTING_RESULTS.md)报告通知、直接请求和传闻上的漏判与误更正。
+
+[冻结底座上的监督分类探针](FROZEN_DIALOGUE_PROBE_RESULTS.md)与生成式提示作了独立对照。

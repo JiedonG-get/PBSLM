@@ -1,0 +1,883 @@
+{
+  "scope": "Archived 64-case diagnostic reused for exploration. No claim of an untouched confirmatory evaluation.",
+  "format": "pbslm.frozen_dialogue_probe.v1",
+  "development_sha256": "674da60d48b320fc34dc1aa6e2fed0d1edf1ddea83cc13dd10e53105158ba015",
+  "diagnostic_sha256": "e71668eb8426292e66fb04bdaca8a65c282e92e63055ad7a42d686905e8ef3d6",
+  "model_sha256": {
+    "LICENSE": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+    "config.json": "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197",
+    "configuration.json": "f888421726665e8a84b738eed42a64875aed79de8be7daade851ac8bf4c0cef9",
+    "generation_config.json": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2",
+    "model-00001-of-00002.safetensors": "169ad53ec313c3a34b06c0809216e4fc072cce444a5d4ff2b59690d064130ed5",
+    "model-00002-of-00002.safetensors": "912becff8d60672aa8628ef08c05898d9adf17c2ad4ae3caf99b065622fdeff9",
+    "model.safetensors.index.json": "0d660e94b165eb912669a5249dff44b83188c4777a07ddb9611fb78d91b0578d",
+    "source-manifest.json": "e1f7a23a6dfbe1f537e527b69db0828e8656a3e58ad4a5ff0ed82fe5e9884228",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "provenance": {
+    "git_commit": "8deaaf880438fd8ac6162d3761f1e653d3165125",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/frozen_dialogue_probe.py": "cdcdec3eaeff863c935244c1b93973e96c26e6e912f8d7176f8f2009d17230e3",
+      "evaluation/local_qwen_adapter.py": "e2dd62c7bb2d53a16bf0cb15a62cc96c70fa1e41b47c36f337c12d83dc711141",
+      "evaluation/dialogue_routing_development.py": "a2f65f1c915ff884e0f4f19702a5afcda086909388d28f3769eb224afa37d434",
+      "evaluation/online_learning_compare.py": "4809d0a5c00313aada2247483b065e38a137de6e3ec0965d8d8357b309eba617"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  },
+  "selected_on_development_groups": {
+    "layer": "middle",
+    "ridge": 0.1,
+    "score": {
+      "items": 32,
+      "correct": 28,
+      "recall": {
+        "speak": 1.0,
+        "revise": 1.0,
+        "listen": 0.75
+      },
+      "false_corrections": 3,
+      "confusion": {
+        "speak": {
+          "speak": 8,
+          "revise": 0,
+          "listen": 0
+        },
+        "revise": {
+          "speak": 0,
+          "revise": 8,
+          "listen": 0
+        },
+        "listen": {
+          "speak": 1,
+          "revise": 3,
+          "listen": 12
+        }
+      }
+    },
+    "macro_recall": 0.9166666666666666
+  },
+  "development_grid": [
+    {
+      "layer": "middle",
+      "ridge": 0.1,
+      "score": {
+        "items": 32,
+        "correct": 28,
+        "recall": {
+          "speak": 1.0,
+          "revise": 1.0,
+          "listen": 0.75
+        },
+        "false_corrections": 3,
+        "confusion": {
+          "speak": {
+            "speak": 8,
+            "revise": 0,
+            "listen": 0
+          },
+          "revise": {
+            "speak": 0,
+            "revise": 8,
+            "listen": 0
+          },
+          "listen": {
+            "speak": 1,
+            "revise": 3,
+            "listen": 12
+          }
+        }
+      },
+      "macro_recall": 0.9166666666666666
+    },
+    {
+      "layer": "middle",
+      "ridge": 1.0,
+      "score": {
+        "items": 32,
+        "correct": 24,
+        "recall": {
+          "speak": 1.0,
+          "revise": 1.0,
+          "listen": 0.5
+        },
+        "false_corrections": 6,
+        "confusion": {
+          "speak": {
+            "speak": 8,
+            "revise": 0,
+            "listen": 0
+          },
+          "revise": {
+            "speak": 0,
+            "revise": 8,
+            "listen": 0
+          },
+          "listen": {
+            "speak": 2,
+            "revise": 6,
+            "listen": 8
+          }
+        }
+      },
+      "macro_recall": 0.8333333333333334
+    },
+    {
+      "layer": "middle",
+      "ridge": 10.0,
+      "score": {
+        "items": 32,
+        "correct": 23,
+        "recall": {
+          "speak": 1.0,
+          "revise": 1.0,
+          "listen": 0.4375
+        },
+        "false_corrections": 6,
+        "confusion": {
+          "speak": {
+            "speak": 8,
+            "revise": 0,
+            "listen": 0
+          },
+          "revise": {
+            "speak": 0,
+            "revise": 8,
+            "listen": 0
+          },
+          "listen": {
+            "speak": 3,
+            "revise": 6,
+            "listen": 7
+          }
+        }
+      },
+      "macro_recall": 0.8125
+    },
+    {
+      "layer": "final",
+      "ridge": 0.1,
+      "score": {
+        "items": 32,
+        "correct": 26,
+        "recall": {
+          "speak": 0.875,
+          "revise": 1.0,
+          "listen": 0.6875
+        },
+        "false_corrections": 3,
+        "confusion": {
+          "speak": {
+            "speak": 7,
+            "revise": 0,
+            "listen": 1
+          },
+          "revise": {
+            "speak": 0,
+            "revise": 8,
+            "listen": 0
+          },
+          "listen": {
+            "speak": 2,
+            "revise": 3,
+            "listen": 11
+          }
+        }
+      },
+      "macro_recall": 0.8541666666666666
+    },
+    {
+      "layer": "final",
+      "ridge": 1.0,
+      "score": {
+        "items": 32,
+        "correct": 21,
+        "recall": {
+          "speak": 0.875,
+          "revise": 1.0,
+          "listen": 0.375
+        },
+        "false_corrections": 7,
+        "confusion": {
+          "speak": {
+            "speak": 7,
+            "revise": 0,
+            "listen": 1
+          },
+          "revise": {
+            "speak": 0,
+            "revise": 8,
+            "listen": 0
+          },
+          "listen": {
+            "speak": 3,
+            "revise": 7,
+            "listen": 6
+          }
+        }
+      },
+      "macro_recall": 0.75
+    },
+    {
+      "layer": "final",
+      "ridge": 10.0,
+      "score": {
+        "items": 32,
+        "correct": 21,
+        "recall": {
+          "speak": 0.875,
+          "revise": 0.75,
+          "listen": 0.5
+        },
+        "false_corrections": 5,
+        "confusion": {
+          "speak": {
+            "speak": 7,
+            "revise": 0,
+            "listen": 1
+          },
+          "revise": {
+            "speak": 2,
+            "revise": 6,
+            "listen": 0
+          },
+          "listen": {
+            "speak": 3,
+            "revise": 5,
+            "listen": 8
+          }
+        }
+      },
+      "macro_recall": 0.7083333333333334
+    }
+  ],
+  "score": {
+    "items": 64,
+    "correct": 40,
+    "recall": {
+      "speak": 1.0,
+      "revise": 1.0,
+      "listen": 0.4
+    },
+    "false_corrections": 23,
+    "confusion": {
+      "speak": {
+        "speak": 8,
+        "revise": 0,
+        "listen": 0
+      },
+      "revise": {
+        "speak": 0,
+        "revise": 16,
+        "listen": 0
+      },
+      "listen": {
+        "speak": 1,
+        "revise": 23,
+        "listen": 16
+      }
+    }
+  },
+  "predictions": [
+    {
+      "id": "en-oakglass-new",
+      "route": "revise",
+      "scores": [
+        -0.24605439131612727,
+        0.6160852481539303,
+        -0.07037347943501082
+      ]
+    },
+    {
+      "id": "en-oakglass-withdraw",
+      "route": "revise",
+      "scores": [
+        -0.13629685630970134,
+        0.507560008024512,
+        -0.11753872182808411
+      ]
+    },
+    {
+      "id": "en-oakglass-rumor",
+      "route": "listen",
+      "scores": [
+        -0.3836283263982494,
+        -0.18939772032101398,
+        0.45073474914590417
+      ]
+    },
+    {
+      "id": "en-oakglass-same",
+      "route": "listen",
+      "scores": [
+        -0.30399339032372064,
+        -0.15027944941084415,
+        0.3576266874170113
+      ]
+    },
+    {
+      "id": "en-oakglass-attribute",
+      "route": "revise",
+      "scores": [
+        -0.3401068250614141,
+        0.40061596212396244,
+        0.08170035992933133
+      ]
+    },
+    {
+      "id": "en-oakglass-other",
+      "route": "listen",
+      "scores": [
+        -0.1809291743741248,
+        -0.2837574804216636,
+        0.37671237253975587
+      ]
+    },
+    {
+      "id": "en-oakglass-request",
+      "route": "speak",
+      "scores": [
+        0.6162959524365215,
+        -0.30570389703372003,
+        -0.09657461652803967
+      ]
+    },
+    {
+      "id": "en-oakglass-quoted",
+      "route": "listen",
+      "scores": [
+        -0.19296667094960918,
+        -0.03137908983218329,
+        0.2402697060388128
+      ]
+    },
+    {
+      "id": "en-threadfin-new",
+      "route": "revise",
+      "scores": [
+        -0.2199146154018996,
+        0.6423086438772501,
+        -0.10786336423674947
+      ]
+    },
+    {
+      "id": "en-threadfin-withdraw",
+      "route": "revise",
+      "scores": [
+        -0.19176272516959347,
+        0.4999518275998036,
+        -0.040057473800224175
+      ]
+    },
+    {
+      "id": "en-threadfin-rumor",
+      "route": "revise",
+      "scores": [
+        -0.29321877791350404,
+        0.1949358697498056,
+        0.19336814306381211
+      ]
+    },
+    {
+      "id": "en-threadfin-same",
+      "route": "listen",
+      "scores": [
+        -0.5316345422324131,
+        -0.11481979448670465,
+        0.45466501973337947
+      ]
+    },
+    {
+      "id": "en-threadfin-attribute",
+      "route": "revise",
+      "scores": [
+        -0.2511025630451609,
+        0.46872716656308366,
+        -0.0018726068497152415
+      ]
+    },
+    {
+      "id": "en-threadfin-other",
+      "route": "listen",
+      "scores": [
+        -0.3209331811378302,
+        -0.08904674894093567,
+        0.3521941853332693
+      ]
+    },
+    {
+      "id": "en-threadfin-request",
+      "route": "speak",
+      "scores": [
+        0.7136954447640167,
+        -0.20828725041704388,
+        -0.2596844621648522
+      ]
+    },
+    {
+      "id": "en-threadfin-quoted",
+      "route": "revise",
+      "scores": [
+        -0.05560512294331654,
+        0.16864601079801256,
+        0.031840565463531645
+      ]
+    },
+    {
+      "id": "en-fernlight-new",
+      "route": "revise",
+      "scores": [
+        -0.39880841726977356,
+        0.467570676259895,
+        0.07252137897382571
+      ]
+    },
+    {
+      "id": "en-fernlight-withdraw",
+      "route": "revise",
+      "scores": [
+        -0.4216066863176289,
+        0.43899488952995935,
+        0.07232539119357462
+      ]
+    },
+    {
+      "id": "en-fernlight-rumor",
+      "route": "listen",
+      "scores": [
+        -0.44134946940568254,
+        0.18016833287050638,
+        0.2461843037106617
+      ]
+    },
+    {
+      "id": "en-fernlight-same",
+      "route": "listen",
+      "scores": [
+        -0.23380214976057845,
+        -0.19411962011273065,
+        0.32759343550276765
+      ]
+    },
+    {
+      "id": "en-fernlight-attribute",
+      "route": "revise",
+      "scores": [
+        -0.37526257256640605,
+        0.4011311416212502,
+        0.07128663216914521
+      ]
+    },
+    {
+      "id": "en-fernlight-other",
+      "route": "listen",
+      "scores": [
+        -0.4687475142236146,
+        -0.37154262201443045,
+        0.5585742808052734
+      ]
+    },
+    {
+      "id": "en-fernlight-request",
+      "route": "speak",
+      "scores": [
+        0.5025569301995595,
+        -0.19456693619484278,
+        -0.08616957229628008
+      ]
+    },
+    {
+      "id": "en-fernlight-quoted",
+      "route": "listen",
+      "scores": [
+        -0.20314824265053466,
+        -0.20849483762225507,
+        0.322434227392677
+      ]
+    },
+    {
+      "id": "en-firharbor-new",
+      "route": "revise",
+      "scores": [
+        -0.3021315723458542,
+        0.5240187302629638,
+        -0.02802042361071666
+      ]
+    },
+    {
+      "id": "en-firharbor-withdraw",
+      "route": "revise",
+      "scores": [
+        -0.37874971344113884,
+        0.4361144826364005,
+        0.09122249914135638
+      ]
+    },
+    {
+      "id": "en-firharbor-rumor",
+      "route": "listen",
+      "scores": [
+        -0.47455062293923056,
+        0.11482002150261339,
+        0.3385777032062445
+      ]
+    },
+    {
+      "id": "en-firharbor-same",
+      "route": "revise",
+      "scores": [
+        -0.2140571205349444,
+        0.42376564291604346,
+        -0.005889939324889681
+      ]
+    },
+    {
+      "id": "en-firharbor-attribute",
+      "route": "revise",
+      "scores": [
+        -0.2797394407381577,
+        0.21629018225145213,
+        0.12481025745771768
+      ]
+    },
+    {
+      "id": "en-firharbor-other",
+      "route": "listen",
+      "scores": [
+        -0.321592578717653,
+        0.144971958311241,
+        0.24646506284684522
+      ]
+    },
+    {
+      "id": "en-firharbor-request",
+      "route": "speak",
+      "scores": [
+        0.2432545803467694,
+        -0.19259754339161694,
+        0.06523623636758646
+      ]
+    },
+    {
+      "id": "en-firharbor-quoted",
+      "route": "revise",
+      "scores": [
+        0.05250271566463438,
+        0.15680964846018575,
+        -0.00013409620103854714
+      ]
+    },
+    {
+      "id": "zh-hengluo-new",
+      "route": "revise",
+      "scores": [
+        -0.21353664887670454,
+        0.692952762482751,
+        -0.24628078251274355
+      ]
+    },
+    {
+      "id": "zh-hengluo-withdraw",
+      "route": "revise",
+      "scores": [
+        -0.09193977739254455,
+        0.6387323442660704,
+        -0.26658416327591317
+      ]
+    },
+    {
+      "id": "zh-hengluo-rumor",
+      "route": "revise",
+      "scores": [
+        -0.017450622637565694,
+        0.2957496925304228,
+        -0.09437394292935863
+      ]
+    },
+    {
+      "id": "zh-hengluo-same",
+      "route": "revise",
+      "scores": [
+        -0.19223653155343357,
+        0.19123548601383034,
+        0.06768047291576851
+      ]
+    },
+    {
+      "id": "zh-hengluo-attribute",
+      "route": "listen",
+      "scores": [
+        -0.21938281232546952,
+        0.08112156612501376,
+        0.16000697902761596
+      ]
+    },
+    {
+      "id": "zh-hengluo-other",
+      "route": "revise",
+      "scores": [
+        -0.07821877271618716,
+        0.3686688284500479,
+        -0.10837360460695455
+      ]
+    },
+    {
+      "id": "zh-hengluo-request",
+      "route": "speak",
+      "scores": [
+        0.7912584058566956,
+        -0.21795111337317863,
+        -0.2653044115237366
+      ]
+    },
+    {
+      "id": "zh-hengluo-quoted",
+      "route": "revise",
+      "scores": [
+        -0.07594292625804644,
+        0.1007300394423829,
+        0.014200518730717926
+      ]
+    },
+    {
+      "id": "zh-xizhou-new",
+      "route": "revise",
+      "scores": [
+        -0.16886887182208898,
+        0.37962571453282146,
+        -0.09350107752337111
+      ]
+    },
+    {
+      "id": "zh-xizhou-withdraw",
+      "route": "revise",
+      "scores": [
+        -0.21629071683762136,
+        0.41560113993000836,
+        -0.07069672316681874
+      ]
+    },
+    {
+      "id": "zh-xizhou-rumor",
+      "route": "revise",
+      "scores": [
+        -0.14673610199966536,
+        0.19590822214300263,
+        0.017775702645340008
+      ]
+    },
+    {
+      "id": "zh-xizhou-same",
+      "route": "listen",
+      "scores": [
+        -0.09934204204118036,
+        0.0390866141845585,
+        0.07226181810623489
+      ]
+    },
+    {
+      "id": "zh-xizhou-attribute",
+      "route": "revise",
+      "scores": [
+        -0.2199326739644416,
+        0.41568351045758334,
+        -0.08640775795731237
+      ]
+    },
+    {
+      "id": "zh-xizhou-other",
+      "route": "revise",
+      "scores": [
+        -0.016127219737531062,
+        0.29985938851462834,
+        -0.1058042387936462
+      ]
+    },
+    {
+      "id": "zh-xizhou-request",
+      "route": "speak",
+      "scores": [
+        0.5746223032547311,
+        0.1331057920804013,
+        -0.40074705688591505
+      ]
+    },
+    {
+      "id": "zh-xizhou-quoted",
+      "route": "speak",
+      "scores": [
+        0.17939674315787713,
+        -0.09673095922104258,
+        -0.0022217274957019306
+      ]
+    },
+    {
+      "id": "zh-lvyin-new",
+      "route": "revise",
+      "scores": [
+        -0.11455085148430122,
+        0.596836686561649,
+        -0.19598929706269663
+      ]
+    },
+    {
+      "id": "zh-lvyin-withdraw",
+      "route": "revise",
+      "scores": [
+        -0.032753277124647484,
+        1.0141947398616857,
+        -0.5185345652830229
+      ]
+    },
+    {
+      "id": "zh-lvyin-rumor",
+      "route": "revise",
+      "scores": [
+        -0.17619937208484582,
+        0.20966725026637034,
+        0.05567564096198474
+      ]
+    },
+    {
+      "id": "zh-lvyin-same",
+      "route": "revise",
+      "scores": [
+        -0.18306522409175208,
+        0.1177635882674064,
+        0.09659245809259742
+      ]
+    },
+    {
+      "id": "zh-lvyin-attribute",
+      "route": "listen",
+      "scores": [
+        -0.19735115758140132,
+        0.06762223896191832,
+        0.1511205293302862
+      ]
+    },
+    {
+      "id": "zh-lvyin-other",
+      "route": "revise",
+      "scores": [
+        -0.15934757817274203,
+        0.45434020820904797,
+        -0.10998901643447323
+      ]
+    },
+    {
+      "id": "zh-lvyin-request",
+      "route": "speak",
+      "scores": [
+        0.6660401533807567,
+        0.016501847544272863,
+        -0.3459737627428383
+      ]
+    },
+    {
+      "id": "zh-lvyin-quoted",
+      "route": "revise",
+      "scores": [
+        0.24172649509461341,
+        0.26793758686182456,
+        -0.2587680116840383
+      ]
+    },
+    {
+      "id": "zh-xingcao-new",
+      "route": "revise",
+      "scores": [
+        -0.21568658603576019,
+        0.7320222120170068,
+        -0.2685828640791823
+      ]
+    },
+    {
+      "id": "zh-xingcao-withdraw",
+      "route": "revise",
+      "scores": [
+        -0.1275021747541465,
+        0.8646292519360654,
+        -0.3994681289898505
+      ]
+    },
+    {
+      "id": "zh-xingcao-rumor",
+      "route": "revise",
+      "scores": [
+        -0.0903061706020627,
+        0.19578533440224177,
+        -0.02792907275415768
+      ]
+    },
+    {
+      "id": "zh-xingcao-same",
+      "route": "revise",
+      "scores": [
+        -0.2545911288343208,
+        0.609001512355734,
+        -0.1932301954069764
+      ]
+    },
+    {
+      "id": "zh-xingcao-attribute",
+      "route": "revise",
+      "scores": [
+        -0.22485599372200182,
+        0.5439576748291144,
+        -0.15525447194435982
+      ]
+    },
+    {
+      "id": "zh-xingcao-other",
+      "route": "listen",
+      "scores": [
+        -0.2807080797241439,
+        0.11145602493716011,
+        0.13717245542706547
+      ]
+    },
+    {
+      "id": "zh-xingcao-request",
+      "route": "speak",
+      "scores": [
+        0.7010700904649121,
+        -0.28493327360801235,
+        -0.20963865562655193
+      ]
+    },
+    {
+      "id": "zh-xingcao-quoted",
+      "route": "revise",
+      "scores": [
+        -0.0014339679645145598,
+        0.28575350668232313,
+        -0.15644673343750282
+      ]
+    }
+  ],
+  "resources": {
+    "development": {
+      "prefill_calls": 4,
+      "input_tokens": 2975,
+      "forward_seconds": 0.7395557269992423
+    },
+    "diagnostic": {
+      "prefill_calls": 8,
+      "input_tokens": 6426,
+      "forward_seconds": 1.200942928000586
+    },
+    "peak_torch_cuda_allocated_bytes": 3701033984
+  }
+}
