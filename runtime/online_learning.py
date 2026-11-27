@@ -246,6 +246,30 @@ class OnlineLearningSession:
             answer, metrics = self.adapter.generate_frozen(messages, max_new_tokens=max_new_tokens)
             return answer, {**metrics, "adapter_version": None}
 
+    def match_feedback_scope(self, question, update_id):
+        """Match an unbound question after a committed feedback operation."""
+        with self._lock:
+            match = getattr(self.adapter, "match_feedback_slot", None)
+            if match is None:
+                return None, None
+            self._require_current_version()
+            row = self._db.execute("SELECT action FROM updates WHERE event_id = ?", (update_id,)).fetchone()
+            if row is None:
+                raise ValueError("scope matching requires a committed update")
+            action = json.loads(row[0])
+            if action["operation"] == "revoke":
+                row = self._db.execute(
+                    "SELECT action FROM updates WHERE event_id = ?", (action["target_id"],),
+                ).fetchone()
+                if row is None:
+                    raise ValueError("revocation target missing from the ledger")
+                action = json.loads(row[0])
+            touched = _feedback_from_action(action)
+            candidates = {slot: record for slot, (_, record) in self._active.items()}
+            # Losing the last value still requires matching the question it answered.
+            candidates.setdefault(touched.slot, touched)
+            return match(question, candidates.values())
+
     def apply(self, feedback):
         if not isinstance(feedback, Feedback):
             raise TypeError("Feedback required")

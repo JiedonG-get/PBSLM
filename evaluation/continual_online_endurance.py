@@ -155,9 +155,11 @@ async def run_pair_member(chat, learner, case, database, number, cycle_size):
         raise RuntimeError("journal rolled past the start of one endurance episode")
     journal = chat.runner.journal[event_cursor - chat.runner.oldest_event_cursor:]
     revisions = {row["revision"] for row in chat.admissions if row["sequence"] >= sequence_start}
-    calls = [row for row in chat.model_calls if
-             (row["purpose"] == "route" and row["identity"] >= sequence_start)
-             or (row["purpose"] != "route" and row["identity"] in revisions)]
+    input_calls = ("route", "feedback_scope")
+    calls = [
+        row for row in chat.model_calls
+        if (row["identity"] >= sequence_start if row["purpose"] in input_calls else row["identity"] in revisions)
+    ]
     answers = {row["identity"]: row for row in calls if row["purpose"] == "answer"}
     initial_call = answers.get(original["revision"], {})
 
@@ -201,7 +203,8 @@ async def run_pair_member(chat, learner, case, database, number, cycle_size):
         },
         "resume": resume,
         "generation_errors": model_errors,
-        "inference_calls": len(calls) + sum(row["model_calls"] for row in route_calls),
+        "inference_calls": sum(row.get("model_calls", 1) for row in calls)
+        + sum(row["model_calls"] for row in route_calls),
         "inference_tokens": sum(row["input_tokens"] + row["output_tokens"] for row in (*calls, *route_calls)),
         "training_steps": sum(row["training"]["steps"] for row in receipts),
         "training_input_tokens": sum(row["training"].get("training_input_tokens", 0) for row in receipts),

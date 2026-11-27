@@ -214,6 +214,7 @@ class ContinuousLearningChat:
 
     async def _feedback_route(self, item):
         if item.operation == "apply":
+            event_id = item.value.event_id
             operation = partial(self.learner.apply, item.value)
         else:
             event_id, target_id, source = item.value
@@ -221,12 +222,30 @@ class ContinuousLearningChat:
         receipt = await asyncio.get_running_loop().run_in_executor(self._worker, operation)
         if (self._turn is None or receipt["replayed"]
                 or receipt["before_sha256"] == receipt["adapter_sha256"]):
-            route = "listen"
-        elif self._turn.slot is None:
-            route = "interrupt"
-        else:
-            route = "revise" if self._turn.slot == receipt["slot"] else "listen"
-        return route, receipt
+            return "listen", receipt, None
+        question = self._turn.question
+        slot = self._turn.slot
+        if slot is None:
+            def resolve():
+                started = perf_counter()
+                matched, metrics = self.learner.match_feedback_scope(question, event_id)
+                if metrics is not None:
+                    self.model_calls.append({
+                        **metrics,
+                        "purpose": "feedback_scope", "identity": item.sequence,
+                        "question": question, "selected_slot": matched,
+                        "started_at": started, "finished_at": perf_counter(),
+                    })
+                return matched
+
+            try:
+                slot = await asyncio.get_running_loop().run_in_executor(self._worker, resolve)
+            except Exception as exc:
+                # The update is already durable. Keep its receipt and fence old output.
+                return "interrupt", receipt, f"{type(exc).__name__}: {exc}"
+        if slot is None:
+            return "interrupt", receipt, None
+        return ("revise" if slot == receipt["slot"] else "listen"), receipt, None
 
     async def _admit(self, item):
         route, receipt = item.operation, None
@@ -241,7 +260,7 @@ class ContinuousLearningChat:
             if route != "speak":
                 self.inputs.append(text)
         elif item.operation in ("apply", "revoke"):
-            route, receipt = await self._feedback_route(item)
+            route, receipt, policy_error = await self._feedback_route(item)
             text = f"Confirmed feedback {item.operation} at adapter version {receipt['version']}"
 
         if route == "speak":

@@ -301,7 +301,8 @@ def summarize(rows, peak_cuda):
             "checks": {name: sum(row["scores"]["checks"][name] for row in selected) for name in checks},
             "answers": results,
             "resources": {
-                "model_calls": len(calls) + sum(row["model_calls"] for row in routes),
+                "model_calls": sum(row.get("model_calls", 1) for row in calls)
+                + sum(row["model_calls"] for row in routes),
                 "inference_tokens": sum(row["input_tokens"] + row["output_tokens"] for row in (*calls, *routes)),
                 "training_steps": sum(row.get("steps", 0) for row in audits),
                 "training_input_tokens": sum(row.get("training_input_tokens", 0) for row in audits),

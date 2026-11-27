@@ -5,7 +5,8 @@ import unittest
 from pathlib import Path
 
 from runtime.continual_chat import ContinuousLearningChat, REPAIR_INSTRUCTION, ROUTE_INSTRUCTION
-from runtime.online_learning import Feedback, OnlineLearningSession
+from runtime.online_learning import Feedback, OnlineLearningSession, QA_INSTRUCTION
+from runtime.scoped_learning import ScopedOnlineAdapter
 from tests.test_online_learning import MemoryAdapter
 
 
@@ -54,6 +55,79 @@ class StreamingAdapter(ScriptedAdapter):
             return "The route starts", {"interrupted": True}
         on_text(" at the north gate.")
         return "at the north gate.", {"interrupted": False}
+
+
+class ScopedDialogueAdapter(ScriptedAdapter):
+    def __init__(self):
+        super().__init__()
+        self.scope_inputs = []
+        self.fail_matching = False
+
+    def fit(self, examples):
+        return {**super().fit(examples), "training_input_tokens": 0, "training_target_tokens": 0}
+
+    def generate_frozen(self, messages, *, max_new_tokens):
+        instruction, detail = (message["content"] for message in messages)
+        if instruction == ROUTE_INSTRUCTION and detail.endswith("Incoming text: Where is it now?"):
+            return "SPEAK", {}
+        if instruction == QA_INSTRUCTION:
+            return "No confirmed answer.", {}
+        return super().generate_frozen(messages, max_new_tokens=max_new_tokens)
+
+    def score_frozen_labels(self, conversations, labels):
+        if self.fail_matching:
+            raise ValueError("injected scope inference failure")
+        details = [messages[-1]["content"] for messages in conversations]
+        self.scope_inputs.append(details)
+        scores = [(2, 0) if text.endswith("Question 2: Where?") else (0, 2) for text in details]
+        return scores, {"model_calls": 1, "input_tokens": 4 * len(scores), "output_tokens": 0}
+
+
+class MatchedFeedbackChatTests(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.model = ScopedDialogueAdapter()
+        self.learner = OnlineLearningSession(ScopedOnlineAdapter(self.model), Path(directory.name) / "ledger.sqlite")
+        self.addCleanup(self.learner.close)
+        self.chat = ContinuousLearningChat(self.learner)
+        self.addAsyncCleanup(self.chat.close)
+        await self.chat.feedback(Feedback("initial", "place", "Where?", "Harbor", "verified"))
+        opened = await self.chat.receive("Where is it now?")
+        self.assertEqual(opened["route"], "speak")
+        await self.chat.flush()
+        self.assertEqual(self.chat.runner.output, "Harbor\n")
+
+    async def test_binds_relevant_feedback_and_withdraws_when_no_replacement_remains(self):
+        independent = await self.chat.feedback(Feedback("other", "who", "Who?", "Sato", "verified"))
+        self.assertEqual(independent["route"], "listen")
+        amended = await self.chat.feedback(Feedback("amended", "place", "Where?", "Ridge", "verified"))
+        await self.chat.flush()
+        self.assertEqual(amended["route"], "revise")
+        self.assertIn("Correction: I withdraw my previous answer. The confirmed answer is Ridge.", self.chat.runner.output)
+        prior = await self.chat.revoke("discard-old", target_id="initial", source="verified")
+        self.assertEqual(prior["route"], "listen")
+        retracted = await self.chat.revoke("discard-new", target_id="amended", source="verified")
+        await self.chat.flush()
+        self.assertEqual(retracted["route"], "revise")
+        self.assertFalse(any(row["kind"] == "generation_failed" for row in self.chat.runner.journal))
+        self.assertTrue(self.chat.runner.output.endswith("I don't have a confirmed replacement.\n"))
+        self.assertEqual(self.chat.deliveries[-1]["model_answer"], "No confirmed answer.")
+        self.assertEqual(retracted["feedback"]["active_feedback_ids"], ["other"])
+        scope_calls = [row for row in self.chat.model_calls if row["purpose"] == "feedback_scope"]
+        self.assertEqual([row["selected_slot"] for row in scope_calls], ["place"] * 3)
+        self.assertTrue(all(value not in text for details in self.model.scope_inputs for text in details
+                            for value in ("Harbor", "Ridge", "Sato")))
+
+    async def test_scope_failure_preserves_committed_receipt_and_invalidates_old_speech(self):
+        self.model.fail_matching = True
+        amendment = await self.chat.feedback(Feedback("amended", "place", "Where?", "Ridge", "verified"))
+        await self.chat.flush()
+        self.assertEqual(amendment["route"], "interrupt")
+        self.assertIn("injected scope inference failure", amendment["policy_error"])
+        self.assertEqual(amendment["feedback"]["confirmed_answer"], "Ridge")
+        self.assertEqual(self.learner.audit()[-1]["active_feedback_ids"], ["amended"])
+        self.assertEqual(self.chat.runner.output, "Harbor\n")
 
 
 class ContinuousStreamingTests(unittest.IsolatedAsyncioTestCase):

@@ -204,6 +204,10 @@ class ScopedOnlineAdapter:
     def generate(self, messages, *, max_new_tokens):
         return self.generate_frozen(messages, max_new_tokens=max_new_tokens)
 
+    def match_feedback_slot(self, question, candidates):
+        record, trace = route_feedback(self._adapter, question, candidates, method=self._router)
+        return (record.slot if record is not None else None), trace
+
     def generate_for(self, question, messages, *, max_new_tokens):
         record, route = route_feedback(self._adapter, question, self._slots.values(), method=self._router)
         if record is None:

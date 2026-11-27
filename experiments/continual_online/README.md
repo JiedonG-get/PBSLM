@@ -18,6 +18,8 @@
 
 普通输入由同一固定底座决定回应、静默或纠正。明确反馈通过命令提交，实验用数据库可在重启后继续使用。
 
+隔离模式下，普通问句无需预先指定槽位。提交明确反馈后，冻结路由器比较当前问句和各事实的登记问句。匹配更新槽时更正，匹配其他槽时继续听，未能定位时暂停旧回答。完全撤销的槽也参与本次匹配，以便撤回已说内容。匹配提示不含反馈值。
+
     /feedback {"event_id":"notice-1","slot":"ferry","question":"Where does the Bellglass ferry board?","answer":"Copper Quay","source":"confirmed schedule"}
     /ask {"text":"Where will the Bellglass ferry board?","slot":"ferry"}
     /wait
