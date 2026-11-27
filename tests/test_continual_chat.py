@@ -95,11 +95,33 @@ class ContinuousLearningChatTests(unittest.IsolatedAsyncioTestCase):
         undo = await self.chat.revoke("undo", target_id="b", source="test-verified")
         await self.chat.flush()
         self.assertEqual((correction["route"], undo["route"]), ("revise", "revise"))
-        self.assertEqual(self.chat.runner.output, "Harbor\nCorrection: Ridge\nCorrection: Harbor\n")
-        repairs = [call for call in self.chat.model_calls if call["purpose"] == "repair"]
-        self.assertIn("Previous delivered answer:\nHarbor", repairs[0]["messages"][-1]["content"])
-        self.assertIn("Correction: Ridge", repairs[1]["messages"][-1]["content"])
+        delivered = list(self.chat.deliveries)
+        self.assertEqual([item["method"] for item in delivered],
+                         ["direct", "confirmed_feedback", "confirmed_feedback"])
+        self.assertEqual(delivered[1]["previous_delivery"], "Harbor")
+        self.assertEqual(delivered[2]["previous_delivery"], delivered[1]["delivered"])
+        self.assertIn("I withdraw my previous answer. The confirmed answer is Ridge.", delivered[1]["delivered"])
+        self.assertIn("I withdraw my previous answer. The confirmed answer is Harbor.", delivered[2]["delivered"])
+        self.assertEqual(self.chat.runner.output, "".join(item["delivered"] + "\n" for item in delivered))
         self.assertEqual(self.learner.audit()[0]["adapter_sha256"], undo["feedback"]["adapter_sha256"])
+
+    async def test_revoking_last_feedback_for_active_slot_withdraws_its_answer(self):
+        await self.chat.feedback(Feedback("other", "unrelated", "Who?", "Sato", "test"))
+        await self.update("a", "Harbor")
+        await self.chat.ask("Where?", slot="site")
+        await self.chat.flush()
+        undo = await self.chat.revoke("undo", target_id="a", source="test-verified")
+        await self.chat.flush()
+        self.assertEqual(undo["route"], "revise")
+        self.assertIsNone(undo["feedback"]["confirmed_answer"])
+        self.assertEqual(undo["feedback"]["active_feedback_ids"], ["other"])
+        self.assertEqual(self.chat.runner.output, "Harbor\nCorrection: I withdraw my previous answer. "
+                         "I don't have a confirmed replacement.\n")
+        duplicate = await self.update("a", "Harbor")
+        await self.chat.flush()
+        self.assertEqual(duplicate["route"], "listen")
+        self.assertTrue(duplicate["feedback"]["replayed"])
+        self.assertEqual(len(self.chat.runner.committed), 2)
 
     async def test_model_routes_ordinary_text_and_keeps_evaluation_data_out(self):
         self.assertEqual((await self.chat.receive("LISTEN"))["route"], "listen")

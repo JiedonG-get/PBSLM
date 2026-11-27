@@ -31,11 +31,41 @@ def _messages(instruction, content):
     return [{"role": "system", "content": instruction}, {"role": "user", "content": content}]
 
 
-@dataclass(frozen=True)
+def _claim_text(value):
+    return " ".join(normalize("NFKC", value).casefold().split()).rstrip(".。")
+
+
+@dataclass
 class _Turn:
     question: str
     slot: str | None
-    output_start: int
+    last_delivery: str = ""
+    last_claim: str | None = None
+
+
+@dataclass(frozen=True)
+class _Response:
+    turn: _Turn
+    evidence: str
+    feedback: dict | None
+
+
+def _confirmed_delivery(turn, confirmed):
+    """Render a typed replacement, using the latest committed claim to avoid repetition."""
+    chinese = any("\u3400" <= char <= "\u9fff" for char in turn.question)
+    if confirmed is None:
+        if turn.last_delivery and turn.last_claim is None:
+            return ""
+        if turn.last_delivery:
+            return ("更正：我撤回上一条回答，目前没有已确认的替代答案。" if chinese
+                    else "Correction: I withdraw my previous answer. I don't have a confirmed replacement.")
+        return "目前没有已确认的答案。" if chinese else "I don't have a confirmed answer."
+    if not turn.last_delivery:
+        return confirmed
+    if turn.last_claim is not None and _claim_text(turn.last_claim) == _claim_text(confirmed):
+        return ""
+    return (f"更正：此前的回答作废，目前已确认的答案是{confirmed}。" if chinese
+            else f"Correction: I withdraw my previous answer. The confirmed answer is {confirmed}.")
 
 
 @dataclass
@@ -68,6 +98,7 @@ class ContinuousLearningChat:
         self.inputs = deque(maxlen=16)
         self.model_calls = deque(maxlen=journal_limit)
         self.admissions = deque(maxlen=journal_limit)
+        self.deliveries = deque(maxlen=journal_limit)
         self._turn = None
         self._next_sequence = 0
         self._accepting = True
@@ -195,10 +226,10 @@ class ContinuousLearningChat:
             text = f"Confirmed feedback {item.operation} at adapter version {receipt['version']}"
 
         if route == "speak":
-            self._turn = _Turn(text, item.slot, self.runner.committed_end_offset)
+            self._turn = _Turn(text, item.slot)
         if route in ("speak", "revise"):
             evidence = "\n".join(self.inputs)[-1800:]
-            context = (self._turn, evidence)
+            context = _Response(self._turn, evidence, receipt)
             revision = await self.runner.observe(text, context=context)
         elif route == "interrupt":
             revision = await self.runner.observe(text, should_respond=False)
@@ -230,25 +261,43 @@ class ContinuousLearningChat:
                     self._delivery_allowed.set()
 
     async def generate(self, request):
-        turn, evidence = request.context
-        offset = max(0, turn.output_start - request.committed_prefix_offset)
-        previous = request.committed_prefix[offset:].strip()
+        turn = request.context.turn
+        evidence = request.context.evidence
+        feedback = request.context.feedback
+        messages = question_messages(turn.question)
+        if evidence:
+            messages[-1]["content"] = (
+                f"Recent observations (some may be unconfirmed):\n{evidence}\n\n"
+                f"{messages[-1]['content']}"
+            )
         answer = await self._model_call(
-            "answer", question_messages(turn.question, evidence), max_new_tokens=self.answer_tokens,
-            identity=request.revision,
+            "answer", messages, max_new_tokens=self.answer_tokens, identity=request.revision,
         )
         await self._delivery_allowed.wait()
-        if not answer:
-            return
-        if previous:
+        claim, delivery, method = answer, answer, "direct"
+        if feedback is not None:
+            claim = feedback["confirmed_answer"]
+            delivery = _confirmed_delivery(turn, claim)
+            method = "confirmed_feedback"
+        elif turn.last_delivery and answer:
             messages = _messages(
                 REPAIR_INSTRUCTION,
-                f"Question: {turn.question}\nPrevious delivered answer:\n{previous[-1200:]}\n"
+                f"Question: {turn.question}\nPrevious delivered answer:\n{turn.last_delivery[-1200:]}\n"
                 f"Current answer:\n{answer}",
             )
-            answer = await self._model_call(
+            delivery = await self._model_call(
                 "repair", messages, max_new_tokens=self.answer_tokens, identity=request.revision,
             )
+            method = "model_repair"
             await self._delivery_allowed.wait()
-        if answer and answer.rstrip(".。").upper() != "LISTEN":
-            yield answer + "\n"
+        if not delivery or _claim_text(delivery) == "listen":
+            return
+        previous = turn.last_delivery
+        yield delivery + "\n"
+        # The runner advances the generator again only after committing the unit.
+        turn.last_delivery = delivery
+        turn.last_claim = claim
+        self.deliveries.append({
+            "revision": request.revision, "method": method, "previous_delivery": previous,
+            "model_answer": answer, "delivered": delivery,
+        })

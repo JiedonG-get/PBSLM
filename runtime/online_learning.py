@@ -195,12 +195,14 @@ class OnlineLearningSession:
                     training = self.adapter.fit(active)
                     new_weights = self.adapter.checkpoint()
                 checksum = hashlib.sha256(new_weights).hexdigest()
+                confirmed_answer = next((record.answer for record in active if record.slot == slot), None)
                 receipt = {
                     "version": version + 1,
                     "before_sha256": previous_hash,
                     "adapter_sha256": checksum,
                     "slot": slot,
                     "active_feedback_ids": [record.event_id for record in active],
+                    "confirmed_answer": confirmed_answer,
                     "training": training,
                 }
                 self._db.execute("INSERT INTO updates VALUES (?, ?, ?, ?)", (

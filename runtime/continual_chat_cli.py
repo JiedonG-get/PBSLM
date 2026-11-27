@@ -2,6 +2,7 @@
 
 import argparse
 import asyncio
+from dataclasses import asdict
 import json
 from pathlib import Path
 import sys
@@ -11,7 +12,7 @@ from .continuous import JournalCursorExpired
 from .online_learning import Feedback, OnlineLearningSession
 
 
-async def serve(learner, trace):
+async def serve(learner, trace, *, metadata=None):
     chat = ContinuousLearningChat(learner)
 
     async def display():
@@ -77,6 +78,7 @@ async def serve(learner, trace):
                 json.dump({
                     "events": chat.runner.journal, "journal_start_cursor": chat.runner.oldest_event_cursor,
                     "admissions": list(chat.admissions), "model_calls": list(chat.model_calls),
+                    "deliveries": list(chat.deliveries), "metadata": metadata,
                     "learning_audit": learner.audit(),
                 }, stream, indent=2, ensure_ascii=False)
                 stream.write("\n")
@@ -98,10 +100,27 @@ def main():
     from models.qwen_online_adapter import OnlineLoraConfig, QwenOnlineAdapter
 
     base = LocalQwenAdapter(args.model_dir, device=args.device, dtype=args.dtype)
-    adapter = QwenOnlineAdapter(base, OnlineLoraConfig(epochs=args.epochs))
+    config = OnlineLoraConfig(epochs=args.epochs)
+    adapter = QwenOnlineAdapter(base, config)
+    metadata = None
+    if args.trace is not None:
+        import peft
+        import transformers
+        from evaluation.provenance import capture
+
+        metadata = {
+            "checkpoint_files_sha256": base.file_hashes,
+            "lora": asdict(config), "dtype": args.dtype, "device": str(adapter.device),
+            "peft": peft.__version__, "transformers": transformers.__version__,
+            "provenance": capture([
+                "runtime/continual_chat_cli.py", "runtime/continual_chat.py",
+                "runtime/continuous.py", "runtime/online_learning.py",
+                "models/qwen_online_adapter.py", "evaluation/local_qwen_adapter.py",
+            ]),
+        }
     session = OnlineLearningSession(adapter, args.database)
     try:
-        asyncio.run(serve(session, args.trace))
+        asyncio.run(serve(session, args.trace, metadata=metadata))
     finally:
         session.close()
 
