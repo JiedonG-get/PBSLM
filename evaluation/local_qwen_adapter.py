@@ -87,10 +87,15 @@ class LocalQwenAdapter:
             raise ValueError('Qwen3 checkpoint template did not disable thinking')
         return prompt
 
-    def _generation_inputs(self, messages, max_new_tokens):
+    def _generation_inputs(self, messages, max_new_tokens, *, answer_prefix=""):
         if type(max_new_tokens) is not int or not 1 <= max_new_tokens <= 256:
             raise ValueError('generation token budget must be an integer in 1..256')
         prompt = self.render_prompt(messages)
+        if answer_prefix:
+            prefix_ids = self.tokenizer.encode(answer_prefix, add_special_tokens=False)
+            if set(prefix_ids).intersection(self.tokenizer.all_special_ids):
+                raise ValueError("assistant prefix must contain only visible text tokens")
+            prompt += answer_prefix
         batch = self.tokenizer(prompt, return_tensors='pt', add_special_tokens=False).to(self.device)
         input_tokens = batch['input_ids'].shape[1]
         if input_tokens + max_new_tokens > self.limit:
@@ -135,10 +140,12 @@ class LocalQwenAdapter:
         return self._generation_result(generated, input_tokens, max_new_tokens)
 
     @torch.inference_mode()
-    def generate_stream(self, messages, *, max_new_tokens, on_text, stop_event):
+    def generate_stream(self, messages, *, max_new_tokens, on_text, stop_event, answer_prefix=""):
         """Emit visible fragments from the calling inference thread."""
         started = perf_counter()
-        batch, input_tokens = self._generation_inputs(messages, max_new_tokens)
+        batch, input_tokens = self._generation_inputs(
+            messages, max_new_tokens, answer_prefix=answer_prefix,
+        )
         streamer = _VisibleTextStreamer(self.tokenizer, on_text, stop_event)
         stop = _StopOnInput(stop_event)
         skip = stop_event.is_set()

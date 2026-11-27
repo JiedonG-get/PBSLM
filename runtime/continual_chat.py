@@ -280,7 +280,7 @@ class ContinuousLearningChat:
                 if self._queue.empty():
                     self._delivery_allowed.set()
 
-    async def _stream_answer(self, request, messages):
+    async def _stream_answer(self, request, messages, answer_prefix):
         response = request.context
         turn = response.turn
         loop = asyncio.get_running_loop()
@@ -296,10 +296,12 @@ class ContinuousLearningChat:
             result, metrics = self.learner.generate_stream(
                 messages, max_new_tokens=self.answer_tokens, question=turn.question,
                 stop_event=stop, on_text=lambda text: loop.call_soon_threadsafe(fragments.put_nowait, text),
+                answer_prefix=answer_prefix,
             )
             self.model_calls.append({
                 "purpose": "answer", "identity": request.revision, "messages": messages,
-                "answer": result, "started_at": started, "finished_at": perf_counter(), **metrics,
+                "answer": result, "assistant_prefix": answer_prefix,
+                "started_at": started, "finished_at": perf_counter(), **metrics,
             })
             return result
 
@@ -316,7 +318,7 @@ class ContinuousLearningChat:
                     held += chunk
                     if "listen".startswith(_claim_text(held)):
                         continue
-                    chunk = held.lstrip()
+                    chunk = held if answer_prefix else held.lstrip()
                 await self._delivery_allowed.wait()
                 yield chunk
                 delivered += chunk
@@ -346,16 +348,23 @@ class ContinuousLearningChat:
                 f"Recent observations (some may be unconfirmed):\n{evidence}\n\n"
                 f"{messages[-1]['content']}"
             )
+        answer_prefix = ""
         if request.context.resume:
             start = max(0, turn.output_start - request.committed_prefix_offset)
             prefix = request.committed_prefix[start:][-1800:]
-            if prefix:
+            if prefix and self.stream_answers:
+                answer_prefix = prefix
+                messages[0]["content"] += (
+                    " Continue the existing assistant reply after its supplied prefix. "
+                    "Use the latest observations. Correct any superseded claim before continuing."
+                )
+            elif prefix:
                 messages[-1]["content"] += (
                     f"\n\nAlready delivered:\n{prefix}\nContinue the response from this text "
                     "without repeating it. Use the latest observations."
                 )
         if self.stream_answers and feedback is None and (request.context.resume or not turn.last_delivery):
-            async with aclosing(self._stream_answer(request, messages)) as stream:
+            async with aclosing(self._stream_answer(request, messages, answer_prefix)) as stream:
                 async for fragment in stream:
                     yield fragment
             return

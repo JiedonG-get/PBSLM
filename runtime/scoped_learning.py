@@ -213,7 +213,8 @@ class ScopedOnlineAdapter:
             answer, metrics = self._adapter.generate(messages, max_new_tokens=max_new_tokens)
         return answer, {**metrics, "feedback_route": route}
 
-    def generate_stream(self, messages, *, max_new_tokens, on_text, stop_event, question=None):
+    def generate_stream(self, messages, *, max_new_tokens, on_text, stop_event, question=None,
+                        answer_prefix=""):
         record, route = (None, None)
         if question is not None and not stop_event.is_set():
             record, route = route_feedback(self._adapter, question, self._slots.values(), method=self._router)
@@ -224,5 +225,6 @@ class ScopedOnlineAdapter:
             generate = self._adapter.generate_stream
         answer, metrics = generate(
             messages, max_new_tokens=max_new_tokens, on_text=on_text, stop_event=stop_event,
+            answer_prefix=answer_prefix,
         )
         return answer, {**metrics, "feedback_route": route}

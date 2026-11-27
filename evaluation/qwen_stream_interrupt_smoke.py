@@ -49,6 +49,7 @@ async def replay(learner):
     commits = chat.runner.committed
     old_commits = [row for row in commits if row["revision"] == first_revision]
     resumed_commits = [row for row in commits if row["revision"] == resumed["revision"]]
+    resumed_text = "".join(row["unit"] for row in resumed_commits)
     checks = {
         "visible_fragment_while_decoding": bool(
             stale and stale["started_at"] < stop["received_at"] < stale["finished_at"]
@@ -60,9 +61,12 @@ async def replay(learner):
         ),
         "no_more_old_fragments": "".join(row["unit"] for row in old_commits) == prefix_at_interrupt,
         "resume_received_committed_prefix": bool(
-            resume_call and f"Already delivered:\n{prefix_at_interrupt}" in resume_call["messages"][-1]["content"]
+            resume_call and resume_call["assistant_prefix"] == prefix_at_interrupt
         ),
         "new_fragments_committed": bool(resumed_commits),
+        "no_repeated_prefix_at_join": bool(
+            resumed_text.strip() and not resumed_text.lstrip().startswith(prefix_at_interrupt.strip())
+        ),
         "committed_prefix_preserved": bool(prefix_at_interrupt and chat.runner.output.startswith(prefix_at_interrupt)),
         "no_generation_error": not any(row["kind"] == "generation_failed" for row in journal),
     }

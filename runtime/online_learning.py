@@ -151,12 +151,13 @@ class OnlineLearningSession:
     def supports_streaming(self):
         return callable(getattr(self.adapter, "generate_stream", None))
 
-    def generate_stream(self, messages, *, max_new_tokens, on_text, stop_event, question=None):
+    def generate_stream(self, messages, *, max_new_tokens, on_text, stop_event, question=None,
+                        answer_prefix=""):
         with self._lock:
             self._require_current_version()
             answer, metrics = self.adapter.generate_stream(
                 messages, max_new_tokens=max_new_tokens, on_text=on_text,
-                stop_event=stop_event, question=question,
+                stop_event=stop_event, question=question, answer_prefix=answer_prefix,
             )
             return answer, {**metrics, "adapter_version": self._version}
 

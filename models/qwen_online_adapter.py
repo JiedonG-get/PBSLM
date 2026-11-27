@@ -91,15 +91,18 @@ class QwenOnlineAdapter:
     def generate(self, messages, *, max_new_tokens):
         return self.local_model.generate(messages, max_new_tokens=max_new_tokens)
 
-    def generate_stream(self, messages, *, max_new_tokens, on_text, stop_event, question=None):
+    def generate_stream(self, messages, *, max_new_tokens, on_text, stop_event, question=None,
+                        answer_prefix=""):
         return self.local_model.generate_stream(
             messages, max_new_tokens=max_new_tokens, on_text=on_text, stop_event=stop_event,
+            answer_prefix=answer_prefix,
         )
 
-    def generate_frozen_stream(self, messages, *, max_new_tokens, on_text, stop_event):
+    def generate_frozen_stream(self, messages, *, max_new_tokens, on_text, stop_event, answer_prefix=""):
         with self.model.disable_adapter():
             return self.generate_stream(
                 messages, max_new_tokens=max_new_tokens, on_text=on_text, stop_event=stop_event,
+                answer_prefix=answer_prefix,
             )
 
     def generate_frozen(self, messages, *, max_new_tokens):
