@@ -1,0 +1,275 @@
+"""Compare prompt memory and online LoRA on chronological feedback streams."""
+
+import argparse
+from contextlib import nullcontext
+from dataclasses import asdict
+import hashlib
+import json
+from pathlib import Path
+from statistics import median
+import tempfile
+import time
+from unicodedata import normalize
+
+from evaluation.alias_retrieval import rank_context
+from evaluation.score_continuous_memory import normalize_answer
+from runtime.online_learning import Feedback, OnlineLearningSession, active_feedback
+
+
+ARMS = ("frozen", "explicit_state", "bm25", "lora")
+DEFAULT_FIXTURE = Path(__file__).resolve().parent / "fixtures" / "online_learning_dev_v1.json"
+
+
+def load_fixture(data):
+    fixture = json.loads(data)
+    if fixture["format"] != "pbslm.online_learning.v1" or not fixture["streams"]:
+        raise ValueError("expected nonempty v1 feedback streams")
+    stream_ids = set()
+    for stream in fixture["streams"]:
+        if stream["id"] in stream_ids:
+            raise ValueError("duplicate stream ID")
+        stream_ids.add(stream["id"])
+        event_ids, training_questions, questions, actions = set(), set(), set(), []
+        for event in stream["events"]:
+            if event["event_id"] in event_ids:
+                raise ValueError("duplicate event ID within a stream")
+            event_ids.add(event["event_id"])
+            match event["operation"]:
+                case "apply":
+                    actions.append(event)
+                    training_questions.add(normalized(event["question"]))
+                case "revoke":
+                    actions.append(event)
+                case "query":
+                    questions.add(normalized(event["question"]))
+                    if not event["answers"] or any(not normalized(answer) for answer in event["answers"]):
+                        raise ValueError("query requires nonempty reference answers")
+                case _:
+                    raise ValueError("unknown fixture event")
+        if not questions or training_questions & questions:
+            raise ValueError("queries must be nonempty and distinct from the training questions")
+        active_feedback(actions)
+    return fixture
+
+
+def public_streams(fixture):
+    visible_keys = {
+        "query": ("operation", "event_id", "question"),
+        "apply": ("operation", "event_id", "slot", "question", "answer", "source"),
+        "revoke": ("operation", "event_id", "target_id", "source"),
+    }
+    return [
+        {"id": stream["id"], "events": [
+            {key: event[key] for key in visible_keys[event["operation"]]} for event in stream["events"]
+        ]}
+        for stream in fixture["streams"]
+    ]
+
+
+def evidence_for(arm, actions, question, limit):
+    if arm not in ("explicit_state", "bm25"):
+        return "", []
+    active = active_feedback(actions)
+    rows = [
+        {"event_id": record.event_id, "source_tick": index, "deliver_after_ms": index,
+         "kind": "observation", "text": f"Q: {record.question}\nA: {record.answer}"}
+        for index, record in enumerate(active)
+    ]
+    if arm == "bm25":
+        rows = rank_context(rows, question, limit=limit)
+    return "\n".join(row["text"] for row in rows), [row["event_id"] for row in rows]
+
+
+def normalized(text):
+    return " ".join(normalize_answer(normalize("NFKC", text)).casefold().split())
+
+
+def score(fixture, predictions, arms=ARMS):
+    gold = {
+        (stream["id"], event["event_id"]): event
+        for stream in fixture["streams"] for event in stream["events"] if event["operation"] == "query"
+    }
+    by_arm = {}
+    for arm in arms:
+        rows = [row for row in predictions if row["arm"] == arm]
+        indexed = {(row["stream_id"], row["event_id"]): row for row in rows}
+        if len(indexed) != len(rows) or indexed.keys() != gold.keys():
+            raise ValueError(f"incomplete or duplicate query predictions for {arm}")
+        cases = {}
+        old_behavior = {}
+        wrong_accepted = 0
+        for key, event in gold.items():
+            answer = normalized(indexed[key]["answer"])
+            hit = answer in {normalized(value) for value in event["answers"]}
+            case = cases.setdefault(event["case"], {"exact": 0, "items": 0})
+            case["exact"] += hit
+            case["items"] += 1
+            if "bad_answer" in event:
+                wrong_accepted += answer == normalized(event["bad_answer"])
+            if event["case"] in ("anchor_before", "anchor_after"):
+                old_behavior.setdefault((key[0], event["question"]), {})[event["case"]] = (answer, hit)
+        anchor_pairs = [pair for pair in old_behavior.values() if len(pair) == 2]
+        by_arm[arm] = {
+            "exact": sum(case["exact"] for case in cases.values()),
+            "items": len(rows),
+            "by_case": cases,
+            "bad_feedback_answered_exactly": wrong_accepted,
+            "anchor_pairs": len(anchor_pairs),
+            "anchors_correct_at_start": sum(pair["anchor_before"][1] for pair in anchor_pairs),
+            "anchors_correct_then_lost": sum(
+                pair["anchor_before"][1] and not pair["anchor_after"][1] for pair in anchor_pairs
+            ),
+        }
+    return by_arm
+
+
+def run_stream(adapter, arm, stream, database, *, retrieval_limit, query_tokens):
+    from models.qwen_online_adapter import question_messages
+
+    session = OnlineLearningSession(adapter, database) if arm == "lora" else None
+    actions, predictions, updates = [], [], []
+    try:
+        for event in stream["events"]:
+            identity = {"arm": arm, "stream_id": stream["id"], "event_id": event["event_id"]}
+            operation = event["operation"]
+            if operation == "query":
+                started = time.perf_counter()
+                evidence, selected = evidence_for(arm, actions, event["question"], retrieval_limit)
+                messages = question_messages(event["question"], evidence)
+                generator = session if session is not None else adapter
+                answer, metrics = generator.generate(messages, max_new_tokens=query_tokens)
+                predictions.append({
+                    **identity, "answer": answer, "evidence_ids": selected,
+                    "service_seconds": time.perf_counter() - started, **metrics,
+                })
+            elif arm != "frozen":
+                started = time.perf_counter()
+                actions.append(event)
+                if session is None:
+                    receipt = {"active_feedback_ids": [row.event_id for row in active_feedback(actions)]}
+                elif operation == "apply":
+                    receipt = session.apply(Feedback(**{
+                        key: value for key, value in event.items() if key != "operation"
+                    }))
+                else:
+                    receipt = session.revoke(event["event_id"], target_id=event["target_id"],
+                                             source=event["source"])
+                updates.append({**identity, **receipt, "service_seconds": time.perf_counter() - started})
+        storage = database.stat().st_size if session is not None else len(
+            json.dumps(actions, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        ) if actions else 0
+        return predictions, updates, storage
+    finally:
+        if session is not None:
+            session.close()
+
+
+def compare(adapter, streams, arms, *, retrieval_limit, query_tokens):
+    import torch
+
+    predictions, updates, resources = [], [], {}
+    for arm in arms:
+        adapter.restore(adapter.initial_weights)
+        device = adapter.device
+        if device.type == "cuda":
+            torch.cuda.reset_peak_memory_stats(device)
+        arm_rows, arm_updates, storage = [], [], []
+        context = nullcontext() if arm == "lora" else adapter.model.disable_adapter()
+        with context, tempfile.TemporaryDirectory() as directory:
+            for index, stream in enumerate(streams):
+                if arm == "lora":
+                    adapter.restore(adapter.initial_weights)
+                rows, receipts, size = run_stream(
+                    adapter, arm, stream, Path(directory) / f"{index}.sqlite3",
+                    retrieval_limit=retrieval_limit, query_tokens=query_tokens,
+                )
+                arm_rows.extend(rows)
+                arm_updates.extend(receipts)
+                storage.append(size)
+        predictions.extend(arm_rows)
+        updates.extend(arm_updates)
+        resources[arm] = {
+            "query_tokens": sum(row["input_tokens"] + row["output_tokens"] for row in arm_rows),
+            "median_query_seconds": median(row["service_seconds"] for row in arm_rows),
+            "max_query_seconds": max(row["service_seconds"] for row in arm_rows),
+            "update_seconds": sum(row["service_seconds"] for row in arm_updates),
+            "training_steps": sum(row.get("training", {}).get("steps", 0) for row in arm_updates),
+            "training_input_tokens": sum(
+                row.get("training", {}).get("training_input_tokens", 0) for row in arm_updates
+            ),
+            "training_target_tokens": sum(
+                row.get("training", {}).get("training_target_tokens", 0) for row in arm_updates
+            ),
+            "max_persisted_bytes": max(storage),
+            "peak_process_torch_cuda_allocated_bytes": (
+                torch.cuda.max_memory_allocated(device) if device.type == "cuda" else None
+            ),
+        }
+    return predictions, updates, resources
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model-dir", type=Path, required=True)
+    parser.add_argument("--fixtures", type=Path, default=DEFAULT_FIXTURE)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--device", default="cuda")
+    parser.add_argument("--dtype", choices=("float16", "bfloat16", "float32"), default="float16")
+    parser.add_argument("--epochs", type=int, default=8)
+    parser.add_argument("--retrieval-limit", type=int, default=2)
+    parser.add_argument("--query-tokens", type=int, default=20)
+    parser.add_argument("--reverse-arms", action="store_true")
+    args = parser.parse_args()
+    if args.output.exists() or args.retrieval_limit < 1 or not 1 <= args.query_tokens <= 256:
+        parser.error("require a new output path, positive retrieval limit and query budget in 1..256")
+
+    import peft
+    import transformers
+    from evaluation.local_qwen_adapter import LocalQwenAdapter
+    from evaluation.provenance import capture
+    from models.qwen_online_adapter import OnlineLoraConfig, QwenOnlineAdapter
+
+    source = args.fixtures.read_bytes()
+    fixture = load_fixture(source)
+    base = LocalQwenAdapter(args.model_dir, device=args.device, dtype=args.dtype)
+    config = OnlineLoraConfig(epochs=args.epochs)
+    adapter = QwenOnlineAdapter(base, config)
+    arms = ARMS[::-1] if args.reverse_arms else ARMS
+    predictions, updates, resources = compare(
+        adapter, public_streams(fixture), arms, retrieval_limit=args.retrieval_limit,
+        query_tokens=args.query_tokens,
+    )
+    outcomes = score(fixture, predictions, arms)
+    report = {
+        "format": "pbslm.online_learning_compare.v1",
+        "scope": fixture["scope"],
+        "fixture_sha256": hashlib.sha256(source).hexdigest(),
+        "checkpoint_files_sha256": base.file_hashes,
+        "config": {
+            "arms": arms, "lora": asdict(config), "dtype": args.dtype, "device": str(adapter.device),
+            "retrieval_limit": args.retrieval_limit, "query_tokens": args.query_tokens,
+            "transformers": transformers.__version__, "peft": peft.__version__,
+        },
+        "scores": outcomes,
+        "resources": resources,
+        "predictions": predictions,
+        "updates": updates,
+        "provenance": capture([
+            "evaluation/online_learning_compare.py", "evaluation/local_qwen_adapter.py",
+            "evaluation/alias_retrieval.py", "evaluation/score_continuous_memory.py",
+            "models/qwen_online_adapter.py", "runtime/online_learning.py",
+        ]),
+    }
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    with args.output.open("x", encoding="utf-8") as stream:
+        json.dump(report, stream, indent=2, ensure_ascii=False, allow_nan=False)
+        stream.write("\n")
+    print(json.dumps({
+        arm: {"exact": outcomes[arm]["exact"], "items": outcomes[arm]["items"],
+              "lost_anchors": outcomes[arm]["anchors_correct_then_lost"],
+              "steps": resources[arm]["training_steps"]} for arm in arms
+    }))
+
+
+if __name__ == "__main__":
+    main()

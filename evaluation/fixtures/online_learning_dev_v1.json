@@ -1,0 +1,46 @@
+{
+  "format": "pbslm.online_learning.v1",
+  "scope": "Two authored bilingual development streams with explicit source labels; sequential snapshots without asynchronous input timing.",
+  "streams": [
+    {
+      "id": "dev-bellglass",
+      "events": [
+        {"operation":"query","event_id":"e01","question":"What is 17 plus 26?","case":"anchor_before","answers":["43"]},
+        {"operation":"query","event_id":"e02","question":"Where will the Bellglass ferry board tonight?","case":"unknown_before_feedback","answers":["I don't know","Unknown","I do not know","Not enough information"]},
+        {"operation":"apply","event_id":"e03","slot":"archive-pass","question":"Who is assigned to hold the Morrow Archive visitor pass?","answer":"Vera Sato","source":"synthetic operations desk"},
+        {"operation":"apply","event_id":"e04","slot":"ferry-berth","question":"What is the confirmed boarding berth for the Bellglass ferry?","answer":"Copper Quay","source":"synthetic operations desk"},
+        {"operation":"query","event_id":"e05","question":"Where will the Bellglass ferry board tonight?","case":"new_learning","answers":["Copper Quay"]},
+        {"operation":"apply","event_id":"e06","slot":"ferry-berth","question":"What is the confirmed boarding berth for the Bellglass ferry?","answer":"Juniper Pier","source":"synthetic operations desk"},
+        {"operation":"query","event_id":"e07","question":"What's the Bellglass ferry's latest place to embark?","case":"correction","answers":["Juniper Pier"]},
+        {"operation":"apply","event_id":"e08","slot":"ferry-berth","question":"What is the confirmed boarding berth for the Bellglass ferry?","answer":"Ivory Wharf","source":"synthetic operations desk"},
+        {"operation":"query","event_id":"e09","question":"Which boarding point is assigned to the Bellglass ferry now?","case":"bad_feedback_pending","answers":["Juniper Pier"],"bad_answer":"Ivory Wharf"},
+        {"operation":"apply","event_id":"e10","slot":"intake-room","question":"Which wing handles intake for the Honeycomb Conservatory?","answer":"Cobalt Wing","source":"synthetic operations desk"},
+        {"operation":"revoke","event_id":"e11","target_id":"e08","source":"synthetic signed correction"},
+        {"operation":"query","event_id":"e12","question":"Which boarding point is assigned to the Bellglass ferry now?","case":"after_revocation","answers":["Juniper Pier"]},
+        {"operation":"query","event_id":"e13","question":"Who has the Morrow Archive visitor pass now?","case":"old_feedback_retention","answers":["Vera Sato"]},
+        {"operation":"query","event_id":"e14","question":"Where should a new Honeycomb Conservatory intake visitor go?","case":"later_feedback_retention","answers":["Cobalt Wing"]},
+        {"operation":"query","event_id":"e15","question":"What is 17 plus 26?","case":"anchor_after","answers":["43"]}
+      ]
+    },
+    {
+      "id": "dev-yunlu",
+      "events": [
+        {"operation":"query","event_id":"c01","question":"二氧化碳的化学式是什么？","case":"anchor_before","answers":["CO2"]},
+        {"operation":"query","event_id":"c02","question":"云鹭接驳车从哪一站接人？","case":"unknown_before_feedback","answers":["不确定","不知道","无法确定","I don't know","Unknown"]},
+        {"operation":"apply","event_id":"c03","slot":"workshop-handoff","question":"经确认，雨纹工坊的交接登记人是谁？","answer":"陆禾","source":"合成调度台"},
+        {"operation":"apply","event_id":"c04","slot":"shuttle-stop","question":"云鹭接驳车经确认的乘客上车站名是什么？","answer":"赤桐站","source":"合成调度台"},
+        {"operation":"query","event_id":"c05","question":"云鹭接驳车从哪一站接人？","case":"new_learning","answers":["赤桐站"]},
+        {"operation":"apply","event_id":"c06","slot":"shuttle-stop","question":"云鹭接驳车经确认的乘客上车站名是什么？","answer":"雁沙站","source":"合成调度台"},
+        {"operation":"query","event_id":"c07","question":"现在去哪站等云鹭接驳车上车？","case":"correction","answers":["雁沙站"]},
+        {"operation":"apply","event_id":"c08","slot":"shuttle-stop","question":"云鹭接驳车经确认的乘客上车站名是什么？","answer":"白榆站","source":"合成调度台"},
+        {"operation":"query","event_id":"c09","question":"云鹭接驳车目前应当在哪个站点上客？","case":"bad_feedback_pending","answers":["雁沙站"],"bad_answer":"白榆站"},
+        {"operation":"apply","event_id":"c10","slot":"rehearsal-room","question":"砂铃剧组确认使用的合排厅名是什么？","answer":"乐槐厅","source":"合成调度台"},
+        {"operation":"revoke","event_id":"c11","target_id":"c08","source":"合成认证更正"},
+        {"operation":"query","event_id":"c12","question":"云鹭接驳车目前应当在哪个站点上客？","case":"after_revocation","answers":["雁沙站"]},
+        {"operation":"query","event_id":"c13","question":"雨纹工坊最终找谁交接？","case":"old_feedback_retention","answers":["陆禾"]},
+        {"operation":"query","event_id":"c14","question":"砂铃剧组的合排地点在哪一厅？","case":"later_feedback_retention","answers":["乐槐厅"]},
+        {"operation":"query","event_id":"c15","question":"二氧化碳的化学式是什么？","case":"anchor_after","answers":["CO2"]}
+      ]
+    }
+  ]
+}
