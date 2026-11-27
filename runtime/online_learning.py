@@ -7,6 +7,19 @@ import sqlite3
 import threading
 
 
+QA_INSTRUCTION = (
+    "Answer the current question briefly. Use currently confirmed information. "
+    "If the answer is unknown, say that you don't know."
+)
+
+
+def question_messages(question, evidence=""):
+    content = f"Question: {question}"
+    if evidence:
+        content = f"Confirmed observations, in arrival order:\n{evidence}\n\n{content}"
+    return [{"role": "system", "content": QA_INSTRUCTION}, {"role": "user", "content": content}]
+
+
 def _json(value):
     return json.dumps(value, ensure_ascii=False, allow_nan=False, sort_keys=True, separators=(",", ":"))
 
@@ -127,6 +140,12 @@ class OnlineLearningSession:
             answer, metrics = self.adapter.generate(messages, max_new_tokens=max_new_tokens)
             return answer, {**metrics, "adapter_version": self._version}
 
+    def generate_frozen(self, messages, *, max_new_tokens):
+        """Run a model call with the session's LoRA changes disabled."""
+        with self._lock:
+            answer, metrics = self.adapter.generate_frozen(messages, max_new_tokens=max_new_tokens)
+            return answer, {**metrics, "adapter_version": None}
+
     def apply(self, feedback):
         if not isinstance(feedback, Feedback):
             raise TypeError("Feedback required")
@@ -165,6 +184,9 @@ class OnlineLearningSession:
                 active = active_feedback((*actions, action))
                 if len(active) > self.capacity:
                     raise ValueError("active feedback capacity exceeded")
+                slot = action.get("slot")
+                if slot is None:
+                    slot = next(item["slot"] for item in actions if item["event_id"] == action["target_id"])
                 if active == old_active:
                     training = {"steps": 0}
                     new_weights = weights
@@ -177,6 +199,7 @@ class OnlineLearningSession:
                     "version": version + 1,
                     "before_sha256": previous_hash,
                     "adapter_sha256": checksum,
+                    "slot": slot,
                     "active_feedback_ids": [record.event_id for record in active],
                     "training": training,
                 }

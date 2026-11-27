@@ -25,6 +25,7 @@ class GenerationRequest:
     committed_prefix: str
     started_at: float
     committed_prefix_offset: int = 0
+    context: object = None
 
 
 class ContinuousRunner:
@@ -58,6 +59,7 @@ class ContinuousRunner:
         self._active = None
         self._pending_revision = None
         self._response_inputs = ()
+        self._response_context = None
         self._tasks = set()
         self._changed = asyncio.Event()
         self._started = time.perf_counter()
@@ -82,6 +84,10 @@ class ContinuousRunner:
     @property
     def event_cursor(self):
         return self._journal_start + len(self._journal)
+
+    @property
+    def committed_end_offset(self):
+        return self._committed_prefix_offset + self._committed_chars
 
     def _record(self, kind, **details):
         if len(self._journal) == self._journal.maxlen:
@@ -127,12 +133,12 @@ class ContinuousRunner:
         self._generation_revision=self.revision
         request=GenerationRequest(self.revision,self._response_inputs,self.output,
                                   time.perf_counter()-self._started,
-                                  self._committed_prefix_offset)
+                                  self._committed_prefix_offset,self._response_context)
         task=asyncio.create_task(self._consume(request))
         self._active=task;self._tasks.add(task)
         task.add_done_callback(self._task_done)
 
-    async def observe(self, text, *, should_respond=True):
+    async def observe(self, text, *, should_respond=True, context=None):
         """Append event atomically before awaiting anything; never wait for inference."""
         if self.closed:
             raise RuntimeError('runner is closed')
@@ -151,6 +157,7 @@ class ContinuousRunner:
         self.state='listening'
         if should_respond:
             self._response_inputs=tuple(self.inputs)
+            self._response_context=context
             self._schedule_response()
         return self.revision
 
@@ -182,13 +189,14 @@ class ContinuousRunner:
         self.state='listening'
         self._record('interrupted',reason=reason)
 
-    async def resume(self):
+    async def resume(self, *, context=None):
         """Replan without inventing another input event or evicting real history."""
         if self.closed or not self.inputs:raise RuntimeError('open runner with input required')
         self.revision+=1
         self._invalidate('resume_replan')
         self._record('resume_requested')
         self._response_inputs=tuple(self.inputs)
+        self._response_context=context
         self._schedule_response()
         return self.revision
 
@@ -255,6 +263,14 @@ class ContinuousRunner:
                 if self._shutdown_complete:return cursor,[]
                 await self._changed.wait()
         return await asyncio.wait_for(wait(),timeout)
+
+    async def wait_idle(self, *, timeout=5):
+        """Wait for scheduled and deferred generation to finish."""
+        async def wait():
+            while self._tasks or self._pending_revision is not None:
+                self._changed.clear()
+                await self._changed.wait()
+        await asyncio.wait_for(wait(), timeout)
 
     async def close(self, *, timeout=5):
         if self._shutdown_complete:

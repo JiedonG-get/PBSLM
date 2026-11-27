@@ -11,8 +11,7 @@ from safetensors.torch import load, save
 import torch
 from torch.nn import functional as F
 
-
-QA_INSTRUCTION = "Answer the current question briefly. Use currently confirmed information. If the answer is unknown, say that you don't know."
+from runtime.online_learning import question_messages
 
 
 @dataclass(frozen=True)
@@ -33,13 +32,6 @@ class OnlineLoraConfig:
             raise ValueError("seed must be a nonnegative signed 64-bit integer")
         if not math.isfinite(self.learning_rate) or self.learning_rate <= 0:
             raise ValueError("learning rate must be positive and finite")
-
-
-def question_messages(question, evidence=""):
-    content = f"Question: {question}"
-    if evidence:
-        content = f"Confirmed observations, in arrival order:\n{evidence}\n\n{content}"
-    return [{"role": "system", "content": QA_INSTRUCTION}, {"role": "user", "content": content}]
 
 
 class QwenOnlineAdapter:
@@ -98,6 +90,10 @@ class QwenOnlineAdapter:
 
     def generate(self, messages, *, max_new_tokens):
         return self.local_model.generate(messages, max_new_tokens=max_new_tokens)
+
+    def generate_frozen(self, messages, *, max_new_tokens):
+        with self.model.disable_adapter():
+            return self.generate(messages, max_new_tokens=max_new_tokens)
 
     def _training_row(self, question, answer):
         tokenizer = self.local_model.tokenizer

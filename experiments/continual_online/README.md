@@ -11,6 +11,24 @@
     python -m evaluation.qwen_online_learning_smoke --model-dir /path/to/Qwen3-1.7B --output tmp/learning-smoke.json
     python -m evaluation.online_learning_compare --model-dir /path/to/Qwen3-1.7B --output tmp/learning-dev.json
 
+## 交互入口
+
+    python -m runtime.continual_chat_cli --model-dir /path/to/Qwen3-1.7B \
+      --database tmp/learning-session.sqlite3 --trace tmp/learning-session.json
+
+普通输入由同一固定底座决定回应、静默或纠正。明确反馈通过命令提交，实验用数据库可在重启后继续使用。
+
+    /feedback {"event_id":"notice-1","slot":"ferry","question":"Where does the Bellglass ferry board?","answer":"Copper Quay","source":"confirmed schedule"}
+    /ask {"text":"Where will the Bellglass ferry board?","slot":"ferry"}
+    /wait
+    /feedback {"event_id":"notice-2","slot":"ferry","question":"Where does the Bellglass ferry board?","answer":"Juniper Pier","source":"updated schedule"}
+    /wait
+    /revoke {"event_id":"undo-2","target_id":"notice-2","source":"confirmed revocation"}
+    /wait
+    /quit
+
+路由、更新和推理在同一模型工作线程串行。输入继续进入队列，待定输入会暂缓提交。确认相关更新时，运行器通过版本栅栏拒绝旧生成。已提交文字用于重新措辞，供固定模型判断是否需要撤回，再追加澄清。每次生成以完整短答提交。普通文字进入短期上下文，明确反馈才触发 LoRA。已知槽的反馈按槽匹配，未关联槽的参数变化会保守中断，后续可再次提问。关闭进程前需等待串行工作结束。
+
 开发流包含英语与中文的全新事实、有效更正、错误反馈、撤销和无关的后续写入。固定模型通过显式状态或 BM25 获得当时有效的同一组反馈；LoRA 组的询问没有事实提示。空适配器组和两个固定组均禁用 LoRA。训练问句与评估问句分开，评分标签不会交给推理或训练入口。正确率按用途拆开，原始回答保留格式偏差，另记训练步数、推理 token、耗时和显存。
 
 显式状态与 BM25 的存储字节数统计序列化反馈历史，LoRA 统计包含当前权重的 SQLite 文件大小。各组共享已加载的底座和初始化适配器，显存统计为对应运行期间 PyTorch 的进程峰值分配量。两个开发流用于检查行为和寻找问题。异步交互质量与独立留出验证另行进行。
