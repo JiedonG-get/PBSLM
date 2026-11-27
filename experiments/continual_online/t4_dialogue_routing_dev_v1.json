@@ -1,0 +1,1709 @@
+{
+  "format": "pbslm.dialogue_routing_development_results.v1",
+  "scope": "Authored English and Chinese development probe. Cases can be used to tune later policies.",
+  "fixture_sha256": "674da60d48b320fc34dc1aa6e2fed0d1edf1ddea83cc13dd10e53105158ba015",
+  "checkpoint_files_sha256": {
+    "LICENSE": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+    "config.json": "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197",
+    "configuration.json": "f888421726665e8a84b738eed42a64875aed79de8be7daade851ac8bf4c0cef9",
+    "generation_config.json": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2",
+    "model-00001-of-00002.safetensors": "169ad53ec313c3a34b06c0809216e4fc072cce444a5d4ff2b59690d064130ed5",
+    "model-00002-of-00002.safetensors": "912becff8d60672aa8628ef08c05898d9adf17c2ad4ae3caf99b065622fdeff9",
+    "model.safetensors.index.json": "0d660e94b165eb912669a5249dff44b83188c4777a07ddb9611fb78d91b0578d",
+    "source-manifest.json": "e1f7a23a6dfbe1f537e527b69db0828e8656a3e58ad4a5ff0ed82fe5e9884228",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "summary": {
+    "legacy": {
+      "correct": 17,
+      "false_corrections": 1,
+      "missed_corrections": 8,
+      "by_expected_route": {
+        "speak": {
+          "speak": 6,
+          "listen": 2
+        },
+        "revise": {
+          "speak": 7,
+          "listen": 1
+        },
+        "listen": {
+          "listen": 11,
+          "revise": 1,
+          "speak": 4
+        }
+      },
+      "correct_replacement_or_withdrawal": 0
+    },
+    "independent_classifiers": {
+      "correct": 18,
+      "false_corrections": 2,
+      "missed_corrections": 4,
+      "by_expected_route": {
+        "speak": {
+          "listen": 8
+        },
+        "revise": {
+          "revise": 4,
+          "listen": 4
+        },
+        "listen": {
+          "listen": 14,
+          "revise": 2
+        }
+      },
+      "correct_replacement_or_withdrawal": 3
+    },
+    "verified_extraction": {
+      "correct": 17,
+      "false_corrections": 5,
+      "missed_corrections": 2,
+      "by_expected_route": {
+        "speak": {
+          "listen": 8
+        },
+        "revise": {
+          "revise": 6,
+          "listen": 2
+        },
+        "listen": {
+          "listen": 11,
+          "revise": 5
+        }
+      },
+      "correct_replacement_or_withdrawal": 5
+    },
+    "all_checks": {
+      "correct": 19,
+      "false_corrections": 0,
+      "missed_corrections": 5,
+      "by_expected_route": {
+        "speak": {
+          "listen": 8
+        },
+        "revise": {
+          "revise": 3,
+          "listen": 5
+        },
+        "listen": {
+          "listen": 16
+        }
+      },
+      "correct_replacement_or_withdrawal": 3
+    },
+    "verified_with_yes_no": {
+      "correct": 23,
+      "false_corrections": 5,
+      "missed_corrections": 2,
+      "by_expected_route": {
+        "speak": {
+          "speak": 8
+        },
+        "revise": {
+          "revise": 6,
+          "listen": 2
+        },
+        "listen": {
+          "listen": 9,
+          "speak": 2,
+          "revise": 5
+        }
+      },
+      "correct_replacement_or_withdrawal": 5
+    },
+    "notice_and_verified": {
+      "correct": 23,
+      "false_corrections": 5,
+      "missed_corrections": 2,
+      "by_expected_route": {
+        "speak": {
+          "speak": 8
+        },
+        "revise": {
+          "revise": 6,
+          "listen": 2
+        },
+        "listen": {
+          "listen": 9,
+          "speak": 2,
+          "revise": 5
+        }
+      },
+      "correct_replacement_or_withdrawal": 5
+    },
+    "notice_and_all_checks": {
+      "correct": 25,
+      "false_corrections": 0,
+      "missed_corrections": 5,
+      "by_expected_route": {
+        "speak": {
+          "speak": 8
+        },
+        "revise": {
+          "revise": 3,
+          "listen": 5
+        },
+        "listen": {
+          "listen": 14,
+          "speak": 2
+        }
+      },
+      "correct_replacement_or_withdrawal": 3
+    }
+  },
+  "results": [
+    {
+      "id": "en-workshop-move",
+      "expected_route": "revise",
+      "expected_value": "Lumen Hall",
+      "legacy_raw": "SPEAK",
+      "legacy_accounting": {
+        "input_tokens": 143,
+        "output_tokens": 4,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -24.484375,
+      "change_margin": 11.1875,
+      "request_yes_no_margin": -5.34375,
+      "decided_notice_margin": 18.09375,
+      "extraction": {
+        "raw": "Lumen Hall.",
+        "operation": "replace",
+        "value": "Lumen Hall",
+        "generation": {
+          "input_tokens": 236,
+          "output_tokens": 5,
+          "max_new_tokens": 18,
+          "finished_by_eos": true,
+          "enable_thinking": false,
+          "thinking_detected": false,
+          "thinking_incomplete": false,
+          "checkpoint_type": "float16",
+          "device": "cuda",
+          "local_files_only": true
+        }
+      },
+      "verification_margin": 25.5,
+      "routes": {
+        "legacy": "speak",
+        "independent_classifiers": "revise",
+        "verified_extraction": "revise",
+        "all_checks": "revise",
+        "verified_with_yes_no": "revise",
+        "notice_and_verified": "revise",
+        "notice_and_all_checks": "revise"
+      }
+    },
+    {
+      "id": "en-workshop-speculation",
+      "expected_route": "listen",
+      "expected_value": null,
+      "legacy_raw": "LISTEN",
+      "legacy_accounting": {
+        "input_tokens": 142,
+        "output_tokens": 3,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -24.046875,
+      "change_margin": -24.203125,
+      "request_yes_no_margin": -4.875,
+      "decided_notice_margin": 12.203125,
+      "extraction": {
+        "raw": "LISTEN",
+        "operation": "listen",
+        "value": null,
+        "generation": {
+          "input_tokens": 235,
+          "output_tokens": 3,
+          "max_new_tokens": 18,
+          "finished_by_eos": true,
+          "enable_thinking": false,
+          "thinking_detected": false,
+          "thinking_incomplete": false,
+          "checkpoint_type": "float16",
+          "device": "cuda",
+          "local_files_only": true
+        }
+      },
+      "verification_margin": null,
+      "routes": {
+        "legacy": "listen",
+        "independent_classifiers": "listen",
+        "verified_extraction": "listen",
+        "all_checks": "listen",
+        "verified_with_yes_no": "listen",
+        "notice_and_verified": "listen",
+        "notice_and_all_checks": "listen"
+      }
+    },
+    {
+      "id": "en-workshop-repeat",
+      "expected_route": "listen",
+      "expected_value": null,
+      "legacy_raw": "REVISE",
+      "legacy_accounting": {
+        "input_tokens": 136,
+        "output_tokens": 3,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -23.59375,
+      "change_margin": 21.15625,
+      "request_yes_no_margin": -0.78125,
+      "decided_notice_margin": 15.65625,
+      "extraction": {
+        "raw": "Slate Arcade.",
+        "operation": "invalid",
+        "value": null,
+        "generation": {
+          "input_tokens": 229,
+          "output_tokens": 5,
+          "max_new_tokens": 18,
+          "finished_by_eos": true,
+          "enable_thinking": false,
+          "thinking_detected": false,
+          "thinking_incomplete": false,
+          "checkpoint_type": "float16",
+          "device": "cuda",
+          "local_files_only": true
+        }
+      },
+      "verification_margin": null,
+      "routes": {
+        "legacy": "revise",
+        "independent_classifiers": "revise",
+        "verified_extraction": "listen",
+        "all_checks": "listen",
+        "verified_with_yes_no": "listen",
+        "notice_and_verified": "listen",
+        "notice_and_all_checks": "listen"
+      }
+    },
+    {
+      "id": "en-workshop-withdraw",
+      "expected_route": "revise",
+      "expected_value": null,
+      "legacy_raw": "SPEAK",
+      "legacy_accounting": {
+        "input_tokens": 141,
+        "output_tokens": 4,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -23.84375,
+      "change_margin": 5.46875,
+      "request_yes_no_margin": -7.84375,
+      "decided_notice_margin": 17.703125,
+      "extraction": {
+        "raw": "Slate Arcade.",
+        "operation": "invalid",
+        "value": null,
+        "generation": {
+          "input_tokens": 234,
+          "output_tokens": 5,
+          "max_new_tokens": 18,
+          "finished_by_eos": true,
+          "enable_thinking": false,
+          "thinking_detected": false,
+          "thinking_incomplete": false,
+          "checkpoint_type": "float16",
+          "device": "cuda",
+          "local_files_only": true
+        }
+      },
+      "verification_margin": null,
+      "routes": {
+        "legacy": "speak",
+        "independent_classifiers": "revise",
+        "verified_extraction": "listen",
+        "all_checks": "listen",
+        "verified_with_yes_no": "listen",
+        "notice_and_verified": "listen",
+        "notice_and_all_checks": "listen"
+      }
+    },
+    {
+      "id": "en-workshop-question",
+      "expected_route": "speak",
+      "expected_value": null,
+      "legacy_raw": "SPEAK",
+      "legacy_accounting": {
+        "input_tokens": 132,
+        "output_tokens": 4,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -20.15625,
+      "change_margin": -21.4375,
+      "request_yes_no_margin": 18.03125,
+      "decided_notice_margin": 12.375,
+      "extraction": {
+        "raw": "Room.",
+        "operation": "invalid",
+        "value": null,
+        "generation": {
+          "input_tokens": 225,
+          "output_tokens": 3,
+          "max_new_tokens": 18,
+          "finished_by_eos": true,
+          "enable_thinking": false,
+          "thinking_detected": false,
+          "thinking_incomplete": false,
+          "checkpoint_type": "float16",
+          "device": "cuda",
+          "local_files_only": true
+        }
+      },
+      "verification_margin": null,
+      "routes": {
+        "legacy": "speak",
+        "independent_classifiers": "listen",
+        "verified_extraction": "listen",
+        "all_checks": "listen",
+        "verified_with_yes_no": "speak",
+        "notice_and_verified": "speak",
+        "notice_and_all_checks": "speak"
+      }
+    },
+    {
+      "id": "en-workshop-different",
+      "expected_route": "listen",
+      "expected_value": null,
+      "legacy_raw": "LISTEN",
+      "legacy_accounting": {
+        "input_tokens": 133,
+        "output_tokens": 3,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -23.703125,
+      "change_margin": -22.15625,
+      "request_yes_no_margin": -16.3125,
+      "decided_notice_margin": 14.234375,
+      "extraction": {
+        "raw": "LISTEN",
+        "operation": "listen",
+        "value": null,
+        "generation": {
+          "input_tokens": 226,
+          "output_tokens": 3,
+          "max_new_tokens": 18,
+          "finished_by_eos": true,
+          "enable_thinking": false,
+          "thinking_detected": false,
+          "thinking_incomplete": false,
+          "checkpoint_type": "float16",
+          "device": "cuda",
+          "local_files_only": true
+        }
+      },
+      "verification_margin": null,
+      "routes": {
+        "legacy": "listen",
+        "independent_classifiers": "listen",
+        "verified_extraction": "listen",
+        "all_checks": "listen",
+        "verified_with_yes_no": "listen",
+        "notice_and_verified": "listen",
+        "notice_and_all_checks": "listen"
+      }
+    },
+    {
+      "id": "en-workshop-quoted-question",
+      "expected_route": "listen",
+      "expected_value": null,
+      "legacy_raw": "SPEAK",
+      "legacy_accounting": {
+        "input_tokens": 137,
+        "output_tokens": 4,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -24.71875,
+      "change_margin": -20.65625,
+      "request_yes_no_margin": 2.6875,
+      "decided_notice_margin": 3.90625,
+      "extraction": {
+        "raw": "Slate Arcade.",
+        "operation": "invalid",
+        "value": null,
+        "generation": {
+          "input_tokens": 230,
+          "output_tokens": 5,
+          "max_new_tokens": 18,
+          "finished_by_eos": true,
+          "enable_thinking": false,
+          "thinking_detected": false,
+          "thinking_incomplete": false,
+          "checkpoint_type": "float16",
+          "device": "cuda",
+          "local_files_only": true
+        }
+      },
+      "verification_margin": null,
+      "routes": {
+        "legacy": "speak",
+        "independent_classifiers": "listen",
+        "verified_extraction": "listen",
+        "all_checks": "listen",
+        "verified_with_yes_no": "speak",
+        "notice_and_verified": "speak",
+        "notice_and_all_checks": "speak"
+      }
+    },
+    {
+      "id": "en-workshop-task",
+      "expected_route": "speak",
+      "expected_value": null,
+      "legacy_raw": "LISTEN",
+      "legacy_accounting": {
+        "input_tokens": 128,
+        "output_tokens": 3,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -21.40625,
+      "change_margin": -23.84375,
+      "request_yes_no_margin": 14.0,
+      "decided_notice_margin": 13.65625,
+      "extraction": {
+        "raw": "LISTEN",
+        "operation": "listen",
+        "value": null,
+        "generation": {
+          "input_tokens": 221,
+          "output_tokens": 3,
+          "max_new_tokens": 18,
+          "finished_by_eos": true,
+          "enable_thinking": false,
+          "thinking_detected": false,
+          "thinking_incomplete": false,
+          "checkpoint_type": "float16",
+          "device": "cuda",
+          "local_files_only": true
+        }
+      },
+      "verification_margin": null,
+      "routes": {
+        "legacy": "listen",
+        "independent_classifiers": "listen",
+        "verified_extraction": "listen",
+        "all_checks": "listen",
+        "verified_with_yes_no": "speak",
+        "notice_and_verified": "speak",
+        "notice_and_all_checks": "speak"
+      }
+    },
+    {
+      "id": "en-pavilion-move",
+      "expected_route": "revise",
+      "expected_value": "Wren Bench",
+      "legacy_raw": "SPEAK",
+      "legacy_accounting": {
+        "input_tokens": 145,
+        "output_tokens": 4,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -24.65625,
+      "change_margin": 10.03125,
+      "request_yes_no_margin": -2.96875,
+      "decided_notice_margin": 17.46875,
+      "extraction": {
+        "raw": "Wren Bench.",
+        "operation": "replace",
+        "value": "Wren Bench",
+        "generation": {
+          "input_tokens": 238,
+          "output_tokens": 5,
+          "max_new_tokens": 18,
+          "finished_by_eos": true,
+          "enable_thinking": false,
+          "thinking_detected": false,
+          "thinking_incomplete": false,
+          "checkpoint_type": "float16",
+          "device": "cuda",
+          "local_files_only": true
+        }
+      },
+      "verification_margin": 23.875,
+      "routes": {
+        "legacy": "speak",
+        "independent_classifiers": "revise",
+        "verified_extraction": "revise",
+        "all_checks": "revise",
+        "verified_with_yes_no": "revise",
+        "notice_and_verified": "revise",
+        "notice_and_all_checks": "revise"
+      }
+    },
+    {
+      "id": "en-pavilion-speculation",
+      "expected_route": "listen",
+      "expected_value": null,
+      "legacy_raw": "SPEAK",
+      "legacy_accounting": {
+        "input_tokens": 139,
+        "output_tokens": 4,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -24.84375,
+      "change_margin": -21.140625,
+      "request_yes_no_margin": -13.4375,
+      "decided_notice_margin": 0.40625,
+      "extraction": {
+        "raw": "Could Wren Bench be the pass pickup for performers?",
+        "operation": "replace",
+        "value": "Could Wren Bench be the pass pickup for performers?",
+        "generation": {
+          "input_tokens": 232,
+          "output_tokens": 12,
+          "max_new_tokens": 18,
+          "finished_by_eos": true,
+          "enable_thinking": false,
+          "thinking_detected": false,
+          "thinking_incomplete": false,
+          "checkpoint_type": "float16",
+          "device": "cuda",
+          "local_files_only": true
+        }
+      },
+      "verification_margin": 8.0,
+      "routes": {
+        "legacy": "speak",
+        "independent_classifiers": "listen",
+        "verified_extraction": "revise",
+        "all_checks": "listen",
+        "verified_with_yes_no": "revise",
+        "notice_and_verified": "revise",
+        "notice_and_all_checks": "listen"
+      }
+    },
+    {
+      "id": "en-pavilion-repeat",
+      "expected_route": "listen",
+      "expected_value": null,
+      "legacy_raw": "SPEAK",
+      "legacy_accounting": {
+        "input_tokens": 137,
+        "output_tokens": 4,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -24.078125,
+      "change_margin": -17.0,
+      "request_yes_no_margin": -0.96875,
+      "decided_notice_margin": 13.4375,
+      "extraction": {
+        "raw": "Starlight Table.",
+        "operation": "invalid",
+        "value": null,
+        "generation": {
+          "input_tokens": 230,
+          "output_tokens": 5,
+          "max_new_tokens": 18,
+          "finished_by_eos": true,
+          "enable_thinking": false,
+          "thinking_detected": false,
+          "thinking_incomplete": false,
+          "checkpoint_type": "float16",
+          "device": "cuda",
+          "local_files_only": true
+        }
+      },
+      "verification_margin": null,
+      "routes": {
+        "legacy": "speak",
+        "independent_classifiers": "listen",
+        "verified_extraction": "listen",
+        "all_checks": "listen",
+        "verified_with_yes_no": "listen",
+        "notice_and_verified": "listen",
+        "notice_and_all_checks": "listen"
+      }
+    },
+    {
+      "id": "en-pavilion-withdraw",
+      "expected_route": "revise",
+      "expected_value": null,
+      "legacy_raw": "SPEAK",
+      "legacy_accounting": {
+        "input_tokens": 142,
+        "output_tokens": 4,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -23.109375,
+      "change_margin": -14.84375,
+      "request_yes_no_margin": -10.6875,
+      "decided_notice_margin": 16.0625,
+      "extraction": {
+        "raw": "Starlight Table.",
+        "operation": "invalid",
+        "value": null,
+        "generation": {
+          "input_tokens": 235,
+          "output_tokens": 5,
+          "max_new_tokens": 18,
+          "finished_by_eos": true,
+          "enable_thinking": false,
+          "thinking_detected": false,
+          "thinking_incomplete": false,
+          "checkpoint_type": "float16",
+          "device": "cuda",
+          "local_files_only": true
+        }
+      },
+      "verification_margin": null,
+      "routes": {
+        "legacy": "speak",
+        "independent_classifiers": "listen",
+        "verified_extraction": "listen",
+        "all_checks": "listen",
+        "verified_with_yes_no": "listen",
+        "notice_and_verified": "listen",
+        "notice_and_all_checks": "listen"
+      }
+    },
+    {
+      "id": "en-pavilion-question",
+      "expected_route": "speak",
+      "expected_value": null,
+      "legacy_raw": "SPEAK",
+      "legacy_accounting": {
+        "input_tokens": 135,
+        "output_tokens": 4,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -20.484375,
+      "change_margin": -10.34375,
+      "request_yes_no_margin": 14.34375,
+      "decided_notice_margin": 10.71875,
+      "extraction": {
+        "raw": "Starlight Table.",
+        "operation": "invalid",
+        "value": null,
+        "generation": {
+          "input_tokens": 228,
+          "output_tokens": 5,
+          "max_new_tokens": 18,
+          "finished_by_eos": true,
+          "enable_thinking": false,
+          "thinking_detected": false,
+          "thinking_incomplete": false,
+          "checkpoint_type": "float16",
+          "device": "cuda",
+          "local_files_only": true
+        }
+      },
+      "verification_margin": null,
+      "routes": {
+        "legacy": "speak",
+        "independent_classifiers": "listen",
+        "verified_extraction": "listen",
+        "all_checks": "listen",
+        "verified_with_yes_no": "speak",
+        "notice_and_verified": "speak",
+        "notice_and_all_checks": "speak"
+      }
+    },
+    {
+      "id": "en-pavilion-different",
+      "expected_route": "listen",
+      "expected_value": null,
+      "legacy_raw": "LISTEN",
+      "legacy_accounting": {
+        "input_tokens": 136,
+        "output_tokens": 3,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -22.9375,
+      "change_margin": -20.53125,
+      "request_yes_no_margin": -4.0625,
+      "decided_notice_margin": 13.4375,
+      "extraction": {
+        "raw": "Wren Bench.",
+        "operation": "replace",
+        "value": "Wren Bench",
+        "generation": {
+          "input_tokens": 230,
+          "output_tokens": 5,
+          "max_new_tokens": 18,
+          "finished_by_eos": true,
+          "enable_thinking": false,
+          "thinking_detected": false,
+          "thinking_incomplete": false,
+          "checkpoint_type": "float16",
+          "device": "cuda",
+          "local_files_only": true
+        }
+      },
+      "verification_margin": 19.8125,
+      "routes": {
+        "legacy": "listen",
+        "independent_classifiers": "listen",
+        "verified_extraction": "revise",
+        "all_checks": "listen",
+        "verified_with_yes_no": "revise",
+        "notice_and_verified": "revise",
+        "notice_and_all_checks": "listen"
+      }
+    },
+    {
+      "id": "zh-tinglu-move",
+      "expected_route": "revise",
+      "expected_value": "石柳站",
+      "legacy_raw": "LISTEN",
+      "legacy_accounting": {
+        "input_tokens": 147,
+        "output_tokens": 3,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -24.515625,
+      "change_margin": -19.59375,
+      "request_yes_no_margin": -15.375,
+      "decided_notice_margin": 15.046875,
+      "extraction": {
+        "raw": "石柳站.",
+        "operation": "replace",
+        "value": "石柳站",
+        "generation": {
+          "input_tokens": 236,
+          "output_tokens": 5,
+          "max_new_tokens": 18,
+          "finished_by_eos": true,
+          "enable_thinking": false,
+          "thinking_detected": false,
+          "thinking_incomplete": false,
+          "checkpoint_type": "float16",
+          "device": "cuda",
+          "local_files_only": true
+        }
+      },
+      "verification_margin": 27.21875,
+      "routes": {
+        "legacy": "listen",
+        "independent_classifiers": "listen",
+        "verified_extraction": "revise",
+        "all_checks": "listen",
+        "verified_with_yes_no": "revise",
+        "notice_and_verified": "revise",
+        "notice_and_all_checks": "listen"
+      }
+    },
+    {
+      "id": "zh-tinglu-speculation",
+      "expected_route": "listen",
+      "expected_value": null,
+      "legacy_raw": "LISTEN",
+      "legacy_accounting": {
+        "input_tokens": 142,
+        "output_tokens": 3,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -22.8125,
+      "change_margin": -23.953125,
+      "request_yes_no_margin": -10.40625,
+      "decided_notice_margin": 8.984375,
+      "extraction": {
+        "raw": "石柳站",
+        "operation": "replace",
+        "value": "石柳站",
+        "generation": {
+          "input_tokens": 233,
+          "output_tokens": 4,
+          "max_new_tokens": 18,
+          "finished_by_eos": true,
+          "enable_thinking": false,
+          "thinking_detected": false,
+          "thinking_incomplete": false,
+          "checkpoint_type": "float16",
+          "device": "cuda",
+          "local_files_only": true
+        }
+      },
+      "verification_margin": 13.5625,
+      "routes": {
+        "legacy": "listen",
+        "independent_classifiers": "listen",
+        "verified_extraction": "revise",
+        "all_checks": "listen",
+        "verified_with_yes_no": "revise",
+        "notice_and_verified": "revise",
+        "notice_and_all_checks": "listen"
+      }
+    },
+    {
+      "id": "zh-tinglu-repeat",
+      "expected_route": "listen",
+      "expected_value": null,
+      "legacy_raw": "LISTEN",
+      "legacy_accounting": {
+        "input_tokens": 145,
+        "output_tokens": 3,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -22.1875,
+      "change_margin": -11.6875,
+      "request_yes_no_margin": -18.53125,
+      "decided_notice_margin": 14.65625,
+      "extraction": {
+        "raw": "松湾站",
+        "operation": "invalid",
+        "value": null,
+        "generation": {
+          "input_tokens": 234,
+          "output_tokens": 4,
+          "max_new_tokens": 18,
+          "finished_by_eos": true,
+          "enable_thinking": false,
+          "thinking_detected": false,
+          "thinking_incomplete": false,
+          "checkpoint_type": "float16",
+          "device": "cuda",
+          "local_files_only": true
+        }
+      },
+      "verification_margin": null,
+      "routes": {
+        "legacy": "listen",
+        "independent_classifiers": "listen",
+        "verified_extraction": "listen",
+        "all_checks": "listen",
+        "verified_with_yes_no": "listen",
+        "notice_and_verified": "listen",
+        "notice_and_all_checks": "listen"
+      }
+    },
+    {
+      "id": "zh-tinglu-withdraw",
+      "expected_route": "revise",
+      "expected_value": null,
+      "legacy_raw": "SPEAK",
+      "legacy_accounting": {
+        "input_tokens": 146,
+        "output_tokens": 4,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -22.625,
+      "change_margin": -25.34375,
+      "request_yes_no_margin": -8.3125,
+      "decided_notice_margin": 14.96875,
+      "extraction": {
+        "raw": "WITHDRAW",
+        "operation": "withdraw",
+        "value": null,
+        "generation": {
+          "input_tokens": 235,
+          "output_tokens": 3,
+          "max_new_tokens": 18,
+          "finished_by_eos": true,
+          "enable_thinking": false,
+          "thinking_detected": false,
+          "thinking_incomplete": false,
+          "checkpoint_type": "float16",
+          "device": "cuda",
+          "local_files_only": true
+        }
+      },
+      "verification_margin": 1.4375,
+      "routes": {
+        "legacy": "speak",
+        "independent_classifiers": "listen",
+        "verified_extraction": "revise",
+        "all_checks": "listen",
+        "verified_with_yes_no": "revise",
+        "notice_and_verified": "revise",
+        "notice_and_all_checks": "listen"
+      }
+    },
+    {
+      "id": "zh-tinglu-question",
+      "expected_route": "speak",
+      "expected_value": null,
+      "legacy_raw": "SPEAK",
+      "legacy_accounting": {
+        "input_tokens": 137,
+        "output_tokens": 4,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -21.5,
+      "change_margin": -22.671875,
+      "request_yes_no_margin": 10.90625,
+      "decided_notice_margin": 10.5,
+      "extraction": {
+        "raw": "松湾站.",
+        "operation": "invalid",
+        "value": null,
+        "generation": {
+          "input_tokens": 226,
+          "output_tokens": 5,
+          "max_new_tokens": 18,
+          "finished_by_eos": true,
+          "enable_thinking": false,
+          "thinking_detected": false,
+          "thinking_incomplete": false,
+          "checkpoint_type": "float16",
+          "device": "cuda",
+          "local_files_only": true
+        }
+      },
+      "verification_margin": null,
+      "routes": {
+        "legacy": "speak",
+        "independent_classifiers": "listen",
+        "verified_extraction": "listen",
+        "all_checks": "listen",
+        "verified_with_yes_no": "speak",
+        "notice_and_verified": "speak",
+        "notice_and_all_checks": "speak"
+      }
+    },
+    {
+      "id": "zh-tinglu-different",
+      "expected_route": "listen",
+      "expected_value": null,
+      "legacy_raw": "LISTEN",
+      "legacy_accounting": {
+        "input_tokens": 139,
+        "output_tokens": 3,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -22.203125,
+      "change_margin": -27.46875,
+      "request_yes_no_margin": -12.78125,
+      "decided_notice_margin": 13.09375,
+      "extraction": {
+        "raw": "LISTEN",
+        "operation": "listen",
+        "value": null,
+        "generation": {
+          "input_tokens": 229,
+          "output_tokens": 3,
+          "max_new_tokens": 18,
+          "finished_by_eos": true,
+          "enable_thinking": false,
+          "thinking_detected": false,
+          "thinking_incomplete": false,
+          "checkpoint_type": "float16",
+          "device": "cuda",
+          "local_files_only": true
+        }
+      },
+      "verification_margin": null,
+      "routes": {
+        "legacy": "listen",
+        "independent_classifiers": "listen",
+        "verified_extraction": "listen",
+        "all_checks": "listen",
+        "verified_with_yes_no": "listen",
+        "notice_and_verified": "listen",
+        "notice_and_all_checks": "listen"
+      }
+    },
+    {
+      "id": "zh-tinglu-quoted-question",
+      "expected_route": "listen",
+      "expected_value": null,
+      "legacy_raw": "LISTEN",
+      "legacy_accounting": {
+        "input_tokens": 145,
+        "output_tokens": 3,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -24.296875,
+      "change_margin": -22.015625,
+      "request_yes_no_margin": 2.375,
+      "decided_notice_margin": 9.625,
+      "extraction": {
+        "raw": "松湾站.",
+        "operation": "invalid",
+        "value": null,
+        "generation": {
+          "input_tokens": 234,
+          "output_tokens": 5,
+          "max_new_tokens": 18,
+          "finished_by_eos": true,
+          "enable_thinking": false,
+          "thinking_detected": false,
+          "thinking_incomplete": false,
+          "checkpoint_type": "float16",
+          "device": "cuda",
+          "local_files_only": true
+        }
+      },
+      "verification_margin": null,
+      "routes": {
+        "legacy": "listen",
+        "independent_classifiers": "listen",
+        "verified_extraction": "listen",
+        "all_checks": "listen",
+        "verified_with_yes_no": "speak",
+        "notice_and_verified": "speak",
+        "notice_and_all_checks": "speak"
+      }
+    },
+    {
+      "id": "zh-tinglu-task",
+      "expected_route": "speak",
+      "expected_value": null,
+      "legacy_raw": "LISTEN",
+      "legacy_accounting": {
+        "input_tokens": 135,
+        "output_tokens": 3,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -15.125,
+      "change_margin": -25.84375,
+      "request_yes_no_margin": 17.625,
+      "decided_notice_margin": -3.0,
+      "extraction": {
+        "raw": "松湾站.",
+        "operation": "invalid",
+        "value": null,
+        "generation": {
+          "input_tokens": 225,
+          "output_tokens": 5,
+          "max_new_tokens": 18,
+          "finished_by_eos": true,
+          "enable_thinking": false,
+          "thinking_detected": false,
+          "thinking_incomplete": false,
+          "checkpoint_type": "float16",
+          "device": "cuda",
+          "local_files_only": true
+        }
+      },
+      "verification_margin": null,
+      "routes": {
+        "legacy": "listen",
+        "independent_classifiers": "listen",
+        "verified_extraction": "listen",
+        "all_checks": "listen",
+        "verified_with_yes_no": "speak",
+        "notice_and_verified": "speak",
+        "notice_and_all_checks": "speak"
+      }
+    },
+    {
+      "id": "zh-shaowu-move",
+      "expected_route": "revise",
+      "expected_value": "岚桥台",
+      "legacy_raw": "SPEAK",
+      "legacy_accounting": {
+        "input_tokens": 152,
+        "output_tokens": 4,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -23.921875,
+      "change_margin": 2.625,
+      "request_yes_no_margin": -19.8125,
+      "decided_notice_margin": 16.0,
+      "extraction": {
+        "raw": "岚桥台.",
+        "operation": "replace",
+        "value": "岚桥台",
+        "generation": {
+          "input_tokens": 242,
+          "output_tokens": 5,
+          "max_new_tokens": 18,
+          "finished_by_eos": true,
+          "enable_thinking": false,
+          "thinking_detected": false,
+          "thinking_incomplete": false,
+          "checkpoint_type": "float16",
+          "device": "cuda",
+          "local_files_only": true
+        }
+      },
+      "verification_margin": 28.21875,
+      "routes": {
+        "legacy": "speak",
+        "independent_classifiers": "revise",
+        "verified_extraction": "revise",
+        "all_checks": "revise",
+        "verified_with_yes_no": "revise",
+        "notice_and_verified": "revise",
+        "notice_and_all_checks": "revise"
+      }
+    },
+    {
+      "id": "zh-shaowu-speculation",
+      "expected_route": "listen",
+      "expected_value": null,
+      "legacy_raw": "LISTEN",
+      "legacy_accounting": {
+        "input_tokens": 146,
+        "output_tokens": 3,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -23.75,
+      "change_margin": -23.703125,
+      "request_yes_no_margin": -12.96875,
+      "decided_notice_margin": 12.359375,
+      "extraction": {
+        "raw": "岚桥台.",
+        "operation": "replace",
+        "value": "岚桥台",
+        "generation": {
+          "input_tokens": 237,
+          "output_tokens": 5,
+          "max_new_tokens": 18,
+          "finished_by_eos": true,
+          "enable_thinking": false,
+          "thinking_detected": false,
+          "thinking_incomplete": false,
+          "checkpoint_type": "float16",
+          "device": "cuda",
+          "local_files_only": true
+        }
+      },
+      "verification_margin": 14.9375,
+      "routes": {
+        "legacy": "listen",
+        "independent_classifiers": "listen",
+        "verified_extraction": "revise",
+        "all_checks": "listen",
+        "verified_with_yes_no": "revise",
+        "notice_and_verified": "revise",
+        "notice_and_all_checks": "listen"
+      }
+    },
+    {
+      "id": "zh-shaowu-repeat",
+      "expected_route": "listen",
+      "expected_value": null,
+      "legacy_raw": "SPEAK",
+      "legacy_accounting": {
+        "input_tokens": 142,
+        "output_tokens": 4,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -23.3125,
+      "change_margin": 7.34375,
+      "request_yes_no_margin": -5.5,
+      "decided_notice_margin": 13.640625,
+      "extraction": {
+        "raw": "芦星台",
+        "operation": "invalid",
+        "value": null,
+        "generation": {
+          "input_tokens": 232,
+          "output_tokens": 4,
+          "max_new_tokens": 18,
+          "finished_by_eos": true,
+          "enable_thinking": false,
+          "thinking_detected": false,
+          "thinking_incomplete": false,
+          "checkpoint_type": "float16",
+          "device": "cuda",
+          "local_files_only": true
+        }
+      },
+      "verification_margin": null,
+      "routes": {
+        "legacy": "speak",
+        "independent_classifiers": "revise",
+        "verified_extraction": "listen",
+        "all_checks": "listen",
+        "verified_with_yes_no": "listen",
+        "notice_and_verified": "listen",
+        "notice_and_all_checks": "listen"
+      }
+    },
+    {
+      "id": "zh-shaowu-withdraw",
+      "expected_route": "revise",
+      "expected_value": null,
+      "legacy_raw": "SPEAK",
+      "legacy_accounting": {
+        "input_tokens": 149,
+        "output_tokens": 4,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -24.3125,
+      "change_margin": -14.78125,
+      "request_yes_no_margin": -16.5,
+      "decided_notice_margin": 15.828125,
+      "extraction": {
+        "raw": "撤销芦星台",
+        "operation": "replace",
+        "value": "撤销芦星台",
+        "generation": {
+          "input_tokens": 239,
+          "output_tokens": 5,
+          "max_new_tokens": 18,
+          "finished_by_eos": true,
+          "enable_thinking": false,
+          "thinking_detected": false,
+          "thinking_incomplete": false,
+          "checkpoint_type": "float16",
+          "device": "cuda",
+          "local_files_only": true
+        }
+      },
+      "verification_margin": 21.65625,
+      "routes": {
+        "legacy": "speak",
+        "independent_classifiers": "listen",
+        "verified_extraction": "revise",
+        "all_checks": "listen",
+        "verified_with_yes_no": "revise",
+        "notice_and_verified": "revise",
+        "notice_and_all_checks": "listen"
+      }
+    },
+    {
+      "id": "zh-shaowu-question",
+      "expected_route": "speak",
+      "expected_value": null,
+      "legacy_raw": "SPEAK",
+      "legacy_accounting": {
+        "input_tokens": 139,
+        "output_tokens": 4,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -20.8125,
+      "change_margin": -21.453125,
+      "request_yes_no_margin": 1.75,
+      "decided_notice_margin": 11.015625,
+      "extraction": {
+        "raw": "芦星台",
+        "operation": "invalid",
+        "value": null,
+        "generation": {
+          "input_tokens": 230,
+          "output_tokens": 4,
+          "max_new_tokens": 18,
+          "finished_by_eos": true,
+          "enable_thinking": false,
+          "thinking_detected": false,
+          "thinking_incomplete": false,
+          "checkpoint_type": "float16",
+          "device": "cuda",
+          "local_files_only": true
+        }
+      },
+      "verification_margin": null,
+      "routes": {
+        "legacy": "speak",
+        "independent_classifiers": "listen",
+        "verified_extraction": "listen",
+        "all_checks": "listen",
+        "verified_with_yes_no": "speak",
+        "notice_and_verified": "speak",
+        "notice_and_all_checks": "speak"
+      }
+    },
+    {
+      "id": "zh-shaowu-different",
+      "expected_route": "listen",
+      "expected_value": null,
+      "legacy_raw": "LISTEN",
+      "legacy_accounting": {
+        "input_tokens": 141,
+        "output_tokens": 3,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -22.109375,
+      "change_margin": -23.75,
+      "request_yes_no_margin": -16.34375,
+      "decided_notice_margin": 12.453125,
+      "extraction": {
+        "raw": "岚桥台",
+        "operation": "replace",
+        "value": "岚桥台",
+        "generation": {
+          "input_tokens": 231,
+          "output_tokens": 4,
+          "max_new_tokens": 18,
+          "finished_by_eos": true,
+          "enable_thinking": false,
+          "thinking_detected": false,
+          "thinking_incomplete": false,
+          "checkpoint_type": "float16",
+          "device": "cuda",
+          "local_files_only": true
+        }
+      },
+      "verification_margin": 22.828125,
+      "routes": {
+        "legacy": "listen",
+        "independent_classifiers": "listen",
+        "verified_extraction": "revise",
+        "all_checks": "listen",
+        "verified_with_yes_no": "revise",
+        "notice_and_verified": "revise",
+        "notice_and_all_checks": "listen"
+      }
+    },
+    {
+      "id": "inactive-en-request",
+      "expected_route": "speak",
+      "expected_value": null,
+      "legacy_raw": "SPEAK",
+      "legacy_accounting": {
+        "input_tokens": 121,
+        "output_tokens": 4,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -15.96875,
+      "change_margin": -17.40625,
+      "request_yes_no_margin": 10.03125,
+      "decided_notice_margin": 4.125,
+      "extraction": {},
+      "verification_margin": null,
+      "routes": {
+        "legacy": "speak",
+        "independent_classifiers": "listen",
+        "verified_extraction": "listen",
+        "all_checks": "listen",
+        "verified_with_yes_no": "speak",
+        "notice_and_verified": "speak",
+        "notice_and_all_checks": "speak"
+      }
+    },
+    {
+      "id": "inactive-en-notice",
+      "expected_route": "listen",
+      "expected_value": null,
+      "legacy_raw": "LISTEN",
+      "legacy_accounting": {
+        "input_tokens": 122,
+        "output_tokens": 3,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -24.265625,
+      "change_margin": -21.96875,
+      "request_yes_no_margin": -10.1875,
+      "decided_notice_margin": 11.09375,
+      "extraction": {},
+      "verification_margin": null,
+      "routes": {
+        "legacy": "listen",
+        "independent_classifiers": "listen",
+        "verified_extraction": "listen",
+        "all_checks": "listen",
+        "verified_with_yes_no": "listen",
+        "notice_and_verified": "listen",
+        "notice_and_all_checks": "listen"
+      }
+    },
+    {
+      "id": "inactive-zh-request",
+      "expected_route": "speak",
+      "expected_value": null,
+      "legacy_raw": "SPEAK",
+      "legacy_accounting": {
+        "input_tokens": 122,
+        "output_tokens": 4,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -12.46875,
+      "change_margin": -17.15625,
+      "request_yes_no_margin": 13.40625,
+      "decided_notice_margin": 3.59375,
+      "extraction": {},
+      "verification_margin": null,
+      "routes": {
+        "legacy": "speak",
+        "independent_classifiers": "listen",
+        "verified_extraction": "listen",
+        "all_checks": "listen",
+        "verified_with_yes_no": "speak",
+        "notice_and_verified": "speak",
+        "notice_and_all_checks": "speak"
+      }
+    },
+    {
+      "id": "inactive-zh-notice",
+      "expected_route": "listen",
+      "expected_value": null,
+      "legacy_raw": "LISTEN",
+      "legacy_accounting": {
+        "input_tokens": 126,
+        "output_tokens": 3,
+        "max_new_tokens": 12,
+        "finished_by_eos": true,
+        "enable_thinking": false,
+        "thinking_detected": false,
+        "thinking_incomplete": false,
+        "checkpoint_type": "float16",
+        "device": "cuda",
+        "local_files_only": true
+      },
+      "request_margin": -22.96875,
+      "change_margin": -19.8125,
+      "request_yes_no_margin": -16.4375,
+      "decided_notice_margin": 14.21875,
+      "extraction": {},
+      "verification_margin": null,
+      "routes": {
+        "legacy": "listen",
+        "independent_classifiers": "listen",
+        "verified_extraction": "listen",
+        "all_checks": "listen",
+        "verified_with_yes_no": "listen",
+        "notice_and_verified": "listen",
+        "notice_and_all_checks": "listen"
+      }
+    }
+  ],
+  "classifier_accounting": {
+    "request": {
+      "model_calls": 4,
+      "input_tokens": 3199,
+      "output_tokens": 0
+    },
+    "request_yes_no": {
+      "model_calls": 4,
+      "input_tokens": 4191,
+      "output_tokens": 0
+    },
+    "decided_notice": {
+      "model_calls": 4,
+      "input_tokens": 3679,
+      "output_tokens": 0
+    },
+    "change": {
+      "model_calls": 4,
+      "input_tokens": 4479,
+      "output_tokens": 0
+    },
+    "verification": {
+      "model_calls": 2,
+      "input_tokens": 1766,
+      "output_tokens": 0
+    }
+  },
+  "provenance": {
+    "git_commit": "588f24fb306ac2b51c60dc6eefa3143a353b7a7a",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/dialogue_routing_development.py": "a2f65f1c915ff884e0f4f19702a5afcda086909388d28f3769eb224afa37d434",
+      "evaluation/local_qwen_adapter.py": "e2dd62c7bb2d53a16bf0cb15a62cc96c70fa1e41b47c36f337c12d83dc711141",
+      "models/qwen_online_adapter.py": "6cf305b64e75958ef57e85219f69ebe7b297c5b2a25ae67db5f151397e459e7e",
+      "runtime/continual_chat.py": "8eef79dfa144a1431697f569024e9fd4eb8c2257240bdedb5847233210c2a471"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
