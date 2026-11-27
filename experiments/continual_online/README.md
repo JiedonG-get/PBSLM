@@ -54,3 +54,5 @@
       --output tmp/stream-interrupt.json
 
 [T4 流式打断预检](T4_STREAM_INTERRUPT_RESULTS.md)包含两个适配器模式下的原始时序、解码状态和已提交文本。
+
+[流式恢复中的解码前缀](T4_STREAM_PREFILL_RESULTS.md)对比了同一场景加入实际解码前缀前后的输出。
