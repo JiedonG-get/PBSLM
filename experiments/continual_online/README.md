@@ -64,3 +64,5 @@
 [普通文本路由诊断](DIALOGUE_ROUTING_RESULTS.md)报告通知、直接请求和传闻上的漏判与误更正。
 
 [冻结底座上的监督分类探针](FROZEN_DIALOGUE_PROBE_RESULTS.md)与生成式提示作了独立对照。
+
+[配对难例的路由对照](DIALOGUE_CONTRAST_RESULTS.md)记录新留出集上的开口、静默和误更正。
