@@ -86,6 +86,11 @@ class ContinuousRunner:
         return self._journal_start + len(self._journal)
 
     @property
+    def started_at(self):
+        """Monotonic origin of the relative times in the runtime journal."""
+        return self._started
+
+    @property
     def committed_end_offset(self):
         return self._committed_prefix_offset + self._committed_chars
 
