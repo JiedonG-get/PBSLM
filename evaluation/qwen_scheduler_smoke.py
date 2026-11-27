@@ -7,6 +7,8 @@ import json
 from pathlib import Path
 import time
 
+import torch
+
 from evaluation.local_qwen_adapter import LocalQwenAdapter
 from evaluation.provenance import capture
 from runtime.continuous import ContinuousRunner
@@ -131,6 +133,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--model-dir', type=Path, required=True)
     parser.add_argument('--max-new-tokens', type=int, default=32)
+    parser.add_argument('--device', default='cuda')
+    parser.add_argument('--dtype', choices=('float16', 'bfloat16', 'float32'), default='bfloat16')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     output = ROOT / args.output
@@ -139,11 +143,21 @@ def main():
     if not 1 <= args.max_new_tokens <= 256:
         parser.error('generation token budget must be in 1..256')
 
-    model = LocalQwenAdapter(args.model_dir)
+    model = LocalQwenAdapter(args.model_dir, device=args.device, dtype=args.dtype)
+    device = model.model.device
+    if device.type == 'cuda':
+        torch.cuda.reset_peak_memory_stats(device)
     result = asyncio.run(execute(model, args.max_new_tokens))
     report = {
         'scope': 'fixed Qwen3 scheduling and current-answer smoke on one scripted scenario',
         'checkpoint_files_sha256': model.file_hashes,
+        'inference': {
+            'device': str(device),
+            'dtype': args.dtype,
+            'peak_torch_cuda_allocated_bytes': (
+                torch.cuda.max_memory_allocated(device) if device.type == 'cuda' else None
+            ),
+        },
         'result': result,
         'provenance': capture([
             'evaluation/local_qwen_adapter.py', 'evaluation/qwen_scheduler_smoke.py', 'runtime/continuous.py',

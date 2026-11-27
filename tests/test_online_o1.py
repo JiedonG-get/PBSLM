@@ -110,7 +110,7 @@ class O1Tests(unittest.TestCase):
         for gname, params in m.online_param_groups().items():
             with torch.no_grad():
                 for p in params:
-                    p.add_(torch.randn_like(p, generator=g) * 0.01)
+                    p.add_(torch.randn(p.shape, dtype=p.dtype, device=p.device, generator=g) * 0.01)
             out = forward(m, self.ids)
             self.assertEqual(out["chosen"][1], base_ck[0], f"C chosen changed: {gname}")
             self.assertEqual(out["active"], base_ck[1], f"active changed: {gname}")
@@ -140,7 +140,8 @@ class O1Tests(unittest.TestCase):
         for scale in (0.1, 0.3, 1.0, 3.0, 10.0):
             m.load_state_dict(base_state)
             with torch.no_grad():
-                m.role_a.weight.add_(torch.randn_like(m.role_a.weight, generator=g) * scale)
+                weight = m.role_a.weight
+                weight.add_(torch.randn(weight.shape, dtype=weight.dtype, device=weight.device, generator=g) * scale)
             out = forward(m, self.ids)
             if sorted(out["chosen"][0]) != sorted(base["chosen"][0]):
                 a_changed = True

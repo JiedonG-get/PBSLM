@@ -6,7 +6,7 @@ used to assert concurrency. Units are protocol text units, not language quality.
 import asyncio
 import unittest
 
-from runtime.continuous import ContinuousRunner
+from runtime.continuous import ContinuousRunner, JournalCursorExpired
 
 
 class GatedBackend:
@@ -201,6 +201,54 @@ class ContinuousRunnerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(backend.requests[0].inputs, ((second, 'retained input'), (third, 'latest input')))
         self.assertEqual(len(runner.inputs), 2)
         self.assertLessEqual(len(runner.output), 5)
+
+    async def test_rolling_output_keeps_committing_past_the_legacy_budget(self):
+        unit = 'x' * 25000
+
+        class Recording:
+            def __init__(self):
+                self.requests = []
+
+            async def generate(self, request):
+                self.requests.append(request)
+                yield unit
+
+        backend = Recording()
+        runner = self.runner(backend, rolling_output=True, journal_limit=12)
+        for index in range(7):
+            revision = await runner.observe(f'input {index}')
+            await runner.wait_event(
+                lambda event: event['kind'] == 'generation_finished'
+                and event['generation_revision'] == revision,
+            )
+        self.assertEqual(backend.requests[-1].committed_prefix, unit * 4)
+        self.assertEqual(backend.requests[-1].committed_prefix_offset, 50000)
+        self.assertEqual(runner.output, unit * 4)
+        self.assertEqual([item['revision'] for item in runner.committed], [4, 5, 6, 7])
+        self.assertEqual(len(runner.journal), 12)
+        for event in runner.journal:
+            if event['kind'] == 'output_committed':
+                self.assertEqual(event['generation_revision'], event['output_fence_revision'])
+
+    async def test_absolute_journal_cursor_signals_loss_and_resumes(self):
+        runner = self.runner(GatedBackend(), journal_limit=2)
+        pending = asyncio.create_task(runner.read_events(0, timeout=None))
+        await asyncio.sleep(0)
+        for index in range(3):
+            await runner.observe(f'input {index}', should_respond=False)
+        with self.assertRaises(JournalCursorExpired) as expired:
+            await pending
+        self.assertEqual(expired.exception.oldest_cursor, 1)
+        cursor, rows = await runner.read_events(runner.oldest_event_cursor)
+        self.assertEqual(cursor, 3)
+        self.assertEqual([row['text'] for row in rows], ['input 1', 'input 2'])
+        with self.assertRaises(JournalCursorExpired):
+            await runner.read_events(0)
+        await runner.close()
+        cursor, rows = await runner.read_events(cursor)
+        self.assertEqual((cursor, [row['kind'] for row in rows]), (4, ['closed']))
+        await runner.close()
+        self.assertEqual(await runner.read_events(cursor), (cursor, []))
 
     async def test_stream_finally_runs_on_budget_and_stale_drop(self):
         class Cleanup:

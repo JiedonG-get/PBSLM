@@ -39,3 +39,12 @@ python -m evaluation.score_continuous_memory --fixtures evaluation/fixtures/cont
 ```
 
 本次使用 PyTorch 2.11.0+cu128、Transformers 4.51.0 和单 GPU。评估命令需要可用的本地模型文件与 CUDA 环境，脚本采用 `local_files_only=True`。预检在有错答时保存结果并返回非零状态。
+
+在挂载 NVIDIA 驱动的容器中，Tesla T4 调度预检使用 CUDA 11.8 版 PyTorch 和 FP16。`LD_LIBRARY_PATH` 可指向仅含匹配宿主驱动的 `libcuda.so.1` 的目录。使用以下命令记录更正到达时序、实际提交和 PyTorch CUDA 峰值分配量。
+
+```bash
+python -m evaluation.qwen_scheduler_smoke --model-dir /path/to/Qwen3-1.7B \
+  --device cuda --dtype float16 --output tmp/t4_scheduler_smoke.json
+```
+
+持续运行实验可为 `ContinuousRunner` 启用 `rolling_output=True` 和 `journal_limit`，分别限制用于续接的完整输出单元和内存中的事件数量。生成请求包含已淘汰文本的字符偏移。事件读者收到 `JournalCursorExpired` 时可使用异常给出的最早保留游标继续读取，完整审计需要在淘汰前把事件另存到实验产物。

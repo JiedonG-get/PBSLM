@@ -8,7 +8,14 @@ import asyncio
 import copy
 from collections import deque
 from dataclasses import dataclass
+from itertools import islice
 import time
+
+
+class JournalCursorExpired(ValueError):
+    def __init__(self, cursor, oldest_cursor):
+        super().__init__(f'journal cursor {cursor} expired; oldest retained cursor is {oldest_cursor}')
+        self.oldest_cursor = oldest_cursor
 
 
 @dataclass(frozen=True)
@@ -17,11 +24,12 @@ class GenerationRequest:
     inputs: tuple
     committed_prefix: str
     started_at: float
+    committed_prefix_offset: int = 0
 
 
 class ContinuousRunner:
     def __init__(self, backend, *, history_limit=64, max_committed_chars=100000,
-                 max_generation_tasks=4):
+                 max_generation_tasks=4, rolling_output=False, journal_limit=None):
         if type(max_generation_tasks) is not int or max_generation_tasks<1:
             raise ValueError('positive generation task bound required')
         self.max_generation_tasks=max_generation_tasks
@@ -29,15 +37,24 @@ class ContinuousRunner:
             raise ValueError('positive history limit required')
         if type(max_committed_chars) is not int or max_committed_chars < 1:
             raise ValueError('positive output budget required')
+        if type(rolling_output) is not bool:
+            raise ValueError('explicit boolean rolling output policy required')
+        if journal_limit is not None and (type(journal_limit) is not int or journal_limit < 1):
+            raise ValueError('positive journal limit required')
         self.backend = backend
         self.inputs = deque(maxlen=history_limit)
         self.max_committed_chars = max_committed_chars
+        self._rolling_output = rolling_output
+        self._committed_chars = 0
+        self._committed_prefix_offset = 0
         self.revision = 0
         self._generation_revision = None
-        self.committed = []
-        self.journal = []
+        self._committed = deque()
+        self._journal = deque(maxlen=journal_limit)
+        self._journal_start = 0
         self.state = 'listening'
         self.closed = False
+        self._shutdown_complete = False
         self._active = None
         self._pending_revision = None
         self._response_inputs = ()
@@ -47,12 +64,44 @@ class ContinuousRunner:
 
     @property
     def output(self):
-        return ''.join(x['unit'] for x in self.committed)
+        """Return the retained committed text in arrival order."""
+        return ''.join(x['unit'] for x in self._committed)
+
+    @property
+    def committed(self):
+        return list(self._committed)
+
+    @property
+    def journal(self):
+        return list(self._journal)
+
+    @property
+    def oldest_event_cursor(self):
+        return self._journal_start
+
+    @property
+    def event_cursor(self):
+        return self._journal_start + len(self._journal)
 
     def _record(self, kind, **details):
-        self.journal.append({'kind': kind, 'at': time.perf_counter()-self._started,
-                             'revision': self.revision, **details})
+        if len(self._journal) == self._journal.maxlen:
+            self._journal_start += 1
+        self._journal.append({'kind': kind, 'at': time.perf_counter()-self._started,
+                              'revision': self.revision, **details})
         self._changed.set()
+
+    def _retain_commit(self, item):
+        size = len(item['unit'])
+        if size > self.max_committed_chars or (
+            not self._rolling_output and self._committed_chars + size > self.max_committed_chars
+        ):
+            raise ValueError('committed output budget exceeded')
+        while self._committed_chars + size > self.max_committed_chars:
+            removed = len(self._committed.popleft()['unit'])
+            self._committed_chars -= removed
+            self._committed_prefix_offset += removed
+        self._committed.append(item)
+        self._committed_chars += size
 
     def _invalidate(self, reason):
         if self._active is not None and not self._active.done():
@@ -77,7 +126,8 @@ class ContinuousRunner:
         self._pending_revision=None
         self._generation_revision=self.revision
         request=GenerationRequest(self.revision,self._response_inputs,self.output,
-                                  time.perf_counter()-self._started)
+                                  time.perf_counter()-self._started,
+                                  self._committed_prefix_offset)
         task=asyncio.create_task(self._consume(request))
         self._active=task;self._tasks.add(task)
         task.add_done_callback(self._task_done)
@@ -154,12 +204,10 @@ class ContinuousRunner:
                     break
                 if not isinstance(unit,str) or not unit:
                     raise ValueError('backend output unit must be nonempty text')
-                if len(self.output)+len(unit)>self.max_committed_chars:
-                    raise ValueError('committed output budget exceeded')
-                self.state='speaking'
                 item={'unit':unit,'revision':request.revision,
                       'at':time.perf_counter()-self._started}
-                self.committed.append(item)
+                self._retain_commit(item)
+                self.state='speaking'
                 self._record('output_committed',unit=unit,generation_revision=request.revision,
                              output_fence_revision=self._generation_revision,
                              latest_observation_revision=self.revision)
@@ -183,29 +231,34 @@ class ContinuousRunner:
                                  error=type(exc).__name__+': '+str(exc))
 
     async def wait_event(self, predicate, *, timeout=5):
-        """Observe evidence; not a sleep/poll loop. Returns existing matching event too."""
+        """Wait for a matching retained event, including events already recorded."""
         async def wait():
             while True:
                 self._changed.clear()
-                for event in self.journal:
+                for event in self._journal:
                     if predicate(event):return event
                 await self._changed.wait()
         return await asyncio.wait_for(wait(),timeout)
 
     async def read_events(self,cursor=0,*,timeout=5):
-        """Cursor-based copied journal batches; no repeated-event polling for clients."""
-        if type(cursor) is not int or cursor<0 or cursor>len(self.journal):
-            raise ValueError('journal cursor outside retained range')
+        """Read copied events using an absolute cursor; report any retention gap."""
+        if type(cursor) is not int or cursor < 0 or cursor > self.event_cursor:
+            raise ValueError('journal cursor outside recorded range')
         async def wait():
             while True:
                 self._changed.clear()
-                if cursor<len(self.journal):
-                    return len(self.journal),copy.deepcopy(self.journal[cursor:])
-                if self.closed and not self._tasks:return cursor,[]
+                start = cursor - self.oldest_event_cursor
+                if start < 0:
+                    raise JournalCursorExpired(cursor, self.oldest_event_cursor)
+                if cursor < self.event_cursor:
+                    return self.event_cursor,copy.deepcopy(list(islice(self._journal, start, None)))
+                if self._shutdown_complete:return cursor,[]
                 await self._changed.wait()
         return await asyncio.wait_for(wait(),timeout)
 
     async def close(self, *, timeout=5):
+        if self._shutdown_complete:
+            return
         if not self.closed:
             self.closed=True;self.revision+=1;self._invalidate('close');self.state='closed'
         for task in list(self._tasks):task.cancel()
@@ -216,4 +269,6 @@ class ContinuousRunner:
             if pending:
                 self._record('shutdown_timeout',pending_tasks=len(pending))
                 raise TimeoutError('backend tasks ignored shutdown; not a hard realtime backend')
-        self._record('closed')
+        if not self._shutdown_complete:
+            self._shutdown_complete = True
+            self._record('closed')
