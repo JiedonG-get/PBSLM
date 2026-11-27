@@ -130,14 +130,18 @@ class OnlineLearningSession:
                 for action, receipt in self._db.execute("SELECT action, receipt FROM updates ORDER BY version")
             ]
 
-    def generate(self, messages, *, max_new_tokens=96, expected_version=None):
+    def generate(self, messages, *, max_new_tokens=96, expected_version=None, question=None):
         with self._lock:
             if expected_version is not None and expected_version != self._version:
                 raise RuntimeError("adapter revision expired before inference")
             (stored_version,) = self._db.execute("SELECT version FROM adapter_state").fetchone()
             if stored_version != self._version:
                 raise RuntimeError("feedback database changed through another session; reopen it")
-            answer, metrics = self.adapter.generate(messages, max_new_tokens=max_new_tokens)
+            route = getattr(self.adapter, "generate_for", None)
+            if question is not None and route is not None:
+                answer, metrics = route(question, messages, max_new_tokens=max_new_tokens)
+            else:
+                answer, metrics = self.adapter.generate(messages, max_new_tokens=max_new_tokens)
             return answer, {**metrics, "adapter_version": self._version}
 
     def generate_frozen(self, messages, *, max_new_tokens):

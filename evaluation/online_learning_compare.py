@@ -1,7 +1,6 @@
 """Compare prompt memory and online LoRA on chronological feedback streams."""
 
 import argparse
-from contextlib import nullcontext
 from dataclasses import asdict
 import hashlib
 import json
@@ -13,10 +12,12 @@ import time
 
 from evaluation.alias_retrieval import rank_context
 from evaluation.score_continuous_memory import normalize_answer
-from runtime.online_learning import Feedback, OnlineLearningSession, active_feedback
+from runtime.online_learning import Feedback, OnlineLearningSession, active_feedback, question_messages
+from runtime.scoped_learning import ScopedOnlineAdapter, route_question
 
 
 ARMS = ("frozen", "explicit_state", "bm25", "lora")
+ADDITIONAL_ARMS = ("routed_state", "scoped_lora")
 DEFAULT_FIXTURE = Path(__file__).resolve().parent / "fixtures" / "online_learning_dev_v1.json"
 
 
@@ -153,9 +154,7 @@ def score(fixture, predictions, arms=ARMS):
 
 
 def run_stream(adapter, arm, stream, database, *, retrieval_limit, query_tokens):
-    from runtime.online_learning import question_messages
-
-    session = OnlineLearningSession(adapter, database) if arm == "lora" else None
+    session = OnlineLearningSession(adapter, database) if arm in ("lora", "scoped_lora") else None
     actions, predictions, updates = [], [], []
     try:
         for event in stream["events"]:
@@ -163,10 +162,21 @@ def run_stream(adapter, arm, stream, database, *, retrieval_limit, query_tokens)
             operation = event["operation"]
             if operation == "query":
                 started = time.perf_counter()
-                evidence, selected = evidence_for(arm, actions, event["question"], retrieval_limit)
-                messages = question_messages(event["question"], evidence)
-                generator = session if session is not None else adapter
-                answer, metrics = generator.generate(messages, max_new_tokens=query_tokens)
+                question = event["question"]
+                evidence, selected = evidence_for(arm, actions, question, retrieval_limit)
+                route = None
+                if arm == "routed_state":
+                    record, route = route_question(adapter.generate_frozen, question, active_feedback(actions))
+                    if record is not None:
+                        evidence = f"Q: {record.question}\nA: {record.answer}"
+                        selected = [record.event_id]
+                messages = question_messages(question, evidence)
+                if session is None:
+                    answer, metrics = adapter.generate_frozen(messages, max_new_tokens=query_tokens)
+                else:
+                    answer, metrics = session.generate(messages, max_new_tokens=query_tokens, question=question)
+                if route is not None:
+                    metrics = {**metrics, "feedback_route": route}
                 predictions.append({
                     **identity, "answer": answer, "evidence_ids": selected,
                     "service_seconds": time.perf_counter() - started, **metrics,
@@ -199,17 +209,17 @@ def compare(adapter, streams, arms, *, retrieval_limit, query_tokens):
     predictions, updates, resources = [], [], {}
     for arm in arms:
         adapter.restore(adapter.initial_weights)
+        candidate = ScopedOnlineAdapter(adapter) if arm == "scoped_lora" else adapter
         device = adapter.device
         if device.type == "cuda":
             torch.cuda.reset_peak_memory_stats(device)
         arm_rows, arm_updates, storage = [], [], []
-        context = nullcontext() if arm == "lora" else adapter.model.disable_adapter()
-        with context, tempfile.TemporaryDirectory() as directory:
+        with tempfile.TemporaryDirectory() as directory:
             for index, stream in enumerate(streams):
-                if arm == "lora":
-                    adapter.restore(adapter.initial_weights)
+                if arm in ("lora", "scoped_lora"):
+                    candidate.restore(candidate.initial_weights)
                 rows, receipts, size = run_stream(
-                    adapter, arm, stream, Path(directory) / f"{index}.sqlite3",
+                    candidate, arm, stream, Path(directory) / f"{index}.sqlite3",
                     retrieval_limit=retrieval_limit, query_tokens=query_tokens,
                 )
                 arm_rows.extend(rows)
@@ -217,8 +227,13 @@ def compare(adapter, streams, arms, *, retrieval_limit, query_tokens):
                 storage.append(size)
         predictions.extend(arm_rows)
         updates.extend(arm_updates)
+        routes = [row["feedback_route"] for row in arm_rows if "feedback_route" in row]
+        route_tokens = sum(row["input_tokens"] + row["output_tokens"] for row in routes)
         resources[arm] = {
-            "query_tokens": sum(row["input_tokens"] + row["output_tokens"] for row in arm_rows),
+            "query_tokens": route_tokens + sum(row["input_tokens"] + row["output_tokens"] for row in arm_rows),
+            "routing_tokens": route_tokens,
+            "routing_model_calls": sum(row["model_calls"] for row in routes),
+            "routing_seconds": sum(row["service_seconds"] for row in routes),
             "query_service_seconds": sum(row["service_seconds"] for row in arm_rows),
             "median_query_seconds": median(row["service_seconds"] for row in arm_rows),
             "max_query_seconds": max(row["service_seconds"] for row in arm_rows),
@@ -246,12 +261,18 @@ def main():
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--dtype", choices=("float16", "bfloat16", "float32"), default="float16")
     parser.add_argument("--epochs", type=int, default=8)
+    parser.add_argument("--learning-rate", type=float, default=0.001)
+    parser.add_argument("--rank", type=int, default=8)
+    parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--retrieval-limit", type=int, default=2)
     parser.add_argument("--query-tokens", type=int, default=20)
     parser.add_argument("--reverse-arms", action="store_true")
+    parser.add_argument("--arms", choices=ARMS + ADDITIONAL_ARMS, nargs="+", default=ARMS)
     args = parser.parse_args()
     if args.output.exists() or args.retrieval_limit < 1 or not 1 <= args.query_tokens <= 256:
         parser.error("require a new output path, positive retrieval limit and query budget in 1..256")
+    if len(set(args.arms)) != len(args.arms):
+        parser.error("comparison arms must be unique")
 
     import peft
     import transformers
@@ -262,9 +283,11 @@ def main():
     source = args.fixtures.read_bytes()
     fixture = load_fixture(source)
     base = LocalQwenAdapter(args.model_dir, device=args.device, dtype=args.dtype)
-    config = OnlineLoraConfig(epochs=args.epochs)
+    config = OnlineLoraConfig(
+        epochs=args.epochs, learning_rate=args.learning_rate, rank=args.rank, seed=args.seed,
+    )
     adapter = QwenOnlineAdapter(base, config)
-    arms = ARMS[::-1] if args.reverse_arms else ARMS
+    arms = args.arms[::-1] if args.reverse_arms else args.arms
     predictions, updates, resources = compare(
         adapter, public_streams(fixture), arms, retrieval_limit=args.retrieval_limit,
         query_tokens=args.query_tokens,
@@ -287,7 +310,7 @@ def main():
         "provenance": capture([
             "evaluation/online_learning_compare.py", "evaluation/local_qwen_adapter.py",
             "evaluation/alias_retrieval.py", "evaluation/score_continuous_memory.py",
-            "models/qwen_online_adapter.py", "runtime/online_learning.py",
+            "models/qwen_online_adapter.py", "runtime/online_learning.py", "runtime/scoped_learning.py",
         ]),
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)

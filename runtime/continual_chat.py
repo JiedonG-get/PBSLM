@@ -164,12 +164,15 @@ class ContinuousLearningChat:
         finally:
             await asyncio.to_thread(self._worker.shutdown, cancel_futures=True)
 
-    async def _model_call(self, purpose, messages, *, max_new_tokens, identity):
-        generate = self.learner.generate if purpose == "answer" else self.learner.generate_frozen
-
+    async def _model_call(self, purpose, messages, *, max_new_tokens, identity, question=None):
         def invoke():
             started = perf_counter()
-            answer, metrics = generate(messages, max_new_tokens=max_new_tokens)
+            if purpose == "answer":
+                answer, metrics = self.learner.generate(
+                    messages, max_new_tokens=max_new_tokens, question=question,
+                )
+            else:
+                answer, metrics = self.learner.generate_frozen(messages, max_new_tokens=max_new_tokens)
             self.model_calls.append({
                 "purpose": purpose, "identity": identity, "messages": messages, "answer": answer,
                 "started_at": started, "finished_at": perf_counter(), **metrics,
@@ -272,6 +275,7 @@ class ContinuousLearningChat:
             )
         answer = await self._model_call(
             "answer", messages, max_new_tokens=self.answer_tokens, identity=request.revision,
+            question=turn.question,
         )
         await self._delivery_allowed.wait()
         claim, delivery, method = answer, answer, "direct"

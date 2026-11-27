@@ -92,16 +92,21 @@ def main():
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--dtype", choices=("float16", "bfloat16", "float32"), default="float16")
     parser.add_argument("--epochs", default=8, type=int)
+    parser.add_argument("--adaptation", choices=("shared", "scoped"), default="shared")
     args = parser.parse_args()
     if args.trace is not None and args.trace.exists():
         parser.error("trace already exists")
 
     from evaluation.local_qwen_adapter import LocalQwenAdapter
     from models.qwen_online_adapter import OnlineLoraConfig, QwenOnlineAdapter
+    from runtime.scoped_learning import ScopedOnlineAdapter
 
     base = LocalQwenAdapter(args.model_dir, device=args.device, dtype=args.dtype)
     config = OnlineLoraConfig(epochs=args.epochs)
     adapter = QwenOnlineAdapter(base, config)
+    device = str(adapter.device)
+    if args.adaptation == "scoped":
+        adapter = ScopedOnlineAdapter(adapter)
     metadata = None
     if args.trace is not None:
         import peft
@@ -110,12 +115,12 @@ def main():
 
         metadata = {
             "checkpoint_files_sha256": base.file_hashes,
-            "lora": asdict(config), "dtype": args.dtype, "device": str(adapter.device),
+            "lora": asdict(config), "dtype": args.dtype, "device": device, "adaptation": args.adaptation,
             "peft": peft.__version__, "transformers": transformers.__version__,
             "provenance": capture([
                 "runtime/continual_chat_cli.py", "runtime/continual_chat.py",
                 "runtime/continuous.py", "runtime/online_learning.py",
-                "models/qwen_online_adapter.py", "evaluation/local_qwen_adapter.py",
+                "models/qwen_online_adapter.py", "evaluation/local_qwen_adapter.py", "runtime/scoped_learning.py",
             ]),
         }
     session = OnlineLearningSession(adapter, args.database)
