@@ -14,7 +14,7 @@ from evaluation.duplex_motion import motion_scene
 from evaluation.duplex_scenarios import scene, scene_digest
 from evaluation.duplex_spoken_view import spoken_view_scenes
 from evaluation.duplex_speech import DATASET_SHA256, speech_scenes
-from evaluation.duplex_timing_training import jitter_scene
+from evaluation.duplex_timing_training import jitter_scene, load_playback, mix_playback
 from evaluation.duplex_triple import triple_scenes
 from evaluation.duplex_watch import watch_scene
 from evaluation.provenance import capture
@@ -31,7 +31,7 @@ from training.train_duplex_video import CLASSES as VIDEO_CLASSES, FORMAT as VIDE
 SOURCES = (
     "models/duplex_acoustic.py", "models/duplex_lm.py", "models/duplex_video.py", "runtime/duplex.py", "runtime/duplex_tokens.py",
     "training/train_duplex_acoustic.py", "training/train_duplex_interaction.py", "training/train_duplex_text.py", "evaluation/duplex_scenarios.py",
-    "evaluation/duplex_human_video.py", "evaluation/duplex_speech.py", "evaluation/duplex_spoken_view.py", "evaluation/duplex_motion.py", "evaluation/duplex_watch.py", "evaluation/duplex_triple.py", "evaluation/duplex_timing_training.py",
+    "runtime/duplex_media.py", "evaluation/duplex_human_video.py", "evaluation/duplex_speech.py", "evaluation/duplex_spoken_view.py", "evaluation/duplex_motion.py", "evaluation/duplex_watch.py", "evaluation/duplex_triple.py", "evaluation/duplex_timing_training.py",
 )
 IGNORE = -100
 
@@ -256,6 +256,7 @@ def main():
     parser.add_argument("--triple-validation", type=int, default=0)
     parser.add_argument("--varied-briefs", action="store_true")
     parser.add_argument("--jitter-output", action="store_true")
+    parser.add_argument("--jitter-playback", type=Path)
     parser.add_argument("--sensory-policy", action="store_true")
     parser.add_argument("--split-stop", action="store_true")
     parser.add_argument("--native-acoustic", type=Path)
@@ -280,6 +281,8 @@ def main():
         parser.error("separate stop training requires sensory policy and spoken interruptions")
     if args.spoken_interruptions and args.speech is None:
         parser.error("spoken interruption training requires the speech archive")
+    if args.jitter_playback is not None and not args.jitter_output:
+        parser.error("microphone playback augmentation requires --jitter-output")
     if args.copy_weight and not args.copy:
         parser.error("copy alignment loss requires the native copy head")
     torch.manual_seed(args.seed)
@@ -362,6 +365,10 @@ def main():
         validation.extend(human_video_scenes(args.human_video, "validation", limit=28))
     if args.jitter_output:
         timed = [jitter_scene(item) for item in train if item.kind.startswith(("triple_", "watch_", "correction", "unrelated", "spoken_view_"))]
+        if args.jitter_playback is not None:
+            playback = load_playback(args.jitter_playback)
+            gains = (-18, -12, -6, 0)
+            timed = [mix_playback(item, playback, gains[index % len(gains)]) for index, item in enumerate(timed)]
         train.extend(timed)
     def encode_all(scenes, *, sensory_only=False):
         return [encode_scene(item, tokenizer, learned_thoughts=args.learned_thoughts,
@@ -392,6 +399,7 @@ def main():
         "frame_columns": args.frame_columns,
         "human_video_repeat": args.human_video_repeat,
         "native_video_sha256": file_sha256(args.native_video) if args.native_video else None,
+        "jitter_playback_sha256": file_sha256(args.jitter_playback) if args.jitter_playback else None,
         "native_acoustic_sha256": file_sha256(args.native_acoustic) if args.native_acoustic else None,
         "sensory_policy": args.sensory_policy, "split_stop": args.split_stop, "jitter_output": args.jitter_output, "varied_briefs": args.varied_briefs, "triple_train": args.triple_train, "triple_validation": args.triple_validation,
         "spoken_interruptions": args.spoken_interruptions, "learned_thoughts": args.learned_thoughts,

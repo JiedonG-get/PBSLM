@@ -1,5 +1,6 @@
 """Vary output boundaries and near-field acoustics without changing event order."""
 
+from contextlib import closing
 from dataclasses import replace
 from hashlib import sha256
 import random
@@ -8,7 +9,9 @@ import re
 import numpy as np
 import torch
 
+from models.duplex_lm import AUDIO_SAMPLES
 from runtime.duplex import Pulse
+from runtime.duplex_media import media_pulses
 from runtime.duplex_tokens import INTERRUPT, LISTEN, REVISE, SPEAK
 
 
@@ -96,3 +99,34 @@ def jitter_scene(scene):
             elif event.voice is None and rng.random() < .20:
                 steps[index] = replace(step, event=replace(event, frame=None))
     return replace(scene, identity=scene.identity + "-jitter", steps=tuple(steps))
+
+
+def load_playback(path):
+    with closing(media_pulses(path)) as packets:
+        audio = [pulse.audio for _, pulse in packets if pulse.audio is not None]
+    if not audio:
+        raise ValueError("microphone playback recording has no audio")
+    return torch.cat(audio)
+
+
+def mix_playback(scene, playback, relative_db):
+    positions = [index for index, step in enumerate(scene.steps)
+                 if isinstance(step.event, Pulse) and step.event.voice is not None]
+    if not positions:
+        return scene
+    original = torch.cat([scene.steps[index].event.voice for index in positions])
+    offset = int.from_bytes(sha256(scene.identity.encode()).digest()[:4], "little") % len(playback)
+    indices = (torch.arange(len(original)) + offset) % len(playback)
+    echo = playback[indices]
+    echo_rms = echo.square().mean().sqrt()
+    if echo_rms == 0:
+        raise ValueError("selected playback segment is silent")
+    gain = (10 ** (relative_db / 20)) * original.square().mean().sqrt() / echo_rms
+    # Scale the mixture together when necessary to preserve the gain ratio.
+    mixture = original + gain * echo
+    mixture = mixture / mixture.abs().max().clamp_min(1)
+    steps = list(scene.steps)
+    for index, waveform in zip(positions, mixture.split(AUDIO_SAMPLES), strict=True):
+        step = steps[index]
+        steps[index] = replace(step, event=replace(step.event, voice=waveform))
+    return replace(scene, steps=tuple(steps))

@@ -3,9 +3,6 @@
 import argparse
 import asyncio
 import math
-from contextlib import closing
-from dataclasses import replace
-from hashlib import sha256
 from pathlib import Path
 from time import perf_counter
 from tempfile import TemporaryDirectory
@@ -14,11 +11,11 @@ import torch
 
 from evaluation.duplex_spoken_view import spoken_view_scenes
 from evaluation.duplex_speech import DATASET_SHA256
+from evaluation.duplex_timing_training import load_playback, mix_playback
 from evaluation.duplex_triple import triple_scenes
 from evaluation.provenance import capture
 from models.duplex_lm import AUDIO_SAMPLES, SAMPLE_RATE, file_sha256, load_checkpoint
 from runtime.duplex import ACTION_NAMES, DuplexEngine, DuplexSession, Pulse
-from runtime.duplex_media import media_pulses
 from runtime.duplex_tokens import INTERRUPT, RESUME, DuplexTokenizer
 from runtime.duplex_voice import SpeechRenderer
 from training.train_duplex_text import write_json
@@ -26,31 +23,9 @@ from training.train_duplex_text import write_json
 
 SOURCES = (
     "evaluation/duplex_live_timing.py", "evaluation/duplex_triple.py", "evaluation/duplex_spoken_view.py", "evaluation/duplex_speech.py",
-    "runtime/duplex.py", "runtime/duplex_voice.py", "runtime/duplex_media.py", "models/duplex_lm.py",
+    "evaluation/duplex_timing_training.py", "runtime/duplex.py", "runtime/duplex_voice.py",
+    "runtime/duplex_media.py", "models/duplex_lm.py",
 )
-
-
-def mix_playback(scene, playback, relative_db):
-    positions = [index for index, step in enumerate(scene.steps)
-                 if isinstance(step.event, Pulse) and step.event.voice is not None]
-    if not positions:
-        return scene
-    original = torch.cat([scene.steps[index].event.voice for index in positions])
-    offset = int.from_bytes(sha256(scene.identity.encode()).digest()[:4], "little") % len(playback)
-    indices = (torch.arange(len(original)) + offset) % len(playback)
-    echo = playback[indices]
-    echo_rms = echo.square().mean().sqrt()
-    if echo_rms == 0:
-        raise ValueError("selected playback segment is silent")
-    gain = (10 ** (relative_db / 20)) * original.square().mean().sqrt() / echo_rms
-    # Scale the mixture together when necessary to preserve the gain ratio.
-    mixture = original + gain * echo
-    mixture = mixture / mixture.abs().max().clamp_min(1)
-    steps = list(scene.steps)
-    for index, waveform in zip(positions, mixture.split(AUDIO_SAMPLES), strict=True):
-        step = steps[index]
-        steps[index] = replace(step, event=replace(step.event, voice=waveform))
-    return replace(scene, steps=tuple(steps))
 
 
 async def wait_for_audio(renderer, timeout):
@@ -199,11 +174,7 @@ def main():
     else:
         scenarios = triple_scenes(args.speech, args.split, args.clips_per_command, supported_brief=args.supported_brief)
     if args.microphone_playback is not None:
-        with closing(media_pulses(args.microphone_playback)) as packets:
-            audio = [pulse.audio for _, pulse in packets if pulse.audio is not None]
-        if not audio:
-            parser.error("microphone playback recording has no audio")
-        playback = torch.cat(audio)
+        playback = load_playback(args.microphone_playback)
         scenarios = [mix_playback(scene, playback, args.microphone_playback_db) for scene in scenarios]
     if args.wav_directory is None:
         with TemporaryDirectory() as root:
