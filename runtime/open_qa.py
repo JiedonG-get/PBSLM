@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import sqlite3
 import string
+from threading import RLock
 import zlib
 
 import torch
@@ -41,7 +42,8 @@ def token_f1(answer, aliases):
 class LexicalKnowledge:
     def __init__(self, path):
         self.path = Path(path)
-        self.database = sqlite3.connect(f"file:{self.path}?mode=ro", uri=True)
+        self.database = sqlite3.connect(f"file:{self.path}?mode=ro", uri=True, check_same_thread=False)
+        self._lock = RLock()
         self.database.execute("PRAGMA cache_size = -32768")
         self.database.execute("PRAGMA mmap_size = 0")
 
@@ -51,14 +53,15 @@ class LexicalKnowledge:
         if not terms:
             return []
         query = " OR ".join('"' + word.replace('"', '') + '"' for word in terms)
-        results = self.database.execute("SELECT rowid,bm25(search,2.0,1.0) AS score FROM search WHERE search MATCH ? "
-                                        "ORDER BY score LIMIT ?", (query, max(limit, 50) if rerank else limit)).fetchall()
-        passages = []
-        for identity, score in results:
-            row = self.database.execute("SELECT passages.text,documents.title,documents.source "
-                                        "FROM passages JOIN documents ON documents.id=passages.document WHERE passages.id=?", (identity,)).fetchone()
-            passages.append({"id": identity, "score": score, "text": zlib.decompress(row[0]).decode(),
-                             "title": row[1], "source": row[2]})
+        with self._lock:
+            results = self.database.execute("SELECT rowid,bm25(search,2.0,1.0) AS score FROM search WHERE search MATCH ? "
+                                            "ORDER BY score LIMIT ?", (query, max(limit, 50) if rerank else limit)).fetchall()
+            passages = []
+            for identity, score in results:
+                row = self.database.execute("SELECT passages.text,documents.title,documents.source "
+                                            "FROM passages JOIN documents ON documents.id=passages.document WHERE passages.id=?", (identity,)).fetchone()
+                passages.append({"id": identity, "score": score, "text": zlib.decompress(row[0]).decode(),
+                                 "title": row[1], "source": row[2]})
         if rerank:
             wanted = set(terms)
             for passage in passages:
@@ -71,7 +74,8 @@ class LexicalKnowledge:
         return passages[:limit]
 
     def close(self):
-        self.database.close()
+        with self._lock:
+            self.database.close()
 
 
 class ExtractiveReader:

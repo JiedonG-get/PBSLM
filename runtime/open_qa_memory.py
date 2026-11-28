@@ -7,6 +7,7 @@ import sqlite3
 
 from runtime.online_learning import OnlineLearningSession
 from runtime.open_qa import STOP_WORDS
+from models.duplex_lm import file_sha256
 
 
 class OpenQAMemory:
@@ -21,7 +22,7 @@ class OpenQAMemory:
         self.top_k = top_k
         self.records = []
         self._index = None
-        identity = f"pbslm.open_qa_memory.v1:{reader_sha256}:{knowledge.path}:{threshold}:{minimum_agreement}:{top_k}"
+        identity = f"pbslm.open_qa_memory.v1:{reader_sha256}:{file_sha256(knowledge.path)}:{threshold}:{minimum_agreement}:{top_k}"
         self.fingerprint = hashlib.sha256(identity.encode()).hexdigest()
         self.restore(b"[]")
 
