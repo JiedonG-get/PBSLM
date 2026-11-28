@@ -1,0 +1,467 @@
+{
+  "phase": "finished",
+  "seed": 6281093,
+  "source_sha256": "6fe7d5b0431485725c96076d86248bf71be46cf53ce9c19f2e5fa0bab00150c3",
+  "prediction_sha256": "50e47d96e5f1fa6975898fb3be61167f95be30d7c3d383dbd777ca3e5e827c84",
+  "neural_parameters": 0,
+  "shared_knowledge": {
+    "entity_slots": 461147,
+    "relations": {
+      "P131": 0,
+      "P17": 1,
+      "P19": 2,
+      "P27": 3,
+      "P279": 4,
+      "P30": 5,
+      "P31": 6,
+      "P36": 7,
+      "P54": 8
+    },
+    "edges": 445337,
+    "compressed_graph_bytes": 2121803,
+    "compressed_entity_binding_bytes": 1173600,
+    "compressed_relation_binding_bytes": 41
+  },
+  "selection": "Fixed relation paths; eight positive fit subjects and distinct shuffled test subjects stratified by path availability.",
+  "scope": "Observed Wikidata edges and exact set reconstruction for given predicates; no natural-language interpretation or inference beyond observed edges.",
+  "provenance": {
+    "git_commit": "4f1db5eeca6c75a961423722a7c85b84c6324742",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/relation_abstraction.py": "c8d85849efd8b5f16a478cc5f1cfebacb472f7b7a8fc5847480d9fd1ddd59dcb",
+      "models/relation_paths.py": "bcffef1534373e2f8bc2cc9a8be01572223a8dea2d8de7f04c9860dfdb24fac0"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": null,
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  },
+  "results": [
+    {
+      "path": [
+        "P31",
+        "P279"
+      ],
+      "seed": 6281095,
+      "fitting_examples": 8,
+      "remaining_programs": [
+        [
+          6,
+          4
+        ]
+      ],
+      "true_program_uniquely_identified": true,
+      "unseen_entity_slots": {
+        "questions": 512,
+        "answered": 512,
+        "correct": 512,
+        "errors": 0,
+        "coverage": 1.0,
+        "exact_match": 1.0
+      },
+      "without_relation_labels": {
+        "questions": 512,
+        "answered": 487,
+        "correct": 487,
+        "errors": 0,
+        "coverage": 0.951171875,
+        "exact_match": 0.951171875
+      },
+      "fitting_lookup": {
+        "questions": 512,
+        "answered": 0,
+        "correct": 0,
+        "errors": 0,
+        "coverage": 0.0,
+        "exact_match": 0.0
+      },
+      "renamed_answers_equivariant": 512,
+      "no_recorded_target": {
+        "questions": 512,
+        "answered": 0
+      },
+      "confirmed_corrections": {
+        "count": 10,
+        "before": {
+          "questions": 512,
+          "answered": 512,
+          "correct": 502,
+          "errors": 10,
+          "coverage": 1.0,
+          "exact_match": 0.98046875
+        },
+        "after": {
+          "questions": 512,
+          "answered": 512,
+          "correct": 512,
+          "errors": 0,
+          "coverage": 1.0,
+          "exact_match": 1.0
+        },
+        "unchanged_other_answers": 502,
+        "residual_zlib_bytes": 106
+      },
+      "storage_bytes": {
+        "abstract_program": 104,
+        "compressed_fitting_lookup": 86,
+        "compressed_materialized_test_answers": 2534
+      }
+    },
+    {
+      "path": [
+        "P17",
+        "P30"
+      ],
+      "seed": 6281096,
+      "fitting_examples": 8,
+      "remaining_programs": [
+        [
+          1,
+          5
+        ]
+      ],
+      "true_program_uniquely_identified": true,
+      "unseen_entity_slots": {
+        "questions": 512,
+        "answered": 512,
+        "correct": 512,
+        "errors": 0,
+        "coverage": 1.0,
+        "exact_match": 1.0
+      },
+      "without_relation_labels": {
+        "questions": 512,
+        "answered": 432,
+        "correct": 432,
+        "errors": 0,
+        "coverage": 0.84375,
+        "exact_match": 0.84375
+      },
+      "fitting_lookup": {
+        "questions": 512,
+        "answered": 0,
+        "correct": 0,
+        "errors": 0,
+        "coverage": 0.0,
+        "exact_match": 0.0
+      },
+      "renamed_answers_equivariant": 512,
+      "no_recorded_target": {
+        "questions": 512,
+        "answered": 0
+      },
+      "confirmed_corrections": {
+        "count": 10,
+        "before": {
+          "questions": 512,
+          "answered": 512,
+          "correct": 502,
+          "errors": 10,
+          "coverage": 1.0,
+          "exact_match": 0.98046875
+        },
+        "after": {
+          "questions": 512,
+          "answered": 512,
+          "correct": 512,
+          "errors": 0,
+          "coverage": 1.0,
+          "exact_match": 1.0
+        },
+        "unchanged_other_answers": 502,
+        "residual_zlib_bytes": 104
+      },
+      "storage_bytes": {
+        "abstract_program": 104,
+        "compressed_fitting_lookup": 67,
+        "compressed_materialized_test_answers": 2052
+      }
+    },
+    {
+      "path": [
+        "P131",
+        "P17"
+      ],
+      "seed": 6281097,
+      "fitting_examples": 8,
+      "remaining_programs": [
+        [
+          0,
+          1
+        ]
+      ],
+      "true_program_uniquely_identified": true,
+      "unseen_entity_slots": {
+        "questions": 512,
+        "answered": 512,
+        "correct": 512,
+        "errors": 0,
+        "coverage": 1.0,
+        "exact_match": 1.0
+      },
+      "without_relation_labels": {
+        "questions": 512,
+        "answered": 437,
+        "correct": 437,
+        "errors": 0,
+        "coverage": 0.853515625,
+        "exact_match": 0.853515625
+      },
+      "fitting_lookup": {
+        "questions": 512,
+        "answered": 0,
+        "correct": 0,
+        "errors": 0,
+        "coverage": 0.0,
+        "exact_match": 0.0
+      },
+      "renamed_answers_equivariant": 512,
+      "no_recorded_target": {
+        "questions": 512,
+        "answered": 0
+      },
+      "confirmed_corrections": {
+        "count": 10,
+        "before": {
+          "questions": 512,
+          "answered": 512,
+          "correct": 502,
+          "errors": 10,
+          "coverage": 1.0,
+          "exact_match": 0.98046875
+        },
+        "after": {
+          "questions": 512,
+          "answered": 512,
+          "correct": 512,
+          "errors": 0,
+          "coverage": 1.0,
+          "exact_match": 1.0
+        },
+        "unchanged_other_answers": 502,
+        "residual_zlib_bytes": 105
+      },
+      "storage_bytes": {
+        "abstract_program": 104,
+        "compressed_fitting_lookup": 91,
+        "compressed_materialized_test_answers": 2803
+      }
+    },
+    {
+      "path": [
+        "P27",
+        "P36"
+      ],
+      "seed": 6281098,
+      "fitting_examples": 8,
+      "remaining_programs": [
+        [
+          3,
+          7
+        ]
+      ],
+      "true_program_uniquely_identified": true,
+      "unseen_entity_slots": {
+        "questions": 512,
+        "answered": 512,
+        "correct": 512,
+        "errors": 0,
+        "coverage": 1.0,
+        "exact_match": 1.0
+      },
+      "without_relation_labels": {
+        "questions": 512,
+        "answered": 491,
+        "correct": 491,
+        "errors": 0,
+        "coverage": 0.958984375,
+        "exact_match": 0.958984375
+      },
+      "fitting_lookup": {
+        "questions": 512,
+        "answered": 0,
+        "correct": 0,
+        "errors": 0,
+        "coverage": 0.0,
+        "exact_match": 0.0
+      },
+      "renamed_answers_equivariant": 512,
+      "no_recorded_target": {
+        "questions": 512,
+        "answered": 0
+      },
+      "confirmed_corrections": {
+        "count": 10,
+        "before": {
+          "questions": 512,
+          "answered": 512,
+          "correct": 502,
+          "errors": 10,
+          "coverage": 1.0,
+          "exact_match": 0.98046875
+        },
+        "after": {
+          "questions": 512,
+          "answered": 512,
+          "correct": 512,
+          "errors": 0,
+          "coverage": 1.0,
+          "exact_match": 1.0
+        },
+        "unchanged_other_answers": 502,
+        "residual_zlib_bytes": 105
+      },
+      "storage_bytes": {
+        "abstract_program": 104,
+        "compressed_fitting_lookup": 79,
+        "compressed_materialized_test_answers": 2204
+      }
+    },
+    {
+      "path": [
+        "P19",
+        "P17"
+      ],
+      "seed": 6281099,
+      "fitting_examples": 8,
+      "remaining_programs": [
+        [
+          2,
+          1
+        ]
+      ],
+      "true_program_uniquely_identified": true,
+      "unseen_entity_slots": {
+        "questions": 512,
+        "answered": 512,
+        "correct": 512,
+        "errors": 0,
+        "coverage": 1.0,
+        "exact_match": 1.0
+      },
+      "without_relation_labels": {
+        "questions": 512,
+        "answered": 364,
+        "correct": 364,
+        "errors": 0,
+        "coverage": 0.7109375,
+        "exact_match": 0.7109375
+      },
+      "fitting_lookup": {
+        "questions": 512,
+        "answered": 0,
+        "correct": 0,
+        "errors": 0,
+        "coverage": 0.0,
+        "exact_match": 0.0
+      },
+      "renamed_answers_equivariant": 512,
+      "no_recorded_target": {
+        "questions": 512,
+        "answered": 0
+      },
+      "confirmed_corrections": {
+        "count": 10,
+        "before": {
+          "questions": 512,
+          "answered": 512,
+          "correct": 502,
+          "errors": 10,
+          "coverage": 1.0,
+          "exact_match": 0.98046875
+        },
+        "after": {
+          "questions": 512,
+          "answered": 512,
+          "correct": 512,
+          "errors": 0,
+          "coverage": 1.0,
+          "exact_match": 1.0
+        },
+        "unchanged_other_answers": 502,
+        "residual_zlib_bytes": 104
+      },
+      "storage_bytes": {
+        "abstract_program": 104,
+        "compressed_fitting_lookup": 90,
+        "compressed_materialized_test_answers": 2946
+      }
+    },
+    {
+      "path": [
+        "P54",
+        "P17"
+      ],
+      "seed": 6281100,
+      "fitting_examples": 8,
+      "remaining_programs": [
+        [
+          8,
+          1
+        ]
+      ],
+      "true_program_uniquely_identified": true,
+      "unseen_entity_slots": {
+        "questions": 512,
+        "answered": 512,
+        "correct": 512,
+        "errors": 0,
+        "coverage": 1.0,
+        "exact_match": 1.0
+      },
+      "without_relation_labels": {
+        "questions": 512,
+        "answered": 486,
+        "correct": 486,
+        "errors": 0,
+        "coverage": 0.94921875,
+        "exact_match": 0.94921875
+      },
+      "fitting_lookup": {
+        "questions": 512,
+        "answered": 0,
+        "correct": 0,
+        "errors": 0,
+        "coverage": 0.0,
+        "exact_match": 0.0
+      },
+      "renamed_answers_equivariant": 512,
+      "no_recorded_target": {
+        "questions": 512,
+        "answered": 0
+      },
+      "confirmed_corrections": {
+        "count": 10,
+        "before": {
+          "questions": 512,
+          "answered": 512,
+          "correct": 502,
+          "errors": 10,
+          "coverage": 1.0,
+          "exact_match": 0.98046875
+        },
+        "after": {
+          "questions": 512,
+          "answered": 512,
+          "correct": 512,
+          "errors": 0,
+          "coverage": 1.0,
+          "exact_match": 1.0
+        },
+        "unchanged_other_answers": 502,
+        "residual_zlib_bytes": 106
+      },
+      "storage_bytes": {
+        "abstract_program": 104,
+        "compressed_fitting_lookup": 82,
+        "compressed_materialized_test_answers": 2769
+      }
+    }
+  ]
+}

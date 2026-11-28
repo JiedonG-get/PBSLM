@@ -75,7 +75,7 @@ def summarize_tree(root):
         if value is not None:
             summary["knowledge"][name] = project_fields(value, TRAINING_FIELDS)
 
-    for name in ("native-reader", "native-query-aware", "native-adapted", "adaptation-development"):
+    for name in ("native-reader", "native-query-aware", "native-adapted", "adaptation-disjoint"):
         directory = root / name
         status = read_json(directory / "status.json")
         report = read_json(directory / "report.json")
@@ -112,12 +112,25 @@ def summarize_tree(root):
             summary["formal_campaign"]["results"] = {
                 name: {
                     **project_fields(result, ("neural_parameters", "selective_test_error_upper_95",
+                                               "selective_test_unseen_fit_error_upper_95",
+                                               "test_fit_overlap_questions",
                                                "passes_exact_match", "passes_selective",
                                                "independent_audit_verified", "independent_prediction_sha256")),
-                    **{key: metric_summary(result[key]) for key in ("test", "selective_test") if key in result},
+                    **{key: metric_summary(result[key])
+                       for key in ("test", "test_unseen_fit", "selective_test", "selective_test_unseen_fit")
+                       if key in result},
                 }
                 for name, result in formal["results"].items() if isinstance(result, dict)
             }
+    active_runs = {}
+    for name in ("external", "native", "native-adapted"):
+        for dataset in ("nq_open", "trivia_qa"):
+            identity = f"{name}-{dataset}"
+            status = read_json(root / "formal" / identity / "status.json")
+            if status is not None:
+                active_runs[identity] = project_fields(status, ("phase", "completed", "questions", "seconds"))
+    if active_runs:
+        summary["formal_campaign"]["run_progress"] = active_runs
     return summary
 
 
@@ -150,10 +163,12 @@ def render_readme(summary):
             continue
         lines.append(f"- {name}: {test.get('questions', 0):,} 题，EM {test.get('exact_match', 0):.2%}，"
                      f"覆盖率 {test.get('coverage', 0):.2%}，参数 {report.get('neural_parameters', 0):,}。")
-    lines.extend(("", "## 完整留出评测", "", 
-                  f"当前阶段为 {summary['formal_campaign'].get('phase', 'not_started')}。",
-                  "完整结果仅在独立训练知识库与模型均完成后生成。", "",
-                  "机器可读数据见 [progress.json](progress.json)。", ""))
+    campaign = summary["formal_campaign"]
+    lines.extend(("", "## 完整留出评测", "",
+                  f"当前阶段为 {campaign.get('phase', 'not_started')}。", ""))
+    for name, status in campaign.get("run_progress", {}).items():
+        lines.append(f"- {name} 进度为 {status.get('completed', 0):,} / {status.get('questions', 0):,} 题。")
+    lines.extend(("", "机器可读数据见 [progress.json](progress.json)。", ""))
     return "\n".join(lines)
 
 
