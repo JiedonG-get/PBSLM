@@ -5,6 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
+from models.duplex_lm import file_sha256
 from models.xor_memory import XorMemory
 
 
@@ -17,6 +18,12 @@ class GraphCodes:
         self.manifest = json.loads((self.directory / "manifest.json").read_bytes())
         if self.manifest["format"] != FORMAT:
             raise ValueError("unsupported graph-code bank")
+        required = ("offsets.u32", "tails.u32", "keys.u64" if exact_membership else "index.xor")
+        for name in required:
+            expected = self.manifest["files"][name]
+            path = self.directory / name
+            if path.stat().st_size != expected["bytes"] or file_sha256(path) != expected["sha256"]:
+                raise ValueError(f"graph-code file integrity mismatch for {name}")
         self.offsets = np.memmap(self.directory / "offsets.u32", mode="r", dtype="<u4")
         self.tails = np.memmap(self.directory / "tails.u32", mode="r", dtype="<u4")
         self.exact_membership = exact_membership
