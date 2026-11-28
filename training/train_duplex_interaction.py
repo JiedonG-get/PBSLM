@@ -41,7 +41,7 @@ class Example:
     alignment: dict
 
 
-def encode_scene(item, tokenizer, *, learned_thoughts=False):
+def encode_scene(item, tokenizer, *, learned_thoughts=False, sensory_only=False):
     tokens = [START, LANGUAGES[item.language]]
     words, routes, frames, audio = {}, {}, {}, {}
     observed = [0, 0]
@@ -62,6 +62,9 @@ def encode_scene(item, tokenizer, *, learned_thoughts=False):
         tokens.append(step.action)
         if step.action in (*START_SPEECH, INTERRUPT):
             committed_since_thought = 0
+        if sensory_only:
+            observed.append(0)
+            continue
         encoded = tokenizer.encode_with_offsets(step.words)
         answer_ids = encoded.ids
         first_source = None
@@ -132,14 +135,22 @@ def batchify(examples, device, window):
             media(frames, pixels=True), media(audio, pixels=False))
 
 
-def objective(model, examples, device, *, action_weight, copy_weight=0.0):
+def objective(model, examples, device, *, action_weight, copy_weight=0.0, route_examples=None):
     tokens, words, routes, observed, alignment, frames, audio = batchify(examples, device, model.config.window)
     with torch.autocast(device, dtype=torch.float16, enabled=device == "cuda"):
         hidden, _ = model.encode(tokens, frames=frames, audio=audio)
         spoken = words != IGNORE
         scored = routes != IGNORE
         logits = model.logits(hidden[spoken])
-        actions = model.action_head(hidden[scored])
+        if route_examples is not None:
+            route_tokens, _, routes, _, _, route_frames, route_audio = batchify(
+                route_examples, device, model.config.window,
+            )
+            route_hidden, _ = model.encode(route_tokens, frames=route_frames, audio=route_audio)
+            scored = routes != IGNORE
+            actions = model.action_head(route_hidden[scored])
+        else:
+            actions = model.action_head(hidden[scored])
         pointer_loss = logits.new_zeros(())
         if model.copy is not None:
             stream, at = spoken.nonzero(as_tuple=True)
@@ -194,6 +205,7 @@ def main():
     parser.add_argument("--triple-validation", type=int, default=0)
     parser.add_argument("--varied-briefs", action="store_true")
     parser.add_argument("--jitter-output", action="store_true")
+    parser.add_argument("--sensory-policy", action="store_true")
     parser.add_argument("--learned-thoughts", action="store_true")
     parser.add_argument("--speech-train-per-command", type=int, default=360)
     parser.add_argument("--speech-validation-per-command", type=int, default=24)
@@ -211,6 +223,8 @@ def main():
     torch.manual_seed(args.seed)
     generator = torch.Generator().manual_seed(args.seed + 1)
     model, source = load_checkpoint(args.base, args.tokenizer)
+    if args.sensory_policy:
+        model.config = replace(model.config, sensory_policy=True)
     if args.learned_thoughts:
         model.config = replace(model.config, learned_thoughts=True)
     if args.spoken_interruptions:
@@ -253,6 +267,8 @@ def main():
         train.extend(timed)
     train_examples = [encode_scene(item, tokenizer, learned_thoughts=args.learned_thoughts) for item in train]
     validation_examples = [encode_scene(item, tokenizer, learned_thoughts=args.learned_thoughts) for item in validation]
+    train_routes = [encode_scene(item, tokenizer, sensory_only=True) for item in train] if args.sensory_policy else None
+    val_routes = [encode_scene(item, tokenizer, sensory_only=True) for item in validation] if args.sensory_policy else None
     if max(len(example.tokens) for example in train_examples + validation_examples) > model.config.window:
         raise ValueError("interleaved scene exceeds the native context window")
 
@@ -266,7 +282,7 @@ def main():
         "copy": args.copy, "copy_weight": args.copy_weight, "diversified": args.diversified,
         "motion_train": args.motion_train, "motion_validation": args.motion_validation,
         "watch_train": args.watch_train, "watch_validation": args.watch_validation,
-        "jitter_output": args.jitter_output, "varied_briefs": args.varied_briefs, "triple_train": args.triple_train, "triple_validation": args.triple_validation,
+        "sensory_policy": args.sensory_policy, "jitter_output": args.jitter_output, "varied_briefs": args.varied_briefs, "triple_train": args.triple_train, "triple_validation": args.triple_validation,
         "spoken_interruptions": args.spoken_interruptions, "learned_thoughts": args.learned_thoughts,
         "speech_source_sha256": DATASET_SHA256 if args.speech is not None else None,
         "speech_train_per_command": args.speech_train_per_command if args.speech is not None else 0,
@@ -290,7 +306,8 @@ def main():
             examples = [train_examples[i] for i in indices.tolist()]
             optimizer.zero_grad(set_to_none=True)
             total, report = objective(model, examples, args.device, action_weight=args.action_weight,
-                                      copy_weight=args.copy_weight)
+                                      copy_weight=args.copy_weight,
+                                      route_examples=[train_routes[i] for i in indices.tolist()] if train_routes else None)
             if corpus is not None and step % 4 == 0:
                 raw = torch.cat([corpus.draws(lang, "train", length=model.config.window, count=2, generator=generator)
                                  for lang in ("en", "zh")])
@@ -307,7 +324,8 @@ def main():
                 model.eval()
                 with torch.inference_mode():
                     checked = [objective(model, validation_examples[i:i + args.batch], args.device,
-                                         action_weight=args.action_weight)[1]
+                                         action_weight=args.action_weight,
+                                         route_examples=val_routes[i:i + args.batch] if val_routes else None)[1]
                                for i in range(0, len(validation_examples), args.batch)]
                 model.train()
 

@@ -26,7 +26,7 @@ class GatedEngine:
     def initial(self, language):
         return Cursor(SimpleNamespace(position=0), "", "idle")
 
-    def advance(self, cursor, ids):
+    def control(self, cursor, action):
         return Cursor(SimpleNamespace(position=cursor.state.position + 1), cursor.text, cursor.phase)
 
     def ingest(self, cursor, pulse):

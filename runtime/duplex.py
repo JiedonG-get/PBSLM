@@ -3,7 +3,7 @@
 import asyncio
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from time import perf_counter
 import math
 
@@ -84,6 +84,7 @@ class Cursor:
     hidden: torch.Tensor
     copy_keys: torch.Tensor | None = None
     copy_ids: torch.Tensor | None = None
+    sensor: "Cursor | None" = None
 
 
 @dataclass(frozen=True)
@@ -111,7 +112,7 @@ class DuplexEngine:
         self.learned_thoughts = model.config.learned_thoughts
 
     @torch.inference_mode()
-    def advance(self, cursor, ids, *, frames=None, audio=None, copy_positions=()):
+    def advance(self, cursor, ids, *, frames=None, audio=None, copy_positions=(), sensor=False):
         frames = frames or {}
         audio = audio or {}
         window = self.model.config.window
@@ -138,7 +139,7 @@ class DuplexEngine:
                     frames=media(frames, start, stop, pixels=True),
                     audio=media(audio, start, stop, pixels=False),
                 )
-                if self.model.copy is not None:
+                if self.model.copy is not None and not sensor:
                     chunk_keys = self.model.copy.key(hidden)
                     source = torch.tensor([
                         token if index in copy_positions else 0
@@ -150,10 +151,21 @@ class DuplexEngine:
                     keep = self.model.config.copy_window
                     copy_keys = chunk_keys[:, -keep:, :].clone()
                     copy_ids = source[-keep:].clone()
-        return Cursor(state, hidden[:, -1, :].clone(), copy_keys, copy_ids)
+        return Cursor(state, hidden[:, -1, :].clone(), copy_keys, copy_ids,
+                      cursor.sensor if cursor is not None else None)
 
     def initial(self, language):
-        return self.advance(None, [START, LANGUAGES[language]])
+        ids = [START, LANGUAGES[language]]
+        cursor = self.advance(None, ids)
+        if self.model.config.sensory_policy:
+            return replace(cursor, sensor=self.advance(None, ids, sensor=True))
+        return cursor
+
+    def control(self, cursor, action):
+        controlled = self.advance(cursor, [action])
+        if cursor.sensor is not None:
+            return replace(controlled, sensor=self.advance(cursor.sensor, [action], sensor=True))
+        return controlled
 
     @torch.inference_mode()
     def ingest(self, cursor, pulse):
@@ -161,9 +173,14 @@ class DuplexEngine:
         text_start = next((index for index in range(len(ids) - 1, -1, -1) if ids[index] == INPUT), None)
         positions = range(text_start + 1, len(ids) - 1) if pulse.text else ()
         cursor = self.advance(cursor, ids, frames=frames, audio=audio, copy_positions=positions)
-        selected = int(self.model.action_head(cursor.hidden.float()).argmax(dim=-1))
+        if cursor.sensor is None:
+            policy = cursor
+        else:
+            policy = self.advance(cursor.sensor, ids, frames=frames, audio=audio, sensor=True)
+            cursor = replace(cursor, sensor=policy)
+        selected = int(self.model.action_head(policy.hidden.float()).argmax(dim=-1))
         action = ACTIONS[selected]
-        return self.advance(cursor, [action]), action
+        return self.control(cursor, action), action
 
     @torch.inference_mode()
     def scores(self, cursor):
@@ -317,7 +334,7 @@ class DuplexSession:
                 self._cursor, action = await self._call(lambda: self.engine.ingest(self._cursor, arrival.value))
             else:
                 action = arrival.value
-                self._cursor = await self._call(lambda: self.engine.advance(self._cursor, [action]))
+                self._cursor = await self._call(lambda: self.engine.control(self._cursor, action))
             self._revision += 1
             was_speaking = self._speaking
             if action in (*START_SPEECH, INTERRUPT):

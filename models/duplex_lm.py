@@ -27,6 +27,7 @@ class DuplexConfig:
     copy_window: int = 0
     action_count: int = 3
     learned_thoughts: bool = False
+    sensory_policy: bool = False
 
     def __post_init__(self):
         if min(self.vocab, self.width, self.depth, self.heads, self.window) < 1:
