@@ -1,0 +1,126 @@
+{
+  "phase": "finished",
+  "step": 2500,
+  "elapsed_seconds": 1055.2832701139996,
+  "loss": 0.5328888893127441,
+  "validation": {
+    "actions": 303,
+    "action_opportunities": 448,
+    "thoughts": 448,
+    "thoughts_and_emitting": 128,
+    "false_emissions": 41,
+    "stops": 25,
+    "stop_opportunities": 25,
+    "text": 92,
+    "audio": 79,
+    "vision_squared_error": 0.005914479494094849,
+    "output_opportunities": 199
+  },
+  "settings": {
+    "seed": 277,
+    "batch": 20,
+    "device": "cuda",
+    "initialization": "be188f1a657129ab6da29611e0420d96531c9c6a8baaed61a0d0663136ffe679",
+    "provenance": {
+      "git_commit": "8e8d25e4e7f06baeb9885638aa37000e28ec425b",
+      "git_status": "",
+      "source_sha256_at_capture": {
+        "models/parallel_stream.py": "4d978e0a4f8909d48568334b8754504acaf8e28353a05b3d14205f71faedd198",
+        "training/train_parallel_stream.py": "400777926803d82b4475300957356a6e047608d606b9f21c3efeaee6f05753c3",
+        "runtime/parallel_stream.py": "5e5d53e0a681c509ef5eb446a2f6a3f42c05c8a487bcdc758083d79cff9106f8",
+        "evaluation/parallel_stream_fixtures.py": "b97cc893fb37a425deacb5874c41a6516c6d7408bc4b35ba2032cd70ae956b7e"
+      },
+      "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+      "torch": "2.7.1+cu118",
+      "cuda_build": "11.8",
+      "cudnn": 90100,
+      "gpu": "Tesla T4",
+      "deterministic_algorithms": false,
+      "cudnn_deterministic": false,
+      "cudnn_benchmark": false,
+      "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+    }
+  },
+  "test": {
+    "full": {
+      "actions": 906,
+      "action_opportunities": 1344,
+      "thoughts": 1344,
+      "thoughts_and_emitting": 362,
+      "false_emissions": 127,
+      "stops": 75,
+      "stop_opportunities": 77,
+      "text": 235,
+      "audio": 200,
+      "vision_squared_error": 0.0598713755607605,
+      "output_opportunities": 547
+    },
+    "without_thought": {
+      "actions": 973,
+      "action_opportunities": 1344,
+      "thoughts": 1032,
+      "thoughts_and_emitting": 384,
+      "false_emissions": 104,
+      "stops": 77,
+      "stop_opportunities": 77,
+      "text": 280,
+      "audio": 187,
+      "vision_squared_error": 0.09928186982870102,
+      "output_opportunities": 547
+    },
+    "without_text": {
+      "actions": 558,
+      "action_opportunities": 1344,
+      "thoughts": 842,
+      "thoughts_and_emitting": 678,
+      "false_emissions": 364,
+      "stops": 77,
+      "stop_opportunities": 77,
+      "text": 314,
+      "audio": 226,
+      "vision_squared_error": 0.11029314994812012,
+      "output_opportunities": 547
+    },
+    "without_background": {
+      "actions": 700,
+      "action_opportunities": 1344,
+      "thoughts": 1144,
+      "thoughts_and_emitting": 219,
+      "false_emissions": 159,
+      "stops": 17,
+      "stop_opportunities": 77,
+      "text": 90,
+      "audio": 28,
+      "vision_squared_error": 0.06416704505681992,
+      "output_opportunities": 547
+    },
+    "without_vision": {
+      "actions": 1000,
+      "action_opportunities": 1344,
+      "thoughts": 1130,
+      "thoughts_and_emitting": 260,
+      "false_emissions": 25,
+      "stops": 77,
+      "stop_opportunities": 77,
+      "text": 55,
+      "audio": 53,
+      "vision_squared_error": 0.08660171180963516,
+      "output_opportunities": 547
+    },
+    "without_voice": {
+      "actions": 670,
+      "action_opportunities": 1344,
+      "thoughts": 1154,
+      "thoughts_and_emitting": 277,
+      "false_emissions": 215,
+      "stops": 0,
+      "stop_opportunities": 77,
+      "text": 155,
+      "audio": 49,
+      "vision_squared_error": 0.0639764741063118,
+      "output_opportunities": 547
+    }
+  },
+  "checkpoint_sha256": "c682e11345975ef99218df69a274c27158cdb9cc09af8f46c9fa56980da965b0"
+}

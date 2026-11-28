@@ -1,0 +1,52 @@
+{
+  "format": "pbslm.parallel_audio_codec.v1",
+  "phase": "finished",
+  "step": 2200,
+  "seconds": 95.09242302499479,
+  "train_clips": 1000,
+  "acoustic_labels": [
+    "right",
+    "go",
+    "no",
+    "left",
+    "stop",
+    "up",
+    "down",
+    "yes",
+    "silence"
+  ],
+  "corpus_sha256": "49650f2341b26d886b46b3f4fb8fed59e30300b17550f1ee4a768b3106cf93a0",
+  "checkpoint_sha256": "5db61ed3f07f676c3bf0a01951a68030d1ed0b4c47ffe87cb2533ec6d8b4b8e1",
+  "provenance": {
+    "git_commit": "f9e27442340589ce37388958ae6c2b180485f0a1",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "models/parallel_audio_codec.py": "7b6c2576d9ca51c4d63203863aea69cde0197a9cdda28970bb6eceabe76c2b8b",
+      "training/train_parallel_audio.py": "a51b994c3b03fb13757aedecd36677ceafe0efe9c9b1df5806b3524317a9850a",
+      "training/train_duplex_acoustic.py": "eee3ec6515a9341dc9e93bd36de9cf68e648ed9a8ecae1b11bbab42755a8c1d1",
+      "evaluation/duplex_speech.py": "273f041ec795a21ef4459f0cb1cebef268b4ba282b4c17fc8acffc2a5d7e3b9d"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  },
+  "test": {
+    "waveform_snr_db": 8.051350712776184,
+    "waveform_mae": 0.009882929683510774,
+    "nonempty_scalar_levels": 16,
+    "clips": 360
+  },
+  "spectral_same_rate": {
+    "waveform_snr_db": 6.694464087486267,
+    "waveform_mae": 0.012553229072254988,
+    "nonempty_scalar_levels": null,
+    "clips": 360
+  }
+}

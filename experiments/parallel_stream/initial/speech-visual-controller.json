@@ -1,0 +1,102 @@
+{
+  "phase": "finished",
+  "selected_step": 300,
+  "seconds": 444.9076725650011,
+  "checkpoint_sha256": "785a20231e9bb586cb1570779cffe178b2b4ecf7e6826c8743bde3c25b41147c",
+  "settings": {
+    "initialization": "random",
+    "seed": 4290,
+    "steps": 1800,
+    "codec_sha256": "5db61ed3f07f676c3bf0a01951a68030d1ed0b4c47ffe87cb2533ec6d8b4b8e1",
+    "scorer_sha256": "5a5b42dea2958f226543dfd04de5d7b5402ce0486135f34836c2043baaf07072",
+    "corpus_sha256": "49650f2341b26d886b46b3f4fb8fed59e30300b17550f1ee4a768b3106cf93a0",
+    "speaker_disjoint_split_sha256": {
+      "train": "d51430e7aa79b6dfb17e424adbf15cd773c23ef18d5500721ae2203f320b824d",
+      "validation": "24db1e62a371ed921f611531a92f36962e21cc68d6eb49c26f24bebfe685cf0e",
+      "test": "0f89f800b64e2086020e51aa5e7a84fc11af6a92c5a80cd2d071c9f3c80504df"
+    },
+    "tokenizer_sha256": "45667bf1c30d34455b1757b413e23a106ee5f02f1a2b4333fe258ef76736693d",
+    "provenance": {
+      "git_commit": "97f753efa9dc66e67db446b3cedba410f885e584",
+      "git_status": "",
+      "source_sha256_at_capture": {
+        "models/parallel_stream.py": "4d978e0a4f8909d48568334b8754504acaf8e28353a05b3d14205f71faedd198",
+        "models/parallel_audio_codec.py": "7b6c2576d9ca51c4d63203863aea69cde0197a9cdda28970bb6eceabe76c2b8b",
+        "models/duplex_acoustic.py": "b96feddeb55011169ebb3a3af621ff4e071c0cd3516c353f683bec44dfd02848",
+        "training/train_parallel_speech.py": "66441fade5fda30c008f74f28426470caf68e01372879ba4e93ec5e890be3b76",
+        "training/train_parallel_stream.py": "9197f77a59934be0cd09e5fc137658e8c57357cfddaf43da5be7be3de9ce0348",
+        "evaluation/parallel_speech.py": "6760aa61ac944238a49876ab17d982cae71709770a6ca0cef74a3459db736d01",
+        "evaluation/duplex_speech.py": "273f041ec795a21ef4459f0cb1cebef268b4ba282b4c17fc8acffc2a5d7e3b9d",
+        "runtime/parallel_stream.py": "4483a1fb2800f6b751898a98102db86a4a66549f421d0e1e5d3fc40b5004c182"
+      },
+      "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+      "torch": "2.7.1+cu118",
+      "cuda_build": "11.8",
+      "cudnn": 90100,
+      "gpu": "Tesla T4",
+      "deterministic_algorithms": false,
+      "cudnn_deterministic": false,
+      "cudnn_benchmark": false,
+      "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+    }
+  },
+  "test": {
+    "full": {
+      "actions": 1408,
+      "action_ticks": 1440,
+      "stop_hits": 12,
+      "requested_stops": 30,
+      "false_stops": 14,
+      "false_audio_emissions": 18,
+      "correct_text": 126,
+      "text_opportunities": 126,
+      "heard_word_correct": 96,
+      "reference_word_correct": 96,
+      "uninterrupted_outputs": 96,
+      "mean_waveform_cosine": 0.996843695640564,
+      "thinking_while_emitting_and_listening": 730,
+      "audio_while_listening": 730
+    },
+    "without_microphone": {
+      "actions": 909,
+      "action_ticks": 1440,
+      "stop_hits": 0,
+      "requested_stops": 30,
+      "false_stops": 0,
+      "false_audio_emissions": 0,
+      "correct_text": 126,
+      "text_opportunities": 126,
+      "heard_word_correct": 57,
+      "reference_word_correct": 96,
+      "uninterrupted_outputs": 96,
+      "mean_waveform_cosine": 0.20649299025535583,
+      "thinking_while_emitting_and_listening": 225,
+      "audio_while_listening": 225
+    },
+    "without_image": {
+      "actions": 1202,
+      "action_ticks": 1440,
+      "stop_hits": 12,
+      "requested_stops": 30,
+      "false_stops": 99,
+      "false_audio_emissions": 73,
+      "correct_text": 63,
+      "text_opportunities": 126,
+      "heard_word_correct": 53,
+      "reference_word_correct": 96,
+      "uninterrupted_outputs": 96,
+      "mean_waveform_cosine": 0.5544068813323975,
+      "thinking_while_emitting_and_listening": 713,
+      "audio_while_listening": 713
+    }
+  },
+  "recorded_example_indices": [
+    0,
+    1,
+    3,
+    4,
+    6,
+    8
+  ]
+}
