@@ -39,24 +39,34 @@ async def measured_scene(engine, scene, wav, executable, *, fixed_ingress=False)
     actual = []
     frame_seconds = AUDIO_SAMPLES / SAMPLE_RATE
     try:
+        pending = []
         for index, step in enumerate(scene.steps):
-            if index == 1 and fixed_ingress:
-                origin = perf_counter()
-            elif index == 2 and not fixed_ingress:
-                await wait_for_audio(renderer, 2.0)
-                origin = perf_counter()
-            if 2 <= index < 7:
-                offset = index - (1 if fixed_ingress else 2)
-                await asyncio.sleep(max(0, origin + offset * frame_seconds - perf_counter()))
+            scheduled = None
+            if fixed_ingress and index >= 1:
+                if index == 1:
+                    origin = perf_counter()
+                scheduled = origin + (index - 1) * frame_seconds
+            elif not fixed_ingress and 2 <= index < 7:
+                if index == 2:
+                    await wait_for_audio(renderer, 2.0)
+                    origin = perf_counter()
+                scheduled = origin + (index - 2) * frame_seconds
+            if scheduled is not None:
+                await asyncio.sleep(max(0, scheduled - perf_counter()))
             if isinstance(step.event, Pulse):
                 ticket = session.submit(step.event)
             elif step.event == RESUME:
                 ticket = session.resume()
             else:
                 ticket = session.interrupt()
-            receipt = await ticket
-            actual.append({"input": receipt, "expected_action": ACTION_NAMES[step.action],
-                           "expected_fact": step.fact, "target": step.words if step.complete else None})
+            row = {"expected_action": ACTION_NAMES[step.action], "scheduled_at": scheduled,
+                   "expected_fact": step.fact, "target": step.words if step.complete else None}
+            if fixed_ingress and index >= 1:
+                pending.append((ticket, row))
+            else:
+                actual.append({"input": await ticket, **row})
+        for ticket, row in pending:
+            actual.append({"input": await ticket, **row})
         await session.flush()
         timeline = list(session.journal)
     finally:
@@ -78,6 +88,9 @@ async def measured_scene(engine, scene, wav, executable, *, fixed_ingress=False)
     mixed = [row for row in actual if {"frame", "voice"} <= set(row["input"]["channels"])]
     blocks = [(start, end) for span in spans for start, end in span["blocks"]]
     overlap = sum(any(start <= row["input"]["received_at"] < end for start, end in blocks) for row in mixed)
+    deadlines = [(row["scheduled_at"], row["input"]) for row in actual if row["scheduled_at"] is not None]
+    admission_offsets = [max(0.0, item["received_at"] - due) for due, item in deadlines]
+    decision_seconds = [item["at"] - item["received_at"] for _, item in deadlines]
     stop = [row for row in actual if row["expected_action"] == ACTION_NAMES[INTERRUPT]]
     cut = [row["input"] for row in stop if row["input"]["action"] == "interrupt"]
     stale_writes = sum(
@@ -93,6 +106,8 @@ async def measured_scene(engine, scene, wav, executable, *, fixed_ingress=False)
     return {
         "id": scene.identity, "kind": scene.kind, "input": actual, "model_events": timeline,
         "wav_origin": renderer.wav_origin,
+        "max_arrival_offset_seconds": max(admission_offsets, default=0.0),
+        "max_decision_seconds": max(decision_seconds, default=0.0),
         "playback": speech, "output": "".join(row["text"] for row in timeline if row["kind"] == "output_committed"),
         "full_output_match": full_responses, "expected_full_output": expected_full_responses,
         "visual_and_voice_arrivals": len(mixed), "arrivals_during_pcm": overlap,
