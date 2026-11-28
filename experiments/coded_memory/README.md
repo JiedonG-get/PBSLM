@@ -19,5 +19,7 @@
 - [从示例归纳关系组合程序](relation_program_induction/README.md)
 - [真实图谱与学习型查询](graph_queries/README.md)
 - [有声更正的进展对照](short_correction/README.md)
+- [“压缩即智能”的码率与迁移定义](DESIGN.md#压缩即智能)
+- [Natural Questions 与 TriviaQA 的 100M 参数验收](OPEN_QA_PROTOCOL.md) · [持续发布的留出汇总](open_qa_progress/README.md)
 
 组合架构使用小型字节读出器解释地址，由离散知识代码恢复答案。语言接口当前覆盖显式标识和两个十六值属性。代码、来源记录、更新日志与神经参数共同计入部署成本。
