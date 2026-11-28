@@ -10,9 +10,11 @@ import sys
 from time import perf_counter
 
 from models.duplex_lm import file_sha256, load_checkpoint
-from runtime.duplex import DuplexEngine, DuplexSession, Pulse
+from runtime.duplex import DuplexEngine, DuplexSession, Pulse, Revocation
 from runtime.duplex_media import media_pulses
+from runtime.duplex_memory import NativeMemory
 from runtime.duplex_tokens import DuplexTokenizer
+from runtime.online_learning import Feedback, OnlineLearningSession
 
 
 async def play(session, path, speed):
@@ -37,11 +39,11 @@ async def play(session, path, speed):
             await session.submit(pulse)
 
 
-async def serve(engine, args):
+async def serve(engine, args, ledger):
     def display(item):
         print(item["text"], end="", flush=True)
 
-    session = DuplexSession(engine, language=args.language, on_output=display)
+    session = DuplexSession(engine, language=args.language, on_output=display, ledger=ledger)
     tick = None
     media = None
 
@@ -71,6 +73,15 @@ async def serve(engine, args):
                     await session.interrupt()
                 elif value == "/resume":
                     await session.resume()
+                elif value.startswith(("/feedback ", "/revoke ")):
+                    command, _, payload = value.partition(" ")
+                    operation = Feedback if command == "/feedback" else Revocation
+                    try:
+                        receipt = await session.feedback(operation(**json.loads(payload)))
+                    except (ValueError, TypeError) as exc:
+                        print(str(exc), file=sys.stderr, flush=True)
+                    else:
+                        print(f"Memory revision {receipt['receipt']['version']}", file=sys.stderr, flush=True)
                 elif value == "/tick":
                     await session.submit(Pulse())
                 elif value:
@@ -108,6 +119,7 @@ def main():
     parser.add_argument("--speed", type=float, default=1.0)
     parser.add_argument("--idle-seconds", type=float, default=0.0)
     parser.add_argument("--trace", type=Path)
+    parser.add_argument("--memory", type=Path)
     args = parser.parse_args()
     if args.media_only and args.media is None:
         parser.error("--media-only requires --media")
@@ -123,9 +135,20 @@ def main():
     model, checkpoint = load_checkpoint(args.checkpoint, args.tokenizer)
     if checkpoint["stage"] != "interaction":
         parser.error("an interaction checkpoint is required")
-    engine = DuplexEngine(model.to(args.device), DuplexTokenizer.load(args.tokenizer),
-                          precision="float16" if args.device == "cuda" else "float32")
-    asyncio.run(serve(engine, args))
+    model.to(args.device)
+    tokenizer = DuplexTokenizer.load(args.tokenizer)
+    precision = "float16" if args.device == "cuda" else "float32"
+    memory = ledger = None
+    if args.memory is not None:
+        args.memory.parent.mkdir(parents=True, exist_ok=True)
+        memory = NativeMemory(model, tokenizer, args.checkpoint, precision=precision)
+        ledger = OnlineLearningSession(memory, args.memory)
+    engine = DuplexEngine(model, tokenizer, precision=precision, auxiliary_memory=memory)
+    try:
+        asyncio.run(serve(engine, args, ledger))
+    finally:
+        if ledger is not None:
+            ledger.close()
 
 
 if __name__ == "__main__":

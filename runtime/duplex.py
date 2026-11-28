@@ -9,6 +9,7 @@ from time import perf_counter
 import torch
 
 from models.duplex_lm import AUDIO_SAMPLES, FRAME_SHAPE
+from runtime.online_learning import Feedback
 from runtime.duplex_tokens import (
     AUDIO, CHINESE, END, ENGLISH, FRAME, INPUT, INTERRUPT, LISTEN, RESUME, REVISE,
     SPECIAL, SPEAK, START, THINK, TICK,
@@ -150,6 +151,15 @@ class DuplexEngine:
         return self.advance(cursor, [action]), action
 
     @torch.inference_mode()
+    def scores(self, cursor):
+        hidden = cursor.hidden.float()
+        scores = self.model.logits(hidden)
+        if self.model.copy is not None:
+            copy_ids = cursor.copy_ids.unsqueeze(0)
+            scores = self.model.copy(hidden, scores, cursor.copy_keys.float(), copy_ids, copy_ids != 0)
+        return scores
+
+    @torch.inference_mode()
     def candidate(self, cursor, *, thought=False, token_budget):
         if thought:
             return Candidate(self.advance(cursor, [THINK]), "", 0, False, thought=True)
@@ -158,12 +168,7 @@ class DuplexEngine:
         # Speculate until a complete UTF-8 fragment is visible. Discard the entire
         # proposal if input arrives in that interval.
         for count in range(1, min(token_budget, 8) + 1):
-            scores = self.model.logits(cursor.hidden.float())
-            if self.model.copy is not None:
-                copy_ids = cursor.copy_ids.unsqueeze(0)
-                scores = self.model.copy(cursor.hidden.float(), scores, cursor.copy_keys.float(),
-                                         copy_ids, copy_ids != 0)
-            scores = scores[0]
+            scores = self.scores(cursor)[0]
             if self.auxiliary_memory is not None:
                 scores = self.auxiliary_memory.adjust(cursor.hidden, scores)
             end_score = scores[END].clone()
@@ -182,8 +187,15 @@ class DuplexEngine:
 
 
 @dataclass(frozen=True)
+class Revocation:
+    event_id: str
+    target_id: str
+    source: str
+
+
+@dataclass(frozen=True)
 class Arrival:
-    value: Pulse | int
+    value: Pulse | int | Feedback | Revocation
     sequence: int
     at: float
     future: asyncio.Future
@@ -193,10 +205,11 @@ class DuplexSession:
     """Prioritize arrivals and publish candidates only when their input revision is current."""
 
     def __init__(self, engine, *, language="en", max_tokens=64, queue_limit=64, think_every=THINK_EVERY,
-                 journal_limit=2048, on_output=None):
+                 journal_limit=2048, on_output=None, ledger=None):
         if language not in LANGUAGES or min(max_tokens, queue_limit, journal_limit) < 1 or think_every < 0:
             raise ValueError("invalid native duplex session configuration")
         self.engine = engine
+        self.ledger = ledger
         self.language = language
         self.max_tokens = max_tokens
         self.think_every = think_every
@@ -233,6 +246,11 @@ class DuplexSession:
     def submit(self, pulse):
         return self._enqueue(pulse.snapshot())
 
+    def feedback(self, feedback):
+        if self.ledger is None or not isinstance(feedback, (Feedback, Revocation)):
+            raise ValueError("a configured native memory and a typed feedback operation are required")
+        return self._enqueue(feedback)
+
     def interrupt(self):
         return self._enqueue(INTERRUPT)
 
@@ -250,6 +268,20 @@ class DuplexSession:
 
     async def _arrive(self, arrival):
         try:
+            if isinstance(arrival.value, (Feedback, Revocation)):
+                value = arrival.value
+                if isinstance(value, Feedback):
+                    receipt = await self._call(lambda: self.ledger.apply(value))
+                else:
+                    receipt = await self._call(lambda: self.ledger.revoke(
+                        value.event_id, target_id=value.target_id, source=value.source,
+                    ))
+                self._revision += 1
+                item = self._record("feedback_committed", sequence=arrival.sequence, received_at=arrival.at,
+                                    receipt=receipt, during_speech=self._speaking)
+                if not arrival.future.done():
+                    arrival.future.set_result(item)
+                return
             if isinstance(arrival.value, Pulse):
                 self._cursor, action = await self._call(lambda: self.engine.ingest(self._cursor, arrival.value))
             else:
