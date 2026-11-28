@@ -12,6 +12,7 @@ from torch.nn import functional as F
 from evaluation.duplex_human_video import human_video_scenes
 from evaluation.duplex_motion import motion_scene
 from evaluation.duplex_scenarios import scene, scene_digest
+from evaluation.duplex_spoken_view import spoken_view_scenes
 from evaluation.duplex_speech import DATASET_SHA256, speech_scenes
 from evaluation.duplex_timing_training import jitter_scene
 from evaluation.duplex_triple import triple_scenes
@@ -28,7 +29,7 @@ from training.train_duplex_text import TextBatches, loss, write_json
 SOURCES = (
     "models/duplex_acoustic.py", "models/duplex_lm.py", "runtime/duplex.py", "runtime/duplex_tokens.py",
     "training/train_duplex_acoustic.py", "training/train_duplex_interaction.py", "training/train_duplex_text.py", "evaluation/duplex_scenarios.py",
-    "evaluation/duplex_human_video.py", "evaluation/duplex_speech.py", "evaluation/duplex_motion.py", "evaluation/duplex_watch.py", "evaluation/duplex_triple.py", "evaluation/duplex_timing_training.py",
+    "evaluation/duplex_human_video.py", "evaluation/duplex_speech.py", "evaluation/duplex_spoken_view.py", "evaluation/duplex_motion.py", "evaluation/duplex_watch.py", "evaluation/duplex_triple.py", "evaluation/duplex_timing_training.py",
 )
 IGNORE = -100
 
@@ -231,6 +232,8 @@ def main():
     parser.add_argument("--watch-validation", type=int, default=0)
     parser.add_argument("--speech", type=Path)
     parser.add_argument("--spoken-interruptions", action="store_true")
+    parser.add_argument("--spoken-view-train", type=int, default=0)
+    parser.add_argument("--spoken-view-validation", type=int, default=0)
     parser.add_argument("--triple-train", type=int, default=0)
     parser.add_argument("--triple-validation", type=int, default=0)
     parser.add_argument("--varied-briefs", action="store_true")
@@ -248,7 +251,7 @@ def main():
         parser.error("snapshot steps must lie within training")
     if args.lr <= 0 or args.action_weight <= 0 or min(args.text_replay_weight, args.copy_weight) < 0:
         parser.error("invalid loss or optimizer settings")
-    if (args.triple_train or args.triple_validation) and not args.spoken_interruptions:
+    if (args.triple_train or args.triple_validation or args.spoken_view_train or args.spoken_view_validation) and not args.spoken_interruptions:
         parser.error("triple streams require spoken interruption training")
     if args.split_stop and not (args.spoken_interruptions and args.sensory_policy):
         parser.error("separate stop training requires sensory policy and spoken interruptions")
@@ -310,11 +313,15 @@ def main():
         train.extend(triple_scenes(args.speech, "train", args.triple_train, varied_briefs=args.varied_briefs))
     if args.triple_validation:
         validation.extend(triple_scenes(args.speech, "validation", args.triple_validation))
+    if args.spoken_view_train:
+        train.extend(spoken_view_scenes(args.speech, "train", args.spoken_view_train))
+    if args.spoken_view_validation:
+        validation.extend(spoken_view_scenes(args.speech, "validation", args.spoken_view_validation))
     if args.human_video is not None:
         train.extend(human_video_scenes(args.human_video, "train"))
         validation.extend(human_video_scenes(args.human_video, "validation", limit=28))
     if args.jitter_output:
-        timed = [jitter_scene(item) for item in train if item.kind.startswith(("triple_", "watch_", "correction", "unrelated"))]
+        timed = [jitter_scene(item) for item in train if item.kind.startswith(("triple_", "watch_", "correction", "unrelated", "spoken_view_"))]
         train.extend(timed)
     def encode_all(scenes, *, sensory_only=False):
         return [encode_scene(item, tokenizer, learned_thoughts=args.learned_thoughts,

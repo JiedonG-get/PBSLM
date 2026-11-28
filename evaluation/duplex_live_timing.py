@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 
 import torch
 
+from evaluation.duplex_spoken_view import spoken_view_scenes
 from evaluation.duplex_speech import DATASET_SHA256
 from evaluation.duplex_triple import triple_scenes
 from evaluation.provenance import capture
@@ -19,7 +20,7 @@ from training.train_duplex_text import write_json
 
 
 SOURCES = (
-    "evaluation/duplex_live_timing.py", "evaluation/duplex_triple.py", "evaluation/duplex_speech.py",
+    "evaluation/duplex_live_timing.py", "evaluation/duplex_triple.py", "evaluation/duplex_spoken_view.py", "evaluation/duplex_speech.py",
     "runtime/duplex.py", "runtime/duplex_voice.py", "models/duplex_lm.py",
 )
 
@@ -126,6 +127,7 @@ def main():
     parser.add_argument("--clips-per-command", type=int, default=4)
     parser.add_argument("--supported-brief", action="store_true")
     parser.add_argument("--fixed-ingress", action="store_true")
+    parser.add_argument("--spoken-view", action="store_true")
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     args = parser.parse_args()
     if args.output.exists() or args.clips_per_command < 1:
@@ -135,7 +137,10 @@ def main():
     model, _ = load_checkpoint(args.checkpoint, args.tokenizer)
     engine = DuplexEngine(model.to(args.device), DuplexTokenizer.load(args.tokenizer),
                           precision="float16" if args.device == "cuda" else "float32")
-    scenarios = triple_scenes(args.speech, args.split, args.clips_per_command, supported_brief=args.supported_brief)
+    if args.spoken_view:
+        scenarios = spoken_view_scenes(args.speech, args.split, args.clips_per_command)
+    else:
+        scenarios = triple_scenes(args.speech, args.split, args.clips_per_command, supported_brief=args.supported_brief)
     if args.wav_directory is None:
         with TemporaryDirectory() as root:
             rows = asyncio.run(run(engine, scenarios, Path(root), args.espeak, fixed_ingress=args.fixed_ingress))
@@ -148,7 +153,7 @@ def main():
     write_json(args.output, {
         "format": "pbslm.duplex_live_timing.v1", "split": args.split, "scenes": len(rows),
         "checkpoint_sha256": file_sha256(args.checkpoint), "speech_source_sha256": DATASET_SHA256,
-        "supported_brief": args.supported_brief, "fixed_ingress": args.fixed_ingress,
+        "supported_brief": args.supported_brief, "fixed_ingress": args.fixed_ingress, "spoken_view": args.spoken_view,
         "timing": "Actual eSpeak PCM paced at the audio sample clock and written to WAV. Human voice and images enter in real time.",
         "counts": {name: sum(item[name] for item in rows) for name in columns}, "trials": rows,
         "provenance": capture(SOURCES),
