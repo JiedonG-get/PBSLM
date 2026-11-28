@@ -43,7 +43,8 @@ def invoke(module, *args):
     subprocess.run([sys.executable, "-u", "-m", module, *map(str, args)], check=True)
 
 
-def interaction(base, tokenizer, corpus, speech, run, device, steps, *, acoustic, split_stop):
+def interaction(base, tokenizer, corpus, speech, run, device, steps, *, acoustic, split_stop,
+                visual_transition=False):
     status = run / "status.json"
     if status.exists() and json.loads(status.read_bytes())["phase"] == "finished":
         return
@@ -52,6 +53,8 @@ def interaction(base, tokenizer, corpus, speech, run, device, steps, *, acoustic
         options += ["--native-acoustic", acoustic]
     if split_stop:
         options += ["--sensory-policy", "--split-stop"]
+    if visual_transition:
+        options.append("--visual-transition")
     snapshots = sorted({max(1, steps // 4), max(1, steps // 2), max(1, 3 * steps // 4)})
     invoke(TRAINER, "--base", base, "--tokenizer", tokenizer, "--corpus", corpus,
            "--speech", speech, "--output", run, "--device", device, "--steps", steps,
@@ -59,6 +62,7 @@ def interaction(base, tokenizer, corpus, speech, run, device, steps, *, acoustic
            "--spoken-interruptions", "--triple-train", 360, "--triple-validation", 24,
            "--motion-train", 1170, "--motion-validation", 120,
            "--watch-train", 1560, "--watch-validation", 120, "--eval-every", 250,
+           "--spoken-view-train", 320, "--spoken-view-validation", 24, "--paired-spoken-view",
            "--varied-briefs", "--jitter-output", "--snapshots", *snapshots, *options)
 
 
@@ -85,6 +89,7 @@ def select_interaction(runs, tokenizer, args):
             audible = counts["matched_audible_revisions_with_correct_fact"] / counts["expected_revisions"]
             key = (counts["stale_pcm_blocks_after_ingress"] == 0,
                    min(stop, audible), stop + audible, -counts["false_stop_actions"],
+                   counts["matched_stops_during_pcm"],
                    counts["arrivals_during_pcm"], counts["full_output_match"])
             candidates.append((key, checkpoint, counts))
     return max(candidates, key=lambda item: item[0]), candidates
@@ -102,9 +107,10 @@ def main():
     parser.add_argument("--espeak")
     parser.add_argument("--acoustic", type=Path)
     parser.add_argument("--compare-stop-projection", action="store_true")
+    parser.add_argument("--compare-visual-transition", action="store_true")
     args = parser.parse_args()
-    if args.compare_stop_projection and args.espeak is None:
-        parser.error("comparing stop projections requires eSpeak to validate actual timing")
+    if (args.compare_stop_projection or args.compare_visual_transition) and args.espeak is None:
+        parser.error("comparing architecture variants requires eSpeak to validate audio timing")
     args.output.mkdir(parents=True, exist_ok=True)
     status_path = args.output / "status.json"
     summary = {}
@@ -126,6 +132,12 @@ def main():
             interaction(args.text_run / "checkpoint.pt", tokenizer, args.corpus, args.speech,
                         split, args.device, args.interaction_steps, acoustic=args.acoustic, split_stop=True)
             runs.append(split)
+        if args.compare_visual_transition:
+            visual = args.output / "interaction-visual"
+            interaction(args.text_run / "checkpoint.pt", tokenizer, args.corpus, args.speech,
+                        visual, args.device, args.interaction_steps, acoustic=args.acoustic,
+                        split_stop=True, visual_transition=True)
+            runs.append(visual)
         if args.espeak is not None:
             (_, chosen, _), candidates = select_interaction(runs, tokenizer, args)
             summary["selected_interaction"] = str(chosen.relative_to(args.output))
@@ -148,6 +160,7 @@ def main():
             invoke(REPLAY, "--checkpoint", native, "--tokenizer", tokenizer, "--output", replay,
                    "--diversified", "--scenes", 104, "--motion-scenes", 60, "--watch-scenes", 60,
                    "--speech", args.speech, "--spoken-interruptions", "--triple-per-command", 16,
+                   "--spoken-view-per-command", 12, "--paired-spoken-view",
                    "--device", args.device,
                    "--arms", "native", "no_thought", "mask_frames", "mask_voice", "serial")
         if not memory.exists():
@@ -160,14 +173,20 @@ def main():
                        "--speech", args.speech, "--espeak", args.espeak, "--device", args.device,
                        "--clips-per-command", 8, "--fixed-ingress")
             outputs.append(timing)
+            visual_timing = args.output / "duplex_spoken_view_timing.json"
+            if not visual_timing.exists():
+                invoke(TIMING, "--checkpoint", native, "--tokenizer", tokenizer, "--output", visual_timing,
+                       "--speech", args.speech, "--espeak", args.espeak, "--device", args.device,
+                       "--clips-per-command", 8, "--fixed-ingress", "--spoken-view", "--paired-spoken-view")
+            outputs.append(visual_timing)
         for path in outputs:
             data = json.loads(path.read_bytes())
             recorded = data["checkpoint"]["sha256"] if path == replay else data["checkpoint_sha256"]
             if recorded != summary["interaction_checkpoint_sha256"]:
                 raise ValueError(f"checkpoint doesn't match {path.name}")
             summary[f"{path.stem}_sha256"] = file_sha256(path)
-            if path.name == "duplex_live_timing.json":
-                summary["audible_test"] = audit(data)
+            if data["format"] == "pbslm.duplex_live_timing.v1":
+                summary[f"{path.stem}_audit"] = audit(data)
         write_json(status_path, {"phase": "finished", **summary})
     except BaseException as error:
         write_json(status_path, {"phase": "failed", "error": f"{type(error).__name__}: {error}", **summary})
