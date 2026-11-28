@@ -1,0 +1,85 @@
+{
+  "phase": "finished",
+  "results": [
+    {
+      "world_seed": 1933,
+      "entries": 65536,
+      "cells": 85230,
+      "fingerprint_bits": 12,
+      "value_bits": 20,
+      "file_bytes": 340988,
+      "construction_attempts": 1,
+      "seed": 2238709715297556368,
+      "compile_seconds": 0.5163497770008689,
+      "known_questions": 20000,
+      "known_errors": 0,
+      "known_microseconds_per_query": 55.7713384499948,
+      "unknown_questions": 20000,
+      "unknown_false_answers": 4,
+      "unknown_false_answer_rate": 0.0002,
+      "unknown_risk_upper_95": 0.00045761698778759563,
+      "unknown_seconds": 1.107713703000627,
+      "nominal_fingerprint_probability": 0.000244140625,
+      "sha256": "90762df827cf45494c8fcc53bc69190f70da5be7c6326e03403e83eb3865e43c",
+      "dictionary_pickle_bytes": 974885,
+      "source_address_and_value_bits": 5505024,
+      "process_peak_rss_bytes": 382500864,
+      "false_answer_key_examples": [
+        9138463938299935143,
+        1788415059651434760,
+        8720245330720286152,
+        7952505771457035172
+      ]
+    },
+    {
+      "world_seed": 2707,
+      "entries": 65536,
+      "cells": 85230,
+      "fingerprint_bits": 12,
+      "value_bits": 20,
+      "file_bytes": 340988,
+      "construction_attempts": 1,
+      "seed": 2708034022612337072,
+      "compile_seconds": 0.5071412060005969,
+      "known_questions": 20000,
+      "known_errors": 0,
+      "known_microseconds_per_query": 55.965560500044376,
+      "unknown_questions": 20000,
+      "unknown_false_answers": 5,
+      "unknown_false_answer_rate": 0.00025,
+      "unknown_risk_upper_95": 0.0005255792997053551,
+      "unknown_seconds": 1.10568885199973,
+      "nominal_fingerprint_probability": 0.000244140625,
+      "sha256": "c3f3140d71d8be92f33295da9c5afc919eb6d3e285503b071615916ae7a71c01",
+      "dictionary_pickle_bytes": 974788,
+      "source_address_and_value_bits": 5505024,
+      "process_peak_rss_bytes": 383049728,
+      "false_answer_key_examples": [
+        6764214647656803761,
+        3940714178446910579,
+        2165051762893846100,
+        4306984285390149884,
+        3975514548508857418
+      ]
+    }
+  ],
+  "provenance": {
+    "git_commit": "dacc54db772dcc057bf0ca1169afba041f244b00",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/xor_memory_capacity.py": "9e09896289ba210719758d0c854d4bdec6975e8a6ecdb1958d824f5e9ae8cb60",
+      "models/xor_memory.py": "11b1b444d4c09966a5d6d30e7151438845237080a392fbd80e5ee45b9042c57c",
+      "evaluation/coded_risk.py": "27de9dff19357e87e1e73404c7c7b85d860b8a4c777593856a0cdb0cf2813f8e"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
