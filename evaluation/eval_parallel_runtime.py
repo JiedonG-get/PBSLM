@@ -124,10 +124,10 @@ def replay(model, tokenizer, batch, directory, deliberation):
 
 
 @torch.inference_mode()
-def memory_trials(model, symbols, device, trials=128):
+def memory_trials(model, symbols, device, trials=128, *, seed=18583):
     entities = [symbols[name] for name in ("garden", "desert", "forest", "mountain", "river", "island", "bridge", "cloud")]
     values = [symbols[name] for name in ("copper", "silver", "gold", "stone")]
-    rng = torch.Generator().manual_seed(18583)
+    rng = torch.Generator().manual_seed(seed)
 
     def enter(runtime, entity, query):
         runtime.reset_context()
@@ -184,6 +184,8 @@ def main():
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--episodes", type=int, default=160)
     parser.add_argument("--memory-trials", type=int, default=128)
+    parser.add_argument("--episode-seed", type=int, default=5219)
+    parser.add_argument("--memory-seed", type=int, default=18583)
     args = parser.parse_args()
     if min(args.episodes, args.memory_trials) < 1:
         parser.error("episode and memory trial counts must be positive")
@@ -193,13 +195,15 @@ def main():
     model.to(args.device).eval()
     tokenizer = DuplexTokenizer.load(args.tokenizer)
     symbols = vocabulary(tokenizer)
-    batch = episodes(model.config, symbols, args.episodes, torch.Generator().manual_seed(5219), held_out=True).to(args.device)
+    generator = torch.Generator().manual_seed(args.episode_seed)
+    batch = episodes(model.config, symbols, args.episodes, generator, held_out=True).to(args.device)
     args.output.mkdir(parents=True)
     result = {
         "format": "pbslm.parallel_stream.runtime.v1", "checkpoint_sha256": file_sha256(args.checkpoint),
         "symbolic_controller": replay(model, tokenizer, batch, args.output, True),
         "controller_without_thought": replay(model, tokenizer, batch, None, False),
-        "memory": memory_trials(model, symbols, args.device, args.memory_trials),
+        "memory": memory_trials(model, symbols, args.device, args.memory_trials, seed=args.memory_seed),
+        "episode_seed": args.episode_seed, "memory_seed": args.memory_seed,
         "device": args.device, "provenance": capture(SOURCES),
     }
     write_json(args.output / "report.json", result)

@@ -6,12 +6,16 @@ from pathlib import Path
 import subprocess
 import sys
 from time import sleep
+from types import SimpleNamespace
 
-from models.duplex_lm import file_sha256
-from training.train_duplex_text import write_json
+from models.duplex_lm import file_sha256, load_checkpoint
+from training.train_duplex_text import TextBatches, evaluate, write_json
 
 
 DURATION = 36_000
+FEEDBACK_FRACTION = 0.8
+EPISODE_SEED = 67361
+MEMORY_SEED = 60217
 
 
 def alive(pid):
@@ -53,28 +57,48 @@ def campaign(args):
             "pretraining_steps": pretrain["step"],
             "pretraining_tokens": pretrain["train_tokens"],
             "pretraining_checkpoint_sha256": pretrain["checkpoint_sha256"],
+            "pretraining_text_test": pretrain["test"],
         }
         write_json(result_path, {"phase": "training_controller", **report})
         target = args.output / "joint"
         tokenizer = args.pretraining / "tokenizer.json"
         if not (target / "status.json").is_file():
             run("training.train_parallel_stream", "--base", args.pretraining / "checkpoint.pt",
-                "--tokenizer", tokenizer, "--output", target, "--batch", 24, "--steps", args.joint_steps)
+                "--tokenizer", tokenizer, "--output", target, "--batch", 24, "--steps", args.joint_steps,
+                "--idle-dynamics", "--feedback-fraction", FEEDBACK_FRACTION)
         controller = json.loads((target / "status.json").read_bytes())
         if controller["phase"] != "finished" or file_sha256(target / "checkpoint.pt") != controller["checkpoint_sha256"]:
             raise RuntimeError("expected a verified completed joint checkpoint")
         if controller["settings"]["initialization"] != pretrain["checkpoint_sha256"]:
             raise RuntimeError("joint checkpoint training must use the verified pretraining result")
+        if (controller["settings"]["idle_dynamics"], controller["settings"]["feedback_fraction"]) != (
+            True, FEEDBACK_FRACTION,
+        ):
+            raise RuntimeError("joint checkpoint used different interaction training options")
         report["joint_checkpoint_sha256"] = controller["checkpoint_sha256"]
         write_json(result_path, {"phase": "checking_interaction", **report})
         evaluation = args.output / "runtime"
         if not (evaluation / "report.json").is_file():
             run("evaluation.eval_parallel_runtime", "--checkpoint", target / "checkpoint.pt",
-                "--tokenizer", tokenizer, "--output", evaluation, "--device", "cpu")
+                "--tokenizer", tokenizer, "--output", evaluation, "--device", "cpu",
+                "--episode-seed", EPISODE_SEED, "--memory-seed", MEMORY_SEED)
         runtime = json.loads((evaluation / "report.json").read_bytes())
         if runtime["checkpoint_sha256"] != controller["checkpoint_sha256"]:
             raise RuntimeError("runtime report references a different checkpoint")
+        if (runtime["episode_seed"], runtime["memory_seed"]) != (EPISODE_SEED, MEMORY_SEED):
+            raise RuntimeError("runtime report uses different evaluation seeds")
         report["runtime_report_sha256"] = file_sha256(evaluation / "report.json")
+        if args.corpus is not None:
+            corpus = TextBatches(args.corpus)
+            if corpus.digest != pretrain["settings"]["text_manifest_sha256"]:
+                raise RuntimeError("text benchmark does not match the original corpus")
+            model, _ = load_checkpoint(target / "checkpoint.pt", tokenizer)
+            batch = pretrain["settings"]["batch"]
+            eval_batches, remainder = divmod(pretrain["test"]["en"]["tokens"], batch * model.config.window)
+            if not eval_batches or remainder:
+                raise RuntimeError("invalid pretraining text benchmark configuration")
+            options = SimpleNamespace(batch=batch, eval_batches=eval_batches)
+            report["joint_text_test"] = evaluate(model.to("cuda"), corpus, "test", options, "cuda")
         write_json(result_path, {"phase": "finished", **report})
     except BaseException as error:
         write_json(result_path, {"phase": "failed", "error": f"{type(error).__name__}: {error}", **report})
@@ -84,6 +108,7 @@ def campaign(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pretraining", required=True, type=Path)
+    parser.add_argument("--corpus", type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--worker", required=True, type=int)
     parser.add_argument("--joint-steps", type=int, default=3600)
