@@ -1,6 +1,7 @@
 """Run native PBSLM with streamed text and optional local video or audio input."""
 
 import argparse
+from collections import deque
 import asyncio
 from contextlib import closing
 from dataclasses import replace
@@ -11,13 +12,60 @@ from pathlib import Path
 import sys
 from time import perf_counter
 
-from models.duplex_lm import file_sha256, load_checkpoint
+from models.duplex_lm import AUDIO_SAMPLES, SAMPLE_RATE, file_sha256, load_checkpoint
 from runtime.duplex import DuplexEngine, DuplexSession, Pulse, Revocation
 from runtime.duplex_media import media_pulses
 from runtime.duplex_memory import NativeMemory
 from runtime.duplex_tokens import DuplexTokenizer
 from runtime.duplex_voice import SpeechRenderer, microphone
 from runtime.online_learning import Feedback, OnlineLearningSession
+
+
+class MediaInputs:
+    """Keep movie soundtrack and near-field speech distinct at a common input clock."""
+
+    def __init__(self, session):
+        self.session = session
+        self.frame = None
+        self.audio = deque(maxlen=4)
+        self.voice = deque(maxlen=4)
+        self.overruns = 0
+        self.task = asyncio.create_task(self._pump())
+
+    async def submit(self, pulse):
+        if pulse.frame is not None:
+            self.frame = pulse.frame
+        for queue, window in ((self.audio, pulse.audio), (self.voice, pulse.voice)):
+            if window is not None:
+                self.overruns += len(queue) == queue.maxlen
+                queue.append(window)
+
+    async def _flush(self):
+        if self.frame is None and not self.audio and not self.voice:
+            return
+        pulse = Pulse(
+            frame=self.frame, audio=self.audio.popleft() if self.audio else None,
+            voice=self.voice.popleft() if self.voice else None,
+        )
+        self.frame = None
+        await self.session.submit(pulse)
+
+    async def _pump(self):
+        step = AUDIO_SAMPLES / SAMPLE_RATE
+        deadline = perf_counter()
+        while True:
+            deadline += step
+            await asyncio.sleep(max(0, deadline - perf_counter()))
+            await self._flush()
+
+    async def close(self, *, drain=True):
+        self.task.cancel()
+        result, = await asyncio.gather(self.task, return_exceptions=True)
+        if isinstance(result, Exception):
+            raise result
+        if drain:
+            while self.frame is not None or self.audio or self.voice:
+                await self._flush()
 
 
 async def play(session, path, speed, *, voice=False, delay=0.0):
@@ -56,6 +104,8 @@ async def serve(engine, args, ledger):
     session = DuplexSession(engine, language=args.language, on_output=display, ledger=ledger,
                             on_event=renderer.observe if renderer else None,
                             output_interval=args.output_interval)
+    mix = bool(args.media is not None and (args.microphone is not None or args.voice_file is not None))
+    tracks = MediaInputs(session) if mix else session
     tick = None
     playback = []
     mic = None
@@ -73,13 +123,13 @@ async def serve(engine, args, ledger):
         if args.idle_seconds:
             tick = asyncio.create_task(idle())
         if args.media is not None:
-            playback.append(asyncio.create_task(play(session, args.media, args.speed)))
+            playback.append(asyncio.create_task(play(tracks, args.media, args.speed)))
         if args.voice_file is not None:
             playback.append(asyncio.create_task(play(
-                session, args.voice_file, 1.0, voice=True, delay=args.voice_delay,
+                tracks, args.voice_file, 1.0, voice=True, delay=args.voice_delay,
             )))
         if args.microphone is not None:
-            mic = asyncio.create_task(microphone(session, args.microphone or None))
+            mic = asyncio.create_task(microphone(tracks, args.microphone or None))
         if not args.media_only:
             while line := await asyncio.to_thread(sys.stdin.readline):
                 value = line.rstrip("\r\n")
@@ -109,6 +159,11 @@ async def serve(engine, args, ledger):
             await asyncio.gather(*playback)
         if tick is not None:
             tick.cancel()
+        if mic is not None and not mic.done():
+            mic.cancel()
+            await asyncio.gather(mic, return_exceptions=True)
+        if mix:
+            await tracks.close(drain=not quitting)
         await session.flush()
     finally:
         tasks = [task for task in (tick, mic, *playback) if task is not None]
@@ -117,16 +172,21 @@ async def serve(engine, args, ledger):
                 task.cancel()
         failures = await asyncio.gather(*tasks, return_exceptions=True)
         try:
-            await session.close()
+            if mix and not tracks.task.done():
+                await tracks.close(drain=False)
         finally:
-            if renderer is not None:
-                await renderer.close(drain=not quitting)
+            try:
+                await session.close()
+            finally:
+                if renderer is not None:
+                    await renderer.close(drain=not quitting)
         if args.trace:
             with args.trace.open("x", encoding="utf-8") as stream:
                 json.dump({
                     "checkpoint_sha256": file_sha256(args.checkpoint), "events": list(session.journal),
                     "audio_playback": list(renderer.events) if renderer else [],
                     "speech_buffer_overflows": renderer.overflows if renderer else 0,
+                    "media_input_overruns": tracks.overruns if mix else 0,
                 },
                           stream, indent=2, ensure_ascii=False, allow_nan=False)
                 stream.write("\n")

@@ -35,3 +35,16 @@ PyTorch、numpy 和 tokenizers 即可运行文本。读本地视频或音频需�
 六小时运行从持续预训练开始，达到 21,600 秒后，后续流程从终态权重训练交互、运行留出及消融、校验报告归属。可用 `python -m evaluation.duplex_campaign --help` 查看入口。受测交互包括中英分片、相关通知、无关片段、显式打断、续接、画面变化、合成声音和真人短命令。
 
 [初轮留出结果](PILOT_RESULTS.md)包含原生模型的配对生成实验、模态和内部步骤消融、真人短命令与辅助记忆。
+
+## 同时看、说、听
+
+将电影画面和原声传入 PBSLM，同时开启近场麦克风输入与流式语音输出。画面、电影原声和人声在输入时钟汇合，保留各自的来源。eSpeak NG 将短文本片段转换为 PCM。模型切换到新一段发言或选择暂停后，播放器会丢弃旧发言中尚未送出的音频块。
+
+    python -m runtime.duplex_cli --checkpoint /path/to/interaction/checkpoint.pt \
+      --media /path/to/clip.mp4 --microphone --speak \
+      --initial 'Watch with me and keep describing what you see. Pause when I say stop.' \
+      --trace /path/to/duplex-events.json
+
+本地麦克风和扬声器模式使用 PortAudio 和 python-sounddevice。可通过 `--voice-file` 输入独立人声轨，通过 `--voice-wav` 保存按实际采样时钟输出的音频。影片和人声文件可以并行输入，终端保持可用。使用耳机可以避免话筒录入刚播放的语音。
+
+训练参数 `--spoken-interruptions --triple-train 360 --triple-validation 24 --learned-thoughts` 启用同期人声和画面、语音暂停和模型自身控制的内部步骤。三路留出回放提供 `mask_voice`、`mask_frames` 对照。真实输出时序回放会生成 PCM，并以采样时钟记录人声或画面抵达时是否有声波正在输出。回放中的视频任务依然是受控图形，人声来自留出的真人短命令。

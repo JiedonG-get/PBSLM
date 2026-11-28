@@ -15,6 +15,7 @@ MINIMUM_TRAINING_SECONDS = 21_600
 TRAINER = "training.train_duplex_interaction"
 REPLAY = "evaluation.duplex_replay"
 MEMORY = "evaluation.duplex_memory_replay"
+TIMING = "evaluation.duplex_live_timing"
 
 
 def wait_for_text(directory, worker):
@@ -47,7 +48,9 @@ def interaction(base, tokenizer, corpus, speech, run, device, steps):
         return
     invoke(TRAINER, "--base", base, "--tokenizer", tokenizer, "--corpus", corpus,
            "--speech", speech, "--output", run, "--device", device, "--steps", steps,
-           "--diversified", "--copy", "--motion-train", 1170, "--motion-validation", 120,
+           "--diversified", "--copy", "--copy-weight", 0.28, "--learned-thoughts",
+           "--spoken-interruptions", "--triple-train", 360, "--triple-validation", 24,
+           "--motion-train", 1170, "--motion-validation", 120,
            "--watch-train", 1560, "--watch-validation", 120, "--eval-every", 250)
 
 
@@ -60,6 +63,7 @@ def main():
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     parser.add_argument("--interaction-steps", type=int, default=3600)
+    parser.add_argument("--espeak")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     status_path = args.output / "status.json"
@@ -87,11 +91,19 @@ def main():
         if not replay.exists():
             invoke(REPLAY, "--checkpoint", native, "--tokenizer", tokenizer, "--output", replay,
                    "--diversified", "--scenes", 104, "--motion-scenes", 60, "--watch-scenes", 60,
-                   "--speech", args.speech, "--device", args.device,
-                   "--arms", "native", "no_thought", "mask_frames", "mask_audio", "serial")
+                   "--speech", args.speech, "--spoken-interruptions", "--triple-per-command", 16,
+                   "--device", args.device,
+                   "--arms", "native", "no_thought", "mask_frames", "mask_voice", "serial")
         if not memory.exists():
             invoke(MEMORY, "--checkpoint", native, "--tokenizer", tokenizer, "--output", memory)
-        for path in (replay, memory):
+        outputs = [replay, memory]
+        if args.espeak is not None:
+            timing = args.output / "duplex_live_timing.json"
+            if not timing.exists():
+                invoke(TIMING, "--checkpoint", native, "--tokenizer", tokenizer, "--output", timing,
+                       "--speech", args.speech, "--espeak", args.espeak, "--device", args.device, "--clips-per-command", 8)
+            outputs.append(timing)
+        for path in outputs:
             data = json.loads(path.read_bytes())
             recorded = data["checkpoint"]["sha256"] if path == replay else data["checkpoint_sha256"]
             if recorded != metadata["checkpoint_sha256"]:

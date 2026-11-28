@@ -184,6 +184,8 @@ def main():
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     parser.add_argument("--arms", choices=ARMS, nargs="+", default=("native", "no_thought", "mask_frames", "mask_audio"))
     args = parser.parse_args()
+    if args.speech_per_command < 0 or args.triple_per_command < 0:
+        parser.error("speech and triple clip counts must be nonnegative")
     if (args.spoken_interruptions or args.triple_per_command) and args.speech is None:
         parser.error("spoken interruption replay requires the speech archive")
     if min(args.scenes, args.motion_scenes, args.watch_scenes) < 0 or args.output.exists() or (
@@ -204,11 +206,15 @@ def main():
     if args.speech is not None:
         if file_sha256(args.speech) != DATASET_SHA256:
             parser.error("speech command archive checksum mismatch")
-        examples.extend(speech_scenes(args.speech, args.split, args.speech_per_command, interruption=args.spoken_interruptions))
+        if args.speech_per_command:
+            examples.extend(speech_scenes(args.speech, args.split, args.speech_per_command,
+                                         interruption=args.spoken_interruptions))
         if args.triple_per_command:
             examples.extend(triple_scenes(args.speech, args.split, args.triple_per_command))
     if args.correction_holdout:
         examples.extend(correction_cases())
+    if not examples:
+        parser.error("at least one replay scene is required")
     results = asyncio.run(run(engine, examples, args.arms))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     write_json(args.output, {
