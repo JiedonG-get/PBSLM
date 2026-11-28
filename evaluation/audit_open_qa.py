@@ -20,6 +20,13 @@ def main():
     if args.output.exists():
         parser.error("provide a new independent audit path")
     report = json.loads((args.run / "report.json").read_bytes())
+    frozen_path = args.run / "frozen-questions.jsonl.gz"
+    frozen = None
+    if frozen_path.exists():
+        if report["frozen_question_sha256"] != file_sha256(frozen_path):
+            raise ValueError("frozen question file changed after inference setup")
+        with gzip.open(frozen_path, "rt", encoding="utf-8") as stream:
+            frozen = [json.loads(line) for line in stream]
     rows = []
     seen = set()
     with gzip.open(args.run / "predictions.jsonl.gz", "rt", encoding="utf-8") as stream:
@@ -43,6 +50,10 @@ def main():
             if prediction["answer"] is not None and not any(evidence["answer"] == prediction["answer"] for evidence in prediction["evidence"]):
                 raise ValueError("answer has no matching retained evidence")
             rows.append(row)
+    if frozen is not None:
+        observed = [{key: row[key] for key in ("id", "question", "aliases", "split")} for row in rows]
+        if observed != frozen:
+            raise ValueError("question identities, aliases or partitions changed during inference")
     testing = [row for row in rows if row["split"] == "test"]
     calibration = [row for row in rows if row["split"] == "calibration"]
     if {row["question"] for row in testing} & {row["question"] for row in calibration}:

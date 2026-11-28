@@ -57,7 +57,9 @@ def main():
     if args.calibration_questions is not None:
         heldout_text = {normalized(item["question"]) for item in data}
         calibration_data = questions(args.calibration_questions, args.dataset)
-        calibration_data = [item for item in calibration_data if normalized(item["question"]) not in heldout_text]
+        development_ids = {str(item["id"]) for item in sorted(calibration_data, key=lambda item: str(item["id"]))[:128]}
+        calibration_data = [item for item in calibration_data if normalized(item["question"]) not in heldout_text
+                            and str(item["id"]) not in development_ids]
         calibration_data.sort(key=lambda item: sha256(("reserved-qa-calibration:" + str(item["id"])).encode()).digest())
         calibration_data = [{**item, "split": "calibration"} for item in calibration_data[:args.calibration_limit]]
         data = [*calibration_data, *({**item, "split": "test"} for item in data)]
@@ -85,6 +87,11 @@ def main():
                 "reader_kind": args.reader_kind,
                 "scope": "offline retrieval on the declared knowledge file; source lineage distinguishes native and external readers",
                 "provenance": capture(("evaluation/eval_open_qa.py", "evaluation/open_qa_metrics.py", "runtime/open_qa.py"))}
+    write_json(args.output / "manifest.json", manifest)
+    with gzip.open(args.output / "frozen-questions.jsonl.gz", "wt", encoding="utf-8") as stream:
+        for item in data:
+            stream.write(json.dumps(item, ensure_ascii=False) + "\n")
+    manifest["frozen_question_sha256"] = file_sha256(args.output / "frozen-questions.jsonl.gz")
     write_json(args.output / "manifest.json", manifest)
     rows = []
     began = perf_counter()
