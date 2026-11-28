@@ -2,6 +2,8 @@
 
 [数学设计](DESIGN.md) · [固定协议](PLAN.md) · [十小时进度](training/README.md)
 
+[中途权重、知识代码和音频预览](https://github.com/JiedonG-get/PBSLM/releases/tag/pbs-coded-preview-v0.1)提供可运行下载，全部文件已重新下载核验哈希。
+
 - [程序编码与全局压缩](capacity_v1/README.md)
 - [完整恢复与匹配页面对照](capacity_v2/README.md)
 - [任意地址的异或检索代码](xor_capacity/README.md)
@@ -9,5 +11,7 @@
 - [滚动语音停止检测](streaming_stop/README.md)
 - [在线更正、撤销与双全工](duplex_development/README.md)
 - [知识增长与审计成本](online_growth/README.md)
+- [独立推理资源测量](resources_inference_only/README.md)
+- [自然名称与关系推理协议](NARRATIVE_PROTOCOL.md)
 
 组合架构使用小型字节读出器解释地址，由离散知识代码恢复答案。语言接口当前覆盖显式标识和两个十六值属性。代码、来源记录、更新日志与神经参数共同计入部署成本。
