@@ -1,6 +1,6 @@
 # Natural Questions 与 TriviaQA 开放问答进度
 
-快照时间为 2026-11-28T16:48:38.149467+00:00。验收使用小于 100M 神经参数的系统，
+快照时间为 2026-11-28T17:03:42.216420+00:00。验收使用小于 100M 神经参数的系统，
 每个数据集需达到至少 30% 精确匹配率。风险校准的留出问答需达到至少 20% 覆盖率，
 且已回答错误率的独立单侧 95% 上界不超过 1%。
 
@@ -25,6 +25,8 @@
 - development-disjoint-adapted-trivia_qa: 237 题，EM 0.42%，覆盖率 100.00%，参数 17,645,243。
 - development-disjoint-native-nq_open: 226 题，EM 1.33%，覆盖率 100.00%，参数 17,645,243。
 - development-disjoint-native-trivia_qa: 237 题，EM 0.00%，覆盖率 100.00%，参数 17,645,243。
+- development-disjoint-paged-nq_open: 226 题，EM 7.52%，覆盖率 100.00%，参数 81,529,346。
+- development-disjoint-paged-trivia_qa: 237 题，EM 13.92%，覆盖率 100.00%，参数 81,529,346。
 - development-disjoint-public-nq_open: 226 题，EM 7.52%，覆盖率 100.00%，参数 81,529,346。
 - development-disjoint-public-trivia_qa: 237 题，EM 13.92%，覆盖率 100.00%，参数 81,529,346。
 - development-disjoint-query-attn-nq_open: 226 题，EM 1.33%，覆盖率 100.00%，参数 18,237,371。
@@ -44,6 +46,6 @@
 
 当前阶段为 external-nq_open。
 
-- external-nq_open 进度为 3,900 / 11,802 题。
+- external-nq_open 进度为 5,900 / 11,802 题。
 
 机器可读数据见 [progress.json](progress.json)。
