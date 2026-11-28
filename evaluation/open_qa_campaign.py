@@ -67,18 +67,30 @@ def main():
                 record = json.loads((run / "report.json").read_bytes())
                 if record["stage"] != "held_out" or record["knowledge_sha256"] != report["knowledge_sha256"]:
                     raise RuntimeError("formal QA evidence has a different task or knowledge file")
-                if not (run / "independent-audit.json").exists():
+                audit_path = run / "independent-audit.json"
+                if not audit_path.exists():
                     invoke("evaluation.audit_open_qa", "--run", run, "--output", run / "independent-audit.json")
+                audit = json.loads(audit_path.read_bytes())
+                if (not audit.get("verified") or audit.get("report_sha256") != file_sha256(run / "report.json")
+                        or audit.get("reader_neural_parameters") != record["neural_parameters"]
+                        or not audit.get("parameter_budget_passes")):
+                    raise RuntimeError("independent audit did not verify the formal QA report")
                 reports[f"{kind}-{dataset}"] = {"report_sha256": file_sha256(run / "report.json"),
                         "neural_parameters": record["neural_parameters"], "test": record["test"],
                         "selective_test": record["selective_test"], "passes_exact_match": record["passes_exact_match"],
-                        "passes_selective": record["passes_selective"]}
+                        "selective_test_error_upper_95": record["selective_test_error_upper_95"],
+                        "passes_selective": record["passes_selective"],
+                        "independent_audit_verified": audit["verified"],
+                        "independent_prediction_sha256": audit["prediction_sha256"]}
                 write_json(status, {**report, "phase": "evaluating", "results": reports})
         if file_sha256(knowledge_file) != report["knowledge_sha256"]:
             raise RuntimeError("knowledge changed during formal evaluation")
         write_json(status, {**report, "phase": "finished", "results": reports,
                            "acceptance": {"minimum_EM": .30, "minimum_selective_coverage": .20,
-                                          "maximum_selective_error": .01, "maximum_parameters_exclusive": 100000000}})
+                                          "maximum_selective_error": .01,
+                                          "maximum_selective_error_upper_95": .01,
+                                          "maximum_parameters_exclusive": 100000000,
+                                          "independent_audit_required": True}})
     except BaseException as error:
         write_json(status, {**report, "phase": "failed", "error": f"{type(error).__name__}: {error}"})
         raise

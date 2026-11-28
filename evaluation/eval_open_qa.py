@@ -20,6 +20,12 @@ from runtime.open_qa import ExtractiveReader, LexicalKnowledge, NativeExtractive
 from training.train_duplex_text import write_json
 
 
+def selective_gate_passes(metrics, error_upper_95):
+    return (metrics["coverage"] >= .2 and metrics["answered_error_rate"] is not None
+            and metrics["answered_error_rate"] <= .01 and error_upper_95 is not None
+            and error_upper_95 <= .01)
+
+
 def frozen_run(directory, manifest, data):
     metadata = directory / "manifest.json"
     frozen = directory / "frozen-questions.jsonl.gz"
@@ -215,11 +221,12 @@ def main():
     selected = calibrate(calibration, dataset=args.dataset)
     raw = measure(testing, dataset=args.dataset)
     selective = measure(testing, selected["threshold"], minimum_agreement=selected["minimum_agreement"], dataset=args.dataset)
+    selective_error_upper_95 = (risk_upper(selective["errors"], selective["answered"], .05)
+                                if selective["answered"] else None)
     report = {"phase": "finished", **manifest, "seconds": previous_seconds + perf_counter() - began,
               "timing_scope": "seconds includes wall time of completed batches; per-question retrieval records worker service time",
               "calibration": selected, "test": raw, "selective_test": selective,
-              "selective_test_error_upper_95": risk_upper(selective["errors"], selective["answered"], .05)
-                                                if selective["answered"] else None,
+              "selective_test_error_upper_95": selective_error_upper_95,
               "test_retrieval_recall": sum(row["retrieval_answer_present"] for row in testing) / len(testing) if testing else 0.,
               "peak_process_rss_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024,
               "peak_cuda_bytes": torch.cuda.max_memory_allocated() if args.device == "cuda" else 0,
@@ -227,8 +234,7 @@ def main():
               "retrieval_seconds": sum(row["retrieval_seconds"] for row in rows),
               "knowledge_bytes": args.knowledge.stat().st_size,
               "passes_exact_match": raw["exact_match"] >= .3,
-              "passes_selective": selective["coverage"] >= .2 and selective["answered_error_rate"] is not None
-                                   and selective["answered_error_rate"] <= .01}
+              "passes_selective": selective_gate_passes(selective, selective_error_upper_95)}
     write_json(args.output / "report.json", report)
     write_json(args.output / "status.json", {"phase": "finished", "completed": len(rows), "questions": len(data)})
     shutil.rmtree(parts)
