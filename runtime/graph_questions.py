@@ -10,6 +10,7 @@ import sys
 import unicodedata
 
 from models.graph_codes import GraphCodes
+from models.graph_alias_pages import AliasBank
 from models.relation_paths import RelationPaths
 
 
@@ -56,27 +57,26 @@ def answer(graph, aliases, question, *, allow_alternate_names=False):
     if query is None:
         return None, "unsupported_question"
     name, path = query
-    lookup = "SELECT aliases.entity,labels.name FROM aliases LEFT JOIN labels USING(entity) WHERE aliases.name=?"
-    row = aliases.execute(lookup, (name,)).fetchone()
-    if row is None and name.startswith("the "):
+    subject = aliases.lookup(name)
+    if subject is None and name.startswith("the "):
         name = name[4:]
-        row = aliases.execute(lookup, (name,)).fetchone()
-    if row is None:
+        subject = aliases.lookup(name)
+    if subject is None:
         return None, "unbound_name"
-    if row[0] == 0:
+    if subject == 0:
         return None, "ambiguous_name"
-    if not allow_alternate_names and (row[1] is None or binding(row[1]) != name):
-        return None, "unconfirmed_alternate_name"
-    results = RelationPaths.execute(graph, row[0], path)
+    if not allow_alternate_names:
+        label = aliases.label(subject)
+        if label is None or binding(label) != name:
+            return None, "unconfirmed_alternate_name"
+    results = RelationPaths.execute(graph, subject, path)
     if not results:
         return None, "missing_path"
     if len(results) > 1:
         return None, "multiple_targets"
     (target,) = results
-    label = aliases.execute("SELECT name FROM labels WHERE entity=?", (target,)).fetchone()
-    if label is None:
-        return None, "unbound_answer"
-    return label[0], "answered"
+    label = aliases.label(target)
+    return (None, "unbound_answer") if label is None else (label, "answered")
 
 
 def open_aliases(path, graph):
@@ -88,7 +88,7 @@ def open_aliases(path, graph):
     except BaseException:
         database.close()
         raise
-    return database
+    return AliasBank(database)
 
 
 def main():
