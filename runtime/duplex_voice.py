@@ -1,0 +1,162 @@
+"""Local microphone input and bounded, interruptible speech rendering."""
+
+import asyncio
+from collections import deque
+from contextlib import nullcontext
+from io import BytesIO
+from time import perf_counter
+import wave
+
+import torch
+
+from models.duplex_lm import AUDIO_SAMPLES, SAMPLE_RATE
+from runtime.duplex import Pulse
+
+
+PLAYBACK_RATE = 22050
+PLAYBACK_BLOCK = 441
+MAX_BUFFERED_UTTERANCES = 4
+
+
+async def microphone(session, device):
+    import sounddevice
+
+    loop = asyncio.get_running_loop()
+    windows = asyncio.Queue(maxsize=4)
+
+    def offer(samples):
+        if windows.full():
+            windows.get_nowait()
+        windows.put_nowait(samples)
+
+    def captured(samples, frames, timing, status):
+        loop.call_soon_threadsafe(offer, samples[:, 0].copy())
+
+    with sounddevice.InputStream(
+        samplerate=SAMPLE_RATE, channels=1, dtype="float32", device=device,
+        blocksize=AUDIO_SAMPLES, callback=captured,
+    ):
+        while True:
+            samples = await windows.get()
+            await session.submit(Pulse(voice=torch.from_numpy(samples).clamp(-1, 1)))
+
+
+class SpeechRenderer:
+    """Render short text spans via eSpeak and fence future PCM at a speech revision."""
+
+    def __init__(self, language, *, wav=None, speaker=False, device=None, executable="espeak-ng"):
+        self.voice = "cmn" if language == "zh" else "en"
+        self.wav = wav
+        self.speaker = speaker
+        self.device = device
+        self.executable = executable
+        self.epoch = 0
+        self.pending = deque()
+        self.fragment = ""
+        self.changed = asyncio.Event()
+        self.closed = False
+        self.events = deque(maxlen=2048)
+        self.overflows = 0
+        self.task = asyncio.create_task(self._run())
+
+    def _schedule(self):
+        phrase, self.fragment = self.fragment.strip(), ""
+        if not phrase:
+            return
+        if len(self.pending) >= MAX_BUFFERED_UTTERANCES:
+            self.overflows += 1
+            self.events.append({"kind": "speech_buffer_full", "at": perf_counter(), "epoch": self.epoch})
+            return
+        self.pending.append((self.epoch, phrase))
+        self.changed.set()
+
+    def observe(self, event):
+        kind = event["kind"]
+        epoch = event.get("speech_epoch")
+        if epoch is None:
+            return
+        if epoch != self.epoch:
+            self.epoch = epoch
+            self.pending.clear()
+            self.fragment = ""
+            self.events.append({"kind": "speech_revision", "at": perf_counter(), "epoch": epoch})
+        if kind == "output_committed":
+            self.fragment += event["text"]
+            if (self.fragment.endswith((".", "!", "?", ",", "。", "！", "？", "，", "\n"))
+                    or (len(self.fragment) >= 10 and (self.voice == "cmn" or self.fragment[-1:].isspace()))
+                    or len(self.fragment) >= 36):
+                self._schedule()
+        elif kind == "speech_ended":
+            self._schedule()
+
+    async def _synthesize(self, phrase):
+        process = await asyncio.create_subprocess_exec(
+            self.executable, "--stdout", "--stdin", "-v", self.voice, "-z",
+            stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+        )
+        try:
+            data, error = await asyncio.wait_for(process.communicate(phrase.encode()), timeout=4)
+        except BaseException:
+            if process.returncode is None:
+                process.kill()
+                await process.wait()
+            raise
+        if process.returncode:
+            raise RuntimeError(error.decode(errors="replace").strip() or "voice synthesis failed")
+        with wave.open(BytesIO(data), "rb") as reader:
+            if (reader.getframerate(), reader.getnchannels(), reader.getsampwidth()) != (PLAYBACK_RATE, 1, 2):
+                raise ValueError("voice renderer requires 22.05 kHz mono 16-bit PCM")
+            return reader.readframes(reader.getnframes())
+
+    async def _run(self):
+        if self.speaker:
+            import sounddevice
+
+            device = sounddevice.RawOutputStream(
+                samplerate=PLAYBACK_RATE, channels=1, dtype="int16", blocksize=PLAYBACK_BLOCK,
+                device=self.device, latency="low",
+            )
+        else:
+            device = nullcontext()
+        with device as speaker, self.wav.open("xb") if self.wav else nullcontext() as stream:
+            writer = wave.open(stream, "wb") if stream is not None else nullcontext()
+            with writer as recording:
+                if recording is not None:
+                    recording.setparams((1, 2, PLAYBACK_RATE, 0, "NONE", "not compressed"))
+                while self.pending or not self.closed:
+                    if not self.pending:
+                        self.changed.clear()
+                        await self.changed.wait()
+                        continue
+                    epoch, phrase = self.pending.popleft()
+                    pcm = await self._synthesize(phrase)
+                    emitted = 0
+                    started = perf_counter()
+                    for offset in range(0, len(pcm), 2 * PLAYBACK_BLOCK):
+                        if epoch != self.epoch:
+                            break
+                        part = pcm[offset:offset + 2 * PLAYBACK_BLOCK]
+                        if not emitted:
+                            self.events.append({"kind": "audio_started", "at": perf_counter(),
+                                                "epoch": epoch, "phrase": phrase})
+                        if speaker is not None:
+                            await asyncio.to_thread(speaker.write, part)
+                        else:
+                            await asyncio.sleep(len(part) / (2 * PLAYBACK_RATE))
+                        if recording is not None:
+                            recording.writeframesraw(part)
+                        emitted += len(part)
+                    self.events.append({"kind": "audio_finished", "at": perf_counter(), "epoch": epoch,
+                                        "phrase": phrase, "started_at": started, "emitted_bytes": emitted,
+                                        "interrupted": emitted != len(pcm)})
+
+    async def close(self, *, drain=True):
+        self.closed = True
+        if drain:
+            self._schedule()
+        else:
+            self.fragment = ""
+            self.pending.clear()
+            self.epoch += 1
+        self.changed.set()
+        await self.task

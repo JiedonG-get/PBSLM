@@ -5,6 +5,7 @@ from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from time import perf_counter
+import math
 
 import torch
 
@@ -31,6 +32,7 @@ class Pulse:
     text: str | None = None
     frame: torch.Tensor | None = None
     audio: torch.Tensor | None = None
+    voice: torch.Tensor | None = None
 
     def snapshot(self):
         if self.text is not None and (not isinstance(self.text, str) or len(self.text) > MAX_INPUT_CHARS):
@@ -41,13 +43,18 @@ class Pulse:
             if frame.shape != FRAME_SHAPE or frame.device.type != "cpu" or frame.dtype != torch.uint8:
                 raise ValueError(f"RGB frame must be a CPU uint8 tensor of shape {FRAME_SHAPE}")
             frame = frame.clone()
-        if audio is not None:
-            if audio.shape != (AUDIO_SAMPLES,) or audio.device.type != "cpu" or audio.dtype != torch.float32:
+        for waveform in (audio, self.voice):
+            if waveform is None:
+                continue
+            if waveform.shape != (AUDIO_SAMPLES,) or waveform.device.type != "cpu" or waveform.dtype != torch.float32:
                 raise ValueError(f"audio must be a CPU float32 vector of {AUDIO_SAMPLES} samples")
-            if not torch.isfinite(audio).all() or audio.abs().max() > 1:
+            if not torch.isfinite(waveform).all() or waveform.abs().max() > 1:
                 raise ValueError("audio samples must be finite and in [-1, 1]")
-            audio = audio.clone()
-        return Pulse(self.text, frame, audio)
+        return Pulse(self.text, frame, audio.clone() if audio is not None else None,
+                     self.voice.clone() if self.voice is not None else None)
+
+    def channels(self):
+        return [name for name in ("text", "frame", "audio", "voice") if getattr(self, name) is not None]
 
     def wire(self, tokenizer):
         ids = []
@@ -57,6 +64,10 @@ class Pulse:
             ids.append(FRAME)
         if self.audio is not None:
             audio[len(ids)] = self.audio
+            ids.append(AUDIO)
+        if self.voice is not None:
+            ids.append(INPUT)
+            audio[len(ids)] = self.voice
             ids.append(AUDIO)
         if self.text:
             ids.extend((INPUT, *tokenizer.encode(self.text)))
@@ -146,7 +157,8 @@ class DuplexEngine:
     @torch.inference_mode()
     def ingest(self, cursor, pulse):
         ids, frames, audio = pulse.wire(self.tokenizer)
-        positions = range(ids.index(INPUT) + 1, len(ids) - 1) if pulse.text else ()
+        text_start = next((index for index in range(len(ids) - 1, -1, -1) if ids[index] == INPUT), None)
+        positions = range(text_start + 1, len(ids) - 1) if pulse.text else ()
         cursor = self.advance(cursor, ids, frames=frames, audio=audio, copy_positions=positions)
         selected = int(self.model.action_head(cursor.hidden.float()).argmax(dim=-1))
         action = ACTIONS[selected]
@@ -212,7 +224,7 @@ class DuplexSession:
     """Prioritize arrivals and publish candidates only when their input revision is current."""
 
     def __init__(self, engine, *, language="en", max_tokens=64, queue_limit=64, think_every=THINK_EVERY,
-                 journal_limit=2048, on_output=None, ledger=None):
+                 journal_limit=2048, on_output=None, on_event=None, ledger=None, output_interval=0.0):
         if language not in LANGUAGES or min(max_tokens, queue_limit, journal_limit) < 1 or think_every < 0:
             raise ValueError("invalid native duplex session configuration")
         self.engine = engine
@@ -220,7 +232,13 @@ class DuplexSession:
         self.language = language
         self.max_tokens = max_tokens
         self.think_every = think_every
+        if not math.isfinite(output_interval) or output_interval < 0:
+            raise ValueError("output interval must be a finite nonnegative time")
         self.on_output = on_output
+        self.on_event = on_event
+        self.output_interval = output_interval
+        self._output_at = 0.0
+        self._speech_epoch = 0
         self.queue = asyncio.Queue(maxsize=queue_limit)
         self.journal = deque(maxlen=journal_limit)
         self._next = 0
@@ -269,6 +287,8 @@ class DuplexSession:
         item = {"kind": kind, "at": perf_counter(), "revision": self._revision, **details}
         self.journal.append(item)
         self._changed.set()
+        if self.on_event is not None:
+            self.on_event(item)
         return item
 
     async def _call(self, operation):
@@ -297,6 +317,9 @@ class DuplexSession:
                 self._cursor = await self._call(lambda: self.engine.advance(self._cursor, [action]))
             self._revision += 1
             was_speaking = self._speaking
+            if action in (*START_SPEECH, INTERRUPT):
+                self._speech_epoch += 1
+                self._output_at = 0.0
             if action in START_SPEECH:
                 self._speaking = True
                 self._tokens = 0
@@ -308,6 +331,8 @@ class DuplexSession:
                 self._thought_due = False
             item = self._record("input_processed", sequence=arrival.sequence, received_at=arrival.at,
                                 action=ACTION_NAMES[action], during_speech=was_speaking,
+                                speech_epoch=self._speech_epoch,
+                                channels=arrival.value.channels() if isinstance(arrival.value, Pulse) else [],
                                 position=self._cursor.state.position)
             if not arrival.future.done():
                 arrival.future.set_result(item)
@@ -342,13 +367,16 @@ class DuplexSession:
             self._tokens += candidate.tokens
             self._thought_interval_tokens += candidate.tokens
             self._thought_due = 0 < self.think_every <= self._thought_interval_tokens
+            self._output_at = perf_counter() + self.output_interval
             item = self._record("output_committed", text=candidate.text, started_at=started_at,
+                                speech_epoch=self._speech_epoch,
                                 position=self._cursor.state.position)
             if self.on_output is not None:
                 self.on_output(item)
         if candidate.ended or self._tokens >= self.max_tokens:
             self._speaking = False
-            self._record("speech_ended", reason="end_token" if candidate.ended else "token_limit")
+            self._record("speech_ended", speech_epoch=self._speech_epoch,
+                         reason="end_token" if candidate.ended else "token_limit")
 
     async def _serve(self):
         try:
@@ -359,8 +387,14 @@ class DuplexSession:
                 elif self._closing:
                     break
                 elif self._speaking:
-                    await self._emit()
-                    continue
+                    remaining = self._output_at - perf_counter()
+                    if remaining <= 0:
+                        await self._emit()
+                        continue
+                    try:
+                        arrival = await asyncio.wait_for(self.queue.get(), timeout=remaining)
+                    except TimeoutError:
+                        continue
                 else:
                     self._idle.set()
                     arrival = await self.queue.get()
@@ -399,7 +433,7 @@ class DuplexSession:
     async def close(self):
         if not self._closing:
             self._closing = True
-            if self._idle.is_set() and not self._task.done():
+            if self.queue.empty() and not self._task.done():
                 self.queue.put_nowait(None)
         try:
             await self._task

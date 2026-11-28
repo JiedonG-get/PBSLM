@@ -3,8 +3,10 @@
 import argparse
 import asyncio
 from contextlib import closing
+from dataclasses import replace
 import json
 import math
+import shutil
 from pathlib import Path
 import sys
 from time import perf_counter
@@ -14,11 +16,12 @@ from runtime.duplex import DuplexEngine, DuplexSession, Pulse, Revocation
 from runtime.duplex_media import media_pulses
 from runtime.duplex_memory import NativeMemory
 from runtime.duplex_tokens import DuplexTokenizer
+from runtime.duplex_voice import SpeechRenderer, microphone
 from runtime.online_learning import Feedback, OnlineLearningSession
 
 
-async def play(session, path, speed):
-    began = perf_counter()
+async def play(session, path, speed, *, voice=False, delay=0.0):
+    began = perf_counter() + delay
     origin = None
     with closing(media_pulses(path)) as decoded:
         while True:
@@ -36,16 +39,27 @@ async def play(session, path, speed):
             remaining = began + (at - origin) / speed - perf_counter()
             if remaining > 0:
                 await asyncio.sleep(remaining)
-            await session.submit(pulse)
+            if voice:
+                if pulse.audio is not None:
+                    await session.submit(replace(pulse, voice=pulse.audio, audio=None, frame=None))
+            else:
+                await session.submit(pulse)
 
 
 async def serve(engine, args, ledger):
     def display(item):
         print(item["text"], end="", flush=True)
 
-    session = DuplexSession(engine, language=args.language, on_output=display, ledger=ledger)
+    spoken = args.speak or args.voice_wav is not None
+    renderer = SpeechRenderer(args.language, wav=args.voice_wav, speaker=args.speak,
+                              executable=args.espeak) if spoken else None
+    session = DuplexSession(engine, language=args.language, on_output=display, ledger=ledger,
+                            on_event=renderer.observe if renderer else None,
+                            output_interval=args.output_interval)
     tick = None
-    media = None
+    playback = []
+    mic = None
+    quitting = False
 
     async def idle():
         while True:
@@ -59,13 +73,18 @@ async def serve(engine, args, ledger):
         if args.idle_seconds:
             tick = asyncio.create_task(idle())
         if args.media is not None:
-            media = asyncio.create_task(play(session, args.media, args.speed))
+            playback.append(asyncio.create_task(play(session, args.media, args.speed)))
+        if args.voice_file is not None:
+            playback.append(asyncio.create_task(play(
+                session, args.voice_file, 1.0, voice=True, delay=args.voice_delay,
+            )))
+        if args.microphone is not None:
+            mic = asyncio.create_task(microphone(session, args.microphone or None))
         if not args.media_only:
             while line := await asyncio.to_thread(sys.stdin.readline):
                 value = line.rstrip("\r\n")
                 if value == "/quit":
-                    if media is not None and not media.done():
-                        media.cancel()
+                    quitting = True
                     break
                 if value == "/wait":
                     await session.flush()
@@ -86,23 +105,34 @@ async def serve(engine, args, ledger):
                     await session.submit(Pulse())
                 elif value:
                     await session.submit(Pulse(text=value))
-        if media is not None and not media.cancelled():
-            if not media.cancelling():
-                await media
+        if not quitting:
+            await asyncio.gather(*playback)
         if tick is not None:
             tick.cancel()
         await session.flush()
     finally:
-        for task in (tick, media):
-            if task is not None and not task.done():
+        tasks = [task for task in (tick, mic, *playback) if task is not None]
+        for task in tasks:
+            if not task.done():
                 task.cancel()
-        await asyncio.gather(*(task for task in (tick, media) if task is not None), return_exceptions=True)
-        await session.close()
+        failures = await asyncio.gather(*tasks, return_exceptions=True)
+        try:
+            await session.close()
+        finally:
+            if renderer is not None:
+                await renderer.close(drain=not quitting)
         if args.trace:
             with args.trace.open("x", encoding="utf-8") as stream:
-                json.dump({"checkpoint_sha256": file_sha256(args.checkpoint), "events": list(session.journal)},
+                json.dump({
+                    "checkpoint_sha256": file_sha256(args.checkpoint), "events": list(session.journal),
+                    "audio_playback": list(renderer.events) if renderer else [],
+                    "speech_buffer_overflows": renderer.overflows if renderer else 0,
+                },
                           stream, indent=2, ensure_ascii=False, allow_nan=False)
                 stream.write("\n")
+        for failure in failures:
+            if isinstance(failure, Exception):
+                raise failure
     if sys.stdout.isatty():
         print(flush=True)
 
@@ -118,16 +148,38 @@ def main():
     parser.add_argument("--initial")
     parser.add_argument("--speed", type=float, default=1.0)
     parser.add_argument("--idle-seconds", type=float, default=0.0)
+    parser.add_argument("--voice-file", type=Path)
+    parser.add_argument("--voice-delay", type=float, default=0.0)
+    parser.add_argument("--microphone", nargs="?", const="")
+    parser.add_argument("--speak", action="store_true")
+    parser.add_argument("--voice-wav", type=Path)
+    parser.add_argument("--espeak", default="espeak-ng")
+    parser.add_argument("--output-interval", type=float)
     parser.add_argument("--trace", type=Path)
     parser.add_argument("--memory", type=Path)
     args = parser.parse_args()
-    if args.media_only and args.media is None:
-        parser.error("--media-only requires --media")
+    if args.media_only and args.media is None and args.voice_file is None:
+        parser.error("--media-only requires a media or voice file")
+    if any(path is not None and path.exists() for path in (args.trace, args.voice_wav)):
+        parser.error("provide new paths for trace and WAV output")
+    if not math.isfinite(args.voice_delay) or args.voice_delay < 0:
+        parser.error("invalid voice input delay")
+    if args.output_interval is None:
+        args.output_interval = 0.16 if args.speak or args.voice_wav else 0.0
+    if not math.isfinite(args.output_interval) or args.output_interval < 0:
+        parser.error("invalid output pacing")
+    if (args.speak or args.voice_wav) and not shutil.which(args.espeak):
+        parser.error("voice rendering requires eSpeak NG")
+    if args.microphone is not None or args.speak:
+        try:
+            import sounddevice
+        except (ImportError, OSError):
+            parser.error("microphone and speaker mode require python-sounddevice and PortAudio")
+    if args.microphone and args.microphone.isdecimal():
+        args.microphone = int(args.microphone)
     if not math.isfinite(args.speed) or not math.isfinite(args.idle_seconds) or args.speed <= 0 or args.idle_seconds < 0:
         parser.error("invalid media speed or idle interval")
-    if args.trace is not None and args.trace.exists():
-        parser.error("trace already exists")
-    if args.media is not None:
+    if args.media is not None or args.voice_file is not None:
         try:
             import av
         except ImportError:

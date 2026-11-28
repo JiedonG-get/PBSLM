@@ -14,6 +14,7 @@ from evaluation.duplex_correction_cases import correction_cases
 from evaluation.duplex_motion import motion_scene
 from evaluation.duplex_scenarios import scene, scene_digest
 from evaluation.duplex_speech import DATASET_SHA256, speech_scenes
+from evaluation.duplex_triple import triple_scenes
 from evaluation.duplex_watch import watch_scene
 from evaluation.provenance import capture
 from models.duplex_lm import file_sha256, load_checkpoint
@@ -22,11 +23,11 @@ from runtime.duplex_tokens import INTERRUPT, DuplexTokenizer
 from training.train_duplex_text import write_json
 
 
-ARMS = ("native", "no_thought", "mask_frames", "mask_audio", "serial")
+ARMS = ("native", "no_thought", "mask_frames", "mask_audio", "mask_voice", "serial")
 MEDIA_KINDS = {"vision", "audio", "fusion", "media_correction", "media_silent"}
 SOURCES = (
     "models/duplex_lm.py", "runtime/duplex.py", "runtime/duplex_tokens.py",
-    "evaluation/duplex_correction_cases.py", "evaluation/duplex_scenarios.py", "evaluation/duplex_replay.py", "evaluation/duplex_speech.py", "evaluation/duplex_motion.py", "evaluation/duplex_watch.py",
+    "evaluation/duplex_correction_cases.py", "evaluation/duplex_scenarios.py", "evaluation/duplex_replay.py", "evaluation/duplex_speech.py", "evaluation/duplex_motion.py", "evaluation/duplex_watch.py", "evaluation/duplex_triple.py",
 )
 
 
@@ -52,6 +53,8 @@ async def replay(engine, example, *, arm="native"):
                     event = replace(event, frame=torch.zeros_like(event.frame))
                 if arm == "mask_audio" and event.audio is not None:
                     event = replace(event, audio=torch.zeros_like(event.audio))
+                if arm == "mask_voice" and event.voice is not None:
+                    event = replace(event, voice=torch.zeros_like(event.voice))
                 ticket = session.submit(event)
             else:
                 ticket = session.interrupt() if event == INTERRUPT else session.resume()
@@ -89,6 +92,7 @@ async def replay(engine, example, *, arm="native"):
             "words_correct": correct_words, "during_speech": receipt["during_speech"],
             "expected_fact": step.fact,
             "fact_correct": all(normalized(part) in observed for part in step.fact.split("|")) if step.fact else None,
+            "channels": receipt.get("channels", []),
             "decision_seconds": receipt["at"] - receipt["received_at"],
             "first_output_seconds": outputs[0]["at"] - receipt["received_at"] if outputs else None,
         })
@@ -126,6 +130,10 @@ def scores(records):
             if step["expected_fact"] is not None:
                 counts["fact_responses"] += 1
                 counts["correct_fact_responses"] += step["fact_correct"]
+            if {"frame", "voice"} <= set(step.get("channels", [])) and step["during_speech"]:
+                counts["vision_and_voice_during_speech"] += 1
+            if step["expected_action"] == "interrupt" and "voice" in step.get("channels", []):
+                counts["spoken_interruptions_during_speech"] += step["during_speech"] and right_action
             if step["expected_action"] == "revise":
                 counts["revise_during_speech"] += step["during_speech"]
         counts["scenes_all_actions_correct"] += actions
@@ -139,7 +147,7 @@ async def run(engine, examples, arms):
     outputs = {}
     for arm in arms:
         start = perf_counter()
-        selected = [item for item in examples if item.kind in MEDIA_KINDS or item.kind.startswith(("speech_", "motion_", "watch_"))
+        selected = [item for item in examples if item.kind in MEDIA_KINDS or item.kind.startswith(("speech_", "motion_", "watch_", "triple_"))
                     or arm not in ("mask_frames", "mask_audio")]
         records = []
         for example in selected:
@@ -171,11 +179,12 @@ def main():
     parser.add_argument("--watch-scenes", type=int, default=0)
     parser.add_argument("--speech", type=Path)
     parser.add_argument("--spoken-interruptions", action="store_true")
+    parser.add_argument("--triple-per-command", type=int, default=0)
     parser.add_argument("--speech-per-command", type=int, default=16)
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     parser.add_argument("--arms", choices=ARMS, nargs="+", default=("native", "no_thought", "mask_frames", "mask_audio"))
     args = parser.parse_args()
-    if args.spoken_interruptions and args.speech is None:
+    if (args.spoken_interruptions or args.triple_per_command) and args.speech is None:
         parser.error("spoken interruption replay requires the speech archive")
     if min(args.scenes, args.motion_scenes, args.watch_scenes) < 0 or args.output.exists() or (
         args.scenes + args.motion_scenes + args.watch_scenes == 0 and args.speech is None and not args.correction_holdout
@@ -196,13 +205,15 @@ def main():
         if file_sha256(args.speech) != DATASET_SHA256:
             parser.error("speech command archive checksum mismatch")
         examples.extend(speech_scenes(args.speech, args.split, args.speech_per_command, interruption=args.spoken_interruptions))
+        if args.triple_per_command:
+            examples.extend(triple_scenes(args.speech, args.split, args.triple_per_command))
     if args.correction_holdout:
         examples.extend(correction_cases())
     results = asyncio.run(run(engine, examples, args.arms))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     write_json(args.output, {
         "format": "pbslm.duplex.replay.v1", "split": args.split, "scenes": len(examples),
-        "correction_holdout": args.correction_holdout, "spoken_interruptions": args.spoken_interruptions,
+        "triple_per_command": args.triple_per_command, "correction_holdout": args.correction_holdout, "spoken_interruptions": args.spoken_interruptions,
         "diversified": args.diversified, "motion_scenes": args.motion_scenes, "watch_scenes": args.watch_scenes, "speech_source_sha256": DATASET_SHA256 if args.speech else None,
         "scenes_sha256": scene_digest(examples), "checkpoint": checkpoint_info,
         "tokenizer_sha256": file_sha256(args.tokenizer), "device": args.device, "precision": precision,

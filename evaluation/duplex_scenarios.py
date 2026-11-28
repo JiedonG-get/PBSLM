@@ -252,7 +252,7 @@ def scene_digest(scenes):
             digest.update(f"{step.action}|{step.words}|{step.complete}|{step.fact}\n".encode())
             if isinstance(step.event, Pulse):
                 digest.update((step.event.text or "").encode())
-                for tensor in (step.event.frame, step.event.audio):
+                for tensor in (step.event.frame, step.event.audio, step.event.voice):
                     if tensor is not None:
                         digest.update(tensor.numpy().tobytes())
     return digest.hexdigest()

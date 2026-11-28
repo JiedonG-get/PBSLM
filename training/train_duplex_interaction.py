@@ -12,6 +12,7 @@ from torch.nn import functional as F
 from evaluation.duplex_motion import motion_scene
 from evaluation.duplex_scenarios import scene, scene_digest
 from evaluation.duplex_speech import DATASET_SHA256, speech_scenes
+from evaluation.duplex_triple import triple_scenes
 from evaluation.duplex_watch import watch_scene
 from evaluation.provenance import capture
 from models.duplex_lm import CopyHead, file_sha256, load_checkpoint, save_checkpoint
@@ -23,7 +24,7 @@ from training.train_duplex_text import TextBatches, loss, write_json
 SOURCES = (
     "models/duplex_lm.py", "runtime/duplex.py", "runtime/duplex_tokens.py",
     "training/train_duplex_interaction.py", "training/train_duplex_text.py", "evaluation/duplex_scenarios.py",
-    "evaluation/duplex_speech.py", "evaluation/duplex_motion.py", "evaluation/duplex_watch.py",
+    "evaluation/duplex_speech.py", "evaluation/duplex_motion.py", "evaluation/duplex_watch.py", "evaluation/duplex_triple.py",
 )
 IGNORE = -100
 
@@ -52,7 +53,7 @@ def encode_scene(item, tokenizer, *, learned_thoughts=False):
             audio.update({len(tokens) + index: value for index, value in audio_inputs.items()})
             tokens.extend(ids)
             if step.event.text:
-                text_start = ids.index(INPUT) + 1
+                text_start = next(index for index in range(len(ids) - 1, -1, -1) if ids[index] == INPUT) + 1
                 observed.extend([0] * text_start + ids[text_start:-1] + [0])
             else:
                 observed.extend([0] * len(ids))
@@ -188,6 +189,8 @@ def main():
     parser.add_argument("--watch-validation", type=int, default=0)
     parser.add_argument("--speech", type=Path)
     parser.add_argument("--spoken-interruptions", action="store_true")
+    parser.add_argument("--triple-train", type=int, default=0)
+    parser.add_argument("--triple-validation", type=int, default=0)
     parser.add_argument("--learned-thoughts", action="store_true")
     parser.add_argument("--speech-train-per-command", type=int, default=360)
     parser.add_argument("--speech-validation-per-command", type=int, default=24)
@@ -196,6 +199,8 @@ def main():
         parser.error("positive training and validation dimensions required")
     if args.lr <= 0 or args.action_weight <= 0 or min(args.text_replay_weight, args.copy_weight) < 0:
         parser.error("invalid loss or optimizer settings")
+    if (args.triple_train or args.triple_validation) and not args.spoken_interruptions:
+        parser.error("triple streams require spoken interruption training")
     if args.spoken_interruptions and args.speech is None:
         parser.error("spoken interruption training requires the speech archive")
     if args.copy_weight and not args.copy:
@@ -236,6 +241,10 @@ def main():
                                    interruption=args.spoken_interruptions))
         validation.extend(speech_scenes(args.speech, "validation", args.speech_validation_per_command,
                                         interruption=args.spoken_interruptions))
+    if args.triple_train:
+        train.extend(triple_scenes(args.speech, "train", args.triple_train))
+    if args.triple_validation:
+        validation.extend(triple_scenes(args.speech, "validation", args.triple_validation))
     train_examples = [encode_scene(item, tokenizer, learned_thoughts=args.learned_thoughts) for item in train]
     validation_examples = [encode_scene(item, tokenizer, learned_thoughts=args.learned_thoughts) for item in validation]
     if max(len(example.tokens) for example in train_examples + validation_examples) > model.config.window:
@@ -251,6 +260,7 @@ def main():
         "copy": args.copy, "copy_weight": args.copy_weight, "diversified": args.diversified,
         "motion_train": args.motion_train, "motion_validation": args.motion_validation,
         "watch_train": args.watch_train, "watch_validation": args.watch_validation,
+        "triple_train": args.triple_train, "triple_validation": args.triple_validation,
         "spoken_interruptions": args.spoken_interruptions, "learned_thoughts": args.learned_thoughts,
         "speech_source_sha256": DATASET_SHA256 if args.speech is not None else None,
         "speech_train_per_command": args.speech_train_per_command if args.speech is not None else 0,
