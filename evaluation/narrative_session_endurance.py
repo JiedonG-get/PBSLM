@@ -78,9 +78,11 @@ async def run(args):
                 await at(start + .65, lambda: session.feedback(update))
                 await at(start + .85, lambda: session.feedback(update))
                 # Samples arrive on their capture boundaries while the same session speaks.
-                for tick, step in enumerate(scene.steps[1:]):
+                samples = [step.event.audio for step in scene.steps[1:]]
+                samples.extend([torch.zeros_like(samples[0])] * 3)
+                for tick, waveform in enumerate(samples):
                     await at(start + 1. + (tick + 1) * .256,
-                             lambda step=step: session.submit(Pulse(voice=step.event.audio)))
+                             lambda waveform=waveform: session.submit(Pulse(voice=waveform)))
                 await at(start + 3.4, lambda: session.feedback(Revocation(f"cycle-{cycles}-undo", update_id, "synthetic-session")))
                 await at(start + 4.2, session.resume)
                 await session.flush()
