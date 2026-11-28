@@ -57,6 +57,7 @@ def main():
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--attribute-spans", action="store_true")
+    parser.add_argument("--local-spans", action="store_true")
     args = parser.parse_args()
     if min(args.steps, args.batch, args.width, args.embedding, args.eval_every, args.report_every) < 1:
         parser.error("training dimensions and intervals must be positive")
@@ -67,6 +68,8 @@ def main():
     config = {"embedding": args.embedding, "width": args.width}
     if args.attribute_spans:
         config["attribute_spans"] = True
+    if args.local_spans:
+        config["local_spans"] = True
     settings = {"seed": args.seed, "batch": args.batch, "lr": args.lr, "config": config}
     model = AddressReader(**config).to(args.device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr)

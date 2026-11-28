@@ -25,24 +25,38 @@ class Address:
 
 
 class AddressReader(nn.Module):
-    def __init__(self, embedding=32, width=48, attribute_spans=False):
+    def __init__(self, embedding=32, width=48, attribute_spans=False, local_spans=False):
         super().__init__()
         self.embedding_width = embedding
         self.width = width
         self.attribute_spans = attribute_spans
+        self.local_spans = local_spans
         self.embedding = nn.Embedding(257, embedding, padding_idx=0)
-        self.encoder = nn.GRU(embedding, width, batch_first=True, bidirectional=True)
-        self.roles = nn.Linear(2 * width, 5 if attribute_spans else 3)
-        self.attribute = nn.Sequential(nn.Linear(4 * width, width), nn.SiLU(), nn.Linear(width, 3))
+        labels = 5 if attribute_spans else 3
+        if local_spans:
+            self.encoder = nn.Conv1d(embedding, width, 9, padding=4)
+            self.roles = nn.Conv1d(width, labels, 9, padding=4)
+            features = width
+        else:
+            self.encoder = nn.GRU(embedding, width, batch_first=True, bidirectional=True)
+            self.roles = nn.Linear(2 * width, labels)
+            features = 2 * width
+        self.attribute = nn.Sequential(nn.Linear(2 * features, width), nn.SiLU(), nn.Linear(width, 3))
 
     def forward(self, tokens, lengths):
-        packed = pack_padded_sequence(self.embedding(tokens), lengths.cpu(), batch_first=True, enforce_sorted=False)
-        hidden, _ = self.encoder(packed)
-        hidden, _ = pad_packed_sequence(hidden, batch_first=True, total_length=tokens.size(1))
+        if self.local_spans:
+            encoded = F.silu(self.encoder(self.embedding(tokens).transpose(1, 2)))
+            role_logits = self.roles(encoded).transpose(1, 2)
+            hidden = encoded.transpose(1, 2)
+        else:
+            packed = pack_padded_sequence(self.embedding(tokens), lengths.cpu(), batch_first=True, enforce_sorted=False)
+            hidden, _ = self.encoder(packed)
+            hidden, _ = pad_packed_sequence(hidden, batch_first=True, total_length=tokens.size(1))
+            role_logits = self.roles(hidden)
         mask = torch.arange(tokens.size(1), device=tokens.device)[None] < lengths.to(tokens.device)[:, None]
         mean = (hidden * mask[..., None]).sum(1) / lengths.to(hidden.device)[:, None]
         maximum = hidden.masked_fill(~mask[..., None], -torch.inf).amax(1)
-        return self.roles(hidden), self.attribute(torch.cat((mean, maximum), dim=-1))
+        return role_logits, self.attribute(torch.cat((mean, maximum), dim=-1))
 
     def loss(self, tokens, lengths, roles, attributes):
         role_logits, attribute_logits = self(tokens, lengths)

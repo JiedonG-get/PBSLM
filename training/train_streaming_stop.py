@@ -1,6 +1,7 @@
 """Fit stop decisions to rolling speech windows with disjoint-speaker evaluation."""
 
 import argparse
+import json
 from pathlib import Path
 from time import perf_counter
 
@@ -68,7 +69,6 @@ def main():
     write_json(args.output / "run.json", settings)
     best = None
     began = perf_counter()
-    history = []
     for step in range(1, args.steps + 1):
         chosen = torch.cat((stop_rows[torch.randint(len(stop_rows), (args.batch // 2,), generator=generator)],
                             background_rows[torch.randint(len(background_rows), (args.batch // 2,), generator=generator)]))
@@ -96,11 +96,8 @@ def main():
                 (args.output / "best.tmp").replace(args.output / "best.pt")
             entry = {"step": step, "seconds": perf_counter() - began, "train_loss": float(loss),
                      "validation": selected, "best_score": best}
-            history.append(entry)
             write_json(args.output / "status.json", {"phase": "running", **entry})
             with (args.output / "metrics.jsonl").open("a", encoding="utf-8") as metrics:
-                import json
-
                 metrics.write(json.dumps(entry, allow_nan=False) + "\n")
             print(entry, flush=True)
             model.train()
