@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-11-28T18:03:59.180934+00:00",
+  "generated_utc": "2026-11-28T18:13:08.306719+00:00",
   "acceptance": {
     "minimum_em": 0.3,
     "minimum_selective_coverage": 0.2,
@@ -85,6 +85,46 @@
           "reserved_calibration_questions": 8192,
           "adaptation_questions": 3000
         }
+      }
+    },
+    "native-balanced": {
+      "status": {
+        "phase": "running",
+        "step": 3000,
+        "seconds": 672.6358420399993,
+        "peak_cuda_bytes": 1136121856
+      },
+      "report": {
+        "phase": "finished",
+        "seconds": 672.6364602040012,
+        "best_file_bytes": 70605851,
+        "steps": 3000,
+        "parameters": 17645243,
+        "training_examples": 7146
+      }
+    },
+    "native-dpr-span": {
+      "status": {
+        "phase": "running",
+        "step": 3000,
+        "seconds": 618.8252520769965,
+        "peak_cuda_bytes": 1131305984
+      },
+      "report": {
+        "phase": "finished",
+        "seconds": 618.8258263169992,
+        "best_file_bytes": 70605851,
+        "steps": 3000,
+        "parameters": 17645243,
+        "training_examples": 10848
+      }
+    },
+    "native-dpr-reverse": {
+      "status": {
+        "phase": "running",
+        "step": 1000,
+        "seconds": 323.77163339300023,
+        "peak_cuda_bytes": 1986268160
       }
     }
   },
@@ -1121,14 +1161,24 @@
     "knowledge_bytes": 6444478464,
     "results": {
       "external-nq_open": {
+        "phase": "finished",
+        "dataset": "nq_open",
+        "stage": "held_out",
         "neural_parameters": 81529346,
-        "selective_test_error_upper_95": null,
-        "selective_test_unseen_fit_error_upper_95": null,
-        "test_fit_overlap_questions": 0,
+        "reader_parameters": 81529346,
+        "reader_kind": "external",
+        "seconds": 4738.694244007998,
+        "test_retrieval_recall": 0.5116343490304709,
+        "peak_process_rss_bytes": 1163460608,
+        "peak_cuda_bytes": 405015040,
+        "knowledge_bytes": 6444478464,
         "passes_exact_match": false,
         "passes_selective": false,
-        "independent_audit_verified": true,
-        "independent_prediction_sha256": "1d72346446574cb965e5e4ef00acb0994315b24248221997b8263e67bd8c17ff",
+        "selective_test_error_upper_95": null,
+        "retrieval_seconds": 18140.65482575517,
+        "retrieval_cache_hits": 1100,
+        "selective_test_unseen_fit_error_upper_95": null,
+        "test_fit_overlap_questions": 0,
         "test": {
           "questions": 3610,
           "answered": 3610,
@@ -1168,7 +1218,9 @@
           "errors": 0,
           "answered_error_rate": null,
           "token_f1_all_predictions": 0.23841632915320957
-        }
+        },
+        "independent_audit_verified": true,
+        "independent_prediction_sha256": "1d72346446574cb965e5e4ef00acb0994315b24248221997b8263e67bd8c17ff"
       }
     },
     "run_progress": {
@@ -1179,9 +1231,15 @@
       },
       "external-trivia_qa": {
         "phase": "running",
-        "completed": 1600,
+        "completed": 2500,
         "questions": 19505,
-        "seconds": 1024.6384176669999
+        "seconds": 1583.5776391079999
+      },
+      "native-nq_open": {
+        "phase": "running",
+        "completed": 1600,
+        "questions": 11802,
+        "seconds": 184.5568096120005
       }
     }
   }
