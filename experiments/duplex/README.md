@@ -62,3 +62,5 @@ PyTorch、numpy 和 tokenizers 即可运行文本。读本地视频或音频需�
 [语音询问画面留出结果](SPOKEN_VIEW_RESULTS.md)比较遮蔽语音或画面时的回答，并报告固定时钟下实际说出的结果。
 
 [配对视听与多帧视觉留出结果](PAIRED_AND_VIDEO_RESULTS.md)考察同一画面换语音、同一语音换画面，以及真人动作视频。
+
+[音频节奏与真实影片](PLAYBACK_PACING_RESULTS.md)记录播放缓冲对生成的影响，以及标准影片片段的早期结果。

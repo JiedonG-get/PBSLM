@@ -1,0 +1,58 @@
+{
+  "unpaced": {
+    "trials": 24,
+    "counts": {
+      "visual_and_voice_arrivals": 96,
+      "arrivals_during_pcm": 85,
+      "expected_stops": 8,
+      "matched_stops": 8,
+      "matched_stop_during_decode": 2,
+      "stale_pcm_blocks_after_ingress": 0,
+      "expected_revisions": 12,
+      "matched_revisions": 3,
+      "pcm_bytes": 2870236,
+      "matched_stops_during_pcm": 6,
+      "missed_stops_during_pcm": 0,
+      "false_stop_actions": 0,
+      "revisions_with_fact_labels": 12,
+      "matched_revisions_with_correct_fact": 1,
+      "matched_audible_revisions_with_correct_fact": 1
+    },
+    "median_playback_tail_ms": 16.191271995921852,
+    "speech_buffer_overflows": 22
+  },
+  "paced": {
+    "trials": 24,
+    "counts": {
+      "visual_and_voice_arrivals": 96,
+      "arrivals_during_pcm": 77,
+      "expected_stops": 8,
+      "matched_stops": 8,
+      "matched_stop_during_decode": 8,
+      "stale_pcm_blocks_after_ingress": 0,
+      "expected_revisions": 12,
+      "matched_revisions": 12,
+      "pcm_bytes": 3134460,
+      "matched_stops_during_pcm": 7,
+      "missed_stops_during_pcm": 0,
+      "false_stop_actions": 0,
+      "revisions_with_fact_labels": 12,
+      "matched_revisions_with_correct_fact": 3,
+      "matched_audible_revisions_with_correct_fact": 3
+    },
+    "median_playback_tail_ms": 12.674562000029255,
+    "speech_buffer_overflows": 0
+  },
+  "open_film": {
+    "inputs": 38,
+    "actions": {
+      "listen": 36,
+      "speak": 1,
+      "interrupt": 1
+    },
+    "combined_inputs": 4,
+    "combined_inputs_during_decode": 4,
+    "combined_inputs_during_pcm": 4,
+    "generated": "I see a green sh green sh moving across the sc The"
+  }
+}
