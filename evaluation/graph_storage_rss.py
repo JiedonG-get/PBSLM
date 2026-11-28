@@ -4,7 +4,6 @@ import argparse
 import gzip
 import json
 from pathlib import Path
-import resource
 import subprocess
 import sys
 from time import perf_counter
@@ -15,7 +14,9 @@ from models.relation_paths import RelationPaths
 
 
 def peak_rss():
-    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
+    # Linux ru_maxrss can retain the launcher's high-water mark across exec.
+    return next(int(line.split()[1]) * 1024 for line in Path("/proc/self/status").read_text().splitlines()
+                if line.startswith("VmHWM:"))
 
 
 def main():
@@ -56,7 +57,7 @@ def main():
     if correct != len(reference) or not reference or "torch" in sys.modules:
         raise RuntimeError("stand-alone graph read did not exactly reproduce all reference answers")
     latencies.sort()
-    sources = (Path(__file__).resolve().parents[1])
+    sources = Path(__file__).resolve().parents[1]
     paths = ("evaluation/graph_storage_rss.py", "models/graph_codes.py", "models/graph_key_pages.py",
              "models/graph_degree_offsets.py", "models/file_hash.py", "models/relation_paths.py")
     report = {
