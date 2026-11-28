@@ -140,19 +140,27 @@ def main():
     parser.add_argument("--speech", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--scenes", type=int, default=24)
+    parser.add_argument("--seed", type=int, default=59431)
+    parser.add_argument("--joint", action="store_true")
     args = parser.parse_args()
     if args.scenes < 1 or file_sha256(args.speech) != DATASET_SHA256:
         parser.error("use verified speech data and a positive scene count")
-    model, checkpoint = load_checkpoint(args.checkpoint, args.tokenizer)
-    if checkpoint["stage"] != "parallel-speech" or file_sha256(args.codec) != checkpoint["settings"]["codec_sha256"]:
-        parser.error("use a trained speech model and its matching codec")
+    if args.joint:
+        from training.train_intrinsic_facts import open_export
+
+        model = open_export(args.checkpoint, args.tokenizer, codec=args.codec).backbone
+    else:
+        model, checkpoint = load_checkpoint(args.checkpoint, args.tokenizer)
+        if (checkpoint["stage"] != "parallel-speech"
+                or file_sha256(args.codec) != checkpoint["settings"]["codec_sha256"]):
+            parser.error("use a trained speech model and its matching codec")
     codec = AcousticEvents(load_codec(args.codec, "cpu"))
     train, _ = voice_examples(args.speech, codec, "train", 140)
     test, _ = voice_examples(args.speech, codec, "test", 42)
     tokenizer = DuplexTokenizer.load(args.tokenizer)
     words = vocabulary(tokenizer)
     symbols = (words["signal"], words["quiet"], tokenizer.encode("L")[0], tokenizer.encode("R")[0])
-    batch, *_ = episodes(test, canonical_outputs(train), torch.Generator().manual_seed(59431),
+    batch, *_ = episodes(test, canonical_outputs(train), torch.Generator().manual_seed(args.seed),
                           args.scenes, model.config.image_side, symbols, held_out=True)
     args.output.mkdir(parents=True)
     counts, pcm, trails = asyncio.run(run(model.eval(), codec, batch, args.scenes))
@@ -160,7 +168,7 @@ def main():
     with wave.open(str(recording), "wb") as handle:
         handle.setparams((1, 2, SAMPLE_RATE, 0, "NONE", "not compressed"))
         handle.writeframes(pcm.clamp(-1, 1).mul(32767).round().to(torch.int16).numpy().astype("<i2").tobytes())
-    report = {"format": "pbslm.duplex.playback_clock.v1", "scenes": args.scenes, "counts": counts,
+    report = {"format": "pbslm.duplex.playback_clock.v1", "scenes": args.scenes, "seed": args.seed, "counts": counts,
               "sink": "software PCM clock; no hardware buffer timing",
               "checkpoint_sha256": file_sha256(args.checkpoint), "codec_sha256": file_sha256(args.codec),
               "recording_sha256": file_sha256(recording), "provenance": capture(SOURCES)}

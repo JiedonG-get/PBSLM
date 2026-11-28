@@ -1,6 +1,7 @@
 """Train a native controller to listen to speech and generate speech while seeing."""
 
 import argparse
+from dataclasses import replace
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -19,7 +20,7 @@ from evaluation.parallel_speech import AcousticEvents
 from evaluation.parallel_stream_fixtures import vocabulary
 from evaluation.provenance import capture
 from models.duplex_acoustic import DuplexAcousticEncoder
-from models.duplex_lm import file_sha256, save_checkpoint
+from models.duplex_lm import file_sha256, load_checkpoint, save_checkpoint
 from models.parallel_stream import StreamConfig, StreamModel
 from runtime.duplex_tokens import DuplexTokenizer
 from runtime.parallel_stream import STOP
@@ -98,6 +99,29 @@ def tensor_dataset(voices, narrator, model, symbols, batch, seed, device, *, hel
     return tuple(value.to(device) for value in data)
 
 
+def speech_model(base, tokenizer_path, vocab, width, audio_bins):
+    if base is None:
+        return StreamModel(StreamConfig(vocab, width=width, depth=3, audio_bins=audio_bins, port_version=2))
+    original, metadata = load_checkpoint(base, tokenizer_path)
+    if not isinstance(original, StreamModel) or metadata["stage"] != "text" or original.config.port_version != 1:
+        raise ValueError("expected a native text pretraining checkpoint")
+    model = StreamModel(replace(original.config, audio_bins=audio_bins, port_version=2))
+    state = original.state_dict()
+    gains = model.port_gain.detach().clone()
+    gains[:3] = state["port_gain"]
+    state["port_gain"] = gains
+    expected = {"voice.weight", "emit.weight", "emit.bias", "memory_value.weight"}
+    if original.config.audio_bins != audio_bins:
+        expanded = {"audio.weight", "audio_out.weight", "audio_out.bias"}
+        for key in expanded:
+            del state[key]
+        expected |= expanded
+    missing, unexpected = model.load_state_dict(state, strict=False)
+    if set(missing) != expected or unexpected:
+        raise ValueError("text pretraining checkpoint does not match speech architecture")
+    return model
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--speech", type=Path, required=True)
@@ -105,6 +129,7 @@ def main():
     parser.add_argument("--codec", type=Path, required=True)
     parser.add_argument("--scorer", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--base", type=Path)
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     parser.add_argument("--steps", type=int, default=1500)
     parser.add_argument("--width", type=int, default=96)
@@ -133,13 +158,13 @@ def main():
         available[split], identities = voice_examples(args.speech, codec, split, limit)
         split_identities[split] = sha256(json.dumps(identities, sort_keys=True).encode()).hexdigest()
     narrator = canonical_outputs(available["train"])
-    model = StreamModel(StreamConfig(tok.vocab_size, width=args.width, depth=3,
-                                     audio_bins=codec.width, port_version=2)).to(device)
+    model = speech_model(args.base, args.tokenizer, tok.vocab_size, args.width, codec.width).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=.001, fused=device == "cuda")
     args.output.mkdir(parents=True)
     tokenizer_sha = file_sha256(args.tokenizer)
     settings = {
-        "initialization": "random", "seed": args.seed, "steps": args.steps,
+        "initialization": file_sha256(args.base) if args.base is not None else "random",
+        "seed": args.seed, "steps": args.steps,
         "codec_sha256": file_sha256(args.codec), "scorer_sha256": file_sha256(args.scorer),
         "corpus_sha256": DATASET_SHA256, "speaker_disjoint_split_sha256": split_identities,
         "tokenizer_sha256": tokenizer_sha, "provenance": capture(SOURCES),

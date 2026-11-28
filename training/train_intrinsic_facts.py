@@ -175,22 +175,25 @@ def predict(model, examples, batch):
                                                            strict=True)])
 
 
-def export(path, model, args, bits, source_hash):
+def export(path, model, args, bits, source_hash, speech_sources=None):
     torch.save({
         "format": CORPUS_FORMAT, "config": asdict(model.backbone.config),
         "bits": bits, "group_size": args.group_size, "tile_rows": args.tile_rows,
         "fact_sites": model.sites if isinstance(model, FactorizedBook) else None,
         "span_roles": isinstance(model, SpanBook),
+        "speech_sources": speech_sources,
         "tokenizer_sha256": file_sha256(args.tokenizer), "source_checkpoint_sha256": source_hash,
         "model": model.state_dict(),
     }, path)
     return path.stat().st_size
 
 
-def open_export(path, tokenizer):
+def open_export(path, tokenizer, *, codec=None):
     payload = torch.load(path, weights_only=True, map_location="cpu")
     if payload["format"] != CORPUS_FORMAT or payload["tokenizer_sha256"] != file_sha256(tokenizer):
         raise ValueError("checkpoint format or tokenizer mismatch")
+    if codec is not None and (payload.get("speech_sources") or {}).get("codec_sha256") != file_sha256(codec):
+        raise ValueError("audio codec does not match deployment weights")
     backbone = StreamModel(StreamConfig(**payload["config"]))
     sites = payload.get("fact_sites")
     if payload.get("span_roles"):
@@ -308,7 +311,8 @@ def main():
     torch.cuda.empty_cache() if args.device == "cuda" else None
     scores = {}
     path = args.output / "model-fp32.pt"
-    export(path, model, args, 32, source_hash)
+    speech_sources = replay.hashes if replay is not None else None
+    export(path, model, args, 32, source_hash, speech_sources)
     for bits in (32, 16, 8, 4):
         if bits != 32:
             arm = open_export(path, args.tokenizer)
@@ -318,7 +322,7 @@ def main():
             else:
                 pack_modules(arm, bits=bits, group_size=args.group_size, tile_rows=args.tile_rows)
                 dest = args.output / f"model-int{bits}.pt"
-            export(dest, arm, args, bits, source_hash)
+            export(dest, arm, args, bits, source_hash, speech_sources)
             del arm
         else:
             dest = path
