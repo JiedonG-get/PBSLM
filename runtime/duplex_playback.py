@@ -6,7 +6,7 @@ from threading import Lock
 
 import torch
 
-from runtime.parallel_stream import REVISE, STOP
+from runtime.parallel_stream import CONTINUE, REVISE, SPEAK
 
 
 @dataclass(frozen=True)
@@ -18,8 +18,8 @@ class AudioBlock:
 class DuplexPlayback:
     """A bounded output queue for an independently advancing audio sink.
 
-    One admitted block can be in flight. An input cancels the remaining speculative
-    blocks. The in-flight block can still be acknowledged in arrival order.
+    One admitted block can be in flight. New input holds the remaining blocks until
+    the model decides whether to continue. In-flight blocks can still be acknowledged.
     """
 
     def __init__(self, stream, codec):
@@ -29,8 +29,10 @@ class DuplexPlayback:
         self._sequences = count()
         self._frames = None
         self._played = 0
+        self._credited = 0
         self._in_flight = None
         self._cancelled = False
+        self._waiting = False
         cfg = codec.codec.config
         self._sample_count = cfg.samples
         self._frames_per_output = codec.samples // cfg.samples
@@ -42,10 +44,9 @@ class DuplexPlayback:
 
     def receive(self, ports):
         with self._lock:
-            self._cancelled = True
-            if self._in_flight is None:
-                self._settle()
             self.stream.receive(ports)
+            self._waiting = True
+            self._credit()
 
     def compute(self):
         return self.stream.compute()
@@ -58,25 +59,27 @@ class DuplexPlayback:
         if not set(delivered) <= {"text", "vision"}:
             raise ValueError("audio delivery requires playback acknowledgments")
         with self._lock:
-            if self._frames is not None and proposal.action not in (STOP, REVISE):
+            if proposal.action != CONTINUE and self._in_flight is not None:
                 return False
             if not self.stream.commit(proposal, delivered=delivered):
                 return False
-            if proposal.action in (STOP, REVISE):
-                self._cancelled = True
-                if self._in_flight is None:
-                    self._settle()
-            if proposal.output.audio is not None and self._frames is None:
-                features = proposal.output.audio.detach().clone()
-                pcm = self.codec.decode(features)
-                self._frames = (features, pcm)
-                self._cancelled = False
+            self._waiting = False
+            if proposal.action != CONTINUE:
+                self._settle()
+            if proposal.output.audio is not None and proposal.action in (SPEAK, CONTINUE, REVISE):
+                if self._frames is None:
+                    self._start(proposal.output.audio)
             return True
+
+    def _start(self, audio):
+        features = audio.detach().clone()
+        self._frames = (features, self.codec.decode(features))
+        self._cancelled = False
 
     def next_block(self):
         """Return at most one new block at a physical playback boundary."""
         with self._lock:
-            if self._frames is None or self._cancelled or self._in_flight is not None:
+            if self._frames is None or self._waiting or self._cancelled or self._in_flight is not None:
                 return None
             _, pcm = self._frames
             begin = self._played * self._sample_count
@@ -91,17 +94,27 @@ class DuplexPlayback:
             self._in_flight = None
             if played:
                 self._played += 1
+                if self._waiting:
+                    self._credit()
             else:
                 self._cancelled = True
             if self._cancelled or self._played == self._frames_per_output:
                 self._settle()
             return True
 
+    def _credit(self):
+        if self._frames is None or self._played == self._credited:
+            return
+        features, _ = self._frames
+        first = self._credited * self._feature_count
+        last = self._played * self._feature_count
+        delivered = self._silence.clone()
+        delivered[:, first:last] = features[:, first:last]
+        self.stream.acknowledge_audio(delivered)
+        self._credited = self._played
+
     def _settle(self):
-        if self._frames is not None and self._played:
-            features, _ = self._frames
-            boundary = self._played * self._feature_count
-            audibly_delivered = torch.cat((features[:, :boundary], self._silence[:, boundary:]), dim=-1)
-            self.stream.acknowledge_audio(audibly_delivered)
+        self._credit()
         self._frames = None
         self._played = 0
+        self._credited = 0

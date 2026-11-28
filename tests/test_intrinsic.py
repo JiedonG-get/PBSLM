@@ -10,7 +10,7 @@ from models.packed_weights import PackedMatrix, pack_modules
 from models.parallel_audio_codec import AudioConfig, SpeechBlockCodec
 from models.parallel_stream import StreamConfig, StreamModel
 from runtime.duplex_playback import DuplexPlayback
-from runtime.parallel_stream import InputPorts, StreamRuntime
+from runtime.parallel_stream import CONTINUE, STOP, InputPorts, StreamRuntime
 
 
 class PackedWeightsTests(unittest.TestCase):
@@ -72,3 +72,14 @@ class PlaybackTests(unittest.TestCase):
         state = SimpleNamespace(delivered=before, layers=(), perception=None, reasoning=None)
         expected = model.commit_output(state, audio=features).delivered
         torch.testing.assert_close(stream.state.delivered, expected)
+        with torch.no_grad():
+            model.action.bias[CONTINUE] = 2
+        self.assertTrue(output.offer(output.propose()))
+        second = output.next_block()
+        self.assertIsNotNone(second)
+        self.assertTrue(output.acknowledge(second.sequence))
+        output.receive(InputPorts(text=torch.tensor([8])))
+        with torch.no_grad():
+            model.action.bias[STOP] = 3
+        self.assertTrue(output.offer(output.propose()))
+        self.assertIsNone(output.next_block())

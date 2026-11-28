@@ -55,11 +55,18 @@ async def replay(model, codec, batch, index):
 
     async def predict():
         while (tick := await offers.get()) is not None:
-            proposal = await asyncio.to_thread(duplex.propose)
-            accepted = await asyncio.to_thread(duplex.offer, proposal, delivered=("text", "vision"))
+            deadline = origin + (tick + 1) * event_seconds
+            retries = 0
+            while True:
+                proposal = await asyncio.to_thread(duplex.propose)
+                accepted = await asyncio.to_thread(duplex.offer, proposal, delivered=("text", "vision"))
+                if accepted or not offers.empty() or perf_counter() >= deadline:
+                    break
+                retries += 1
+                await asyncio.sleep(block_seconds / 4)
             log("proposed", tick=tick, action=proposal.action, target=int(batch.action[tick, index]),
                 accepted=accepted, audio=proposal.output.audio is not None,
-                text=proposal.output.text is not None, vision=proposal.output.vision is not None)
+                text=proposal.output.text is not None, vision=proposal.output.vision is not None, retries=retries)
 
     async def playback():
         deadline = origin
