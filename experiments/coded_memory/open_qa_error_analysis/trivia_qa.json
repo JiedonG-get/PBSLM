@@ -1,0 +1,71 @@
+{
+  "matched_configuration": {
+    "dataset": "trivia_qa",
+    "stage": "development",
+    "question_sha256": "48e53f31dd98ca67a7139c409108ad33115647dde923549e764ebebae1df201b",
+    "knowledge_sha256": "deab5aac6e5a98f44ee5471ea2ee3f8ccca4aaf3fc6835f4f2a37bf01e1dbfa3",
+    "top_k": 10,
+    "retrieval_pool": 10,
+    "rerank": false,
+    "focused_retrieval": false
+  },
+  "readers": {
+    "development-disjoint-public-trivia_qa": {
+      "counts": {
+        "questions": 237,
+        "answer_alias_in_retrieved_text": 88,
+        "exact_match": 33,
+        "correct_span_retained": 39,
+        "correct_span_not_ranked_first": 6,
+        "correct_span_not_retained_despite_alias": 49,
+        "candidates_at_or_above_half": 83,
+        "correct_at_or_above_half": 25
+      },
+      "prediction_sha256": "2dbc1a5d9a081d60f49f7241934e9fe611df8249f7e621bf9e74a6ddd2969736",
+      "parameter_count": 81529346
+    },
+    "development-disjoint-native-trivia_qa": {
+      "counts": {
+        "questions": 237,
+        "answer_alias_in_retrieved_text": 88,
+        "exact_match": 0,
+        "correct_span_retained": 3,
+        "correct_span_not_ranked_first": 3,
+        "correct_span_not_retained_despite_alias": 85,
+        "candidates_at_or_above_half": 236,
+        "correct_at_or_above_half": 0
+      },
+      "prediction_sha256": "da2e24c2261c259e80c56404419fc2d10f58696742b35103674681a41e6d499e",
+      "parameter_count": 17645243
+    },
+    "development-disjoint-query-attn-trivia_qa": {
+      "counts": {
+        "questions": 237,
+        "answer_alias_in_retrieved_text": 88,
+        "exact_match": 4,
+        "correct_span_retained": 9,
+        "correct_span_not_ranked_first": 5,
+        "correct_span_not_retained_despite_alias": 79,
+        "candidates_at_or_above_half": 236,
+        "correct_at_or_above_half": 4
+      },
+      "prediction_sha256": "8ce6c2be3c472b8f271df5be04570969a167dd4592a54a01e1f70e5d676bfe57",
+      "parameter_count": 18237371
+    },
+    "development-disjoint-adapted-trivia_qa": {
+      "counts": {
+        "questions": 237,
+        "answer_alias_in_retrieved_text": 88,
+        "exact_match": 1,
+        "correct_span_retained": 6,
+        "correct_span_not_ranked_first": 5,
+        "correct_span_not_retained_despite_alias": 82,
+        "candidates_at_or_above_half": 24,
+        "correct_at_or_above_half": 0
+      },
+      "prediction_sha256": "c8a9b4511e74503e6fc62be768e451bf834fbd932b57509d10f1580771d89684",
+      "parameter_count": 17645243
+    }
+  },
+  "interpretation": "Alias presence is a lexical measure. Retained-span oracle benefits from labels and is diagnostic only."
+}
