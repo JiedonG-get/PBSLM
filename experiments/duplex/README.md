@@ -56,3 +56,5 @@ PyTorch、numpy 和 tokenizers 即可运行文本。读本地视频或音频需�
 [模型和运行时架构](ARCHITECTURE.md)说明因果状态、感知读出、输出时钟和记忆读出的分工。
 
 [固定输入时钟对照](FIXED_CLOCK_RESULTS.md)按持续的音画时钟复核并行行为，并记录滚动音频能否单独支持暂停。
+
+[独立声学与视觉留出结果](NATIVE_SENSOR_RESULTS.md)记录固定音频时钟、真人视频以及单会话一小时的实验。

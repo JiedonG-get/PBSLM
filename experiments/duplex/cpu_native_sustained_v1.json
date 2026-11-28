@@ -1,0 +1,46 @@
+{
+  "format": "pbslm.duplex_sustained.v1",
+  "phase": "finished",
+  "cycles": 1918,
+  "elapsed_seconds": 3600.6635092149954,
+  "events": {
+    "input_received": 14065,
+    "input_processed": 14065,
+    "action_listen": 11043,
+    "input_during_speech": 4975,
+    "audiovisual_during_speech": 4256,
+    "action_speak": 1961,
+    "output_committed": 16662,
+    "thought_step": 4646,
+    "speech_ended": 2003,
+    "action_interrupt": 369,
+    "paused_on_audio": 366,
+    "action_resume": 639,
+    "action_revise": 53,
+    "candidate_discarded": 379
+  },
+  "position": 148622,
+  "retained_journal_events": 2048,
+  "checkpoint_sha256": "265a1f57bdba89357c1b80848dbc783a518c99f6fcb62864fbed2d3c7886987d",
+  "device": "cpu",
+  "scope": "Reused validation streams inside one session; measures state and throughput.",
+  "provenance": {
+    "git_commit": "ce8d2fc92b1f8bc29497767c5f36a5f0d3c08bfe",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/duplex_sustained.py": "23ad39123543b9bf1b01a909eff489ee76b3935b10f32f0d43adbe409fb9376e",
+      "runtime/duplex.py": "1fb1be6cd5b30f85b4c72923b050e2f790e88236ffaf85b34f62f52495592e2b",
+      "models/duplex_lm.py": "1a2d05b04872731e986ba69adf0801929b3744d6a58361dd00d5055b0b1a2d5a"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": null,
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

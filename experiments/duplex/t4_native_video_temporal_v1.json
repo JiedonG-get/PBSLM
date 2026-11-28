@@ -1,0 +1,437 @@
+{
+  "format": "pbslm.duplex_video_temporal.v1",
+  "phase": "finished",
+  "seed": 927,
+  "train": 506,
+  "selected_step": 900,
+  "checkpoint_sha256": "9a7c8b6260487cb80f6f9b3c6f32ce3a9d833ca706828653c483731a7b8ce90f",
+  "data_manifest_sha256": "b6f4ff4302e2f4f87f63b0a3eea96ab61620d9d09629888e1b5776e9ee23ace1",
+  "elapsed_seconds": 53.90933324099751,
+  "validation_history": [
+    {
+      "step": 1,
+      "seconds": 0.4728801739984192,
+      "loss": 1.6800696849822998,
+      "validation": {
+        "correct": 128,
+        "total": 512,
+        "confusion": {
+          "walking→handclapping": 128,
+          "running→handclapping": 128,
+          "handwaving→handclapping": 128,
+          "handclapping→handclapping": 128
+        }
+      }
+    },
+    {
+      "step": 100,
+      "seconds": 3.472414318996016,
+      "loss": 0.6013782620429993,
+      "validation": {
+        "correct": 374,
+        "total": 512,
+        "confusion": {
+          "walking→walking": 115,
+          "walking→running": 6,
+          "walking→handwaving": 2,
+          "walking→handclapping": 5,
+          "running→walking": 100,
+          "running→running": 28,
+          "handwaving→handwaving": 109,
+          "handwaving→handclapping": 19,
+          "handclapping→walking": 1,
+          "handclapping→running": 1,
+          "handclapping→handwaving": 4,
+          "handclapping→handclapping": 122
+        }
+      }
+    },
+    {
+      "step": 200,
+      "seconds": 6.473743651993573,
+      "loss": 0.4101322293281555,
+      "validation": {
+        "correct": 423,
+        "total": 512,
+        "confusion": {
+          "walking→walking": 114,
+          "walking→running": 13,
+          "walking→handclapping": 1,
+          "running→walking": 63,
+          "running→running": 65,
+          "handwaving→handwaving": 119,
+          "handwaving→handclapping": 9,
+          "handclapping→running": 1,
+          "handclapping→handwaving": 2,
+          "handclapping→handclapping": 125
+        }
+      }
+    },
+    {
+      "step": 300,
+      "seconds": 9.44044354899961,
+      "loss": 0.3782790005207062,
+      "validation": {
+        "correct": 436,
+        "total": 512,
+        "confusion": {
+          "walking→walking": 109,
+          "walking→running": 18,
+          "walking→handwaving": 1,
+          "running→walking": 47,
+          "running→running": 81,
+          "handwaving→handwaving": 127,
+          "handwaving→handclapping": 1,
+          "handclapping→handwaving": 9,
+          "handclapping→handclapping": 119
+        }
+      }
+    },
+    {
+      "step": 400,
+      "seconds": 12.413654780997604,
+      "loss": 0.2015431821346283,
+      "validation": {
+        "correct": 441,
+        "total": 512,
+        "confusion": {
+          "walking→walking": 107,
+          "walking→running": 17,
+          "walking→handwaving": 4,
+          "running→walking": 45,
+          "running→running": 83,
+          "handwaving→handwaving": 125,
+          "handwaving→handclapping": 3,
+          "handclapping→handwaving": 2,
+          "handclapping→handclapping": 126
+        }
+      }
+    },
+    {
+      "step": 500,
+      "seconds": 15.404576374996395,
+      "loss": 0.18461868166923523,
+      "validation": {
+        "correct": 433,
+        "total": 512,
+        "confusion": {
+          "walking→walking": 119,
+          "walking→running": 9,
+          "running→walking": 63,
+          "running→running": 65,
+          "handwaving→handwaving": 126,
+          "handwaving→handclapping": 2,
+          "handclapping→handwaving": 5,
+          "handclapping→handclapping": 123
+        }
+      }
+    },
+    {
+      "step": 600,
+      "seconds": 18.38076547200035,
+      "loss": 0.09414944052696228,
+      "validation": {
+        "correct": 439,
+        "total": 512,
+        "confusion": {
+          "walking→walking": 118,
+          "walking→running": 10,
+          "running→walking": 55,
+          "running→running": 73,
+          "handwaving→handwaving": 125,
+          "handwaving→handclapping": 3,
+          "handclapping→handwaving": 5,
+          "handclapping→handclapping": 123
+        }
+      }
+    },
+    {
+      "step": 700,
+      "seconds": 21.380585743994743,
+      "loss": 0.12322171777486801,
+      "validation": {
+        "correct": 430,
+        "total": 512,
+        "confusion": {
+          "walking→walking": 106,
+          "walking→running": 21,
+          "walking→handwaving": 1,
+          "running→walking": 51,
+          "running→running": 77,
+          "handwaving→handwaving": 126,
+          "handwaving→handclapping": 2,
+          "handclapping→handwaving": 7,
+          "handclapping→handclapping": 121
+        }
+      }
+    },
+    {
+      "step": 800,
+      "seconds": 24.431173404998844,
+      "loss": 0.047118499875068665,
+      "validation": {
+        "correct": 439,
+        "total": 512,
+        "confusion": {
+          "walking→walking": 121,
+          "walking→running": 7,
+          "running→walking": 63,
+          "running→running": 65,
+          "handwaving→handwaving": 125,
+          "handwaving→handclapping": 3,
+          "handclapping→handclapping": 128
+        }
+      }
+    },
+    {
+      "step": 900,
+      "seconds": 27.419415154996386,
+      "loss": 0.13937577605247498,
+      "validation": {
+        "correct": 449,
+        "total": 512,
+        "confusion": {
+          "walking→walking": 107,
+          "walking→running": 21,
+          "running→walking": 35,
+          "running→running": 92,
+          "running→handclapping": 1,
+          "handwaving→handwaving": 122,
+          "handwaving→handclapping": 6,
+          "handclapping→handclapping": 128
+        }
+      }
+    },
+    {
+      "step": 1000,
+      "seconds": 30.334429153997917,
+      "loss": 0.0767497569322586,
+      "validation": {
+        "correct": 409,
+        "total": 512,
+        "confusion": {
+          "walking→walking": 121,
+          "walking→running": 7,
+          "running→walking": 70,
+          "running→running": 58,
+          "handwaving→running": 1,
+          "handwaving→handwaving": 127,
+          "handclapping→running": 4,
+          "handclapping→handwaving": 21,
+          "handclapping→handclapping": 103
+        }
+      }
+    },
+    {
+      "step": 1100,
+      "seconds": 33.24897181499546,
+      "loss": 0.2207130789756775,
+      "validation": {
+        "correct": 430,
+        "total": 512,
+        "confusion": {
+          "walking→walking": 118,
+          "walking→running": 10,
+          "running→walking": 57,
+          "running→running": 71,
+          "handwaving→handwaving": 127,
+          "handwaving→handclapping": 1,
+          "handclapping→running": 1,
+          "handclapping→handwaving": 13,
+          "handclapping→handclapping": 114
+        }
+      }
+    },
+    {
+      "step": 1200,
+      "seconds": 36.13904797799478,
+      "loss": 0.07935819774866104,
+      "validation": {
+        "correct": 440,
+        "total": 512,
+        "confusion": {
+          "walking→walking": 116,
+          "walking→running": 12,
+          "running→walking": 52,
+          "running→running": 76,
+          "handwaving→handwaving": 121,
+          "handwaving→handclapping": 7,
+          "handclapping→handwaving": 1,
+          "handclapping→handclapping": 127
+        }
+      }
+    },
+    {
+      "step": 1300,
+      "seconds": 39.08895744199981,
+      "loss": 0.03738119453191757,
+      "validation": {
+        "correct": 448,
+        "total": 512,
+        "confusion": {
+          "walking→walking": 109,
+          "walking→running": 19,
+          "running→walking": 37,
+          "running→running": 90,
+          "running→handclapping": 1,
+          "handwaving→handwaving": 125,
+          "handwaving→handclapping": 3,
+          "handclapping→handwaving": 4,
+          "handclapping→handclapping": 124
+        }
+      }
+    },
+    {
+      "step": 1400,
+      "seconds": 42.09411134299444,
+      "loss": 0.03517814725637436,
+      "validation": {
+        "correct": 443,
+        "total": 512,
+        "confusion": {
+          "walking→walking": 116,
+          "walking→running": 11,
+          "walking→handclapping": 1,
+          "running→walking": 52,
+          "running→running": 76,
+          "handwaving→handwaving": 126,
+          "handwaving→handclapping": 2,
+          "handclapping→handwaving": 3,
+          "handclapping→handclapping": 125
+        }
+      }
+    },
+    {
+      "step": 1500,
+      "seconds": 45.11756980299833,
+      "loss": 0.09606534242630005,
+      "validation": {
+        "correct": 430,
+        "total": 512,
+        "confusion": {
+          "walking→walking": 120,
+          "walking→running": 8,
+          "running→walking": 66,
+          "running→running": 62,
+          "handwaving→handwaving": 124,
+          "handwaving→handclapping": 4,
+          "handclapping→handwaving": 4,
+          "handclapping→handclapping": 124
+        }
+      }
+    },
+    {
+      "step": 1600,
+      "seconds": 47.87215895699774,
+      "loss": 0.006970107555389404,
+      "validation": {
+        "correct": 443,
+        "total": 512,
+        "confusion": {
+          "walking→walking": 117,
+          "walking→running": 11,
+          "running→walking": 49,
+          "running→running": 78,
+          "running→handclapping": 1,
+          "handwaving→handwaving": 122,
+          "handwaving→handclapping": 6,
+          "handclapping→handwaving": 2,
+          "handclapping→handclapping": 126
+        }
+      }
+    },
+    {
+      "step": 1700,
+      "seconds": 50.84154204099468,
+      "loss": 0.008091132156550884,
+      "validation": {
+        "correct": 445,
+        "total": 512,
+        "confusion": {
+          "walking→walking": 116,
+          "walking→running": 12,
+          "running→walking": 43,
+          "running→running": 85,
+          "handwaving→handwaving": 127,
+          "handwaving→handclapping": 1,
+          "handclapping→running": 1,
+          "handclapping→handwaving": 10,
+          "handclapping→handclapping": 117
+        }
+      }
+    },
+    {
+      "step": 1800,
+      "seconds": 53.83458144999895,
+      "loss": 0.0077544087544083595,
+      "validation": {
+        "correct": 443,
+        "total": 512,
+        "confusion": {
+          "walking→walking": 113,
+          "walking→running": 15,
+          "running→walking": 47,
+          "running→running": 80,
+          "running→handclapping": 1,
+          "handwaving→handwaving": 126,
+          "handwaving→handclapping": 2,
+          "handclapping→handwaving": 4,
+          "handclapping→handclapping": 124
+        }
+      }
+    }
+  ],
+  "test": {
+    "correct": 464,
+    "total": 576,
+    "confusion": {
+      "walking→walking": 113,
+      "walking→running": 31,
+      "running→walking": 45,
+      "running→running": 99,
+      "handwaving→handwaving": 111,
+      "handwaving→handclapping": 33,
+      "handclapping→running": 1,
+      "handclapping→handwaving": 2,
+      "handclapping→handclapping": 141
+    }
+  },
+  "static_frame": {
+    "correct": 177,
+    "total": 576,
+    "confusion": {
+      "walking→walking": 15,
+      "walking→running": 21,
+      "walking→handclapping": 108,
+      "running→walking": 12,
+      "running→running": 24,
+      "running→handclapping": 108,
+      "handwaving→walking": 1,
+      "handwaving→running": 4,
+      "handwaving→handclapping": 139,
+      "handclapping→walking": 2,
+      "handclapping→running": 4,
+      "handclapping→handclapping": 138
+    }
+  },
+  "source": {
+    "git_commit": "ac8bff9f8047f9e7ae93010f1e1161b3bc0d7567",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "models/duplex_video.py": "6d15df7e3cd8cfdb393b62e33b93eca2555e381c5e1204bdf2fe9d19f1d5b382",
+      "training/train_duplex_video.py": "73f53c0634c5ceb62199088417923c0634ad1719406c11fbfe904c4eca916fbb",
+      "evaluation/duplex_human_video.py": "487f29d7079659f83437465464f7005c5f615b42b2cbc2b78266fe0b48d124d0",
+      "scripts/prepare_duplex_video.py": "dffac160bf956579ff4f022bbed374abcd067a4352caeae2501342b82e1021dc"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
