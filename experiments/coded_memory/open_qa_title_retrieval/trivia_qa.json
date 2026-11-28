@@ -1,0 +1,71 @@
+{
+  "phase": "finished",
+  "stage": "development",
+  "dataset": "trivia_qa",
+  "question_sha256": "48e53f31dd98ca67a7139c409108ad33115647dde923549e764ebebae1df201b",
+  "knowledge_sha256": "f342fa4f69d7096e99c11ffa36fa584c8db69d950db7f7f0e01cc477e08d4d5e",
+  "title_index_sha256": "0b98f2bdb4db74b9c1366bc6e668f85b091470975c3ec6b37b4c1cb999c8e2e2",
+  "title_index_bytes": 7995392,
+  "neural_parameters": 81529346,
+  "reader_sha256": "0f05cd0376241db5db624945d204fd489fedaa939c267d60ec0f5258717a0a38",
+  "peak_cuda_bytes": 450880512,
+  "seconds": 74.99257601599675,
+  "results": {
+    "bm25_10": {
+      "questions": 237,
+      "alias_in_passages": 176,
+      "answered": 237,
+      "correct": 92,
+      "fused_correct": 99
+    },
+    "title_10": {
+      "questions": 237,
+      "alias_in_passages": 95,
+      "answered": 231,
+      "correct": 45,
+      "fused_correct": 43,
+      "lookup_seconds": 2.564809777017217
+    },
+    "hybrid_10": {
+      "questions": 237,
+      "alias_in_passages": 170,
+      "answered": 237,
+      "correct": 86,
+      "fused_correct": 92
+    },
+    "bm25_40": {
+      "questions": 237,
+      "alias_in_passages": 197,
+      "answered": 237,
+      "correct": 98,
+      "fused_correct": 103
+    },
+    "hybrid_40": {
+      "questions": 237,
+      "alias_in_passages": 195,
+      "answered": 237,
+      "correct": 93,
+      "fused_correct": 103
+    }
+  },
+  "provenance": {
+    "git_commit": "84d507d5a55680ab10a284ec1881b9fc238ccf94",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/open_qa_title_retrieval.py": "34c2a46025361c1bd704ad28c5c7a85ce185a518dd527edb10643b2a15040ef1",
+      "runtime/open_qa_titles.py": "69b3286e706d0bc35664c9fe74c9010b6f33176f7fc62c9f86256d7dae545108",
+      "evaluation/open_qa_candidate_fusion.py": "1d26382f9deae4125d727e35d2e5b680721f1895a5e6e5abbc3ae2c3074d6e15",
+      "runtime/open_qa.py": "1a740c27169a514e6aa49b1b9f5061b0bff037d8aa27a9680491999ba517e8e1"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
