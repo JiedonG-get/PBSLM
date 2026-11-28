@@ -131,7 +131,7 @@ class ExtractiveReader:
         if not candidates:
             return {"answer": None, "confidence": 0., "margin": None, "evidence": [], "agreement": 0}
         best = max(candidates, key=lambda item: item["margin"])
-        agreement = len({candidate["passage_id"] for candidate in candidates
+        agreement = len({candidate["title"].lower() for candidate in candidates
                          if normalized(candidate["answer"]) == normalized(best["answer"])})
         confidence = 1 / (1 + exp(-max(-60., min(60., best["margin"]))))
         return {"answer": best["answer"], "confidence": confidence, "margin": best["margin"],
