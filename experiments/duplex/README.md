@@ -66,3 +66,5 @@ PyTorch、numpy 和 tokenizers 即可运行文本。读本地视频或音频需�
 [音频节奏与真实影片](PLAYBACK_PACING_RESULTS.md)记录播放缓冲对生成的影响，以及标准影片片段的早期结果。
 
 [回答状态对照](RESPONSE_CONTEXT_RESULTS.md)检验在画面和人声继续进入时保留每次回答的初始状态是否改善说出的事实。
+
+[画面的左右表示](VISUAL_COLUMNS_RESULTS.md)比较同一模型在听到方位指令后能否说出画面中相应位置的颜色。
