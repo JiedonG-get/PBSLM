@@ -1,0 +1,31 @@
+{
+  "dataset": "nq_open",
+  "stage": "development",
+  "question_sha256": "1036355c29554ca1b3b457aee9caa935a3bf70cfc70a5f39db44307f69277d74",
+  "knowledge_sha256": "deab5aac6e5a98f44ee5471ea2ee3f8ccca4aaf3fc6835f4f2a37bf01e1dbfa3",
+  "neural_parameters": 17645243,
+  "test": {
+    "questions": 226,
+    "answered": 226,
+    "correct": 7,
+    "exact_match": 0.030973451327433628,
+    "coverage": 1.0,
+    "errors": 219,
+    "answered_error_rate": 0.9690265486725663,
+    "token_f1_all_predictions": 0.06103066058818271
+  },
+  "selective_test": {
+    "questions": 226,
+    "answered": 0,
+    "correct": 0,
+    "exact_match": 0.0,
+    "coverage": 0.0,
+    "errors": 0,
+    "answered_error_rate": null,
+    "token_f1_all_predictions": 0.06103066058818271
+  },
+  "test_retrieval_recall": 0.35398230088495575,
+  "peak_cuda_bytes": 251799040,
+  "retrieval_cache_hits": 384,
+  "seconds": 48.888301158000104
+}

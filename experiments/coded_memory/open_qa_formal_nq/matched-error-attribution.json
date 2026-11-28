@@ -37,6 +37,20 @@
       },
       "prediction_sha256": "72a096f2f914714ee194a0164ae96337d1866cbb105a9e5c63474c78f651648f",
       "parameter_count": 17645243
+    },
+    "native-adapted-nq_open": {
+      "counts": {
+        "questions": 3610,
+        "answer_alias_in_retrieved_text": 1847,
+        "exact_match": 139,
+        "correct_span_retained": 297,
+        "correct_span_not_ranked_first": 158,
+        "correct_span_not_retained_despite_alias": 1550,
+        "candidates_at_or_above_half": 603,
+        "correct_at_or_above_half": 23
+      },
+      "prediction_sha256": "2340150d7f9bebb560c8f0ef2821eaab8d394bf3d9dd18224f2d182482020150",
+      "parameter_count": 17645243
     }
   },
   "interpretation": "Alias presence is a lexical measure. Retained-span oracle benefits from labels and is diagnostic only."

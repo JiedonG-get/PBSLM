@@ -17,3 +17,5 @@
 [正式报告](report.json) · [独立复核](independent-audit.json) · [误差归因](error-attribution.json) · [完整评测进度](../open_qa_progress/README.md)
 
 同一批检索结果下，17,645,243 参数的 PBSLM 原生阅读器在 3,610 道题中答对 71 道（1.97%），前三条保留跨度有 130 道题命中。独立校准后仍为零覆盖。推理时峰值 GPU 张量分配为 202,444,800 字节，公开基线为 405,015,040 字节。两个模型均检索到 1,847 道题的答案别名，读出正确跨度的差距可以在匹配对照中观测。 [PBSLM 正式报告](native/report.json) · [PBSLM 独立复核](native/independent-audit.json) · [两者误差归因](matched-error-attribution.json)
+
+域适配版使用同样的参数、检索缓存和预留问题，答对 139/3,610（3.85%），独立校准后也为零覆盖。峰值 GPU 张量分配仍为 202,444,800 字节。适配增加了 68 个正确答案，距 30% 精确匹配目标仍有差距。 [适配版报告](adapted/report.json) · [独立复核](adapted/independent-audit.json)
