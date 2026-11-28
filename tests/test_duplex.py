@@ -104,5 +104,28 @@ class DuplexModelTests(unittest.TestCase):
         self.assertEqual("".join(stream.step(tokenizer.tokenizer, token) or "" for token in ids), text)
 
 
+class SpeechFenceTests(unittest.IsolatedAsyncioTestCase):
+    async def test_pending_input_blocks_pcm_then_revision_discards_old_phrase(self):
+        from runtime.duplex_voice import SpeechRenderer
+
+        class SimulatedSpeech(SpeechRenderer):
+            async def _synthesize(self, text):
+                return b"\x01\x02" * 4000
+
+        speech = SimulatedSpeech("en")
+        try:
+            speech.observe({"kind": "output_committed", "speech_epoch": 1, "text": "Old answer."})
+            speech.observe({"kind": "input_received", "sequence": 0})
+            await asyncio.sleep(.03)
+            self.assertFalse(any(row["kind"] == "audio_started" for row in speech.events))
+            speech.observe({"kind": "input_processed", "sequence": 0, "speech_epoch": 2, "action": "interrupt"})
+            await speech.close()
+            self.assertFalse(any(row["kind"] == "audio_started" for row in speech.events))
+            self.assertTrue(any(row["kind"] == "audio_finished" and row["interrupted"] for row in speech.events))
+        finally:
+            if not speech.task.done():
+                await speech.close(drain=False)
+
+
 if __name__ == "__main__":
     unittest.main()

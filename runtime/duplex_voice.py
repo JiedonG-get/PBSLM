@@ -54,6 +54,9 @@ class SpeechRenderer:
         self.pending = deque()
         self.fragment = ""
         self.changed = asyncio.Event()
+        self.admissions = set()
+        self.input_decided = asyncio.Event()
+        self.input_decided.set()
         self.closed = False
         self.events = deque(maxlen=2048)
         self.overflows = 0
@@ -72,6 +75,14 @@ class SpeechRenderer:
 
     def observe(self, event):
         kind = event["kind"]
+        if kind == "input_received":
+            self.admissions.add(event["sequence"])
+            self.input_decided.clear()
+            return
+        if kind in ("input_processed", "feedback_committed", "input_failed"):
+            self.admissions.discard(event["sequence"])
+            if not self.admissions:
+                self.input_decided.set()
         epoch = event.get("speech_epoch")
         if epoch is None:
             return
@@ -131,13 +142,16 @@ class SpeechRenderer:
                     epoch, phrase = self.pending.popleft()
                     pcm = await self._synthesize(phrase)
                     emitted = 0
-                    started = perf_counter()
+                    blocks = []
                     for offset in range(0, len(pcm), 2 * PLAYBACK_BLOCK):
+                        await self.input_decided.wait()
                         if epoch != self.epoch:
                             break
                         part = pcm[offset:offset + 2 * PLAYBACK_BLOCK]
+                        start = perf_counter()
+                        end = start + len(part) / (2 * PLAYBACK_RATE)
                         if not emitted:
-                            self.events.append({"kind": "audio_started", "at": perf_counter(),
+                            self.events.append({"kind": "audio_started", "at": start,
                                                 "epoch": epoch, "phrase": phrase})
                         if speaker is not None:
                             await asyncio.to_thread(speaker.write, part)
@@ -146,12 +160,14 @@ class SpeechRenderer:
                         if recording is not None:
                             recording.writeframesraw(part)
                         emitted += len(part)
+                        blocks.append([start, end])
                     self.events.append({"kind": "audio_finished", "at": perf_counter(), "epoch": epoch,
-                                        "phrase": phrase, "started_at": started, "emitted_bytes": emitted,
+                                        "phrase": phrase, "blocks": blocks, "emitted_bytes": emitted,
                                         "interrupted": emitted != len(pcm)})
 
     async def close(self, *, drain=True):
         self.closed = True
+        self.input_decided.set()
         if drain:
             self._schedule()
         else:

@@ -61,14 +61,18 @@ async def measured_scene(engine, scene, wav, executable):
     speech = list(renderer.events)
     spans = [item for item in speech if item["kind"] == "audio_finished" and item["emitted_bytes"]]
     mixed = [row for row in actual if {"frame", "voice"} <= set(row["input"]["channels"])]
-    overlap = sum(any(span["started_at"] <= row["input"]["received_at"] < span["at"] for span in spans)
-                  for row in mixed)
+    blocks = [(start, end) for span in spans for start, end in span["blocks"]]
+    overlap = sum(any(start <= row["input"]["received_at"] < end for start, end in blocks) for row in mixed)
     stop = [row for row in actual if row["expected_action"] == ACTION_NAMES[INTERRUPT]]
     cut = [row["input"] for row in stop if row["input"]["action"] == "interrupt"]
     stale_writes = sum(
         item["kind"] == "audio_started" and item["at"] >= received["at"]
         and item["epoch"] < received["speech_epoch"]
         for received in cut for item in speech
+    )
+    stale_blocks = sum(
+        start >= received["received_at"] and span["epoch"] < received["speech_epoch"]
+        for received in cut for span in spans for start, _ in span["blocks"]
     )
     updates = [row for row in actual if row["expected_action"] == "revise"]
     return {
@@ -78,7 +82,8 @@ async def measured_scene(engine, scene, wav, executable):
         "matched_stop_during_decode": sum(row["during_speech"] for row in cut),
         "expected_stops": len(stop), "matched_stops": len(cut),
         "expected_revisions": len(updates), "matched_revisions": sum(row["input"]["action"] == "revise" for row in updates),
-        "stale_pcm_starts_after_stop": stale_writes, "speech_buffer_overflows": renderer.overflows,
+        "stale_pcm_starts_after_stop": stale_writes, "stale_pcm_blocks_after_ingress": stale_blocks,
+        "speech_buffer_overflows": renderer.overflows,
         "pcm_bytes": sum(row["emitted_bytes"] for row in spans),
     }
 
@@ -116,7 +121,7 @@ def main():
         rows = asyncio.run(run(engine, scenarios, Path(root), args.espeak))
     columns = ("visual_and_voice_arrivals", "arrivals_during_pcm", "matched_stops",
                "matched_stop_during_decode", "expected_stops", "expected_revisions", "matched_revisions",
-               "stale_pcm_starts_after_stop", "speech_buffer_overflows", "pcm_bytes")
+               "stale_pcm_starts_after_stop", "stale_pcm_blocks_after_ingress", "speech_buffer_overflows", "pcm_bytes")
     write_json(args.output, {
         "format": "pbslm.duplex_live_timing.v1", "split": args.split, "scenes": len(rows),
         "checkpoint_sha256": file_sha256(args.checkpoint), "speech_source_sha256": DATASET_SHA256,

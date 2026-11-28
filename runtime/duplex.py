@@ -268,6 +268,8 @@ class DuplexSession:
         self.queue.put_nowait(arrival)
         self._next += 1
         self._idle.clear()
+        if self.on_event is not None:
+            self._record("input_received", sequence=arrival.sequence, received_at=arrival.at)
         return future
 
     def submit(self, pulse):
