@@ -6,6 +6,7 @@ PBSLM 的新主干从随机权重训练。一次交互可以继续吸收文本�
 | --- | --- |
 | [首轮结果](initial/README.md) | 受控交互与暂停、符号改写回忆、音频编解码和短词输出 |
 | [空闲状态演化](IDLE_DYNAMICS.md) | 受控交互动作、恢复与误输出的配对比较 |
+| [双语改写回忆](LANGUAGE_MEMORY_RESULTS.md) | 未见实体和句式上的候选编号、冲突与弃答 |
 | [十小时预训练进度](STATUS.md) | 实际运行时间、训练步数和当前文本验证指标 |
 | [JSON 状态](pretraining-progress.json) · [训练指标](pretraining-metrics.jsonl) | 可复核的中途数据及其来源 |
 

@@ -1,0 +1,47 @@
+{
+  "counts": {
+    "correct_actions": 1408,
+    "action_ticks": 1440,
+    "stop_hits": 12,
+    "requested_stops": 30,
+    "false_stops": 14,
+    "audio_while_listening": 730,
+    "thinking_while_emitting_and_listening": 730,
+    "heard_word_correct": 96,
+    "uninterrupted_outputs": 96
+  },
+  "one_stream_state_bytes": 2304,
+  "median_seconds_per_tick": 0.0018099360022461042,
+  "format": "pbslm.parallel_speech.runtime.v1",
+  "checkpoint_sha256": "785a20231e9bb586cb1570779cffe178b2b4ecf7e6826c8743bde3c25b41147c",
+  "output_audio_sha256": "d5eb91979743bd99ae8ec72817a434dee4bdb77f7629c248851b5a90be2a1b1e",
+  "episodes": 160,
+  "recorded_examples": 12,
+  "settings": {
+    "codec_sha256": "5db61ed3f07f676c3bf0a01951a68030d1ed0b4c47ffe87cb2533ec6d8b4b8e1",
+    "scorer_sha256": "5a5b42dea2958f226543dfd04de5d7b5402ce0486135f34836c2043baaf07072",
+    "corpus_sha256": "49650f2341b26d886b46b3f4fb8fed59e30300b17550f1ee4a768b3106cf93a0"
+  },
+  "provenance": {
+    "git_commit": "b9145bbd2f64635ffa15574f9719cb00c235887c",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/eval_parallel_speech_runtime.py": "19a6a08eea3a2917ff91a7f840a0a0a3677654647124b36bfdd54aafdd077d74",
+      "evaluation/eval_parallel_runtime.py": "3ca70cb856f9399b714a5eb9ecefe93e208f34fa8d4a98425c43141a52e9a967",
+      "evaluation/parallel_speech.py": "6760aa61ac944238a49876ab17d982cae71709770a6ca0cef74a3459db736d01",
+      "models/parallel_audio_codec.py": "7b6c2576d9ca51c4d63203863aea69cde0197a9cdda28970bb6eceabe76c2b8b",
+      "models/parallel_stream.py": "87fd04de5b37d55c60cbd290758b277d15a1a2627b0dfbf2d25764b450165b3b",
+      "runtime/parallel_stream.py": "86896fdb145eb4f2009f4644d4387c7e9e3350d24fe2d789cdf99b704f3a7173"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": null,
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

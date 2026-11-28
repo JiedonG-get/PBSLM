@@ -1,0 +1,43 @@
+{
+  "phase": "finished",
+  "selected_step": 1800,
+  "test": {
+    "saved": 280,
+    "missing": 52,
+    "without_memory": 0,
+    "corrections": 179,
+    "attributes": 22,
+    "non_target_preserved": 123,
+    "episodes": 192,
+    "known_queries": 576,
+    "mean_same_binding_cosine": 0.657571017742157
+  },
+  "checkpoint_sha256": "e22ef7046125902d709ae2c14846619cc117ddfd824b08d14c19b1178edd1b92",
+  "settings": {
+    "seed": 5281,
+    "steps": 1800,
+    "base_sha256": "e96f9b6d510c31143c50a2341128e7bd93304ad70cbd9e25921771c862d47beb",
+    "provenance": {
+      "git_commit": "6bc7e4e0c9a5949e239fd58ce56aefb33c7d935a",
+      "git_status": "",
+      "source_sha256_at_capture": {
+        "evaluation/parallel_language_memory.py": "f86e5f1fe5b6a8972b295cb0d43e9875c4f603f34108a82055d644660cedf27f",
+        "training/train_parallel_language_memory.py": "c050b0763f054eb63ea6364f6e886d425b6ca8aff78dcc80c2cf87f1bce09f45",
+        "runtime/parallel_stream.py": "86896fdb145eb4f2009f4644d4387c7e9e3350d24fe2d789cdf99b704f3a7173",
+        "models/parallel_stream.py": "87fd04de5b37d55c60cbd290758b277d15a1a2627b0dfbf2d25764b450165b3b"
+      },
+      "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+      "torch": "2.7.1+cu118",
+      "cuda_build": "11.8",
+      "cudnn": 90100,
+      "gpu": "Tesla T4",
+      "deterministic_algorithms": false,
+      "cudnn_deterministic": false,
+      "cudnn_benchmark": false,
+      "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+    },
+    "scope": "one atomic answer per episodic binding"
+  },
+  "seconds": 106.72963407199859
+}
