@@ -15,6 +15,7 @@ class PackedMatrix(nn.Module):
         self.bits = bits
         self.group_size = group_size
         self.tile_rows = tile_rows
+        self.cuda_fused = False
         groups = (columns + group_size - 1) // group_size
         self.register_buffer("codes", torch.empty(rows, groups * group_size * bits // 8, dtype=torch.uint8))
         self.register_buffer("scales", torch.empty(rows, groups, dtype=torch.float16))
@@ -41,6 +42,12 @@ class PackedMatrix(nn.Module):
         return (values * scales.to(dtype).unsqueeze(-1)).flatten(-2)[..., :self.columns]
 
     def forward(self, x, bias=None):
+        if (self.cuda_fused and x.is_cuda and x.dtype in (torch.float16, torch.float32)
+                and 0 < x.numel() <= 8 * self.columns and self.columns <= 4096
+                and not torch.is_grad_enabled()):
+            from models.cuda_packed_projection import project
+
+            return project(self, x, bias)
         tiles = []
         for start in range(0, self.rows, self.tile_rows):
             end = min(start + self.tile_rows, self.rows)
@@ -89,4 +96,13 @@ def pack_modules(model, *, bits, group_size, tile_rows, pack=True):
             model.add_module(name, PackedEmbedding(child, options, pack=pack))
         else:
             pack_modules(child, **options, pack=pack)
+    return model
+
+
+
+def use_fused_cuda(model):
+    """Enable the CUDA single-token implementation for existing packed matrices."""
+    for matrix in model.modules():
+        if isinstance(matrix, PackedMatrix):
+            matrix.cuda_fused = True
     return model
