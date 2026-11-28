@@ -1,0 +1,29 @@
+{
+  "minimum_seconds": 3600.0,
+  "started_utc": "2026-11-28T13:23:25.523868+00:00",
+  "checkpoint_sha256": "347538c863c89cdca9baa5e2a12d27974ac6cd23b11c7f7cfe5c40a412cf1562",
+  "acoustic_sha256": "d6ffd1e3408b38a4fb16388cb84b3294f7b26c2be03316d2a300b9050fd3aa11",
+  "source_sha256": "49650f2341b26d886b46b3f4fb8fed59e30300b17550f1ee4a768b3106cf93a0",
+  "keep_every": 100,
+  "provenance": {
+    "git_commit": "c1a5f2d5a1cbe20d1f74457602d879269b86bcc3",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/coded_joint_endurance.py": "87c54ae29ccb6a588f43b1a91098d373369e93a198bc3ac2920b4665265693fe",
+      "evaluation/narrative_duplex_replay.py": "bbf0078dd9cf630c0d9c33706b01288a62ff7c443739cb4466ff7a2bb70ccc0e",
+      "runtime/narrative_duplex.py": "73a5c13d3adadfbcfd4e19c18e11d0014a978eb7322ab7c81d16830afafc5dd9",
+      "runtime/coded_duplex.py": "f4206cea082a06a79039cc99eed0c6c673c959a32eb7c1958e8cef6bd38ed878",
+      "runtime/duplex.py": "0b5bae9b11e8ae83c59878096fc249a511749561b4de34d13549ea49803b2c88"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
