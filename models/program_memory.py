@@ -1,0 +1,217 @@
+"""Lossless random-access four-bit knowledge, compiled into programs and residuals."""
+
+from hashlib import blake2b
+import mmap
+from pathlib import Path
+import struct
+import tempfile
+
+import numpy as np
+
+
+MAGIC = b"PBSCDM01"
+HEADER = struct.Struct("<8sQII")
+PAGE_SIZE = 256
+VALUES = 16
+
+
+def pack_nibbles(values):
+    values = np.asarray(values, dtype=np.uint8).ravel()
+    padded = np.zeros(len(values) + len(values) % 2, dtype=np.uint8)
+    padded[:len(values)] = values
+    return (padded[::2] | (padded[1::2] << 4)).tobytes()
+
+
+def unpack_nibbles(raw, count):
+    values = np.frombuffer(raw, dtype=np.uint8)
+    result = np.empty(len(values) * 2, dtype=np.uint8)
+    result[::2] = values & 15
+    result[1::2] = values >> 4
+    return result[:count]
+
+
+def encode_field(values, *, programs=True):
+    values = np.asarray(values, dtype=np.uint8)
+    direct = b"\0" + pack_nibbles(values)
+    if not programs:
+        return direct
+    x = np.arange(len(values), dtype=np.uint16)
+    parameters = np.arange(256, dtype=np.uint16)
+    predicted = ((parameters[:, None] // 16) * x + parameters[:, None] % 16) % 16
+    mismatch = predicted != values
+    best = int(mismatch.sum(1).argmin())
+    locations = mismatch[best].nonzero()[0]
+    # Each exception consumes one address byte and one value nibble.
+    if len(locations) > 255 or 4 + len(locations) + (len(locations) + 1) // 2 >= len(direct):
+        return direct
+    return (bytes((1, best // 16, best % 16, len(locations)))
+            + locations.astype(np.uint8).tobytes() + pack_nibbles(values[locations]))
+
+
+def decode_field(raw, count):
+    if raw[0] == 0:
+        expected = 1 + (count + 1) // 2
+        if len(raw) != expected:
+            raise ValueError("invalid literal field size")
+        return unpack_nibbles(raw[1:], count)
+    if raw[0] != 1 or len(raw) < 4:
+        raise ValueError("unknown knowledge field encoding")
+    _, a, b, exceptions = raw[:4]
+    if len(raw) != 4 + exceptions + (exceptions + 1) // 2 or a >= VALUES or b >= VALUES:
+        raise ValueError("invalid residual encoding")
+    indices = np.frombuffer(raw[4:4 + exceptions], dtype=np.uint8)
+    if np.any(indices >= count) or len(np.unique(indices)) != exceptions:
+        raise ValueError("invalid exception addresses")
+    values = ((a * np.arange(count, dtype=np.uint16) + b) % VALUES).astype(np.uint8)
+    values[indices] = unpack_nibbles(raw[4 + exceptions:], exceptions)
+    return values
+
+
+def page_checksum(page, payload):
+    return blake2b(struct.pack("<Q", page) + payload, digest_size=16).digest()
+
+
+def encode_page(values, regions, valid, *, programs=True):
+    count = len(values)
+    fields = [encode_field(values[:, attribute], programs=programs) for attribute in range(2)]
+    fields.append(encode_field(regions, programs=programs))
+    bits = np.packbits(valid.reshape(-1).astype(np.uint8), bitorder="little").tobytes()
+    header = struct.pack("<HHH", *(len(item) for item in fields))
+    return header + b"".join(fields) + bits
+
+
+def write_memory(path, values, regions, valid=None, *, programs=True):
+    """Compile training observations to a new immutable file via atomic publication."""
+    path = Path(path)
+    values = np.asarray(values)
+    regions = np.asarray(regions)
+    if values.ndim != 2 or values.shape[1] != 2 or len(values) < 1 or regions.shape != (len(values),):
+        raise ValueError("expected two fact values and one region for each site")
+    if not np.issubdtype(values.dtype, np.integer) or not np.issubdtype(regions.dtype, np.integer):
+        raise ValueError("fact values and regions must be integers")
+    if np.any(values < 0) or np.any(values >= VALUES) or np.any(regions < 0) or np.any(regions >= VALUES):
+        raise ValueError("fact values and regions must fit four bits")
+    valid = np.ones(values.shape, dtype=bool) if valid is None else np.asarray(valid, dtype=bool)
+    if valid.shape != values.shape:
+        raise ValueError("one validity bit per fact is required")
+    if path.exists():
+        raise FileExistsError(path)
+    pages = (len(values) + PAGE_SIZE - 1) // PAGE_SIZE
+    offsets = [HEADER.size + (pages + 1) * 8]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryFile(dir=path.parent) as compiled:
+        compiled.write(HEADER.pack(MAGIC, len(values), PAGE_SIZE, pages))
+        compiled.write(b"\0" * ((pages + 1) * 8))
+        for page in range(pages):
+            start = page * PAGE_SIZE
+            stop = start + PAGE_SIZE
+            payload = encode_page(values[start:stop], regions[start:stop], valid[start:stop], programs=programs)
+            compiled.write(page_checksum(page, payload) + payload)
+            offsets.append(compiled.tell())
+        compiled.seek(HEADER.size)
+        compiled.write(np.asarray(offsets, dtype="<u8").tobytes())
+        compiled.seek(0)
+        # Exclusive creation also protects against concurrent compilers publishing the same name.
+        with path.open("xb") as destination:
+            try:
+                while data := compiled.read(1024 * 1024):
+                    destination.write(data)
+            except BaseException:
+                path.unlink(missing_ok=True)
+                raise
+    return path.stat().st_size
+
+
+class ProgramMemory:
+    """Read a checked page per query, retaining one decoded page in CPU memory."""
+
+    def __init__(self, path):
+        self.path = Path(path)
+        self._stream = self.path.open("rb")
+        try:
+            self._mapped = mmap.mmap(self._stream.fileno(), 0, access=mmap.ACCESS_READ)
+            magic, self.sites, self.page_size, self.pages = HEADER.unpack(self._mapped[:HEADER.size])
+            if magic != MAGIC or self.sites < 1 or self.page_size != PAGE_SIZE:
+                raise ValueError("unsupported knowledge file")
+            if self.pages != (self.sites + PAGE_SIZE - 1) // PAGE_SIZE:
+                raise ValueError("invalid page count")
+            end = HEADER.size + (self.pages + 1) * 8
+            self._offsets = np.frombuffer(self._mapped[HEADER.size:end], dtype="<u8").copy()
+            if len(self._offsets) != self.pages + 1 or self._offsets[0] != end or self._offsets[-1] != len(self._mapped):
+                raise ValueError("invalid page offsets")
+            if np.any(self._offsets[1:] <= self._offsets[:-1]):
+                raise ValueError("page offsets must increase")
+        except BaseException:
+            if hasattr(self, "_mapped"):
+                self._mapped.close()
+            self._stream.close()
+            raise
+        self._cached_page = None
+        self._decoded = None
+
+    def close(self):
+        self._decoded = None
+        self._mapped.close()
+        self._stream.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.close()
+
+    def page(self, index):
+        if index == self._cached_page:
+            return self._decoded
+        begin, end = map(int, self._offsets[index:index + 2])
+        raw = self._mapped[begin:end]
+        payload = raw[16:]
+        if raw[:16] != page_checksum(index, payload):
+            raise ValueError("knowledge page checksum mismatch")
+        count = min(PAGE_SIZE, self.sites - index * PAGE_SIZE)
+        sizes = struct.unpack("<HHH", payload[:6])
+        cursor = 6
+        fields = []
+        for size in sizes:
+            fields.append(decode_field(payload[cursor:cursor + size], count))
+            cursor += size
+        bit_bytes = (count * 2 + 7) // 8
+        if len(payload) != cursor + bit_bytes:
+            raise ValueError("invalid validity mask")
+        valid = np.unpackbits(np.frombuffer(payload[cursor:], dtype=np.uint8), bitorder="little")[:count * 2]
+        self._decoded = (np.stack(fields[:2], axis=1), fields[2], valid.reshape(count, 2).astype(bool))
+        self._cached_page = index
+        return self._decoded
+
+    def answer(self, site, region, attribute):
+        if not 0 <= site < self.sites or not 0 <= region < VALUES or attribute not in (0, 1):
+            return None
+        values, regions, valid = self.page(site // PAGE_SIZE)
+        offset = site % PAGE_SIZE
+        if not valid[offset, attribute] or regions[offset] != region:
+            return None
+        return int(values[offset, attribute])
+
+    @property
+    def allocated_bytes(self):
+        cache = sum(item.nbytes for item in self._decoded) if self._decoded else 0
+        return self._offsets.nbytes + cache
+
+
+class AffineHypotheses:
+    """Online finite rule identification, including an explicit contradiction state."""
+
+    def __init__(self):
+        self.parameters = np.arange(256, dtype=np.uint16)
+
+    def observe(self, position, value):
+        if not 0 <= value < VALUES:
+            raise ValueError("rule observations must fit four bits")
+        predictions = ((self.parameters // 16) * (position % VALUES) + self.parameters % 16) % VALUES
+        self.parameters = self.parameters[predictions == value]
+
+    def answer(self, position):
+        if not len(self.parameters):
+            return None
+        predictions = ((self.parameters // 16) * (position % VALUES) + self.parameters % 16) % VALUES
+        return int(predictions[0]) if np.all(predictions == predictions[0]) else None
