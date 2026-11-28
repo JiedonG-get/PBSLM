@@ -13,6 +13,7 @@ from torch.nn import functional as F
 
 from evaluation.provenance import capture
 from models.duplex_lm import DuplexConfig, DuplexLM, file_sha256, load_checkpoint, save_checkpoint
+from models.parallel_stream import StreamConfig, StreamModel
 from runtime.duplex_tokens import DuplexTokenizer
 
 
@@ -56,8 +57,11 @@ class TextBatches:
 def loss(model, batch, device, *, mixed):
     tokens = batch.to(device, non_blocking=True)
     with torch.autocast(device, dtype=torch.float16, enabled=mixed):
-        hidden, _ = model.encode(tokens[:, :-1])
-        logits = model.logits(hidden)
+        if isinstance(model, StreamModel):
+            logits, _ = model.language(tokens[:, :-1])
+        else:
+            hidden, _ = model.encode(tokens[:, :-1])
+            logits = model.logits(hidden)
         return F.cross_entropy(logits.flatten(0, 1), tokens[:, 1:].reshape(-1))
 
 
@@ -88,6 +92,7 @@ def main():
     parser.add_argument("--corpus", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
+    parser.add_argument("--architecture", choices=("duplex", "parallel"), default="duplex")
     parser.add_argument("--width", type=int, default=384)
     parser.add_argument("--depth", type=int, default=6)
     parser.add_argument("--heads", type=int, default=6)
@@ -110,7 +115,12 @@ def main():
 
     torch.manual_seed(args.seed)
     batches = TextBatches(args.corpus)
-    cfg = DuplexConfig(batches.vocab, args.width, args.depth, args.heads, args.length)
+    if args.architecture == "parallel":
+        model_type = StreamModel
+        cfg = StreamConfig(batches.vocab, width=args.width, depth=args.depth, window=args.length)
+    else:
+        model_type = DuplexLM
+        cfg = DuplexConfig(batches.vocab, args.width, args.depth, args.heads, args.length)
     mixed = args.device == "cuda"
     if mixed:
         torch.backends.cuda.matmul.allow_tf32 = True
@@ -125,7 +135,7 @@ def main():
         progress = checkpoint["progress"]
     else:
         args.output.mkdir(parents=True)
-        model = DuplexLM(cfg)
+        model = model_type(cfg)
     model.to(args.device).train()
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, fused=mixed)
     scaler = torch.amp.GradScaler(args.device, enabled=mixed)
@@ -139,7 +149,9 @@ def main():
     run = {
         "format": "pbslm.duplex_text.train.v1", "architecture": asdict(cfg), "parameters": params,
         "initialization": "random", "settings": settings,
-        "corpus": batches.manifest, "provenance": capture(SOURCES), "requested_steps": args.steps,
+        "corpus": batches.manifest,
+        "provenance": capture((*SOURCES, "models/parallel_stream.py") if args.architecture == "parallel" else SOURCES),
+        "requested_steps": args.steps,
         "requested_minimum_seconds": args.minimum_seconds,
     }
     write_json(args.output / "run.json", run)

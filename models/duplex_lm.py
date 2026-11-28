@@ -11,6 +11,7 @@ from torch import nn
 from torch.nn import functional as F
 
 from models.duplex_acoustic import DuplexAcousticEncoder
+from models.parallel_stream import CHECKPOINT_FORMAT as STREAM_FORMAT, StreamConfig, StreamModel
 from models.duplex_video import DuplexVideoEncoder
 
 
@@ -284,7 +285,7 @@ def file_sha256(path):
 def save_checkpoint(path, model, *, tokenizer_sha256, stage, progress, optimizer, rng, settings):
     pending = path.with_suffix(".tmp")
     torch.save({
-        "format": CHECKPOINT_FORMAT, "config": asdict(model.config),
+        "format": getattr(model, "checkpoint_format", CHECKPOINT_FORMAT), "config": asdict(model.config),
         "state_dict": model.state_dict(), "tokenizer_sha256": tokenizer_sha256, "stage": stage,
         "progress": progress, "optimizer": optimizer.state_dict(), "rng": rng.get_state(),
         "settings": json.loads(json.dumps(settings, allow_nan=False)),
@@ -296,10 +297,14 @@ def load_checkpoint(path, tokenizer_path):
     # Early native runs stored the TorchVersion string subclass in their provenance.
     with torch.serialization.safe_globals([type(torch.__version__)]):
         checkpoint = torch.load(path, map_location="cpu", weights_only=True)
-    if checkpoint["format"] != CHECKPOINT_FORMAT:
+    if checkpoint["format"] == CHECKPOINT_FORMAT:
+        model_type, config_type = DuplexLM, DuplexConfig
+    elif checkpoint["format"] == STREAM_FORMAT:
+        model_type, config_type = StreamModel, StreamConfig
+    else:
         raise ValueError("unsupported native PBSLM checkpoint")
     if checkpoint["tokenizer_sha256"] != file_sha256(tokenizer_path):
         raise ValueError("tokenizer checksum does not match the native checkpoint")
-    model = DuplexLM(DuplexConfig(**checkpoint["config"]))
+    model = model_type(config_type(**checkpoint["config"]))
     model.load_state_dict(checkpoint["state_dict"], strict=True)
     return model, checkpoint

@@ -1,0 +1,181 @@
+"""Native PBSLM with bounded, parallel recurrent state and independent ports."""
+
+from dataclasses import dataclass
+from math import log
+
+import torch
+from torch import nn
+from torch.nn import functional as F
+
+
+CHECKPOINT_FORMAT = "pbslm.parallel_stream.checkpoint.v1"
+
+
+@dataclass(frozen=True)
+class StreamConfig:
+    vocab: int
+    width: int = 384
+    depth: int = 6
+    window: int = 192
+    image_side: int = 16
+    audio_bins: int = 32
+    memory_width: int = 96
+
+    def __post_init__(self):
+        if min(self.vocab, self.width, self.depth, self.window, self.audio_bins, self.memory_width) < 1:
+            raise ValueError("stream dimensions must be positive")
+        if self.image_side < 4 or self.image_side % 4:
+            raise ValueError("image side must be a positive multiple of four")
+
+
+class StateBlock(nn.Module):
+    """Diagonal dynamics with parallel training and a constant-sized stream state."""
+
+    def __init__(self, width):
+        super().__init__()
+        self.norm = nn.RMSNorm(width)
+        self.drive = nn.Linear(width, 2 * width, bias=False)
+        self.mix = nn.Linear(width, width, bias=False)
+        self.ff_norm = nn.RMSNorm(width)
+        self.ff = nn.Linear(width, 6 * width, bias=False)
+        self.ff_out = nn.Linear(3 * width, width, bias=False)
+        half_lives = torch.logspace(1.0, 10.0, width, base=2.0)
+        rates = (log(2) / half_lives - .0002) / .4998
+        self.rate = nn.Parameter(rates.logit())
+
+    def decay(self):
+        return .0002 + .4998 * self.rate.float().sigmoid()
+
+    def forward(self, x, initial=None, *, elapsed=None):
+        drive, gate = self.drive(self.norm(x)).chunk(2, dim=-1)
+        target = drive.float().tanh()
+        decay = self.decay()
+        if initial is None:
+            initial = target.new_zeros((len(target), target.shape[-1]))
+        if elapsed is not None:
+            if x.size(1) != 1:
+                raise ValueError("elapsed time is supported for individual updates")
+            mix = -torch.expm1(-decay * elapsed)
+            states = torch.lerp(initial, target[:, 0], mix)[:, None]
+        elif x.size(1) == 1:
+            states = torch.lerp(initial, target[:, 0], -torch.expm1(-decay))[:, None]
+        else:
+            states = []
+            prev = initial
+            for chunk in target.split(32, dim=1):
+                positions = torch.arange(1, chunk.size(1) + 1, device=x.device)
+                power = torch.exp(-positions[:, None] * decay)
+                updates = (-torch.expm1(-decay)) * chunk / power
+                output = (prev[:, None] + updates.cumsum(dim=1)) * power
+                states.append(output)
+                prev = output[:, -1]
+            states = torch.cat(states, dim=1)
+        x = x + self.mix((states * gate.float().sigmoid()).to(x.dtype))
+        active, scale = self.ff(self.ff_norm(x)).chunk(2, dim=-1)
+        x = x + self.ff_out(F.silu(active) * scale)
+        return x, states[:, -1]
+
+
+@dataclass(frozen=True)
+class StreamState:
+    layers: tuple[torch.Tensor, ...]
+    perception: torch.Tensor
+    reasoning: torch.Tensor
+    delivered: torch.Tensor
+
+
+class StreamModel(nn.Module):
+    """The language weights used for both batched pretraining and live streams."""
+
+    checkpoint_format = CHECKPOINT_FORMAT
+
+    def __init__(self, config):
+        super().__init__()
+        self.config = config
+        d = config.width
+        self.tokens = nn.Embedding(config.vocab, d)
+        nn.init.normal_(self.tokens.weight, std=.025)
+        self.blocks = nn.ModuleList(StateBlock(d) for _ in range(config.depth))
+        self.norm = nn.RMSNorm(d)
+        self.empty = nn.Parameter(torch.zeros(d))
+        self.port_gain = nn.Parameter(torch.zeros(3))
+        self.vision = nn.Sequential(
+            nn.Conv2d(3, 16, 4, stride=4), nn.SiLU(), nn.Flatten(start_dim=1),
+            nn.Linear(16 * (config.image_side // 4) ** 2, d),
+        )
+        self.audio = nn.Linear(config.audio_bins, d, bias=False)
+        self.think = nn.GRUCell(3 * d, d)
+        self.commit = nn.GRUCell(d, d)
+        self.context = nn.Linear(3 * d, d, bias=False)
+        self.action = nn.Linear(d, 5)
+        self.do_think = nn.Linear(d, 1)
+        self.audio_out = nn.Linear(d, config.audio_bins)
+        self.image_out = nn.Linear(d, 3 * config.image_side ** 2)
+        self.memory_key = nn.Linear(d, config.memory_width, bias=False)
+        self.memory_out = nn.Linear(config.memory_width, d, bias=False)
+
+    def encode(self, embeddings, state=(), *, elapsed=None):
+        x = embeddings
+        results = []
+        for index, layer in enumerate(self.blocks):
+            x, carry = layer(x, state[index] if state else None, elapsed=elapsed)
+            results.append(carry)
+        return self.norm(x), tuple(results)
+
+    def language(self, tokens, state=()):
+        hidden, state = self.encode(self.tokens(tokens), state)
+        return F.linear(hidden, self.tokens.weight), state
+
+    def start(self, batch=1):
+        zeros = self.empty.new_zeros((batch, self.config.width))
+        return StreamState(tuple(zeros.clone() for _ in self.blocks), zeros, zeros, zeros)
+
+    def ingest(self, state, *, text=None, audio=None, vision=None, elapsed=1.0):
+        batch = len(state.perception)
+        encoded = self.empty.expand(batch, -1)
+        scales = 2 * self.port_gain.sigmoid()
+        if text is not None:
+            encoded = encoded + scales[0] * self.tokens(text)
+        if audio is not None:
+            encoded = encoded + scales[1] * self.audio(audio)
+        if vision is not None:
+            encoded = encoded + scales[2] * self.vision(vision)
+        hidden, carry = self.encode(encoded[:, None], state.layers, elapsed=elapsed)
+        return StreamState(carry, hidden[:, 0], state.reasoning, state.delivered)
+
+    def retrieve(self, state, memory):
+        query = F.normalize(self.memory_key(state.perception + state.reasoning).float(), dim=-1)
+        if memory is None:
+            return torch.zeros_like(state.perception)
+        return self.memory_out((query @ memory.transpose(-1, -2)).to(state.perception.dtype))
+
+    def deliberate(self, state, memory=None):
+        evidence = self.retrieve(state, memory)
+        features = torch.cat((state.perception, state.delivered, evidence), dim=-1)
+        reasoning = self.think(features, state.reasoning)
+        return StreamState(state.layers, state.perception, reasoning, state.delivered)
+
+    def project(self, state, memory=None):
+        evidence = self.retrieve(state, memory)
+        related = torch.cat((state.reasoning, state.delivered, evidence), dim=-1)
+        return self.norm(state.perception + self.context(related))
+
+    def commit_output(self, state, *, text=None, audio=None, vision=None):
+        change = torch.zeros_like(state.delivered)
+        if text is not None:
+            change = change + self.tokens(text)
+        if audio is not None:
+            change = change + self.audio(audio)
+        if vision is not None:
+            change = change + self.vision(vision)
+        delivered = self.commit(change, state.delivered)
+        return StreamState(state.layers, state.perception, state.reasoning, delivered)
+
+    def read_ports(self, features):
+        return {
+            "text": F.linear(features, self.tokens.weight),
+            "audio": self.audio_out(features).tanh(),
+            "vision": self.image_out(features).sigmoid(),
+            "action": self.action(features),
+            "think": self.do_think(features).squeeze(-1),
+        }
