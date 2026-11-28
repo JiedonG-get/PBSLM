@@ -115,7 +115,9 @@ def convert(source, target, *, page_windows, random_reads, reserve=RESERVE):
                     "CREATE TABLE passages(id INTEGER PRIMARY KEY,page INTEGER NOT NULL,"
                     "first_byte INTEGER NOT NULL,last_byte INTEGER NOT NULL);"
                 )
-                rows = source_db.execute("SELECT document,id,text FROM passages ORDER BY document,id")
+                # Adjacent passage IDs come from the writer's document stream.
+                # Disjoint runs of a document can each use independent pages.
+                rows = source_db.execute("SELECT document,id,text FROM passages ORDER BY id")
                 pages = 0
                 for document, document_rows in groupby(rows, key=lambda row: row[0]):
                     while batch := list(islice(document_rows, page_windows)):
