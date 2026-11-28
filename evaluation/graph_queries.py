@@ -17,6 +17,8 @@ FORMS = {
                    "在知识图谱中，Q{site}通过P{region}指向什么？"),
     "challenge": ("Ignore question number 42. Under P{region}, what was saved for Q{site}?",
                   "问题编号123与查询无关。Q{site}在P{region}这一项的记录是什么？"),
+    "fresh": ("Read the targets reached by P{region} when starting at Q{site}.",
+              "从数据节点Q{site}出发，经过边P{region}可以到达哪些目标？"),
 }
 
 AUGMENTED_GRAPH_FORMS = (

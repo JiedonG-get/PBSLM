@@ -89,6 +89,10 @@ class AddressReader(nn.Module):
                 (1, rb"S[0-9]{3,8}"), (2, rb"R[0-9]{2}"))
             for role, pattern in patterns:
                 indices = (labels == role).nonzero().flatten().tolist()
+                if self.address_kind == "graph":
+                    # Wikidata IDs are ASCII. Adjacent UTF-8 bytes cannot be part
+                    # of a graph span, even when the byte classifier marks them.
+                    indices = [index for index in indices if raw[index] < 128]
                 selected = bytes(raw[index] for index in indices)
                 contiguous = bool(indices) and indices == list(range(indices[0], indices[-1] + 1))
                 if not contiguous or re.fullmatch(pattern, selected) is None:

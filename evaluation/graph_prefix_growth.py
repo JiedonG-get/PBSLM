@@ -33,10 +33,10 @@ def collect_addresses(exact, count, rng, prior=None):
     raise ValueError("the requested cohort is too large for the sampled graph expansion")
 
 
-def evaluate(exact, packed, addresses, reader, rng):
+def evaluate(exact, packed, addresses, reader, rng, phrasing):
     parsed = []
-    forms = [rng.randrange(len(FORMS["evaluation"])) for _ in addresses]
-    texts = [FORMS["evaluation"][choice].format(site=site, region=relation)
+    forms = [rng.randrange(len(FORMS[phrasing])) for _ in addresses]
+    texts = [FORMS[phrasing][choice].format(site=site, region=relation)
              for choice, (site, relation) in zip(forms, addresses, strict=True)]
     for begin in range(0, len(texts), 128):
         parsed.extend(reader.read(texts[begin:begin + 128]))
@@ -79,6 +79,7 @@ def main():
     parser.add_argument("--packed", nargs=3, required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--queries", type=int, default=4096)
+    parser.add_argument("--phrasing", choices=("evaluation", "challenge", "fresh"), default="evaluation")
     args = parser.parse_args()
     if args.queries < 1:
         parser.error("query count must be positive")
@@ -110,12 +111,12 @@ def main():
             if exact[2].answer(subject, relation) is None:
                 missing.add((subject, relation))
         groups["unknown"] = sorted(missing)
-        outcomes = {name: evaluate(exact, packed, rows, reader, rng) for name, rows in groups.items()}
+        outcomes = {name: evaluate(exact, packed, rows, reader, rng, args.phrasing) for name, rows in groups.items()}
     write_json(args.output, {
         "phase": "finished", "reader_sha256": file_sha256(args.checkpoint),
         "reader_bytes": args.checkpoint.stat().st_size, "parameters": sum(param.numel() for param in reader.parameters()),
         "device": "cpu", "stages": stages, "results": outcomes,
-        "seed": 308141, "queries_per_cohort": args.queries,
+        "seed": 308141, "queries_per_cohort": args.queries, "phrasing": args.phrasing,
         "scope": "Wikidata training-prefix growth, bilingual held-out phrasing with explicit entity and relation IDs",
         "provenance": capture(("evaluation/graph_prefix_growth.py", "evaluation/graph_queries.py",
                                "models/graph_codes.py", "models/address_reader.py")),
