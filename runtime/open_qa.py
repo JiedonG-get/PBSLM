@@ -2,7 +2,7 @@
 
 from collections import Counter
 from hashlib import sha256
-from math import exp
+from math import exp, log1p
 from pathlib import Path
 import re
 import sqlite3
@@ -14,6 +14,15 @@ import torch
 
 
 STOP_WORDS = frozenset("a an the is are was were be been being do does did of in on at to for and or by with from what which who whom whose when where how why as it its this that these those".split())
+
+
+def query_terms(question):
+    return tuple(dict.fromkeys(word.lower() for word in re.findall(r"[^\W_]+", question)
+                               if word.lower() not in STOP_WORDS and len(word) > 1))[:24]
+
+
+def fts_expression(terms):
+    return " OR ".join(f'"{term}"' for term in terms)
 
 
 def normalized(text):
@@ -44,24 +53,21 @@ class LexicalKnowledge:
         self.path = Path(path)
         self.database = sqlite3.connect(f"file:{self.path}?mode=ro", uri=True, check_same_thread=False)
         self._lock = RLock()
+        self._term_lookup = False
         self.database.execute("PRAGMA cache_size = -32768")
         self.database.execute("PRAGMA mmap_size = 0")
 
-    def retrieve(self, question, limit=10, *, rerank=False):
-        terms = list(dict.fromkeys(word.lower() for word in re.findall(r"[\w]+", question)
-                                   if word.lower() not in STOP_WORDS and len(word) > 1))[:24]
+    def retrieve(self, question, limit=10, *, rerank=False, focused=False):
+        if limit < 1 or (rerank and focused):
+            raise ValueError("choose one retrieval policy and a positive result count")
+        terms = query_terms(question)
         if not terms:
             return []
-        query = " OR ".join('"' + word.replace('"', '') + '"' for word in terms)
         with self._lock:
-            results = self.database.execute("SELECT rowid,bm25(search,2.0,1.0) AS score FROM search WHERE search MATCH ? "
-                                            "ORDER BY score LIMIT ?", (query, max(limit, 50) if rerank else limit)).fetchall()
-            passages = []
-            for identity, score in results:
-                row = self.database.execute("SELECT passages.text,documents.title,documents.source "
-                                            "FROM passages JOIN documents ON documents.id=passages.document WHERE passages.id=?", (identity,)).fetchone()
-                passages.append({"id": identity, "score": score, "text": zlib.decompress(row[0]).decode(),
-                                 "title": row[1], "source": row[2]})
+            if focused:
+                return self._focused(terms, limit)
+            passages = [self._passage(identity, score) for identity, score in
+                        self._ranked(fts_expression(terms), max(limit, 50) if rerank else limit)]
         if rerank:
             wanted = set(terms)
             for passage in passages:
@@ -72,6 +78,77 @@ class LexicalKnowledge:
                 passage["hybrid_score"] = -passage["score"] * (1 + passage["coverage_score"])
             passages.sort(key=lambda item: item["hybrid_score"], reverse=True)
         return passages[:limit]
+
+    def _ranked(self, query, limit):
+        return self.database.execute(
+            "SELECT rowid,bm25(search,2.0,1.0) AS score FROM search WHERE search MATCH ? "
+            "ORDER BY score, rowid LIMIT ?", (query, limit),
+        ).fetchall()
+
+    def _passage(self, identity, score):
+        text, title, source = self.database.execute(
+            "SELECT passages.text,documents.title,documents.source FROM passages "
+            "JOIN documents ON documents.id=passages.document WHERE passages.id=?", (identity,),
+        ).fetchone()
+        return {"id": identity, "score": score, "text": zlib.decompress(text).decode(),
+                "title": title, "source": source}
+
+    def _frequencies(self, terms):
+        if not self._term_lookup:
+            self.database.execute("CREATE VIRTUAL TABLE temp.query_tokens USING fts5(text, tokenize='porter unicode61')")
+            self.database.execute("CREATE VIRTUAL TABLE temp.query_terms USING fts5vocab(temp,query_tokens,'instance')")
+            self.database.execute("CREATE VIRTUAL TABLE temp.search_terms USING fts5vocab(main,search,'row')")
+            self._term_lookup = True
+        self.database.execute("DELETE FROM temp.query_tokens")
+        self.database.executemany("INSERT INTO temp.query_tokens(rowid,text) VALUES (?,?)", enumerate(terms, 1))
+        frequencies = {}
+        stems = self.database.execute("SELECT doc,term FROM temp.query_terms").fetchall()
+        for index, stem in stems:
+            row = self.database.execute("SELECT doc FROM temp.search_terms WHERE term=?", (stem,)).fetchone()
+            if row:
+                frequencies[terms[index - 1]] = row[0]
+        return frequencies
+
+    def _focused(self, terms, limit):
+        frequencies = self._frequencies(terms)
+        if not frequencies:
+            return []
+        rare = sorted(frequencies, key=frequencies.get)
+        anchors = rare[:min(3, (len(rare) + 1) // 2)]
+        other = [term for term in terms if term in frequencies and term not in anchors]
+        anchor_query = fts_expression(anchors)
+        searches = [(anchor_query, 1.)]
+        if other:
+            searches.insert(0, (f"({anchor_query}) AND ({fts_expression(other)})", 1.))
+            searches.append((f"title : ({anchor_query}) AND ({fts_expression(other)})", .7))
+        scores = {}
+        for query, weight in searches:
+            for rank, (identity, bm25) in enumerate(self._ranked(query, max(24, limit * 4)), 1):
+                prior, _ = scores.get(identity, (0., bm25))
+                scores[identity] = (prior + weight / (12 + rank), bm25)
+        candidates = []
+        weights = {term: 1. / log1p(frequency) for term, frequency in frequencies.items()}
+        total_weight = sum(weights.values())
+        for identity, (rank_score, bm25) in scores.items():
+            passage = self._passage(identity, bm25)
+            present = set(re.findall(r"[^\W_]+", passage["text"].lower()))
+            title = set(re.findall(r"[^\W_]+", passage["title"].lower()))
+            coverage = sum(weights[term] for term in weights.keys() & present) / total_weight
+            title_coverage = sum(weights[term] for term in weights.keys() & title) / total_weight
+            candidates.append((rank_score * (1 + .8 * coverage + .15 * title_coverage), passage))
+        # Overlapping windows from the same article share evidence. Retain at most
+        # two initially, then fill any remaining places from the ordered pool.
+        ranked = sorted(candidates, key=lambda item: (-item[0], item[1]["id"]))
+        by_title = Counter()
+        selected, deferred = [], []
+        for _, passage in ranked:
+            title = normalized(passage["title"])
+            if by_title[title] >= 2:
+                deferred.append(passage)
+            else:
+                selected.append(passage)
+                by_title[title] += 1
+        return (selected + deferred)[:limit]
 
     def close(self):
         with self._lock:

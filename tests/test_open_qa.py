@@ -47,6 +47,8 @@ class OpenQATests(unittest.TestCase):
                 rows = knowledge.retrieve("What is the capital of France?", 2)
                 self.assertEqual(rows[0]["title"], "France capital")
                 self.assertLess(rows[0]["score"], rows[1]["score"])
+                self.assertEqual(knowledge.retrieve("What is the capital of France?", 2, focused=True)[0]["title"], "France capital")
+                self.assertEqual(knowledge.retrieve("zqqmissing", 2, focused=True), [])
             finally:
                 knowledge.close()
 

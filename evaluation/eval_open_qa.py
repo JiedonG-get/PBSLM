@@ -46,11 +46,14 @@ def main():
     parser.add_argument("--reader-kind", choices=("external", "native"), default="external")
     parser.add_argument("--tokenizer", type=Path)
     parser.add_argument("--rerank", action="store_true")
+    parser.add_argument("--focused-retrieval", action="store_true")
     parser.add_argument("--calibration-questions", type=Path)
     parser.add_argument("--calibration-limit", type=int, default=8192)
     args = parser.parse_args()
-    if args.top_k < 1 or args.limit < 0 or args.limit and not args.development:
+    if args.top_k < 1 or args.calibration_limit < 1 or args.limit < 0 or args.limit and not args.development:
         parser.error("top-k must be positive; limiting questions is a development option")
+    if args.rerank and args.focused_retrieval:
+        parser.error("choose one retrieval policy")
     args.output.mkdir(parents=True, exist_ok=False)
     torch.set_num_threads(2)
     data = questions(args.questions, args.dataset)
@@ -84,6 +87,7 @@ def main():
                 "calibration_question_sha256": file_sha256(args.calibration_questions) if args.calibration_questions is not None else None,
                 "calibration_limit": args.calibration_limit if args.calibration_questions is not None else None,
                 "rerank": args.rerank,
+                "focused_retrieval": args.focused_retrieval,
                 "reader_kind": args.reader_kind,
                 "scope": "offline retrieval on the declared knowledge file; source lineage distinguishes native and external readers",
                 "provenance": capture(("evaluation/eval_open_qa.py", "evaluation/open_qa_metrics.py", "runtime/open_qa.py"))}
@@ -99,7 +103,8 @@ def main():
         with gzip.open(args.output / "predictions.jsonl.gz", "wt", encoding="utf-8") as records:
             for index, item in enumerate(data):
                 start = perf_counter()
-                passages = knowledge.retrieve(item["question"], args.top_k, rerank=args.rerank)
+                passages = knowledge.retrieve(item["question"], args.top_k, rerank=args.rerank,
+                                              focused=args.focused_retrieval)
                 prediction = reader.answer(item["question"], passages)
                 # Evaluation labels are used only after retrieval and reader prediction.
                 aliases = [normalized(alias) for alias in item["aliases"]]
