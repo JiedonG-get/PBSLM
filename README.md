@@ -6,6 +6,12 @@
 
 **Online 首先指持续运行，不等同于 Online Learning。** 临时工作状态、经历记忆 M 与慢速 A 内化服务于这个目标，不替代它。研究允许修改乃至舍弃原有结构，具体机制是否保留由对照实验决定。
 
+## 开放问答与离散知识代码研究
+
+当前研究增加小于 100M 参数加外部知识的 Natural Questions Open / TriviaQA 验收。独立知识、选择性拒答、可学习因果记忆、在线更新和双全工交付共同计量。 [主验收协议](experiments/coded_memory/OPEN_QA_PROTOCOL.md) · [实时进度](experiments/coded_memory/OPEN_QA_PROGRESS.md) · [全部研究记录](experiments/coded_memory/README.md)
+
+主十小时实验和既有文本模型继续后台训练。中间代码、数据来源、正负结果与运行指标持续公开。 [训练进度](experiments/coded_memory/training/README.md) · [在线实验指标](experiments/coded_memory/live/)
+
 ## 并行状态模型
 
 PBSLM 的新架构从随机权重训练。感知、内部计算、已交付输出和经验更新各自维护状态，彼此按版本协调。文本、环境音、画面和人声都有输入端口，文本、音频和图像可以独立交付。经过确认的经验通过误差更新写入快参数，支持审计和撤销。 [数学推导与并发语义](experiments/parallel_stream/DESIGN.md)
