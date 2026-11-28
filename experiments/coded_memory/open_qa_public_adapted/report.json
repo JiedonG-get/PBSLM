@@ -1,0 +1,38 @@
+{
+  "phase": "finished",
+  "settings": {
+    "parameters": 81529346,
+    "trainable_parameters": 21265154,
+    "training_sha256": "b6fb313e6eaaafc4aed673092e259bc0e9a530d651194a88fef7b59feba07c46",
+    "validation_sha256": "b8cb8830e2c19aa372a9499828b2d28f795af6a6485d0ceb1b7c0cba5228aa5e",
+    "source_sha256": "39955cbf5f636762a2ef642b718c8c6e172d153c94a13de40b37efd00822cd80",
+    "seed": 519183,
+    "batch": 12,
+    "steps": 3000,
+    "maximum_tokens": 384,
+    "learning_rate": 2e-05,
+    "frozen_lower_layers": 3,
+    "span_margin_weight": 0.35,
+    "provenance": {
+      "git_commit": "7c7fdf75e1266ceb379bfe13311323836e28c3e5",
+      "git_status": "",
+      "source_sha256_at_capture": {
+        "training/train_open_qa_control.py": "075eb8b8798993afde88297e37a14a8f54c19f7cc688400ecad3ab462b3082d9",
+        "training/train_native_qa_reader.py": "d826e14d750bf186756c7dea8be1190635658c0afb7eebe8b7a6f677a5fc7e55"
+      },
+      "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+      "torch": "2.7.1+cu118",
+      "cuda_build": "11.8",
+      "cudnn": 90100,
+      "gpu": "Tesla T4",
+      "deterministic_algorithms": false,
+      "cudnn_deterministic": false,
+      "cudnn_benchmark": false,
+      "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+    }
+  },
+  "seconds": 359.2671904359995,
+  "best_sha256": "0f05cd0376241db5db624945d204fd489fedaa939c267d60ec0f5258717a0a38",
+  "best_file_bytes": 163070932
+}
