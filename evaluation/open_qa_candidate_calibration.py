@@ -9,6 +9,9 @@ from math import log1p
 from pathlib import Path
 
 import numpy as np
+import torch
+from torch import nn
+from torch.nn import functional as F
 
 from evaluation.open_qa_evidence_calibration import fit, study
 from evaluation.provenance import capture
@@ -86,7 +89,7 @@ def load_groups(run):
     return report, audit, groups
 
 
-def predict(rows, mean, scale, weights):
+def predict(rows, candidate_scores):
     scores, correctness, eligible = [], [], []
     counts = Counter()
     for candidates, original_correct, original_eligible in rows:
@@ -97,7 +100,7 @@ def predict(rows, mean, scale, weights):
             eligible.append(False)
             continue
         values, matches = zip(*candidates, strict=True)
-        ranked = weights[0] + ((np.asarray(values) - mean) / scale) @ weights[1:]
+        ranked = candidate_scores(np.asarray(values))
         chosen = int(ranked.argmax())
         scores.append(ranked[chosen])
         correctness.append(matches[chosen])
@@ -106,10 +109,49 @@ def predict(rows, mean, scale, weights):
     return np.asarray(scores), np.asarray(correctness), np.asarray(eligible), counts
 
 
+def fit_question_ranking(rows, mean, scale):
+    """Learn which span outranks the alternatives from the same question."""
+    rows = [candidates for candidates, _, _ in rows if candidates]
+    maximum = max(map(len, rows))
+    inputs = np.zeros((len(rows), maximum, len(mean)), dtype=np.float32)
+    valid = torch.zeros(len(rows), maximum, dtype=torch.bool)
+    targets = torch.zeros_like(valid)
+    for index, candidates in enumerate(rows):
+        values, correct = zip(*candidates, strict=True)
+        inputs[index, :len(values)] = (np.asarray(values) - mean) / scale
+        valid[index, :len(values)] = True
+        targets[index, :len(values)] = torch.tensor(correct, dtype=torch.bool)
+    torch.set_num_threads(2)
+    torch.manual_seed(457532)
+    batch_rng = torch.Generator().manual_seed(982502)
+    model = nn.Sequential(nn.Linear(len(mean), 16), nn.SiLU(), nn.Linear(16, 1))
+    optimizer = torch.optim.AdamW(model.parameters(), lr=.004, weight_decay=.01)
+    values = torch.from_numpy(inputs)
+    for _ in range(16):
+        for indices in torch.randperm(len(rows), generator=batch_rng).split(128):
+            scores = model(values[indices]).squeeze(-1)
+            available = valid[indices]
+            matches = targets[indices]
+            candidate_loss = F.binary_cross_entropy_with_logits(
+                scores[available], matches[available].float(), pos_weight=scores.new_tensor(3.),
+            )
+            has_match = matches.any(dim=1)
+            if has_match.any():
+                ranked = scores[has_match].masked_fill(~available[has_match], -torch.inf)
+                positive = ranked.masked_fill(~matches[has_match], -torch.inf)
+                ordering_loss = (ranked.logsumexp(dim=1) - positive.logsumexp(dim=1)).mean()
+                candidate_loss = candidate_loss + ordering_loss
+            optimizer.zero_grad()
+            candidate_loss.backward()
+            optimizer.step()
+    return model.eval()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--question-ranking", action="store_true")
     args = parser.parse_args()
     report, audit, groups = load_groups(args.run)
     fitting = [candidate for candidates, _, _ in groups["fit"] for candidate in candidates]
@@ -117,17 +159,34 @@ def main():
         raise ValueError("the fitting set has no retained candidates")
     matrix, labels = zip(*fitting, strict=True)
     mean, scale, weights = fit(np.asarray(matrix), np.asarray(labels))
-    fitted, _, fit_eligible, _ = predict(groups["fit"], mean, scale, weights)
-    cert_scores, cert_correct, cert_eligible, cert_counts = predict(groups["cert"], mean, scale, weights)
-    test_scores, test_correct, test_eligible, test_counts = predict(groups["test"], mean, scale, weights)
+    coefficients = {"mean": mean.tolist(), "scale": scale.tolist(), "weights": weights.tolist()}
+    count = len(weights)
+    if args.question_ranking:
+        model = fit_question_ranking(groups["fit"], mean, scale)
+
+        @torch.inference_mode()
+        def candidate_scores(values):
+            normalized_values = torch.from_numpy(((values - mean) / scale).astype(np.float32))
+            return model(normalized_values).squeeze(-1).numpy()
+
+        coefficients = {"mean": mean.tolist(), "scale": scale.tolist(),
+                        "weights": {name: tensor.tolist() for name, tensor in model.state_dict().items()}}
+        count = sum(parameter.numel() for parameter in model.parameters())
+    else:
+        def candidate_scores(values):
+            return weights[0] + ((values - mean) / scale) @ weights[1:]
+
+    fitted, _, fit_eligible, _ = predict(groups["fit"], candidate_scores)
+    cert_scores, cert_correct, cert_eligible, cert_counts = predict(groups["cert"], candidate_scores)
+    test_scores, test_correct, test_eligible, test_counts = predict(groups["test"], candidate_scores)
     result = study(fitted[fit_eligible], cert_scores, test_scores, (cert_correct, cert_eligible),
                    (test_correct, test_eligible))
     write_json(args.output, {
         "phase": "finished", "dataset": report["dataset"], "original_parameters": report["neural_parameters"],
-        "reranker_coefficients": len(weights), "features": FEATURES,
+        "reranker_coefficients": count, "features": FEATURES,
         "fit_questions": len(groups["fit"]), "fit_candidates": len(fitting),
         "certification_counts": cert_counts, "held_out_counts": test_counts, "selective_results": result,
-        "model": {"mean": mean.tolist(), "scale": scale.tolist(), "weights": weights.tolist()},
+        "model": coefficients, "question_ranking": args.question_ranking,
         "prediction_sha256": audit["prediction_sha256"],
         "method": "rerank retained spans; hash-split reserved calibration questions before model fitting and threshold selection",
         "provenance": capture(("evaluation/open_qa_candidate_calibration.py", "evaluation/open_qa_evidence_calibration.py")),
