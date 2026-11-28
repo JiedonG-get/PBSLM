@@ -21,3 +21,5 @@
 ## 对象分页
 
 使用固定的 1,024 对象一页，三个索引分别缩至 5.87、26.87 和 93.78 MB。完整图比直接存储对象 ID 时缩小 27.0%，编译阶段逐页核对了全部对象 ID。相同检查点与问句复测中，各组正确数、误答数和旧对象保留计数一致。完整图新增地址的直接读取中位数约为 74.4 微秒，原索引为 40.1 微秒，均在本机内存文件系统测量。[复测记录](object-pages.json) · [压缩文件清单](object-pages-full-manifest.json)
+
+93.78 MB 部署版已发布。重新下载后核对 SHA-256 并复测中文示例，返回与上一版相同的 18 个对象。[v0.5 发布包](https://github.com/JiedonG-get/PBSLM/releases/tag/pbs-coded-object-pages-v0.5) · [SHA-256](object-pages-release-SHA256SUMS)
