@@ -68,3 +68,5 @@ PyTorch、numpy 和 tokenizers 即可运行文本。读本地视频或音频需�
 [回答状态对照](RESPONSE_CONTEXT_RESULTS.md)检验在画面和人声继续进入时保留每次回答的初始状态是否改善说出的事实。
 
 [画面的左右表示](VISUAL_COLUMNS_RESULTS.md)比较同一模型在听到方位指令后能否说出画面中相应位置的颜色。
+
+[自身语音混入麦克风的暂停结果](MICROPHONE_PLAYBACK_RESULTS.md)提供三个音量条件的配对回放和音频时序。
