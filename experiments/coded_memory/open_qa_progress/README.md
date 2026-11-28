@@ -1,6 +1,6 @@
 # Natural Questions 与 TriviaQA 开放问答进度
 
-快照时间为 2026-11-28T21:01:34.789097+00:00。验收使用小于 100M 神经参数的系统，
+快照时间为 2026-11-28T21:16:38.698128+00:00。验收使用小于 100M 神经参数的系统，
 每个数据集需达到至少 30% 精确匹配率。风险校准的留出问答需达到至少 20% 覆盖率，
 且已回答错误率的独立单侧 95% 上界不超过 1%。
 
@@ -60,19 +60,21 @@
 
 ## 完整留出评测
 
-当前阶段为 external-trivia_qa。
+当前阶段为 native-trivia_qa。
 
 - external-nq_open 进度为 11,802 / 11,802 题。
-- external-trivia_qa 进度为 18,700 / 19,505 题。
+- external-trivia_qa 进度为 19,505 / 19,505 题。
 - native-nq_open 进度为 11,802 / 11,802 题。
+- native-trivia_qa 进度为 6,800 / 19,505 题。
 - native-adapted-nq_open 进度为 11,802 / 11,802 题。
 - external-nq_open 已独立复核，答对 597 / 3,610，精确匹配率 16.54%，选择性覆盖率 0.00%。
+- external-trivia_qa 已独立复核，答对 3,797 / 11,313，精确匹配率 33.56%，选择性覆盖率 0.00%。
 - native-nq_open 已独立复核，答对 71 / 3,610，精确匹配率 1.97%，选择性覆盖率 0.00%。
 - native-adapted-nq_open 已独立复核，答对 139 / 3,610，精确匹配率 3.85%，选择性覆盖率 0.00%。
 
 ## 来源合并的后续留出
 
-- public-dpr-title-fusion-nq_open 当前已处理 6,500 道题。
+- public-dpr-title-fusion-nq_open 当前已处理 9,400 道题。
 - public-dpr-title-fusion-trivia_qa 当前已处理 0 道题。
 
 机器可读数据见 [progress.json](progress.json)。
