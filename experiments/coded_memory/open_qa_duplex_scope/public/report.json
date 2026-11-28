@@ -1,0 +1,206 @@
+{
+  "phase": "finished",
+  "checks": {
+    "baseline": true,
+    "replaced": true,
+    "restored": true,
+    "revoked": true,
+    "conflict_abstained": true,
+    "adjacent_answer_preserved": true,
+    "audible_replacement": true,
+    "audio_fenced": true
+  },
+  "stages": {
+    "baseline": {
+      "answer": "Amara Bell",
+      "neighbor": "Darius Lee",
+      "version": 0,
+      "evidence": [
+        {
+          "answer": "Amara Bell",
+          "margin": 15.70703125,
+          "passage_id": 1,
+          "offset": [
+            64,
+            74
+          ],
+          "title": "Rivermark Observatory",
+          "retrieval_score": -4.548387096774193e-06,
+          "text": "Rivermark Observatory The Rivermark Observatory was designed by Amara Bell in 1961. The Rivermark Observatory was directed by Darius Lee in 1961.",
+          "source": "synthetic-reference"
+        }
+      ],
+      "confidence": 0.999999849157773,
+      "agreement": 1,
+      "confirmed_candidates": 0,
+      "retrieved_candidates": 1,
+      "candidate_answer": "Amara Bell",
+      "scoped_evidence": false,
+      "contested_evidence": false,
+      "adapter_version": 0
+    },
+    "replaced": {
+      "answer": "Viola Chen",
+      "neighbor": "Darius Lee",
+      "version": 1,
+      "evidence": [
+        {
+          "answer": "Viola Chen",
+          "margin": 13.541015625,
+          "passage_id": -1,
+          "offset": [
+            42,
+            52
+          ],
+          "title": "source-a",
+          "retrieval_score": 0.0,
+          "text": "The Rivermark Observatory was designed by Viola Chen in 1961.",
+          "source": "simulated-verified-document",
+          "event_id": "revision"
+        }
+      ],
+      "confidence": 0.999998684135825,
+      "agreement": 1,
+      "confirmed_candidates": 1,
+      "retrieved_candidates": 0,
+      "candidate_answer": "Viola Chen",
+      "scoped_evidence": true,
+      "contested_evidence": false,
+      "adapter_version": 1,
+      "action": "revise",
+      "completed_spoken_phrases": [
+        "Correction,",
+        "Viola",
+        "Chen."
+      ]
+    },
+    "contested": {
+      "answer": "不确定",
+      "neighbor": "Darius Lee",
+      "version": 2,
+      "evidence": [],
+      "confidence": 0.0,
+      "agreement": 0,
+      "confirmed_candidates": 2,
+      "retrieved_candidates": 0,
+      "candidate_answer": null,
+      "scoped_evidence": true,
+      "contested_evidence": true,
+      "adapter_version": 2,
+      "action": "revise",
+      "completed_spoken_phrases": [
+        "Correction,",
+        "the answer",
+        "is unknown."
+      ]
+    },
+    "restored": {
+      "answer": "Viola Chen",
+      "neighbor": "Darius Lee",
+      "version": 3,
+      "evidence": [
+        {
+          "answer": "Viola Chen",
+          "margin": 13.541015625,
+          "passage_id": -1,
+          "offset": [
+            42,
+            52
+          ],
+          "title": "source-a",
+          "retrieval_score": 0.0,
+          "text": "The Rivermark Observatory was designed by Viola Chen in 1961.",
+          "source": "simulated-verified-document",
+          "event_id": "revision"
+        }
+      ],
+      "confidence": 0.999998684135825,
+      "agreement": 1,
+      "confirmed_candidates": 1,
+      "retrieved_candidates": 0,
+      "candidate_answer": "Viola Chen",
+      "scoped_evidence": true,
+      "contested_evidence": false,
+      "adapter_version": 3,
+      "action": "revise",
+      "completed_spoken_phrases": [
+        "Correction,",
+        "Viola",
+        "Chen."
+      ]
+    },
+    "revoked": {
+      "answer": "Amara Bell",
+      "neighbor": "Darius Lee",
+      "version": 4,
+      "evidence": [
+        {
+          "answer": "Amara Bell",
+          "margin": 15.70703125,
+          "passage_id": 1,
+          "offset": [
+            64,
+            74
+          ],
+          "title": "Rivermark Observatory",
+          "retrieval_score": -4.548387096774193e-06,
+          "text": "Rivermark Observatory The Rivermark Observatory was designed by Amara Bell in 1961. The Rivermark Observatory was directed by Darius Lee in 1961.",
+          "source": "synthetic-reference"
+        }
+      ],
+      "confidence": 0.999999849157773,
+      "agreement": 1,
+      "confirmed_candidates": 0,
+      "retrieved_candidates": 1,
+      "candidate_answer": "Amara Bell",
+      "scoped_evidence": false,
+      "contested_evidence": false,
+      "adapter_version": 4,
+      "action": "revise",
+      "completed_spoken_phrases": [
+        "Correction,",
+        "Amara",
+        "Bell."
+      ]
+    }
+  },
+  "duplex": {
+    "played_blocks": 304,
+    "input_while_playing": 4,
+    "stale_block_starts": 0,
+    "block_starts_before_input_decision": 0
+  },
+  "reader_parameters": 81529346,
+  "reader_sha256": "39955cbf5f636762a2ef642b718c8c6e172d153c94a13de40b37efd00822cd80",
+  "confidence_threshold": 0.5,
+  "scope": "synthetic evidence, natural question, software PCM",
+  "question": "Who designed the Rivermark Observatory?",
+  "neighbor_question": "Who directed the Rivermark Observatory?",
+  "peak_cuda_allocated_bytes": 405015040,
+  "hashes": {
+    "playback.wav": "1d8d97a5f6728937760b848fa23d94a1c193cdb18858db05de2d5a3915d09741",
+    "timeline.json.gz": "ab1043db1606ca2536f741343328dfc73ee996c03ea27eea6c0c8db306c4847a",
+    "knowledge.sqlite3": "f1f6623bc82755b9e0002cc02feb45ebc1c6abb63ea40facc06c22a9c9d53d25",
+    "updates.sqlite3": "837dd52b3589d29da6f3f90714a9f069fbb8b3a7cdb0e1b6d451b90b0e3f1bed"
+  },
+  "provenance": {
+    "git_commit": "a24b1e46b009b4f898f27507b8c5b2f22ffc78f5",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/open_qa_duplex_scope.py": "b65cf371aff934e642ae9750393dcff51ebe987f2ec60c28f4a196b1ab796ee1",
+      "runtime/open_qa_memory.py": "74947f6724b8ca9235fa45ec3f97d4f7aadab6935267baae86effb45146fd14c",
+      "runtime/narrative_duplex.py": "34056df7730e3d696aa85c0b7875fe9e76c7047b6973f17cab82e52a0aa9beae",
+      "runtime/open_qa.py": "f773e16c9bba3f7e04d35546dc9e1fbf8c15b23cdf42f59bce8c9fb541350774"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
