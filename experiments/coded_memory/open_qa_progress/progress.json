@@ -1,0 +1,478 @@
+{
+  "generated_utc": "2026-11-28T15:37:25.967989+00:00",
+  "acceptance": {
+    "minimum_em": 0.3,
+    "minimum_selective_coverage": 0.2,
+    "maximum_selective_error": 0.01,
+    "maximum_neural_parameters_exclusive": 100000000
+  },
+  "knowledge": {
+    "knowledge-ranked": {
+      "phase": "building",
+      "database_bytes": 5275357184,
+      "documents": 171567,
+      "passages": 4961937,
+      "source_rows": 253837
+    }
+  },
+  "readers": {
+    "native-reader": {
+      "status": {
+        "phase": "running",
+        "step": 15000,
+        "seconds": 4081.757341272001,
+        "peak_cuda_bytes": 1137127936
+      },
+      "report": {
+        "phase": "finished",
+        "seconds": 4081.7579624110003,
+        "best_file_bytes": 70605531,
+        "parameters": 17645243
+      }
+    },
+    "native-query-aware": {
+      "status": {
+        "phase": "running",
+        "step": 9500,
+        "seconds": 2853.8346612319983,
+        "peak_cuda_bytes": 1182369792
+      }
+    },
+    "adaptation-development": {
+      "status": {
+        "phase": "running"
+      },
+      "report": {
+        "phase": "finished"
+      },
+      "datasets": {
+        "nq_open": {
+          "positive_examples": 979,
+          "negative_examples": 2984,
+          "reserved_calibration_questions": 8192,
+          "adaptation_questions": 3000
+        },
+        "trivia_qa": {
+          "positive_examples": 962,
+          "negative_examples": 2977,
+          "reserved_calibration_questions": 8192,
+          "adaptation_questions": 3000
+        }
+      }
+    }
+  },
+  "development_runs": {
+    "development-nq_open": {
+      "phase": "finished",
+      "dataset": "nq_open",
+      "stage": "development",
+      "neural_parameters": 81529346,
+      "reader_kind": "external",
+      "seconds": 21.738525079999818,
+      "test_retrieval_recall": 0.06097560975609756,
+      "peak_process_rss_bytes": 1024516096,
+      "peak_cuda_bytes": 405015040,
+      "knowledge_bytes": 311791616,
+      "passes_exact_match": false,
+      "passes_selective": false,
+      "calibration": {
+        "threshold": 2.0,
+        "minimum_agreement": 1,
+        "maximum_risk": 0.01,
+        "delta": 0.05
+      },
+      "test": {
+        "questions": 82,
+        "answered": 82,
+        "correct": 0,
+        "exact_match": 0.0,
+        "coverage": 1.0,
+        "errors": 82,
+        "answered_error_rate": 1.0,
+        "token_f1_all_predictions": 0.004065040650406504
+      },
+      "selective_test": {
+        "questions": 82,
+        "answered": 0,
+        "correct": 0,
+        "exact_match": 0.0,
+        "coverage": 0.0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "token_f1_all_predictions": 0.004065040650406504
+      }
+    },
+    "development-trivia_qa": {
+      "phase": "finished",
+      "dataset": "trivia_qa",
+      "stage": "development",
+      "neural_parameters": 81529346,
+      "reader_kind": "external",
+      "seconds": 37.56929779100028,
+      "test_retrieval_recall": 0.10666666666666667,
+      "peak_process_rss_bytes": 1143996416,
+      "peak_cuda_bytes": 405015040,
+      "knowledge_bytes": 311791616,
+      "passes_exact_match": false,
+      "passes_selective": false,
+      "calibration": {
+        "threshold": 2.0,
+        "minimum_agreement": 1,
+        "maximum_risk": 0.01,
+        "delta": 0.05
+      },
+      "test": {
+        "questions": 75,
+        "answered": 75,
+        "correct": 2,
+        "exact_match": 0.02666666666666667,
+        "coverage": 1.0,
+        "errors": 73,
+        "answered_error_rate": 0.9733333333333334,
+        "token_f1_all_predictions": 0.06644444444444444
+      },
+      "selective_test": {
+        "questions": 75,
+        "answered": 0,
+        "correct": 0,
+        "exact_match": 0.0,
+        "coverage": 0.0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "token_f1_all_predictions": 0.06644444444444444
+      }
+    },
+    "ranked-development-nq_open": {
+      "phase": "finished",
+      "dataset": "nq_open",
+      "stage": "development",
+      "neural_parameters": 81529346,
+      "reader_kind": "external",
+      "seconds": 15.818583049000154,
+      "test_retrieval_recall": 0.3170731707317073,
+      "peak_process_rss_bytes": 1025568768,
+      "peak_cuda_bytes": 405015040,
+      "knowledge_bytes": 296591360,
+      "passes_exact_match": false,
+      "passes_selective": false,
+      "calibration": {
+        "threshold": 2.0,
+        "minimum_agreement": 1,
+        "maximum_risk": 0.01,
+        "delta": 0.05
+      },
+      "test": {
+        "questions": 82,
+        "answered": 82,
+        "correct": 6,
+        "exact_match": 0.07317073170731707,
+        "coverage": 1.0,
+        "errors": 76,
+        "answered_error_rate": 0.926829268292683,
+        "token_f1_all_predictions": 0.12990708478513355
+      },
+      "selective_test": {
+        "questions": 82,
+        "answered": 0,
+        "correct": 0,
+        "exact_match": 0.0,
+        "coverage": 0.0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "token_f1_all_predictions": 0.12990708478513355
+      }
+    },
+    "ranked-development-trivia_qa": {
+      "phase": "finished",
+      "dataset": "trivia_qa",
+      "stage": "development",
+      "neural_parameters": 81529346,
+      "reader_kind": "external",
+      "seconds": 24.064350692000517,
+      "test_retrieval_recall": 0.37333333333333335,
+      "peak_process_rss_bytes": 1142849536,
+      "peak_cuda_bytes": 405015040,
+      "knowledge_bytes": 296591360,
+      "passes_exact_match": false,
+      "passes_selective": false,
+      "calibration": {
+        "threshold": 2.0,
+        "minimum_agreement": 1,
+        "maximum_risk": 0.01,
+        "delta": 0.05
+      },
+      "test": {
+        "questions": 75,
+        "answered": 75,
+        "correct": 9,
+        "exact_match": 0.12,
+        "coverage": 1.0,
+        "errors": 66,
+        "answered_error_rate": 0.88,
+        "token_f1_all_predictions": 0.1645925925925926
+      },
+      "selective_test": {
+        "questions": 75,
+        "answered": 0,
+        "correct": 0,
+        "exact_match": 0.0,
+        "coverage": 0.0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "token_f1_all_predictions": 0.1645925925925926
+      }
+    },
+    "retrieval-study-bm25-nq_open": {
+      "phase": "finished",
+      "dataset": "nq_open",
+      "stage": "development",
+      "neural_parameters": 81529346,
+      "reader_kind": "external",
+      "seconds": 53.81719785899986,
+      "test_retrieval_recall": 0.3584070796460177,
+      "peak_process_rss_bytes": 1030135808,
+      "peak_cuda_bytes": 405015040,
+      "knowledge_bytes": 296591360,
+      "passes_exact_match": false,
+      "passes_selective": false,
+      "calibration": {
+        "threshold": 2.0,
+        "minimum_agreement": 1,
+        "maximum_risk": 0.01,
+        "delta": 0.05
+      },
+      "test": {
+        "questions": 226,
+        "answered": 226,
+        "correct": 17,
+        "exact_match": 0.0752212389380531,
+        "coverage": 1.0,
+        "errors": 209,
+        "answered_error_rate": 0.9247787610619469,
+        "token_f1_all_predictions": 0.11789155780306224
+      },
+      "selective_test": {
+        "questions": 226,
+        "answered": 0,
+        "correct": 0,
+        "exact_match": 0.0,
+        "coverage": 0.0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "token_f1_all_predictions": 0.11789155780306224
+      }
+    },
+    "retrieval-study-bm25-trivia_qa": {
+      "phase": "finished",
+      "dataset": "trivia_qa",
+      "stage": "development",
+      "neural_parameters": 81529346,
+      "reader_kind": "external",
+      "seconds": 76.51511923499856,
+      "test_retrieval_recall": 0.39662447257383965,
+      "peak_process_rss_bytes": 1143783424,
+      "peak_cuda_bytes": 405015040,
+      "knowledge_bytes": 296591360,
+      "passes_exact_match": false,
+      "passes_selective": false,
+      "calibration": {
+        "threshold": 2.0,
+        "minimum_agreement": 1,
+        "maximum_risk": 0.01,
+        "delta": 0.05
+      },
+      "test": {
+        "questions": 237,
+        "answered": 237,
+        "correct": 33,
+        "exact_match": 0.13924050632911392,
+        "coverage": 1.0,
+        "errors": 204,
+        "answered_error_rate": 0.8607594936708861,
+        "token_f1_all_predictions": 0.18332998459580738
+      },
+      "selective_test": {
+        "questions": 237,
+        "answered": 0,
+        "correct": 0,
+        "exact_match": 0.0,
+        "coverage": 0.0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "token_f1_all_predictions": 0.18332998459580738
+      }
+    },
+    "retrieval-study-focused-nq_open": {
+      "phase": "finished",
+      "dataset": "nq_open",
+      "stage": "development",
+      "neural_parameters": 81529346,
+      "reader_kind": "external",
+      "seconds": 40.17478522500096,
+      "test_retrieval_recall": 0.33185840707964603,
+      "peak_process_rss_bytes": 1030184960,
+      "peak_cuda_bytes": 405015040,
+      "knowledge_bytes": 296591360,
+      "passes_exact_match": false,
+      "passes_selective": false,
+      "calibration": {
+        "threshold": 2.0,
+        "minimum_agreement": 1,
+        "maximum_risk": 0.01,
+        "delta": 0.05
+      },
+      "test": {
+        "questions": 226,
+        "answered": 226,
+        "correct": 16,
+        "exact_match": 0.07079646017699115,
+        "coverage": 1.0,
+        "errors": 210,
+        "answered_error_rate": 0.9292035398230089,
+        "token_f1_all_predictions": 0.12761936686715447
+      },
+      "selective_test": {
+        "questions": 226,
+        "answered": 0,
+        "correct": 0,
+        "exact_match": 0.0,
+        "coverage": 0.0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "token_f1_all_predictions": 0.12761936686715447
+      }
+    },
+    "retrieval-study-focused-trivia_qa": {
+      "phase": "finished",
+      "dataset": "trivia_qa",
+      "stage": "development",
+      "neural_parameters": 81529346,
+      "reader_kind": "external",
+      "seconds": 42.61341395199997,
+      "test_retrieval_recall": 0.39662447257383965,
+      "peak_process_rss_bytes": 1144340480,
+      "peak_cuda_bytes": 405015040,
+      "knowledge_bytes": 296591360,
+      "passes_exact_match": false,
+      "passes_selective": false,
+      "calibration": {
+        "threshold": 2.0,
+        "minimum_agreement": 1,
+        "maximum_risk": 0.01,
+        "delta": 0.05
+      },
+      "test": {
+        "questions": 237,
+        "answered": 237,
+        "correct": 26,
+        "exact_match": 0.10970464135021098,
+        "coverage": 1.0,
+        "errors": 211,
+        "answered_error_rate": 0.890295358649789,
+        "token_f1_all_predictions": 0.14455108885488632
+      },
+      "selective_test": {
+        "questions": 237,
+        "answered": 0,
+        "correct": 0,
+        "exact_match": 0.0,
+        "coverage": 0.0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "token_f1_all_predictions": 0.14455108885488632
+      }
+    },
+    "retrieval-study-neural-nq_open": {
+      "phase": "finished",
+      "dataset": "nq_open",
+      "stage": "development",
+      "neural_parameters": 85915395,
+      "reader_parameters": 81529346,
+      "reader_kind": "external",
+      "seconds": 91.11179778099904,
+      "test_retrieval_recall": 0.37610619469026546,
+      "peak_process_rss_bytes": 1032208384,
+      "peak_cuda_bytes": 405015040,
+      "knowledge_bytes": 296591360,
+      "passes_exact_match": false,
+      "passes_selective": false,
+      "selective_test_error_upper_95": null,
+      "retrieval_seconds": 63.2401520959902,
+      "retrieval_cache_hits": 0,
+      "calibration": {
+        "threshold": 2.0,
+        "minimum_agreement": 1,
+        "maximum_risk": 0.01,
+        "delta": 0.05
+      },
+      "test": {
+        "questions": 226,
+        "answered": 226,
+        "correct": 16,
+        "exact_match": 0.07079646017699115,
+        "coverage": 1.0,
+        "errors": 210,
+        "answered_error_rate": 0.9292035398230089,
+        "token_f1_all_predictions": 0.13269975845197082
+      },
+      "selective_test": {
+        "questions": 226,
+        "answered": 0,
+        "correct": 0,
+        "exact_match": 0.0,
+        "coverage": 0.0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "token_f1_all_predictions": 0.13269975845197082
+      }
+    },
+    "retrieval-study-neural-trivia_qa": {
+      "phase": "finished",
+      "dataset": "trivia_qa",
+      "stage": "development",
+      "neural_parameters": 85915395,
+      "reader_parameters": 81529346,
+      "reader_kind": "external",
+      "seconds": 110.50710043599975,
+      "test_retrieval_recall": 0.4177215189873418,
+      "peak_process_rss_bytes": 1131950080,
+      "peak_cuda_bytes": 405015040,
+      "knowledge_bytes": 296591360,
+      "passes_exact_match": false,
+      "passes_selective": false,
+      "selective_test_error_upper_95": null,
+      "retrieval_seconds": 81.75710630600588,
+      "retrieval_cache_hits": 0,
+      "calibration": {
+        "threshold": 2.0,
+        "minimum_agreement": 1,
+        "maximum_risk": 0.01,
+        "delta": 0.05
+      },
+      "test": {
+        "questions": 237,
+        "answered": 237,
+        "correct": 30,
+        "exact_match": 0.12658227848101267,
+        "coverage": 1.0,
+        "errors": 207,
+        "answered_error_rate": 0.8734177215189873,
+        "token_f1_all_predictions": 0.17454959480275936
+      },
+      "selective_test": {
+        "questions": 237,
+        "answered": 0,
+        "correct": 0,
+        "exact_match": 0.0,
+        "coverage": 0.0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "token_f1_all_predictions": 0.17454959480275936
+      }
+    }
+  },
+  "formal_campaign": {
+    "format": "pbslm.open_qa.campaign.v1",
+    "phase": "waiting_for_independent_knowledge"
+  }
+}

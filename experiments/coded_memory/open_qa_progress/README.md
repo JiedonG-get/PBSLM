@@ -1,0 +1,38 @@
+# Natural Questions 与 TriviaQA 开放问答进度
+
+快照时间为 2026-11-28T15:37:25.967989+00:00。验收使用小于 100M 神经参数的系统，
+每个数据集需达到至少 30% 精确匹配率。风险校准的留出问答需达到至少 20% 覆盖率，
+且已回答错误率的独立单侧 95% 上界不超过 1%。
+
+校准题、开发题和官方验证题按冻结的 ID 哈希分区。文件仅包含实验元数据和聚合值。
+数据集原文、问答内容、答案别名、检索段落和逐题预测不随快照上传。
+
+## 独立训练知识库
+
+- knowledge-ranked: building, documents 171,567, passages 4,961,937, database_bytes 5,275,357,184.
+
+## 阅读器训练
+
+- native-reader: finished, 17,645,243 参数, 第 15,000 步.
+- native-query-aware: running, 第 9,500 步.
+- adaptation-development: finished.
+
+## 开发集观察
+
+- development-nq_open: 82 题，EM 0.00%，覆盖率 100.00%，参数 81,529,346。
+- development-trivia_qa: 75 题，EM 2.67%，覆盖率 100.00%，参数 81,529,346。
+- ranked-development-nq_open: 82 题，EM 7.32%，覆盖率 100.00%，参数 81,529,346。
+- ranked-development-trivia_qa: 75 题，EM 12.00%，覆盖率 100.00%，参数 81,529,346。
+- retrieval-study-bm25-nq_open: 226 题，EM 7.52%，覆盖率 100.00%，参数 81,529,346。
+- retrieval-study-bm25-trivia_qa: 237 题，EM 13.92%，覆盖率 100.00%，参数 81,529,346。
+- retrieval-study-focused-nq_open: 226 题，EM 7.08%，覆盖率 100.00%，参数 81,529,346。
+- retrieval-study-focused-trivia_qa: 237 题，EM 10.97%，覆盖率 100.00%，参数 81,529,346。
+- retrieval-study-neural-nq_open: 226 题，EM 7.08%，覆盖率 100.00%，参数 85,915,395。
+- retrieval-study-neural-trivia_qa: 237 题，EM 12.66%，覆盖率 100.00%，参数 85,915,395。
+
+## 完整留出评测
+
+当前阶段为 waiting_for_independent_knowledge。
+完整结果仅在独立训练知识库与模型均完成后生成。
+
+机器可读数据见 [progress.json](progress.json)。
