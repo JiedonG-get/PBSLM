@@ -65,7 +65,25 @@ def summarize_report(path):
     return result
 
 
-def summarize_tree(root):
+def collect_verified_run(run, dataset, knowledge_hash):
+    report_path = run / "report.json"
+    audit = read_json(run / "independent-audit.json")
+    if not audit or not audit.get("verified") or not audit.get("partition_integrity") or not report_path.is_file():
+        return {}
+    report_bytes = report_path.read_bytes()
+    report = json.loads(report_bytes)
+    if (sha256(report_bytes).hexdigest() != audit.get("report_sha256") or report.get("stage") != "held_out"
+            or report.get("dataset") != dataset or report.get("knowledge_sha256") != knowledge_hash):
+        return {}
+    return {
+        **project_fields(report, FORMAL_FIELDS),
+        **{key: metric_summary(report[key]) for key in FORMAL_METRICS if key in report},
+        "independent_audit_verified": True,
+        "independent_prediction_sha256": audit["prediction_sha256"],
+    }
+
+
+def summarize_tree(root, followup=None):
     root = Path(root)
     summary = {"generated_utc": datetime.now(timezone.utc).isoformat(),
                "acceptance": {"minimum_em": 0.30, "minimum_selective_coverage": 0.20,
@@ -80,7 +98,8 @@ def summarize_tree(root):
             summary["knowledge"][name] = project_fields(value, TRAINING_FIELDS)
 
     for name in ("native-reader", "native-query-aware", "native-adapted", "adaptation-disjoint",
-                 "native-balanced", "native-dpr-span", "native-dpr-reverse"):
+                 "native-balanced", "native-dpr-span", "native-dpr-reverse",
+                 "native-dpr-distilled", "public-dpr-control", "public-candidate-verifier"):
         directory = root / name
         status = read_json(directory / "status.json")
         report = read_json(directory / "report.json")
@@ -132,21 +151,21 @@ def summarize_tree(root):
                 status = read_json(root / "formal-nq-native-side" / identity / "status.json")
             if status is not None:
                 active_runs[identity] = project_fields(status, ("phase", "completed", "questions", "seconds"))
-            audit = read_json(run / "independent-audit.json")
-            if audit is not None and audit.get("verified") and audit.get("partition_integrity"):
-                report_bytes = (run / "report.json").read_bytes()
-                report = json.loads(report_bytes)
-                if (sha256(report_bytes).hexdigest() == audit.get("report_sha256")
-                        and report.get("stage") == "held_out" and report.get("dataset") == dataset
-                        and report.get("knowledge_sha256") == summary["formal_campaign"].get("knowledge_sha256")):
-                    completed[identity] = {
-                        **project_fields(report, FORMAL_FIELDS),
-                        **{key: metric_summary(report[key]) for key in FORMAL_METRICS if key in report},
-                        "independent_audit_verified": True,
-                        "independent_prediction_sha256": audit["prediction_sha256"],
-                    }
+            result = collect_verified_run(run, dataset, summary["formal_campaign"].get("knowledge_sha256"))
+            if result:
+                completed[identity] = result
     if active_runs:
         summary["formal_campaign"]["run_progress"] = active_runs
+    if followup is not None:
+        summary["followup"] = {}
+        for dataset in ("nq_open", "trivia_qa"):
+            identity = f"public-dpr-title-fusion-{dataset}"
+            run = followup / identity
+            status = read_json(run / "status.json")
+            summary["followup"][identity] = {
+                **project_fields(status, ("phase", "completed", "questions", "seconds")),
+                **collect_verified_run(run, dataset, summary["formal_campaign"].get("knowledge_sha256")),
+            }
     return summary
 
 
@@ -190,6 +209,15 @@ def render_readme(summary):
             selective = result.get("selective_test", {})
             lines.append(f"- {name} 已独立复核，答对 {test['correct']:,} / {test['questions']:,}，"
                          f"精确匹配率 {test['exact_match']:.2%}，选择性覆盖率 {selective.get('coverage', 0):.2%}。")
+    if summary.get("followup"):
+        lines.extend(("", "## 来源合并的后续留出", ""))
+        for name, result in summary["followup"].items():
+            if result.get("independent_audit_verified"):
+                test = result["test"]
+                lines.append(f"- {name} 已独立复核，答对 {test['correct']:,} / {test['questions']:,}，"
+                             f"精确匹配率 {test['exact_match']:.2%}。")
+            else:
+                lines.append(f"- {name} 当前已处理 {result.get('completed', 0):,} 道题。")
     lines.extend(("", "机器可读数据见 [progress.json](progress.json)。", ""))
     return "\n".join(lines)
 
@@ -199,13 +227,13 @@ def git(*args, cwd):
 
 
 def publish(args):
-    summary = summarize_tree(args.root)
+    summary = summarize_tree(args.root, args.followup)
     document = render_readme(summary)
     for attempt in range(4):
         remote = f"refs/remotes/origin/{args.branch}"
         git("fetch", "origin", f"refs/heads/{args.branch}:{remote}", cwd=args.repo)
         base = git("rev-parse", remote, cwd=args.repo)
-        with tempfile.TemporaryDirectory(prefix="open-qa-publish-", dir=args.repo.parent) as directory:
+        with tempfile.TemporaryDirectory(prefix="open-qa-publish-", dir=args.staging_directory or args.repo.parent) as directory:
             tree = Path(directory) / "checkout"
             git("worktree", "add", "--detach", str(tree), base, cwd=args.repo)
             try:
@@ -237,11 +265,16 @@ def main():
     parser.add_argument("--repo", required=True, type=Path)
     parser.add_argument("--root", required=True, type=Path)
     parser.add_argument("--branch", default="research/coded-memory")
+    parser.add_argument("--followup", type=Path)
+    parser.add_argument("--followup-pid", type=int)
+    parser.add_argument("--staging-directory", type=Path)
     parser.add_argument("--interval", type=float, default=900.)
     parser.add_argument("--once", action="store_true")
     args = parser.parse_args()
     if args.interval < 60:
         parser.error("publication interval must be at least 60 seconds")
+    if (args.followup is None) != (args.followup_pid is None):
+        parser.error("the follow-up directory and process ID must be provided together")
     os.environ["GIT_TERMINAL_PROMPT"] = "0"
     while True:
         try:
@@ -251,8 +284,14 @@ def main():
             if args.once:
                 raise
         else:
-            if args.once or summary["formal_campaign"].get("phase") in ("finished", "failed"):
+            if args.once:
                 return
+            if summary["formal_campaign"].get("phase") in ("finished", "failed"):
+                if args.followup_pid is None:
+                    return
+                cmdline = Path("/proc", str(args.followup_pid), "cmdline")
+                if not cmdline.is_file() or not cmdline.read_bytes():
+                    return
         time.sleep(args.interval)
 
 
