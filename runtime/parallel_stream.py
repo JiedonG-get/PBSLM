@@ -215,6 +215,16 @@ class StreamRuntime:
             return True
 
     @torch.inference_mode()
+    def acknowledge_audio(self, features):
+        """Update delivered state using samples acknowledged by an audio sink."""
+        if features.shape != (1, self.model.config.audio_bins) or not bool(torch.isfinite(features).all()):
+            raise ValueError("invalid delivered audio features")
+        with self._lock:
+            self._state = self.model.commit_output(self._state, audio=features)
+            self._revision += 1
+            self.commits += 1
+
+    @torch.inference_mode()
     def learn(self, identity, token, *, learning_rate=1.0):
         """Write a certified target using the current query and trained coordinates."""
         with self._lock:

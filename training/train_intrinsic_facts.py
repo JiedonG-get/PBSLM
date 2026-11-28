@@ -59,6 +59,8 @@ def open_export(path, tokenizer):
     if payload["format"] != CORPUS_FORMAT or payload["tokenizer_sha256"] != file_sha256(tokenizer):
         raise ValueError("checkpoint format or tokenizer mismatch")
     model = ClosedBook(StreamModel(StreamConfig(**payload["config"])))
+    if payload["bits"] == 16:
+        model.half()
     if payload["bits"] < 16:
         pack_modules(model, bits=payload["bits"], group_size=payload["group_size"],
                      tile_rows=payload["tile_rows"], pack=False)
@@ -105,6 +107,7 @@ def main():
     parser.add_argument("--group-size", type=int, default=32)
     parser.add_argument("--tile-rows", type=int, default=512)
     parser.add_argument("--max-error", type=float, default=.05)
+    parser.add_argument("--diverse-prompts", action="store_true")
     args = parser.parse_args()
     if min(args.steps, args.batch, args.eval_batch) < 1 or args.sites < 32 or not 0 <= args.max_error < 1:
         parser.error("use positive training sizes, at least 32 sites, and an error bound in [0, 1)")
@@ -119,7 +122,7 @@ def main():
         source_hash = file_sha256(args.base)
     else:
         backbone = StreamModel(StreamConfig(tokenizer.vocab_size, width=args.width, depth=args.depth))
-    datasets = {split: encode(tokenizer, facts, split).to(args.device)
+    datasets = {split: encode(tokenizer, facts, split, diverse=args.diverse_prompts).to(args.device)
                 for split, facts in world(args.world_seed, args.sites).items()}
     train = datasets["train"]
     model = ClosedBook(backbone).to(args.device)
@@ -146,11 +149,15 @@ def main():
     scores = {}
     path = args.output / "model-fp32.pt"
     export(path, model, args, 32, source_hash)
-    for bits in (32, 8, 4):
+    for bits in (32, 16, 8, 4):
         if bits != 32:
             arm = open_export(path, args.tokenizer)
-            pack_modules(arm, bits=bits, group_size=args.group_size, tile_rows=args.tile_rows)
-            dest = args.output / f"model-int{bits}.pt"
+            if bits == 16:
+                arm.half()
+                dest = args.output / "model-fp16.pt"
+            else:
+                pack_modules(arm, bits=bits, group_size=args.group_size, tile_rows=args.tile_rows)
+                dest = args.output / f"model-int{bits}.pt"
             export(dest, arm, args, bits, source_hash)
             del arm
         else:
@@ -163,7 +170,7 @@ def main():
         scores[str(bits)]["estimated_fact_bits_per_file_byte"] = bits_estimate / dest.stat().st_size
         del arm
     report = {"phase": "finished", "world_seed": args.world_seed, "seed": args.seed, "sites": args.sites,
-              "steps": args.steps, "base_sha256": source_hash, "scores": scores,
+              "steps": args.steps, "base_sha256": source_hash, "diverse_prompts": args.diverse_prompts, "scores": scores,
               "provenance": capture(SOURCES)}
     write_json(args.output / "status.json", report)
     print(json.dumps(report, allow_nan=False))

@@ -17,6 +17,14 @@ TEMPLATES = {
     "test": ("At facility {s:03d} of R{r:02d}, what is the registered {a} number?",
              "区域R{r:02d}的站点{s:03d}，{a}编号是多少？"),
 }
+DIVERSE = (
+    "In region R{r:02d} the {a} for location {s:03d} is what?",
+    "Station {s:03d} in R{r:02d}. Please return the {a} identifier.",
+    "ID {s:03d}, region R{r:02d}. Look for the code of type {a}.",
+    "站点{s:03d}属于区域R{r:02d}。请给出{a}值。",
+    "请查询区域R{r:02d}中编号{s:03d}地点的{a}。",
+    "区域R{r:02d}，地点{s:03d}的{a}应该是什么？",
+)
 ATTRIBUTES = ("colour", "access", "route")
 
 
@@ -59,9 +67,9 @@ def world(seed, sites):
     return data
 
 
-def encode(tokenizer, facts, split):
+def encode(tokenizer, facts, split, *, diverse=False):
     sequences, answers, kinds = [], [], []
-    forms = TEMPLATES[split]
+    forms = DIVERSE if diverse and split == "train" else TEMPLATES[split]
     for region, site, attr, answer, kind in facts:
         for form in forms:
             sequences.append(tokenizer.encode(form.format(r=region, s=site, a=attr)))
