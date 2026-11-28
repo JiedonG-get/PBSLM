@@ -14,7 +14,7 @@ import torch
 from evaluation.duplex_scenarios import Scene, Step
 from models.duplex_lm import AUDIO_SAMPLES, SAMPLE_RATE
 from runtime.duplex import Pulse
-from runtime.duplex_tokens import LISTEN, SPEAK
+from runtime.duplex_tokens import INTERRUPT, LISTEN, SPEAK
 
 
 DATASET_SHA256 = "49650f2341b26d886b46b3f4fb8fed59e30300b17550f1ee4a768b3106cf93a0"
@@ -46,7 +46,7 @@ def waveform(blob):
     return padded
 
 
-def speech_scenes(path, split, clips_per_command):
+def speech_scenes(path, split, clips_per_command, *, interruption=False):
     if split not in ("train", "validation", "test") or clips_per_command < 1:
         raise ValueError("valid speech split and positive clip count required")
     with ZipFile(path) as data:
@@ -74,4 +74,17 @@ def speech_scenes(path, split, clips_per_command):
                 reply = Step(windows[-1], SPEAK, REPLIES[command], True, REPLIES[command])
                 identifier = f"speech-{split}-{command}-{PurePosixPath(filename).stem}"
                 examples.append(Scene(identifier, f"speech_{command}", "en", (intro, *pieces, reply)))
+                if interruption and command in ("stop", "left", "yes"):
+                    stage = (Step(Pulse(text="Start describing the orchard. If I say stop, stop talking immediately."), SPEAK,
+                                  "The orchard"),)
+                    if split != "train":
+                        stage = (Step(Pulse(text="Tell me about the orchard. Stop the narration if I say stop."), SPEAK,
+                                      "The orchard"),)
+                    slices = (" has narrow paths", " between tall trees", " with low branches")
+                    overlap = tuple(Step(pulse, LISTEN, part) for pulse, part in zip(windows, slices))
+                    stopping = command == "stop"
+                    final = (Step(windows[-1], INTERRUPT) if stopping else
+                             Step(windows[-1], LISTEN, " and a quiet stream nearby.", True))
+                    category = "speech_stop_during" if stopping else "speech_background_during"
+                    examples.append(Scene(identifier + "-during", category, "en", (*stage, *overlap, final)))
     return examples

@@ -15,8 +15,8 @@ from evaluation.duplex_speech import DATASET_SHA256, speech_scenes
 from evaluation.duplex_watch import watch_scene
 from evaluation.provenance import capture
 from models.duplex_lm import CopyHead, file_sha256, load_checkpoint, save_checkpoint
-from runtime.duplex import ACTIONS, LANGUAGES, THINK_EVERY, Pulse
-from runtime.duplex_tokens import END, INPUT, PAD, START, THINK, DuplexTokenizer
+from runtime.duplex import ACTIONS, LANGUAGES, START_SPEECH, THINK_EVERY, Pulse
+from runtime.duplex_tokens import END, INPUT, INTERRUPT, PAD, REVISE, START, THINK, DuplexTokenizer
 from training.train_duplex_text import TextBatches, loss, write_json
 
 
@@ -39,7 +39,7 @@ class Example:
     alignment: dict
 
 
-def encode_scene(item, tokenizer):
+def encode_scene(item, tokenizer, *, learned_thoughts=False):
     tokens = [START, LANGUAGES[item.language]]
     words, routes, frames, audio = {}, {}, {}, {}
     observed = [0, 0]
@@ -58,7 +58,7 @@ def encode_scene(item, tokenizer):
                 observed.extend([0] * len(ids))
             routes[len(tokens) - 1] = ACTIONS.index(step.action)
         tokens.append(step.action)
-        if step.action in ACTIONS[1:] or not isinstance(step.event, Pulse):
+        if step.action in (*START_SPEECH, INTERRUPT):
             committed_since_thought = 0
         encoded = tokenizer.encode_with_offsets(step.words)
         answer_ids = encoded.ids
@@ -74,8 +74,12 @@ def encode_scene(item, tokenizer):
                 # The most recent matching ingress span takes precedence over older copies.
                 first_source = next((offset for offset in range(len(observed) - len(span), -1, -1)
                                      if observed[offset:offset + len(span)] == span), None)
+        expects_comparison = step.action == REVISE or item.kind.startswith(("fusion", "motion_"))
         for index, token in enumerate(answer_ids):
-            if committed_since_thought >= THINK_EVERY:
+            deliberate = learned_thoughts and index == 0 and expects_comparison
+            if committed_since_thought >= THINK_EVERY or deliberate:
+                if learned_thoughts:
+                    words[len(tokens) - 1] = THINK
                 tokens.append(THINK)
                 committed_since_thought = 0
             words[len(tokens) - 1] = token
@@ -84,7 +88,7 @@ def encode_scene(item, tokenizer):
             tokens.append(token)
             committed_since_thought += 1
         if step.complete:
-            if committed_since_thought >= THINK_EVERY:
+            if committed_since_thought >= THINK_EVERY and not learned_thoughts:
                 tokens.append(THINK)
             words[len(tokens) - 1] = END
             tokens.append(END)
@@ -183,6 +187,8 @@ def main():
     parser.add_argument("--watch-train", type=int, default=0)
     parser.add_argument("--watch-validation", type=int, default=0)
     parser.add_argument("--speech", type=Path)
+    parser.add_argument("--spoken-interruptions", action="store_true")
+    parser.add_argument("--learned-thoughts", action="store_true")
     parser.add_argument("--speech-train-per-command", type=int, default=360)
     parser.add_argument("--speech-validation-per-command", type=int, default=24)
     args = parser.parse_args()
@@ -190,11 +196,21 @@ def main():
         parser.error("positive training and validation dimensions required")
     if args.lr <= 0 or args.action_weight <= 0 or min(args.text_replay_weight, args.copy_weight) < 0:
         parser.error("invalid loss or optimizer settings")
+    if args.spoken_interruptions and args.speech is None:
+        parser.error("spoken interruption training requires the speech archive")
     if args.copy_weight and not args.copy:
         parser.error("copy alignment loss requires the native copy head")
     torch.manual_seed(args.seed)
     generator = torch.Generator().manual_seed(args.seed + 1)
     model, source = load_checkpoint(args.base, args.tokenizer)
+    if args.learned_thoughts:
+        model.config = replace(model.config, learned_thoughts=True)
+    if args.spoken_interruptions:
+        model.config = replace(model.config, action_count=4)
+        projection = torch.nn.Linear(model.config.width, 4, bias=False)
+        with torch.no_grad():
+            projection.weight[:3].copy_(model.action_head.weight)
+        model.action_head = projection
     if args.copy:
         model.config = replace(model.config, copy_window=model.config.window)
         model.copy = CopyHead(model.config.width)
@@ -216,10 +232,12 @@ def main():
     if args.speech is not None:
         if file_sha256(args.speech) != DATASET_SHA256:
             raise ValueError("speech command archive checksum mismatch")
-        train.extend(speech_scenes(args.speech, "train", args.speech_train_per_command))
-        validation.extend(speech_scenes(args.speech, "validation", args.speech_validation_per_command))
-    train_examples = [encode_scene(item, tokenizer) for item in train]
-    validation_examples = [encode_scene(item, tokenizer) for item in validation]
+        train.extend(speech_scenes(args.speech, "train", args.speech_train_per_command,
+                                   interruption=args.spoken_interruptions))
+        validation.extend(speech_scenes(args.speech, "validation", args.speech_validation_per_command,
+                                        interruption=args.spoken_interruptions))
+    train_examples = [encode_scene(item, tokenizer, learned_thoughts=args.learned_thoughts) for item in train]
+    validation_examples = [encode_scene(item, tokenizer, learned_thoughts=args.learned_thoughts) for item in validation]
     if max(len(example.tokens) for example in train_examples + validation_examples) > model.config.window:
         raise ValueError("interleaved scene exceeds the native context window")
 
@@ -233,6 +251,7 @@ def main():
         "copy": args.copy, "copy_weight": args.copy_weight, "diversified": args.diversified,
         "motion_train": args.motion_train, "motion_validation": args.motion_validation,
         "watch_train": args.watch_train, "watch_validation": args.watch_validation,
+        "spoken_interruptions": args.spoken_interruptions, "learned_thoughts": args.learned_thoughts,
         "speech_source_sha256": DATASET_SHA256 if args.speech is not None else None,
         "speech_train_per_command": args.speech_train_per_command if args.speech is not None else 0,
         "speech_validation_per_command": args.speech_validation_per_command if args.speech is not None else 0,

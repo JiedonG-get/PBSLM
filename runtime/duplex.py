@@ -16,7 +16,8 @@ from runtime.duplex_tokens import (
 )
 
 
-ACTIONS = (LISTEN, SPEAK, REVISE)
+ACTIONS = (LISTEN, SPEAK, REVISE, INTERRUPT)
+START_SPEECH = (SPEAK, REVISE, RESUME)
 ACTION_NAMES = {LISTEN: "listen", SPEAK: "speak", REVISE: "revise", RESUME: "resume", INTERRUPT: "interrupt"}
 LANGUAGES = {"en": ENGLISH, "zh": CHINESE}
 THINK_EVERY = 6
@@ -95,6 +96,7 @@ class DuplexEngine:
             raise ValueError("precision must be float32 or float16")
         self.mixed = precision == "float16" and self.device.type == "cuda"
         self.auxiliary_memory = auxiliary_memory
+        self.learned_thoughts = model.config.learned_thoughts
 
     @torch.inference_mode()
     def advance(self, cursor, ids, *, frames=None, audio=None, copy_positions=()):
@@ -160,7 +162,7 @@ class DuplexEngine:
         return scores
 
     @torch.inference_mode()
-    def candidate(self, cursor, *, thought=False, token_budget):
+    def candidate(self, cursor, *, thought=False, token_budget, allow_thought=False):
         if thought:
             return Candidate(self.advance(cursor, [THINK]), "", 0, False, thought=True)
         committed = cursor
@@ -172,10 +174,15 @@ class DuplexEngine:
             if self.auxiliary_memory is not None:
                 scores = self.auxiliary_memory.adjust(cursor.hidden, scores)
             end_score = scores[END].clone()
+            thought_score = scores[THINK].clone() if allow_thought and count == 1 else None
             scores[:len(SPECIAL)] = -torch.inf
             scores[END] = end_score
+            if thought_score is not None:
+                scores[THINK] = thought_score
             token = int(scores.argmax())
             cursor = self.advance(cursor, [token])
+            if token == THINK:
+                return Candidate(cursor, "", 0, False, thought=True)
             if token == END:
                 if count != 1:
                     cursor = self.advance(committed, [END])
@@ -223,6 +230,7 @@ class DuplexSession:
         self._thought_due = False
         self._tokens = 0
         self._thought_interval_tokens = 0
+        self._consecutive_thoughts = 0
         self._idle = asyncio.Event()
         self._changed = asyncio.Event()
         self._closing = False
@@ -289,10 +297,11 @@ class DuplexSession:
                 self._cursor = await self._call(lambda: self.engine.advance(self._cursor, [action]))
             self._revision += 1
             was_speaking = self._speaking
-            if action in (SPEAK, REVISE, RESUME):
+            if action in START_SPEECH:
                 self._speaking = True
                 self._tokens = 0
                 self._thought_interval_tokens = 0
+                self._consecutive_thoughts = 0
                 self._thought_due = False
             elif action == INTERRUPT:
                 self._speaking = False
@@ -314,18 +323,22 @@ class DuplexSession:
     async def _emit(self):
         sequence = self._next
         started_at = perf_counter()
-        candidate = await self._call(lambda: self.engine.candidate(
-            self._cursor, thought=self._thought_due, token_budget=self.max_tokens - self._tokens,
-        ))
+        learned = getattr(self.engine, "learned_thoughts", False)
+        options = {"thought": self._thought_due and not learned, "token_budget": self.max_tokens - self._tokens}
+        if learned:
+            options["allow_thought"] = bool(self.think_every) and self._consecutive_thoughts < 2
+        candidate = await self._call(lambda: self.engine.candidate(self._cursor, **options))
         if self._closing or sequence != self._next:
             self._record("candidate_discarded", started_at=started_at, blocked_by_sequence=sequence)
             return
         self._cursor = candidate.cursor
         if candidate.thought:
+            self._consecutive_thoughts += 1
             self._thought_due = False
             self._thought_interval_tokens = 0
             self._record("thought_step", started_at=started_at, position=self._cursor.state.position)
         if candidate.text:
+            self._consecutive_thoughts = 0
             self._tokens += candidate.tokens
             self._thought_interval_tokens += candidate.tokens
             self._thought_due = 0 < self.think_every <= self._thought_interval_tokens

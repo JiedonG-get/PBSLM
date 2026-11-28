@@ -58,7 +58,8 @@ async def replay(engine, example, *, arm="native"):
             receipt = await asyncio.wait_for(ticket, 60)
             arrivals.append(receipt)
             if (step.words and not step.complete and arm != "serial"
-                    and receipt["action"] in ("speak", "revise", "resume")):
+                    and (receipt["action"] in ("speak", "revise", "resume")
+                         or (receipt["action"] == "listen" and receipt["during_speech"]))):
                 # The next input arrives once the scheduled amount of speech has
                 # been exposed. Speech content itself never becomes an input.
                 await session.wait_event(lambda item: item["revision"] == receipt["revision"] and (
@@ -169,10 +170,13 @@ def main():
     parser.add_argument("--correction-holdout", action="store_true")
     parser.add_argument("--watch-scenes", type=int, default=0)
     parser.add_argument("--speech", type=Path)
+    parser.add_argument("--spoken-interruptions", action="store_true")
     parser.add_argument("--speech-per-command", type=int, default=16)
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     parser.add_argument("--arms", choices=ARMS, nargs="+", default=("native", "no_thought", "mask_frames", "mask_audio"))
     args = parser.parse_args()
+    if args.spoken_interruptions and args.speech is None:
+        parser.error("spoken interruption replay requires the speech archive")
     if min(args.scenes, args.motion_scenes, args.watch_scenes) < 0 or args.output.exists() or (
         args.scenes + args.motion_scenes + args.watch_scenes == 0 and args.speech is None and not args.correction_holdout
     ):
@@ -191,14 +195,14 @@ def main():
     if args.speech is not None:
         if file_sha256(args.speech) != DATASET_SHA256:
             parser.error("speech command archive checksum mismatch")
-        examples.extend(speech_scenes(args.speech, args.split, args.speech_per_command))
+        examples.extend(speech_scenes(args.speech, args.split, args.speech_per_command, interruption=args.spoken_interruptions))
     if args.correction_holdout:
         examples.extend(correction_cases())
     results = asyncio.run(run(engine, examples, args.arms))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     write_json(args.output, {
         "format": "pbslm.duplex.replay.v1", "split": args.split, "scenes": len(examples),
-        "correction_holdout": args.correction_holdout,
+        "correction_holdout": args.correction_holdout, "spoken_interruptions": args.spoken_interruptions,
         "diversified": args.diversified, "motion_scenes": args.motion_scenes, "watch_scenes": args.watch_scenes, "speech_source_sha256": DATASET_SHA256 if args.speech else None,
         "scenes_sha256": scene_digest(examples), "checkpoint": checkpoint_info,
         "tokenizer_sha256": file_sha256(args.tokenizer), "device": args.device, "precision": precision,
