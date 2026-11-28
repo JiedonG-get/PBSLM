@@ -12,6 +12,7 @@
 - [在线更正、撤销与双全工](duplex_development/README.md)
 - [知识增长与审计成本](online_growth/README.md)
 - [独立推理资源测量](resources_inference_only/README.md)
+- [十小时主活动归档](final_campaign/manifest.json) · [最佳与最后一步的留出复核](checkpoint_comparison/README.md)
 - [自然名称与关系推理协议](NARRATIVE_PROTOCOL.md)
 - [独立校准的关系组合](narrative_independent/README.md)
 - [陌生名称的关系在线学习](narrative_online/README.md)
