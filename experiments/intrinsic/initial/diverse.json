@@ -1,0 +1,332 @@
+{
+  "phase": "finished",
+  "world_seed": 1933,
+  "seed": 2817,
+  "sites": 512,
+  "steps": 6500,
+  "base_sha256": null,
+  "diverse_prompts": true,
+  "scores": {
+    "32": {
+      "validation": {
+        "threshold": 0.9998952150344849,
+        "coverage": 0.0006101281269066504,
+        "answered": 1,
+        "errors": 0,
+        "answered_error_rate": 0.0,
+        "nll": 6.817378520965576,
+        "random_facts": 1024,
+        "fano_bits_estimate": 35.57578778819061,
+        "by_kind": {
+          "random": {
+            "queries": 1024,
+            "forced_correct": 125,
+            "answered": 1,
+            "answered_errors": 0,
+            "abstained": 1023
+          },
+          "rule": {
+            "queries": 103,
+            "forced_correct": 8,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 103
+          },
+          "unknown": {
+            "queries": 512,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 512
+          }
+        }
+      },
+      "test": {
+        "threshold": 0.9998952150344849,
+        "coverage": 0.0003050640634533252,
+        "answered": 1,
+        "errors": 1,
+        "answered_error_rate": 1.0,
+        "nll": 7.045660495758057,
+        "random_facts": 1024,
+        "fano_bits_estimate": 7.269305260138481,
+        "by_kind": {
+          "random": {
+            "queries": 2048,
+            "forced_correct": 180,
+            "answered": 1,
+            "answered_errors": 1,
+            "abstained": 2047
+          },
+          "rule": {
+            "queries": 206,
+            "forced_correct": 9,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 206
+          },
+          "unknown": {
+            "queries": 1024,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 1024
+          }
+        }
+      },
+      "peak_cuda_allocated_bytes": 50050048,
+      "peak_scope": "includes resident model and input tensors in this process",
+      "resident_tensor_bytes": 5762984,
+      "time_seconds": 0.11924534999707248,
+      "file_bytes": 5781173,
+      "checkpoint_sha256": "00e7f5c793e301d88d46803b68213b087757ba06166c2ee42587c8ae508da640",
+      "estimated_fact_bits_per_file_byte": 1.2574100896372554e-06
+    },
+    "16": {
+      "validation": {
+        "threshold": 0.9998941421508789,
+        "coverage": 0.0006101281269066504,
+        "answered": 1,
+        "errors": 0,
+        "answered_error_rate": 0.0,
+        "nll": 6.817354202270508,
+        "random_facts": 1024,
+        "fano_bits_estimate": 35.57578778819061,
+        "by_kind": {
+          "random": {
+            "queries": 1024,
+            "forced_correct": 125,
+            "answered": 1,
+            "answered_errors": 0,
+            "abstained": 1023
+          },
+          "rule": {
+            "queries": 103,
+            "forced_correct": 8,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 103
+          },
+          "unknown": {
+            "queries": 512,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 512
+          }
+        }
+      },
+      "test": {
+        "threshold": 0.9998941421508789,
+        "coverage": 0.0003050640634533252,
+        "answered": 1,
+        "errors": 1,
+        "answered_error_rate": 1.0,
+        "nll": 7.046067237854004,
+        "random_facts": 1024,
+        "fano_bits_estimate": 7.269305260138481,
+        "by_kind": {
+          "random": {
+            "queries": 2048,
+            "forced_correct": 180,
+            "answered": 1,
+            "answered_errors": 1,
+            "abstained": 2047
+          },
+          "rule": {
+            "queries": 206,
+            "forced_correct": 9,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 206
+          },
+          "unknown": {
+            "queries": 1024,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 1024
+          }
+        }
+      },
+      "peak_cuda_allocated_bytes": 39108096,
+      "peak_scope": "includes resident model and input tensors in this process",
+      "resident_tensor_bytes": 2881492,
+      "time_seconds": 0.1117734789950191,
+      "file_bytes": 2899637,
+      "checkpoint_sha256": "7a38fbd13d6f4331926544e928363f72b9132d019419bfafbf2a0417649c2550",
+      "estimated_fact_bits_per_file_byte": 2.5069707898397215e-06
+    },
+    "8": {
+      "validation": {
+        "threshold": 1.0,
+        "coverage": 0.0,
+        "answered": 0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "nll": 6.823002815246582,
+        "random_facts": 1024,
+        "fano_bits_estimate": 35.57578778819061,
+        "by_kind": {
+          "random": {
+            "queries": 1024,
+            "forced_correct": 125,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 1024
+          },
+          "rule": {
+            "queries": 103,
+            "forced_correct": 8,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 103
+          },
+          "unknown": {
+            "queries": 512,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 512
+          }
+        }
+      },
+      "test": {
+        "threshold": 1.0,
+        "coverage": 0.0,
+        "answered": 0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "nll": 7.043237686157227,
+        "random_facts": 1024,
+        "fano_bits_estimate": 6.7466571766685774,
+        "by_kind": {
+          "random": {
+            "queries": 2048,
+            "forced_correct": 178,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 2048
+          },
+          "rule": {
+            "queries": 206,
+            "forced_correct": 9,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 206
+          },
+          "unknown": {
+            "queries": 1024,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 1024
+          }
+        }
+      },
+      "peak_cuda_allocated_bytes": 47380992,
+      "peak_scope": "includes resident model and input tensors in this process",
+      "resident_tensor_bytes": 2029586,
+      "time_seconds": 0.1542711559959571,
+      "file_bytes": 2056373,
+      "checkpoint_sha256": "a51bb3b316fd4a8e59e36a6e44901ce5ee58a195777b01e1c7fd1c3235df7a19",
+      "estimated_fact_bits_per_file_byte": 3.280852830040356e-06
+    },
+    "4": {
+      "validation": {
+        "threshold": 1.0,
+        "coverage": 0.0,
+        "answered": 0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "nll": 6.722830295562744,
+        "random_facts": 1024,
+        "fano_bits_estimate": 41.040756157569376,
+        "by_kind": {
+          "random": {
+            "queries": 1024,
+            "forced_correct": 130,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 1024
+          },
+          "rule": {
+            "queries": 103,
+            "forced_correct": 9,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 103
+          },
+          "unknown": {
+            "queries": 512,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 512
+          }
+        }
+      },
+      "test": {
+        "threshold": 1.0,
+        "coverage": 0.0,
+        "answered": 0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "nll": 7.133203506469727,
+        "random_facts": 1024,
+        "fano_bits_estimate": 7.53723089363757,
+        "by_kind": {
+          "random": {
+            "queries": 2048,
+            "forced_correct": 181,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 2048
+          },
+          "rule": {
+            "queries": 206,
+            "forced_correct": 11,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 206
+          },
+          "unknown": {
+            "queries": 1024,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 1024
+          }
+        }
+      },
+      "peak_cuda_allocated_bytes": 46745600,
+      "peak_scope": "includes resident model and input tensors in this process",
+      "resident_tensor_bytes": 1394114,
+      "time_seconds": 0.1670120249982574,
+      "file_bytes": 1420853,
+      "checkpoint_sha256": "2e19606df9c5658416efcbf93654a0930c136f318f749bd4258fc134274ae951",
+      "estimated_fact_bits_per_file_byte": 5.3047225107999e-06
+    }
+  },
+  "provenance": {
+    "git_commit": "24e25d03dd8a143daf33858ec1a77c00efbd6b86",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "training/train_intrinsic_facts.py": "2f5c5c61b04b32713bd0037cc6764bfd15d80121c0d32417c0344ff6e328e7f7",
+      "models/parallel_stream.py": "7f9c19dc7921d29bbc4cd03e7cda02991966166b1cae5a84d2a16f457395b6e6",
+      "models/packed_weights.py": "272e7a733855b176e05aad7bd4f80c3b8754002c8f126785fde7d35fb15a20fd",
+      "evaluation/intrinsic_facts.py": "e272f1960bd932e30fc4c1add14c6725636a899562312286343867dc25bc68ea",
+      "evaluation/intrinsic_metrics.py": "cb9606be19fab724b3de193583da6c6ce89df892887ce6f45cf286df7df35365"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

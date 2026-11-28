@@ -1,0 +1,40 @@
+{
+  "format": "pbslm.duplex.playback_clock.v1",
+  "scenes": 24,
+  "counts": {
+    "input_while_playing": 80,
+    "accepted_decisions": 139,
+    "correct_decisions": 119,
+    "stop_opportunities": 3,
+    "correct_stops": 0,
+    "thought_while_playing": 311,
+    "played_audio_blocks": 631,
+    "input_events": 216,
+    "reasoning_updates": 673
+  },
+  "sink": "software PCM clock; no hardware buffer timing",
+  "checkpoint_sha256": "785a20231e9bb586cb1570779cffe178b2b4ecf7e6826c8743bde3c25b41147c",
+  "codec_sha256": "5db61ed3f07f676c3bf0a01951a68030d1ed0b4c47ffe87cb2533ec6d8b4b8e1",
+  "recording_sha256": "92aa7bbb1b9ff93d73bbb574acc784a7fe65b6a4fdc68ce222b4d8fe95a5727f",
+  "provenance": {
+    "git_commit": "7d6f50cd0406a702194c0faf2e1b695e28a012fc",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/eval_duplex_playback.py": "d7e3a366840749f6bc432639231cabb112d5431db7a18f7d0a24b04ce8aa1830",
+      "evaluation/parallel_speech.py": "6760aa61ac944238a49876ab17d982cae71709770a6ca0cef74a3459db736d01",
+      "runtime/duplex_playback.py": "32a88a558d9bb309dd8ed60797fea87f807b88bc95422f211615db52724169c4",
+      "runtime/parallel_stream.py": "88aa3b3d28c29502485e9b12e6514e7feccca2751dd993ddaf5337ba42887078",
+      "models/parallel_stream.py": "7f9c19dc7921d29bbc4cd03e7cda02991966166b1cae5a84d2a16f457395b6e6"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": null,
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

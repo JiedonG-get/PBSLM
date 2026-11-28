@@ -1,0 +1,333 @@
+{
+  "phase": "finished",
+  "world_seed": 6109,
+  "seed": 2817,
+  "sites": 512,
+  "steps": 6500,
+  "base_sha256": null,
+  "diverse_prompts": true,
+  "factorized": true,
+  "scores": {
+    "32": {
+      "validation": {
+        "threshold": 1.0,
+        "coverage": 0.0,
+        "answered": 0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "nll": 8.037894248962402,
+        "random_facts": 1024,
+        "fano_bits_estimate": 43.316323201428986,
+        "by_kind": {
+          "random": {
+            "queries": 1024,
+            "forced_correct": 132,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 1024
+          },
+          "rule": {
+            "queries": 103,
+            "forced_correct": 2,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 103
+          },
+          "unknown": {
+            "queries": 512,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 512
+          }
+        }
+      },
+      "test": {
+        "threshold": 1.0,
+        "coverage": 0.0,
+        "answered": 0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "nll": 8.198195457458496,
+        "random_facts": 1024,
+        "fano_bits_estimate": 17.12676812533664,
+        "by_kind": {
+          "random": {
+            "queries": 2048,
+            "forced_correct": 210,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 2048
+          },
+          "rule": {
+            "queries": 206,
+            "forced_correct": 9,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 206
+          },
+          "unknown": {
+            "queries": 1024,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 1024
+          }
+        }
+      },
+      "peak_cuda_allocated_bytes": 50618368,
+      "peak_scope": "includes resident model and input tensors in this process",
+      "resident_tensor_bytes": 6061884,
+      "time_seconds": 0.1637146390057751,
+      "file_bytes": 6082293,
+      "checkpoint_sha256": "c6c5258c9fc839843780377f3fa8f142d6df49334d55ff2c8feb4efdb2470c15",
+      "estimated_fact_bits_per_file_byte": 2.8158406912223137e-06
+    },
+    "16": {
+      "validation": {
+        "threshold": 1.0,
+        "coverage": 0.0,
+        "answered": 0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "nll": 8.037602424621582,
+        "random_facts": 1024,
+        "fano_bits_estimate": 43.316323201428986,
+        "by_kind": {
+          "random": {
+            "queries": 1024,
+            "forced_correct": 132,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 1024
+          },
+          "rule": {
+            "queries": 103,
+            "forced_correct": 2,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 103
+          },
+          "unknown": {
+            "queries": 512,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 512
+          }
+        }
+      },
+      "test": {
+        "threshold": 1.0,
+        "coverage": 0.0,
+        "answered": 0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "nll": 8.199443817138672,
+        "random_facts": 1024,
+        "fano_bits_estimate": 17.517286697958298,
+        "by_kind": {
+          "random": {
+            "queries": 2048,
+            "forced_correct": 211,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 2048
+          },
+          "rule": {
+            "queries": 206,
+            "forced_correct": 9,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 206
+          },
+          "unknown": {
+            "queries": 1024,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 1024
+          }
+        }
+      },
+      "peak_cuda_allocated_bytes": 39681536,
+      "peak_scope": "includes resident model and input tensors in this process",
+      "resident_tensor_bytes": 3030942,
+      "time_seconds": 0.13193820800370304,
+      "file_bytes": 3051317,
+      "checkpoint_sha256": "81db2c324bc1711e030fa69b37f3204ccfed6b92f89216323f90217f91d68225",
+      "estimated_fact_bits_per_file_byte": 5.740893751110847e-06
+    },
+    "8": {
+      "validation": {
+        "threshold": 1.0,
+        "coverage": 0.0,
+        "answered": 0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "nll": 8.036413192749023,
+        "random_facts": 1024,
+        "fano_bits_estimate": 41.040756157569376,
+        "by_kind": {
+          "random": {
+            "queries": 1024,
+            "forced_correct": 130,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 1024
+          },
+          "rule": {
+            "queries": 103,
+            "forced_correct": 2,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 103
+          },
+          "unknown": {
+            "queries": 512,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 512
+          }
+        }
+      },
+      "test": {
+        "threshold": 1.0,
+        "coverage": 0.0,
+        "answered": 0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "nll": 8.224039077758789,
+        "random_facts": 1024,
+        "fano_bits_estimate": 15.603131494545323,
+        "by_kind": {
+          "random": {
+            "queries": 2048,
+            "forced_correct": 206,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 2048
+          },
+          "rule": {
+            "queries": 206,
+            "forced_correct": 9,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 206
+          },
+          "unknown": {
+            "queries": 1024,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 1024
+          }
+        }
+      },
+      "peak_cuda_allocated_bytes": 47759360,
+      "peak_scope": "includes resident model and input tensors in this process",
+      "resident_tensor_bytes": 2136612,
+      "time_seconds": 0.16297555700293742,
+      "file_bytes": 2167029,
+      "checkpoint_sha256": "99897540972b988fa9eeeeae6ab480de3ab05d922d2019954a6abc4f0852cb53",
+      "estimated_fact_bits_per_file_byte": 7.200241203299689e-06
+    },
+    "4": {
+      "validation": {
+        "threshold": 1.0,
+        "coverage": 0.0,
+        "answered": 0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "nll": 7.987507343292236,
+        "random_facts": 1024,
+        "fano_bits_estimate": 51.67190779379689,
+        "by_kind": {
+          "random": {
+            "queries": 1024,
+            "forced_correct": 139,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 1024
+          },
+          "rule": {
+            "queries": 103,
+            "forced_correct": 6,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 103
+          },
+          "unknown": {
+            "queries": 512,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 512
+          }
+        }
+      },
+      "test": {
+        "threshold": 1.0,
+        "coverage": 0.0,
+        "answered": 0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "nll": 7.7745256423950195,
+        "random_facts": 1024,
+        "fano_bits_estimate": 17.91161666895505,
+        "by_kind": {
+          "random": {
+            "queries": 2048,
+            "forced_correct": 212,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 2048
+          },
+          "rule": {
+            "queries": 206,
+            "forced_correct": 9,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 206
+          },
+          "unknown": {
+            "queries": 1024,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 1024
+          }
+        }
+      },
+      "peak_cuda_allocated_bytes": 47074816,
+      "peak_scope": "includes resident model and input tensors in this process",
+      "resident_tensor_bytes": 1451748,
+      "time_seconds": 0.22839787600241834,
+      "file_bytes": 1482101,
+      "checkpoint_sha256": "9c99cb09f718191f022f5b9b972034a1b22dfacca578e988eed21e39b1975c82",
+      "estimated_fact_bits_per_file_byte": 1.208528748645001e-05
+    }
+  },
+  "provenance": {
+    "git_commit": "7d6f50cd0406a702194c0faf2e1b695e28a012fc",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "training/train_intrinsic_facts.py": "7b3b2ea5eb01ac376ce33773b0d806396a065326888373fec5004b79062b243f",
+      "models/parallel_stream.py": "7f9c19dc7921d29bbc4cd03e7cda02991966166b1cae5a84d2a16f457395b6e6",
+      "models/packed_weights.py": "272e7a733855b176e05aad7bd4f80c3b8754002c8f126785fde7d35fb15a20fd",
+      "evaluation/intrinsic_facts.py": "08cbaed847e2bce9365f867fee7d50fdc4f95bbb4739d6619dda8e03e48cde03",
+      "evaluation/intrinsic_metrics.py": "cb9606be19fab724b3de193583da6c6ce89df892887ce6f45cf286df7df35365"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

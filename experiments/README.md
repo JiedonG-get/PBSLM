@@ -1,5 +1,7 @@
 # Experiments
 
+- [intrinsic](intrinsic/README.md) 记录本轮纯权重知识、量化部署和原生双全工。
+
 - 并行状态模型的推导、十小时预训练进度、受控交互、记忆和原生语音结果。 [parallel_stream](parallel_stream/README.md)
 - 早期独立模型的连续音画实验和公开预览。 [duplex](duplex/README.md)
 - 固定模型和在线学习对照的历史证据。 [continual_online](continual_online/README.md)
