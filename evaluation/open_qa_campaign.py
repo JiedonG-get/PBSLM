@@ -63,7 +63,7 @@ def main():
                            "--calibration-questions", args.root / dataset / "train-00000-of-00001.parquet",
                            "--knowledge", knowledge_file, "--reader", reader, "--reader-kind", kind,
                            "--tokenizer", args.tokenizer, "--output", run, "--top-k", 10, "--resume",
-                           "--retrieval-cache", args.output / f"retrieval-{dataset}.sqlite3")
+                           "--retrieval-cache", args.output / f"retrieval-{dataset}.sqlite3", "--retrieval-workers", 4)
                 record = json.loads((run / "report.json").read_bytes())
                 if record["stage"] != "held_out" or record["knowledge_sha256"] != report["knowledge_sha256"]:
                     raise RuntimeError("formal QA evidence has a different task or knowledge file")

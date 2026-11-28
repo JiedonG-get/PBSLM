@@ -55,7 +55,7 @@ class OpenQATests(unittest.TestCase):
                 knowledge.close()
 
     def test_retrieval_cache_preserves_order_and_rejects_other_corpus(self):
-        from evaluation.open_qa_cache import RetrievalCache
+        from evaluation.open_qa_cache import RetrievalCache, RetrievalWorkers
         from scripts.data.prepare_open_qa_knowledge import KnowledgeWriter
 
         with tempfile.TemporaryDirectory() as directory:
@@ -75,6 +75,13 @@ class OpenQATests(unittest.TestCase):
                 self.assertEqual(after, before)
                 with self.assertRaises(ValueError):
                     RetrievalCache(cache_path, {"corpus": "b", "limit": 2})
+                workers = RetrievalWorkers(knowledge, 2)
+                try:
+                    items = [{"question": "What is the capital of France?"}, {"question": "zqqmissing"}]
+                    prefetched = list(workers.batch(items, cache, 2))
+                    self.assertEqual([(passages, reused) for passages, _, reused in prefetched], [(before, True), ([], False)])
+                finally:
+                    workers.close()
             finally:
                 cache.close()
                 knowledge.close()

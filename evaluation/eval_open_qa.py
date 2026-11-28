@@ -11,7 +11,7 @@ from time import perf_counter
 import torch
 
 from evaluation.coded_risk import risk_upper
-from evaluation.open_qa_cache import RetrievalCache
+from evaluation.open_qa_cache import RetrievalCache, RetrievalWorkers
 from evaluation.open_qa_data import CALIBRATION_QUESTIONS, questions, reserve_questions
 from evaluation.open_qa_metrics import calibrate, measure
 from evaluation.provenance import capture
@@ -98,9 +98,10 @@ def main():
     parser.add_argument("--retrieval-cache", type=Path)
     parser.add_argument("--passage-reranker", type=Path)
     parser.add_argument("--retrieval-pool", type=int, default=40)
+    parser.add_argument("--retrieval-workers", type=int, default=1)
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
-    if args.top_k < 1 or args.calibration_limit < 1 or args.limit < 0 or args.limit and not args.development:
+    if min(args.top_k, args.calibration_limit, args.retrieval_workers) < 1 or args.limit < 0 or args.limit and not args.development:
         parser.error("top-k must be positive; limiting questions is a development option")
     if args.rerank and args.focused_retrieval:
         parser.error("choose one retrieval policy")
@@ -143,6 +144,7 @@ def main():
                 "reader_files": frozen_files(reader_files), "reranker_files": reranker_files,
                 "neural_parameters": total_params, "reader_parameters": reader.parameters,
                 "top_k": args.top_k, "retrieval_pool": initial_limit,
+                "retrieval_workers": args.retrieval_workers,
                 "question_partition": "independent training questions for calibration, full validation for test"
                                       if args.calibration_questions is not None else "sha256(dataset:id) modulo 10, 0..3 calibration, 4..9 test",
                 "calibration_question_sha256": file_sha256(args.calibration_questions) if args.calibration_questions is not None else None,
@@ -159,10 +161,13 @@ def main():
     parts = args.output / "batches"
     parts.mkdir(exist_ok=True)
     rows = completed_batches(parts, data)
-    previous_seconds = sum(row["seconds"] for row in rows)
+    progress_path = args.output / "status.json"
+    previous = json.loads(progress_path.read_bytes()) if progress_path.exists() else {}
+    previous_seconds = previous.get("seconds", 0.)
     normalize = benchmark_normalizer(args.dataset)
     began = perf_counter()
     cache = None
+    workers = RetrievalWorkers(knowledge, args.retrieval_workers)
     try:
         if args.retrieval_cache is not None:
             signature = {key: manifest[key] for key in ("knowledge_sha256", "retrieval_pool", "rerank", "focused_retrieval")}
@@ -170,24 +175,22 @@ def main():
             cache = RetrievalCache(args.retrieval_cache, signature)
         for first in range(len(rows), len(data), 100):
             current = []
-            for item in data[first:first + 100]:
+            questions_batch = data[first:first + 100]
+            retrievals = workers.batch(questions_batch, cache, initial_limit, rerank=args.rerank, focused=args.focused_retrieval)
+            for item, (passages, retrieval_seconds, reused) in zip(questions_batch, retrievals, strict=True):
                 start = perf_counter()
-                if cache is None:
-                    passages = knowledge.retrieve(item["question"], initial_limit, rerank=args.rerank, focused=args.focused_retrieval)
-                    reused = False
-                else:
-                    passages, reused = cache.retrieve(knowledge, item["question"], initial_limit, rerank=args.rerank,
-                                                      focused=args.focused_retrieval)
                 if passage_reranker is not None:
                     passages = passage_reranker.rank(item["question"], passages, args.top_k)
-                retrieved = perf_counter()
+                retrieval_seconds += perf_counter() - start
+                read_started = perf_counter()
                 prediction = reader.answer(item["question"], passages)
                 # Evaluation labels are used only after retrieval and reader prediction.
                 aliases = [f" {text} " for alias in item["aliases"] if (text := normalize(alias))]
                 retrieval_hit = any(any(alias in f" {text} " for alias in aliases)
                                     for text in (normalize(passage["text"]) for passage in passages))
                 row = {**item, "prediction": prediction, "retrieval_answer_present": retrieval_hit,
-                       "seconds": perf_counter() - start, "retrieval_seconds": retrieved - start, "retrieval_reused": reused}
+                       "seconds": retrieval_seconds + (perf_counter() - read_started),
+                       "retrieval_seconds": retrieval_seconds, "retrieval_reused": reused}
                 current.append(row)
             save_batch(parts, first, current)
             if cache is not None:
@@ -197,6 +200,7 @@ def main():
             write_json(args.output / "status.json", {"phase": "running", **progress})
             print(progress, flush=True)
     finally:
+        workers.close()
         if cache is not None:
             cache.close()
         knowledge.close()
@@ -212,6 +216,7 @@ def main():
     raw = measure(testing, dataset=args.dataset)
     selective = measure(testing, selected["threshold"], minimum_agreement=selected["minimum_agreement"], dataset=args.dataset)
     report = {"phase": "finished", **manifest, "seconds": previous_seconds + perf_counter() - began,
+              "timing_scope": "seconds includes wall time of completed batches; per-question retrieval records worker service time",
               "calibration": selected, "test": raw, "selective_test": selective,
               "selective_test_error_upper_95": risk_upper(selective["errors"], selective["answered"], .05)
                                                 if selective["answered"] else None,
