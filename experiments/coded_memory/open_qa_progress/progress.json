@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-11-28T18:43:16.464085+00:00",
+  "generated_utc": "2026-11-28T18:58:20.315129+00:00",
   "acceptance": {
     "minimum_em": 0.3,
     "minimum_selective_coverage": 0.2,
@@ -311,6 +311,94 @@
         "errors": 0,
         "answered_error_rate": null,
         "token_f1_all_predictions": 0.016031498905661228
+      }
+    },
+    "development-disjoint-dpr-distilled-nq_open": {
+      "phase": "finished",
+      "dataset": "nq_open",
+      "stage": "development",
+      "neural_parameters": 17645243,
+      "reader_parameters": 17645243,
+      "reader_kind": "native",
+      "seconds": 37.313485030001175,
+      "test_retrieval_recall": 0.35398230088495575,
+      "peak_process_rss_bytes": 884690944,
+      "peak_cuda_bytes": 203689984,
+      "knowledge_bytes": 296591360,
+      "passes_exact_match": false,
+      "passes_selective": false,
+      "selective_test_error_upper_95": null,
+      "retrieval_seconds": 0.08287110093078809,
+      "retrieval_cache_hits": 384,
+      "calibration": {
+        "threshold": 2.0,
+        "minimum_agreement": 1,
+        "maximum_risk": 0.01,
+        "delta": 0.05
+      },
+      "test": {
+        "questions": 226,
+        "answered": 226,
+        "correct": 12,
+        "exact_match": 0.05309734513274336,
+        "coverage": 1.0,
+        "errors": 214,
+        "answered_error_rate": 0.9469026548672567,
+        "token_f1_all_predictions": 0.0792705819254492
+      },
+      "selective_test": {
+        "questions": 226,
+        "answered": 0,
+        "correct": 0,
+        "exact_match": 0.0,
+        "coverage": 0.0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "token_f1_all_predictions": 0.0792705819254492
+      }
+    },
+    "development-disjoint-dpr-distilled-trivia_qa": {
+      "phase": "finished",
+      "dataset": "trivia_qa",
+      "stage": "development",
+      "neural_parameters": 17645243,
+      "reader_parameters": 17645243,
+      "reader_kind": "native",
+      "seconds": 39.16214186700017,
+      "test_retrieval_recall": 0.37130801687763715,
+      "peak_process_rss_bytes": 887394304,
+      "peak_cuda_bytes": 203689984,
+      "knowledge_bytes": 296591360,
+      "passes_exact_match": false,
+      "passes_selective": false,
+      "selective_test_error_upper_95": null,
+      "retrieval_seconds": 0.08557380305865081,
+      "retrieval_cache_hits": 384,
+      "calibration": {
+        "threshold": 2.0,
+        "minimum_agreement": 1,
+        "maximum_risk": 0.01,
+        "delta": 0.05
+      },
+      "test": {
+        "questions": 237,
+        "answered": 237,
+        "correct": 3,
+        "exact_match": 0.012658227848101266,
+        "coverage": 1.0,
+        "errors": 234,
+        "answered_error_rate": 0.9873417721518988,
+        "token_f1_all_predictions": 0.028602355147403547
+      },
+      "selective_test": {
+        "questions": 237,
+        "answered": 0,
+        "correct": 0,
+        "exact_match": 0.0,
+        "coverage": 0.0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "token_f1_all_predictions": 0.028602355147403547
       }
     },
     "development-disjoint-dpr-reverse-nq_open": {
@@ -1379,6 +1467,68 @@
         },
         "independent_audit_verified": true,
         "independent_prediction_sha256": "72a096f2f914714ee194a0164ae96337d1866cbb105a9e5c63474c78f651648f"
+      },
+      "native-adapted-nq_open": {
+        "phase": "finished",
+        "dataset": "nq_open",
+        "stage": "held_out",
+        "neural_parameters": 17645243,
+        "reader_parameters": 17645243,
+        "reader_kind": "native",
+        "seconds": 1136.4982146149996,
+        "test_retrieval_recall": 0.5116343490304709,
+        "peak_process_rss_bytes": 1016598528,
+        "peak_cuda_bytes": 202444800,
+        "knowledge_bytes": 6444478464,
+        "passes_exact_match": false,
+        "passes_selective": false,
+        "selective_test_error_upper_95": null,
+        "retrieval_seconds": 2.6549996946705505,
+        "retrieval_cache_hits": 11802,
+        "selective_test_unseen_fit_error_upper_95": null,
+        "test_fit_overlap_questions": 0,
+        "test": {
+          "questions": 3610,
+          "answered": 3610,
+          "correct": 139,
+          "exact_match": 0.03850415512465374,
+          "coverage": 1.0,
+          "errors": 3471,
+          "answered_error_rate": 0.9614958448753462,
+          "token_f1_all_predictions": 0.06312942850787077
+        },
+        "test_unseen_fit": {
+          "questions": 3610,
+          "answered": 3610,
+          "correct": 139,
+          "exact_match": 0.03850415512465374,
+          "coverage": 1.0,
+          "errors": 3471,
+          "answered_error_rate": 0.9614958448753462,
+          "token_f1_all_predictions": 0.06312942850787077
+        },
+        "selective_test": {
+          "questions": 3610,
+          "answered": 0,
+          "correct": 0,
+          "exact_match": 0.0,
+          "coverage": 0.0,
+          "errors": 0,
+          "answered_error_rate": null,
+          "token_f1_all_predictions": 0.06312942850787077
+        },
+        "selective_test_unseen_fit": {
+          "questions": 3610,
+          "answered": 0,
+          "correct": 0,
+          "exact_match": 0.0,
+          "coverage": 0.0,
+          "errors": 0,
+          "answered_error_rate": null,
+          "token_f1_all_predictions": 0.06312942850787077
+        },
+        "independent_audit_verified": true,
+        "independent_prediction_sha256": "2340150d7f9bebb560c8f0ef2821eaab8d394bf3d9dd18224f2d182482020150"
       }
     },
     "run_progress": {
@@ -1389,9 +1539,9 @@
       },
       "external-trivia_qa": {
         "phase": "running",
-        "completed": 5400,
+        "completed": 6800,
         "questions": 19505,
-        "seconds": 3397.5684707719993
+        "seconds": 4282.772026995997
       },
       "native-nq_open": {
         "phase": "finished",
@@ -1399,10 +1549,9 @@
         "questions": 11802
       },
       "native-adapted-nq_open": {
-        "phase": "running",
-        "completed": 6400,
-        "questions": 11802,
-        "seconds": 678.2601285750025
+        "phase": "finished",
+        "completed": 11802,
+        "questions": 11802
       }
     }
   }
