@@ -33,3 +33,5 @@ PyTorch、numpy 和 tokenizers 即可运行文本。读本地视频或音频需�
 命令行可打开 `--memory /path/to/session.sqlite3`，用 `/feedback {"event_id":"event-1","slot":"location","question":"Where is pickup?","answer":"Birch Arcade","source":"verified"}` 更新。用 `/revoke {"event_id":"event-2","target_id":"event-1","source":"verified"}` 撤销。该辅助读出只在回答期间使用，原模型仍处理说听和打断。
 
 六小时运行从持续预训练开始，达到 21,600 秒后，后续流程从终态权重训练交互、运行留出及消融、校验报告归属。可用 `python -m evaluation.duplex_campaign --help` 查看入口。受测交互包括中英分片、相关通知、无关片段、显式打断、续接、画面变化、合成声音和真人短命令。
+
+[初轮留出结果](PILOT_RESULTS.md)包含原生模型的配对生成实验、模态和内部步骤消融、真人短命令与辅助记忆。

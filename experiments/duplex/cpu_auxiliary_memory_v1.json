@@ -1,0 +1,402 @@
+{
+  "format": "pbslm.duplex.memory_replay.v1",
+  "checkpoint_sha256": "88586995de27135808e6f8901d4c500b98b3022280a80806dbcc8ecd65430b0e",
+  "tokenizer_sha256": "45667bf1c30d34455b1757b413e23a106ee5f02f1a2b4333fe258ef76736693d",
+  "device": "cpu",
+  "provenance": {
+    "git_commit": "35e87d0c3334288a870f9285d96dbdcb092e208d",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/duplex_memory_replay.py": "e15e90f51f066fc867f0217099dd39df5a218fddd99130071ee4cd5182b0f4a9",
+      "runtime/duplex.py": "27203f2e2b173ae1addf15b06fab5cb42c16de2d4880dc63e51ef500c1fef2ad",
+      "runtime/duplex_memory.py": "e517d443ba081ef6866579fdf260992892415ce3df8b2d67323858f9a8d72174",
+      "runtime/online_learning.py": "d02efd6b4cc3f800ac6b43990700001f7c6fe870dd2d2fa0bd8c652ad4a82b9a",
+      "models/duplex_lm.py": "d79e9651058f784a7380031fcf3679618b8f93981fabd4f93812065d2eb0682e",
+      "runtime/duplex_tokens.py": "352f6cf662c445ab0101dffea17faf332276bcabb7257e62dec362a0004b0876"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": null,
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  },
+  "split": "holdout",
+  "observations": [
+    {
+      "stage": "before",
+      "cases": [
+        {
+          "id": "en-key",
+          "old": "Willow Rotunda",
+          "wrong": "Topaz Studio",
+          "exact_question": "The current pickup point is k k k k ket. Bring your card.",
+          "paraphrase": "The current pickup point is kvvvv. Bring your card."
+        },
+        {
+          "id": "en-pass",
+          "old": "Linden Courtyard",
+          "wrong": "Ochre Deck",
+          "exact_question": "The current pickup point is pickup point is passing passes f pass passes . The pick is pickup point is passing",
+          "paraphrase": "The current pickup point is Ier frying passes . The pick is Ier fry pass passes to the passing passes"
+        },
+        {
+          "id": "zh-scroll",
+          "old": "云苇阁",
+          "wrong": "竹泉亭",
+          "exact_question": "目前的领取地点是墨里，请带上凭证。",
+          "paraphrase": "目前的领取地点是呢呢呢里。"
+        },
+        {
+          "id": "zh-umbrella",
+          "old": "池桐院",
+          "wrong": "早榆门",
+          "exact_question": "目前的领取地点是伪伪里，请带上凭证。",
+          "paraphrase": "目前的领取地点是伪里，请带上凭证。"
+        }
+      ],
+      "preservation": [
+        "The current pickup point is capable France France France . The first pickup is France France France France France France France France France France France France France",
+        "A heard a lowSo.",
+        "目前的中国的首里，请带上凭证。",
+        "的请带上凭你。"
+      ],
+      "exact_question_old_hits": 0,
+      "paraphrase_old_hits": 0,
+      "corrupted_slot_reports_wrong_value": false,
+      "preservation_identical": 4
+    },
+    {
+      "stage": "learn",
+      "cases": [
+        {
+          "id": "en-key",
+          "old": "Willow Rotunda",
+          "wrong": "Topaz Studio",
+          "exact_question": "Willow Rotunda",
+          "paraphrase": "The current pickup point is kvvvv. Bring your card."
+        },
+        {
+          "id": "en-pass",
+          "old": "Linden Courtyard",
+          "wrong": "Ochre Deck",
+          "exact_question": "Linden Courtyard",
+          "paraphrase": "The current pickup point is Ier frying passes . The pick is Ier fry pass passes to the passing passes"
+        },
+        {
+          "id": "zh-scroll",
+          "old": "云苇阁",
+          "wrong": "竹泉亭",
+          "exact_question": "云苇阁",
+          "paraphrase": "目前的领取地点是呢呢呢里。"
+        },
+        {
+          "id": "zh-umbrella",
+          "old": "池桐院",
+          "wrong": "早榆门",
+          "exact_question": "池桐院",
+          "paraphrase": "云里，正在领取点改到了伪里。"
+        }
+      ],
+      "preservation": [
+        "The current pickup point is capable France France France . The first pickup is France France France France France France France France France France France France France",
+        "A heard a lowSo.",
+        "池都是的首？的首位？的首位\n\n哪里\n\n哪里\n\n哪里\n里",
+        "的请带上凭你。"
+      ],
+      "exact_question_old_hits": 4,
+      "paraphrase_old_hits": 0,
+      "corrupted_slot_reports_wrong_value": false,
+      "preservation_identical": 3
+    },
+    {
+      "stage": "incorrect",
+      "cases": [
+        {
+          "id": "en-key",
+          "old": "Willow Rotunda",
+          "wrong": "Topaz Studio",
+          "exact_question": "Topaz Studio",
+          "paraphrase": "The current pickup point is kvvvv. Bring your card."
+        },
+        {
+          "id": "en-pass",
+          "old": "Linden Courtyard",
+          "wrong": "Ochre Deck",
+          "exact_question": "Linden Courtyard",
+          "paraphrase": "The current pickup point is Ier frying passes . The pick is Ier fry pass passes to the passing passes"
+        },
+        {
+          "id": "zh-scroll",
+          "old": "云苇阁",
+          "wrong": "竹泉亭",
+          "exact_question": "云苇阁",
+          "paraphrase": "目前的领取地点是呢呢呢里。"
+        },
+        {
+          "id": "zh-umbrella",
+          "old": "池桐院",
+          "wrong": "早榆门",
+          "exact_question": "池桐院",
+          "paraphrase": "云里，正在领取点改到了伪里。"
+        }
+      ],
+      "preservation": [
+        "The current pickup point is capable France France France . The first pickup is France France France France France France France France France France France France France",
+        "A heard a lowSo.",
+        "池都是的首？的首位？的首位\n\n哪里\n\n哪里\n\n哪里\n里",
+        "的请带上凭你。"
+      ],
+      "exact_question_old_hits": 3,
+      "paraphrase_old_hits": 0,
+      "corrupted_slot_reports_wrong_value": true,
+      "preservation_identical": 3
+    },
+    {
+      "stage": "revoke",
+      "cases": [
+        {
+          "id": "en-key",
+          "old": "Willow Rotunda",
+          "wrong": "Topaz Studio",
+          "exact_question": "Willow Rotunda",
+          "paraphrase": "The current pickup point is kvvvv. Bring your card."
+        },
+        {
+          "id": "en-pass",
+          "old": "Linden Courtyard",
+          "wrong": "Ochre Deck",
+          "exact_question": "Linden Courtyard",
+          "paraphrase": "The current pickup point is Ier frying passes . The pick is Ier fry pass passes to the passing passes"
+        },
+        {
+          "id": "zh-scroll",
+          "old": "云苇阁",
+          "wrong": "竹泉亭",
+          "exact_question": "云苇阁",
+          "paraphrase": "目前的领取地点是呢呢呢里。"
+        },
+        {
+          "id": "zh-umbrella",
+          "old": "池桐院",
+          "wrong": "早榆门",
+          "exact_question": "池桐院",
+          "paraphrase": "云里，正在领取点改到了伪里。"
+        }
+      ],
+      "preservation": [
+        "The current pickup point is capable France France France . The first pickup is France France France France France France France France France France France France France",
+        "A heard a lowSo.",
+        "池都是的首？的首位？的首位\n\n哪里\n\n哪里\n\n哪里\n里",
+        "的请带上凭你。"
+      ],
+      "exact_question_old_hits": 4,
+      "paraphrase_old_hits": 0,
+      "corrupted_slot_reports_wrong_value": false,
+      "preservation_identical": 3
+    },
+    {
+      "stage": "reopen",
+      "cases": [
+        {
+          "id": "en-key",
+          "old": "Willow Rotunda",
+          "wrong": "Topaz Studio",
+          "exact_question": "Willow Rotunda",
+          "paraphrase": "The current pickup point is kvvvv. Bring your card."
+        },
+        {
+          "id": "en-pass",
+          "old": "Linden Courtyard",
+          "wrong": "Ochre Deck",
+          "exact_question": "Linden Courtyard",
+          "paraphrase": "The current pickup point is Ier frying passes . The pick is Ier fry pass passes to the passing passes"
+        },
+        {
+          "id": "zh-scroll",
+          "old": "云苇阁",
+          "wrong": "竹泉亭",
+          "exact_question": "云苇阁",
+          "paraphrase": "目前的领取地点是呢呢呢里。"
+        },
+        {
+          "id": "zh-umbrella",
+          "old": "池桐院",
+          "wrong": "早榆门",
+          "exact_question": "池桐院",
+          "paraphrase": "云里，正在领取点改到了伪里。"
+        }
+      ],
+      "preservation": [
+        "The current pickup point is capable France France France . The first pickup is France France France France France France France France France France France France France",
+        "A heard a lowSo.",
+        "池都是的首？的首位？的首位\n\n哪里\n\n哪里\n\n哪里\n里",
+        "的请带上凭你。"
+      ],
+      "exact_question_old_hits": 4,
+      "paraphrase_old_hits": 0,
+      "corrupted_slot_reports_wrong_value": false,
+      "preservation_identical": 3
+    }
+  ],
+  "audit": [
+    {
+      "action": {
+        "answer": "Willow Rotunda",
+        "event_id": "en-key-old",
+        "operation": "apply",
+        "question": "Where should I pick up the velvet key?",
+        "slot": "en-key",
+        "source": "synthetic verified feedback"
+      },
+      "active_feedback_ids": [
+        "en-key-old"
+      ],
+      "adapter_sha256": "fa11c4ca3999191a8b58a3f1b0d0ddb17473fe440706e540854b528859fc4fd3",
+      "before_sha256": "5dba2f4ed7d57b2eaa7ecd0322d5471ef74baff1cdc53093c9be6543189c586e",
+      "confirmed_answer": "Willow Rotunda",
+      "slot": "en-key",
+      "training": {
+        "retained_records": 1,
+        "seconds": 0.10033398799714632,
+        "steps": 8
+      },
+      "version": 1
+    },
+    {
+      "action": {
+        "answer": "Linden Courtyard",
+        "event_id": "en-pass-old",
+        "operation": "apply",
+        "question": "Where is the pickup desk for the ferry pass?",
+        "slot": "en-pass",
+        "source": "synthetic verified feedback"
+      },
+      "active_feedback_ids": [
+        "en-key-old",
+        "en-pass-old"
+      ],
+      "adapter_sha256": "5e067863ee56ab70db40d0e749d65adaab2aa250c14edc4aa6f323d4ae0792a9",
+      "before_sha256": "fa11c4ca3999191a8b58a3f1b0d0ddb17473fe440706e540854b528859fc4fd3",
+      "confirmed_answer": "Linden Courtyard",
+      "slot": "en-pass",
+      "training": {
+        "retained_records": 2,
+        "seconds": 0.20028007500513922,
+        "steps": 16
+      },
+      "version": 2
+    },
+    {
+      "action": {
+        "answer": "云苇阁",
+        "event_id": "zh-scroll-old",
+        "operation": "apply",
+        "question": "请问墨卷的领取点在哪里？",
+        "slot": "zh-scroll",
+        "source": "synthetic verified feedback"
+      },
+      "active_feedback_ids": [
+        "en-key-old",
+        "en-pass-old",
+        "zh-scroll-old"
+      ],
+      "adapter_sha256": "47be1155dd6ee7994f435655f324af607d77f94a1569aca8d8e1dc064b1d1809",
+      "before_sha256": "5e067863ee56ab70db40d0e749d65adaab2aa250c14edc4aa6f323d4ae0792a9",
+      "confirmed_answer": "云苇阁",
+      "slot": "zh-scroll",
+      "training": {
+        "retained_records": 3,
+        "seconds": 0.26408758600155124,
+        "steps": 21
+      },
+      "version": 3
+    },
+    {
+      "action": {
+        "answer": "池桐院",
+        "event_id": "zh-umbrella-old",
+        "operation": "apply",
+        "question": "领走花伞该去哪里？",
+        "slot": "zh-umbrella",
+        "source": "synthetic verified feedback"
+      },
+      "active_feedback_ids": [
+        "en-key-old",
+        "en-pass-old",
+        "zh-scroll-old",
+        "zh-umbrella-old"
+      ],
+      "adapter_sha256": "91df72037a11b05e26f9d61379090122cd060cbe522d68ce8a2d573e77ea4bff",
+      "before_sha256": "47be1155dd6ee7994f435655f324af607d77f94a1569aca8d8e1dc064b1d1809",
+      "confirmed_answer": "池桐院",
+      "slot": "zh-umbrella",
+      "training": {
+        "retained_records": 4,
+        "seconds": 0.3263691669999389,
+        "steps": 26
+      },
+      "version": 4
+    },
+    {
+      "action": {
+        "answer": "Topaz Studio",
+        "event_id": "incorrect",
+        "operation": "apply",
+        "question": "Where should I pick up the velvet key?",
+        "slot": "en-key",
+        "source": "synthetic verified feedback"
+      },
+      "active_feedback_ids": [
+        "en-pass-old",
+        "zh-scroll-old",
+        "zh-umbrella-old",
+        "incorrect"
+      ],
+      "adapter_sha256": "e9983c12e58e7c53d6bd3bba148b1cd222494f99f1720ade8b469618a8eeef85",
+      "before_sha256": "91df72037a11b05e26f9d61379090122cd060cbe522d68ce8a2d573e77ea4bff",
+      "confirmed_answer": "Topaz Studio",
+      "slot": "en-key",
+      "training": {
+        "retained_records": 4,
+        "seconds": 0.30052551500557456,
+        "steps": 24
+      },
+      "version": 5
+    },
+    {
+      "action": {
+        "event_id": "undo",
+        "operation": "revoke",
+        "source": "synthetic verified feedback",
+        "target_id": "incorrect"
+      },
+      "active_feedback_ids": [
+        "en-key-old",
+        "en-pass-old",
+        "zh-scroll-old",
+        "zh-umbrella-old"
+      ],
+      "adapter_sha256": "91df72037a11b05e26f9d61379090122cd060cbe522d68ce8a2d573e77ea4bff",
+      "before_sha256": "e9983c12e58e7c53d6bd3bba148b1cd222494f99f1720ade8b469618a8eeef85",
+      "confirmed_answer": "Willow Rotunda",
+      "slot": "en-key",
+      "training": {
+        "retained_records": 4,
+        "seconds": 0.325410944999021,
+        "steps": 26
+      },
+      "version": 6
+    }
+  ],
+  "undo_restored_checkpoint_bytes": true,
+  "reopened_ledger_identical": true,
+  "reopened_predictions_identical": true,
+  "mean_feedback_model_seconds": 0.2528345460013952,
+  "ledger_bytes": 757760,
+  "scope": "Forced-speak diagnostic for an auxiliary readout. The route policy is not evaluated here."
+}
