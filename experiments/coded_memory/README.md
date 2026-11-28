@@ -27,6 +27,9 @@
 - [自然问句的证据冲突、修订与双工回放](open_qa_duplex_scope/README.md)
 - [开放问答开发误差归因](open_qa_error_analysis/README.md)
 - [平衡证据和拒答间隔的训练对照](open_qa_balanced_development/README.md)
+- [完整知识库的检索深度对照](open_qa_passage_depth/README.md)
+- [Natural Questions 正式留出的公开基线](open_qa_formal_nq/README.md)
+- [差分分页精确知识的可运行预览](packed_preview/README.md)
 - [Natural Questions 与 TriviaQA 的 100M 参数验收](OPEN_QA_PROTOCOL.md) · [持续发布的留出汇总](open_qa_progress/README.md)
 
 组合架构使用小型字节读出器解释地址，由离散知识代码恢复答案。语言接口当前覆盖显式标识和两个十六值属性。代码、来源记录、更新日志与神经参数共同计入部署成本。
