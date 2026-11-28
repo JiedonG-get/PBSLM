@@ -15,3 +15,5 @@
 保留跨度诊断使用评分标签，仅在现有前三跨度中重排时，诊断上限为 791/3,610。完整逐题正文和答案保存在本地，公开报告记录来源、哈希和复核结果。TriviaQA 及原生 PBSLM 继续使用冻结活动配置。
 
 [正式报告](report.json) · [独立复核](independent-audit.json) · [误差归因](error-attribution.json) · [完整评测进度](../open_qa_progress/README.md)
+
+同一批检索结果下，17,645,243 参数的 PBSLM 原生阅读器在 3,610 道题中答对 71 道（1.97%），前三条保留跨度有 130 道题命中。独立校准后仍为零覆盖。推理时峰值 GPU 张量分配为 202,444,800 字节，公开基线为 405,015,040 字节。两个模型均检索到 1,847 道题的答案别名，读出正确跨度的差距可以在匹配对照中观测。 [PBSLM 正式报告](native/report.json) · [PBSLM 独立复核](native/independent-audit.json) · [两者误差归因](matched-error-attribution.json)
