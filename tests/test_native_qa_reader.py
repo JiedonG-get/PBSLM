@@ -10,6 +10,18 @@ from training.train_native_qa_reader import span_loss
 
 
 class NativeReaderTests(unittest.TestCase):
+    def test_shared_reverse_does_not_treat_padding_as_observed_context(self):
+        torch.manual_seed(8122)
+        backbone = StreamModel(StreamConfig(64, width=24, depth=2))
+        model = NativeQAReader(backbone, reader_width=12, shared_reverse=True).eval()
+        short = torch.randint(64, (1, 9))
+        padded = torch.cat((short, torch.randint(64, (1, 7))), dim=1)
+        with torch.inference_mode():
+            expected = model(short, torch.tensor([9]))
+            actual = model(padded, torch.tensor([9]))
+        torch.testing.assert_close(actual[:, :9], expected, atol=1e-6, rtol=1e-5)
+        self.assertTrue(torch.all(actual[:, 9:] == -1e4))
+
     def test_margin_uses_only_real_context_spans_when_training_abstention(self):
         logits = torch.tensor([[[-2., -2.], [4., 4.], [-3., -3.], [10., 10.]]], requires_grad=True)
         lengths, null, questions = torch.tensor([3]), torch.tensor([0]), torch.tensor([2])
