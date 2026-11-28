@@ -220,7 +220,7 @@ class ExtractiveReader:
         return starts, ends, offsets, sequences
 
     @torch.inference_mode()
-    def answer(self, question, passages, *, maximum_tokens=384, maximum_answer=30):
+    def answer(self, question, passages, *, maximum_tokens=384, maximum_answer=30, evidence_limit=3):
         if not passages:
             return {"answer": None, "confidence": 0., "margin": None, "evidence": [], "agreement": 0}
         starts, ends, offsets, sequences = self._scores(question, passages, maximum_tokens)
@@ -255,7 +255,8 @@ class ExtractiveReader:
                          if normalized(candidate["answer"]) == normalized(best["answer"])})
         confidence = 1 / (1 + exp(-max(-60., min(60., best["margin"]))))
         return {"answer": best["answer"], "confidence": confidence, "margin": best["margin"],
-                "evidence": sorted(candidates, key=lambda item: item["margin"], reverse=True)[:3], "agreement": agreement}
+                "evidence": sorted(candidates, key=lambda item: item["margin"], reverse=True)[:evidence_limit],
+                "agreement": agreement}
 
 
 class NativeExtractiveReader(ExtractiveReader):
