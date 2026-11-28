@@ -156,13 +156,14 @@ class NativeExtractiveReader(ExtractiveReader):
     def _scores(self, question, passages, maximum_tokens):
         from runtime.duplex_tokens import START
 
-        sequences, offsets, ids = [], [], []
+        sequences, offsets, ids, question_lengths = [], [], [], []
         for passage in passages:
             text = f"Question: {question}\nContext: {passage['text']}"
             begin = len(text) - len(passage["text"])
             encoded = self.tokenizer.encode_with_offsets(text)
             tokens = [START, *encoded.ids[:maximum_tokens - 1]]
             source_offsets = [(0, 0), *encoded.offsets[:maximum_tokens - 1]]
+            question_lengths.append(sum(last <= begin for first, last in source_offsets))
             offsets.append([(max(0, first - begin), max(0, last - begin)) if first >= begin else (0, 0)
                             for first, last in source_offsets])
             sequences.append([1 if first >= begin and last > first else None for first, last in source_offsets])
@@ -175,5 +176,5 @@ class NativeExtractiveReader(ExtractiveReader):
             coordinates[index, :len(tokens)] = torch.tensor(offsets[index])
             sequences[index].extend([None] * (inputs.size(1) - len(tokens)))
         with torch.autocast(self.device, dtype=torch.float16, enabled=self.device == "cuda"):
-            logits = self.model(inputs, lengths).float().cpu()
+            logits = self.model(inputs, lengths, torch.tensor(question_lengths)).float().cpu()
         return logits[..., 0], logits[..., 1], coordinates, sequences

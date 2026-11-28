@@ -38,7 +38,8 @@ def encode_example(tokenizer, row, maximum=448):
         matching = [index for index, (first, last) in enumerate(offsets) if first < answer_last and last > answer_first]
         if matching and offsets[matching[-1]][1] >= answer_last:
             target_start, target_end = matching[0], matching[-1]
-    return ids, target_start, target_end
+    question_tokens = sum(last <= context_begin for first, last in offsets)
+    return ids, target_start, target_end, question_tokens
 
 
 def batch_examples(examples, device):
@@ -48,7 +49,8 @@ def batch_examples(examples, device):
         tokens[index, :len(row[0])] = torch.tensor(row[0], device=device)
     starts = torch.tensor([row[1] for row in examples], device=device)
     ends = torch.tensor([row[2] for row in examples], device=device)
-    return tokens, lengths, starts, ends
+    questions = torch.tensor([row[3] for row in examples])
+    return tokens, lengths, starts, ends, questions
 
 
 @torch.inference_mode()
@@ -57,9 +59,9 @@ def evaluate(model, examples, device, batch):
     losses = []
     exact = count = 0
     for offset in range(0, len(examples), batch):
-        tokens, lengths, starts, ends = batch_examples(examples[offset:offset + batch], device)
+        tokens, lengths, starts, ends, questions = batch_examples(examples[offset:offset + batch], device)
         with torch.autocast(device, dtype=torch.float16, enabled=device == "cuda"):
-            logits = model(tokens, lengths)
+            logits = model(tokens, lengths, questions)
             loss = (F.cross_entropy(logits[..., 0].float(), starts) + F.cross_entropy(logits[..., 1].float(), ends)) / 2
         exact += int(((logits[..., 0].argmax(-1) == starts) & (logits[..., 1].argmax(-1) == ends)).sum())
         count += len(tokens)
@@ -81,6 +83,7 @@ def main():
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     parser.add_argument("--seed", type=int, default=519183)
     parser.add_argument("--lr", type=float, default=.0001)
+    parser.add_argument("--query-attention", action="store_true")
     args = parser.parse_args()
     if min(args.steps, args.batch, args.length) < 1:
         parser.error("positive training dimensions are required")
@@ -90,7 +93,7 @@ def main():
     args.output.mkdir(parents=True, exist_ok=False)
     tokenizer = DuplexTokenizer.load(args.tokenizer)
     backbone, base = load_checkpoint(args.base, args.tokenizer)
-    model = NativeQAReader(backbone).to(args.device)
+    model = NativeQAReader(backbone, query_attention=args.query_attention).to(args.device)
     training_rows = pq.read_table(args.training).to_pylist()
     validation_rows = pq.read_table(args.validation).to_pylist()
     rng.shuffle(validation_rows)
@@ -101,6 +104,7 @@ def main():
                 "validation_sha256": file_sha256(args.validation), "tokenizer_sha256": file_sha256(args.tokenizer),
                 "seed": args.seed, "steps": args.steps, "batch": args.batch, "maximum_tokens": args.length,
                 "training_examples": len(training), "parameters": sum(p.numel() for p in model.parameters()),
+                "query_attention": args.query_attention,
                 "provenance": capture(("training/train_native_qa_reader.py", "models/native_qa_reader.py", "models/parallel_stream.py"))}
     write_json(args.output / "run.json", settings)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr)
@@ -109,10 +113,10 @@ def main():
     began = perf_counter()
     for step in range(1, args.steps + 1):
         chosen = [training[rng.randrange(len(training))] for _ in range(args.batch)]
-        tokens, lengths, starts, ends = batch_examples(chosen, args.device)
+        tokens, lengths, starts, ends, questions = batch_examples(chosen, args.device)
         optimizer.zero_grad(set_to_none=True)
         with torch.autocast(args.device, dtype=torch.float16, enabled=args.device == "cuda"):
-            logits = model(tokens, lengths)
+            logits = model(tokens, lengths, questions)
             loss = (F.cross_entropy(logits[..., 0].float(), starts) + F.cross_entropy(logits[..., 1].float(), ends)) / 2
         if not torch.isfinite(loss):
             raise FloatingPointError("native reading loss became nonfinite")
@@ -126,6 +130,7 @@ def main():
             if measured["loss"] < best:
                 best = measured["loss"]
                 torch.save({"format": FORMAT, "config": asdict(model.backbone.config), "reader_width": model.reader_width,
+                            "query_attention": args.query_attention,
                             "model": model.state_dict(), "step": step, "settings": settings,
                             "validation": measured}, args.output / "best.tmp")
                 (args.output / "best.tmp").replace(args.output / "best.pt")
