@@ -25,12 +25,15 @@ class Address:
 
 
 class AddressReader(nn.Module):
-    def __init__(self, embedding=32, width=48, attribute_spans=False, local_spans=False):
+    def __init__(self, embedding=32, width=48, attribute_spans=False, local_spans=False, address_kind="coded"):
         super().__init__()
         self.embedding_width = embedding
         self.width = width
         self.attribute_spans = attribute_spans
         self.local_spans = local_spans
+        if address_kind not in ("coded", "graph"):
+            raise ValueError("unsupported learned address kind")
+        self.address_kind = address_kind
         self.embedding = nn.Embedding(257, embedding, padding_idx=0)
         labels = 5 if attribute_spans else 3
         if local_spans:
@@ -82,7 +85,9 @@ class AddressReader(nn.Module):
             labels = probability[:len(raw)].argmax(-1)
             fields = []
             confidences = []
-            for role, pattern in ((1, rb"S[0-9]{3,8}"), (2, rb"R[0-9]{2}")):
+            patterns = ((1, rb"Q[0-9]{1,9}"), (2, rb"P[0-9]{1,6}")) if self.address_kind == "graph" else (
+                (1, rb"S[0-9]{3,8}"), (2, rb"R[0-9]{2}"))
+            for role, pattern in patterns:
                 indices = (labels == role).nonzero().flatten().tolist()
                 selected = bytes(raw[index] for index in indices)
                 contiguous = bool(indices) and indices == list(range(indices[0], indices[-1] + 1))
@@ -101,7 +106,8 @@ class AddressReader(nn.Module):
                         category = 2
                     else:
                         confidences.append(float(probability[indices, category + 3].min()))
-            if len(fields) != 2 or fields[1] >= 16 or category == 2:
+            region_invalid = self.address_kind == "coded" and len(fields) == 2 and fields[1] >= 16
+            if len(fields) != 2 or region_invalid or category == 2:
                 result.append(None)
             else:
                 semantic_confidence = 1. if self.attribute_spans else float(attribute[category])

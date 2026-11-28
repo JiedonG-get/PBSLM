@@ -58,6 +58,7 @@ def main():
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--attribute-spans", action="store_true")
     parser.add_argument("--local-spans", action="store_true")
+    parser.add_argument("--address-kind", choices=("coded", "graph"), default="coded")
     args = parser.parse_args()
     if min(args.steps, args.batch, args.width, args.embedding, args.eval_every, args.report_every) < 1:
         parser.error("training dimensions and intervals must be positive")
@@ -65,11 +66,17 @@ def main():
         parser.error("invalid duration or learning rate")
     torch.set_num_threads(2)
     torch.manual_seed(args.seed)
+    if args.address_kind == "graph":
+        from evaluation.graph_queries import queries as query_generator
+    else:
+        query_generator = queries
     config = {"embedding": args.embedding, "width": args.width}
     if args.attribute_spans:
         config["attribute_spans"] = True
     if args.local_spans:
         config["local_spans"] = True
+    if args.address_kind == "graph":
+        config["address_kind"] = "graph"
     settings = {"seed": args.seed, "batch": args.batch, "lr": args.lr, "config": config}
     model = AddressReader(**config).to(args.device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr)
@@ -91,7 +98,7 @@ def main():
         best_score = tuple(saved["best_score"])
     else:
         args.output.mkdir(parents=True, exist_ok=False)
-    validation = queries(710311, "validation", 2048)
+    validation = query_generator(710311, "validation", 2048)
     run = {"format": FORMAT, "started_utc": now(), "settings": settings,
            "minimum_seconds": args.minimum_seconds, "minimum_steps": args.steps,
            "parameters": sum(item.numel() for item in model.parameters()),
@@ -106,8 +113,9 @@ def main():
         while step < args.steps or effective_seconds < args.minimum_seconds:
             began = perf_counter()
             step += 1
-            examples = queries(generator.getrandbits(63), "train", args.batch)
-            tokens, lengths, roles, attributes = encode(examples, attribute_spans=args.attribute_spans)
+            examples = query_generator(generator.getrandbits(63), "train", args.batch)
+            tokens, lengths, roles, attributes = encode(examples, attribute_spans=args.attribute_spans,
+                                                        address_kind=args.address_kind)
             tokens, roles, attributes = (item.to(args.device) for item in (tokens, roles, attributes))
             optimizer.zero_grad(set_to_none=True)
             loss = model.loss(tokens, lengths, roles, attributes)

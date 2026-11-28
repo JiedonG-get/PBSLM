@@ -88,7 +88,7 @@ def queries(seed, split, count):
     return result
 
 
-def encode(examples, *, attribute_spans=False):
+def encode(examples, *, attribute_spans=False, address_kind="coded"):
     sequences = [item.text.encode("utf-8") for item in examples]
     lengths = torch.tensor([len(item) for item in sequences])
     tokens = torch.zeros((len(examples), int(lengths.max())), dtype=torch.long)
@@ -96,7 +96,9 @@ def encode(examples, *, attribute_spans=False):
     for index, (example, raw) in enumerate(zip(examples, sequences, strict=True)):
         tokens[index, :len(raw)] = torch.tensor(list(raw), dtype=torch.long) + 1
         roles[index, :len(raw)] = 0
-        for label, pattern in ((1, IDENTITY), (2, REGION)):
+        patterns = ((1, re.compile(r"Q[0-9]{1,9}")), (2, re.compile(r"P[0-9]{1,6}"))) if address_kind == "graph" else (
+            (1, IDENTITY), (2, REGION))
+        for label, pattern in patterns:
             for match in pattern.finditer(example.text):
                 left = len(example.text[:match.start()].encode("utf-8"))
                 right = len(example.text[:match.end()].encode("utf-8"))
