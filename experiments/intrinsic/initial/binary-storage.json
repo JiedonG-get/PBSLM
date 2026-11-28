@@ -1,0 +1,39 @@
+{
+  "format": "pbslm.binary_facts.v1",
+  "world_seed": 1933,
+  "sites": 32768,
+  "payload_bytes": 49152,
+  "file_bytes": 50842,
+  "checkpoint_sha256": "f1039d0c99bc1c2af2baf2c4e3b4367172cfc7f152372edab072cb368bbd93cb",
+  "scope": "explicit input grammar and learned weights for random facts and region signatures",
+  "test": {
+    "test_facts": 65536,
+    "test_known_questions": 131072,
+    "test_known_correct": 131072,
+    "test_unknown_questions": 65536,
+    "test_unknown_false_answers": 0,
+    "answered": 131072,
+    "answered_errors": 0,
+    "estimated_payload_bits": 262144.0
+  },
+  "provenance": {
+    "git_commit": "f829a94181fa6e37d0c0302fdc7f9ca7f7497683",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/binary_fact_capacity.py": "11c33c52402d3c199f3b560c64cbbef02a9f1e096546f03429a2b2339a7f7770",
+      "models/binary_facts.py": "3ffc5b3cd4182fd9303467b04ff2da392d1700e55365cd8badd37cadddfba0bf",
+      "evaluation/intrinsic_facts.py": "08cbaed847e2bce9365f867fee7d50fdc4f95bbb4739d6619dda8e03e48cde03",
+      "evaluation/intrinsic_metrics.py": "cb9606be19fab724b3de193583da6c6ce89df892887ce6f45cf286df7df35365"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": null,
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
