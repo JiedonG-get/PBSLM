@@ -1,0 +1,108 @@
+{
+  "phase": "finished",
+  "seed": 196621,
+  "results": [
+    {
+      "path_length": 1,
+      "independent_worlds": 128,
+      "exception_probability": 0.0,
+      "training_examples_per_world": 4,
+      "program_identified": 128,
+      "test_questions": 8192,
+      "answered": 8192,
+      "correct": 8192,
+      "errors": 0,
+      "unknown_abstained": 128,
+      "maximum_program_file_bytes": 127,
+      "median_program_file_bytes": 126
+    },
+    {
+      "path_length": 1,
+      "independent_worlds": 128,
+      "exception_probability": 0.02,
+      "training_examples_per_world": 4,
+      "program_identified": 128,
+      "test_questions": 8192,
+      "answered": 8192,
+      "correct": 8014,
+      "errors": 178,
+      "unknown_abstained": 128,
+      "maximum_program_file_bytes": 127,
+      "median_program_file_bytes": 126
+    },
+    {
+      "path_length": 2,
+      "independent_worlds": 128,
+      "exception_probability": 0.0,
+      "training_examples_per_world": 4,
+      "program_identified": 128,
+      "test_questions": 8192,
+      "answered": 8192,
+      "correct": 8192,
+      "errors": 0,
+      "unknown_abstained": 128,
+      "maximum_program_file_bytes": 137,
+      "median_program_file_bytes": 135
+    },
+    {
+      "path_length": 2,
+      "independent_worlds": 128,
+      "exception_probability": 0.02,
+      "training_examples_per_world": 4,
+      "program_identified": 128,
+      "test_questions": 8192,
+      "answered": 8192,
+      "correct": 8018,
+      "errors": 174,
+      "unknown_abstained": 128,
+      "maximum_program_file_bytes": 137,
+      "median_program_file_bytes": 135
+    },
+    {
+      "path_length": 3,
+      "independent_worlds": 128,
+      "exception_probability": 0.0,
+      "training_examples_per_world": 4,
+      "program_identified": 128,
+      "test_questions": 8192,
+      "answered": 8192,
+      "correct": 8192,
+      "errors": 0,
+      "unknown_abstained": 128,
+      "maximum_program_file_bytes": 147,
+      "median_program_file_bytes": 144
+    },
+    {
+      "path_length": 3,
+      "independent_worlds": 128,
+      "exception_probability": 0.02,
+      "training_examples_per_world": 4,
+      "program_identified": 128,
+      "test_questions": 8192,
+      "answered": 8192,
+      "correct": 8017,
+      "errors": 175,
+      "unknown_abstained": 128,
+      "maximum_program_file_bytes": 147,
+      "median_program_file_bytes": 143
+    }
+  ],
+  "provenance": {
+    "git_commit": "94a35fe25bc08aa3fff6880c18f7568c1db709c9",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/relation_path_generalization.py": "9c5cb74568af08aeedd181b2998d177a0c5858d385e498181b146e872b75a874",
+      "models/relation_paths.py": "bcffef1534373e2f8bc2cc9a8be01572223a8dea2d8de7f04c9860dfdb24fac0"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
