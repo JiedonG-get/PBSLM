@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-11-28T20:28:44.506347+00:00",
+  "generated_utc": "2026-11-28T20:31:27.019790+00:00",
   "acceptance": {
     "minimum_em": 0.3,
     "minimum_selective_coverage": 0.2,
@@ -133,6 +133,50 @@
         "steps": 3000,
         "parameters": 17645243,
         "training_examples": 10848
+      }
+    },
+    "native-dpr-distilled": {
+      "status": {
+        "phase": "running",
+        "step": 3000,
+        "seconds": 712.6125991070003,
+        "peak_cuda_bytes": 1131320320
+      },
+      "report": {
+        "phase": "finished",
+        "seconds": 712.613208292998,
+        "best_file_bytes": 70605979,
+        "steps": 3000,
+        "parameters": 17645243,
+        "training_examples": 10848
+      }
+    },
+    "public-dpr-control": {
+      "status": {
+        "phase": "running",
+        "step": 3000,
+        "seconds": 359.26665061999665,
+        "peak_cuda_bytes": 1106327552
+      },
+      "report": {
+        "phase": "finished",
+        "seconds": 359.2671904359995,
+        "best_file_bytes": 163070932,
+        "steps": 3000,
+        "parameters": 81529346
+      }
+    },
+    "public-candidate-verifier": {
+      "status": {
+        "phase": "running",
+        "step": 1500,
+        "peak_cuda_bytes": 201222656
+      },
+      "report": {
+        "phase": "finished",
+        "seconds": 132.8587011280033,
+        "steps": 1500,
+        "parameters": 4386049
       }
     }
   },
@@ -1627,9 +1671,9 @@
       },
       "external-trivia_qa": {
         "phase": "running",
-        "completed": 15700,
+        "completed": 16000,
         "questions": 19505,
-        "seconds": 9706.183566765001
+        "seconds": 9875.867785925999
       },
       "native-nq_open": {
         "phase": "finished",
@@ -1642,5 +1686,14 @@
         "questions": 11802
       }
     }
+  },
+  "followup": {
+    "public-dpr-title-fusion-nq_open": {
+      "phase": "running",
+      "completed": 900,
+      "questions": 11802,
+      "seconds": 274.95616520100157
+    },
+    "public-dpr-title-fusion-trivia_qa": {}
   }
 }
