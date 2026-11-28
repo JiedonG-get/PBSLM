@@ -94,7 +94,7 @@ async def play(session, path, speed, *, voice=False, delay=0.0):
                 await session.submit(pulse)
 
 
-async def serve(engine, args, ledger):
+async def serve(engine, args, ledger, *, trace_identity=None):
     def display(item):
         print(item["text"], end="", flush=True)
 
@@ -192,9 +192,11 @@ async def serve(engine, args, ledger):
                 if renderer is not None:
                     await renderer.close(drain=not quitting)
         if args.trace:
+            if trace_identity is None:
+                trace_identity = {"checkpoint_sha256": file_sha256(args.checkpoint)}
             with args.trace.open("x", encoding="utf-8") as stream:
                 json.dump({
-                    "checkpoint_sha256": file_sha256(args.checkpoint), "events": list(session.journal),
+                    **trace_identity, "events": list(session.journal),
                     "audio_playback": list(renderer.events) if renderer else [],
                     "voice_wav_origin": renderer.wav_origin if renderer else None,
                     "speech_buffer_overflows": renderer.overflows if renderer else 0,
