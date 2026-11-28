@@ -1,7 +1,6 @@
 """Evaluate learned text instructions, unseen names and grounded relational answers."""
 
 import argparse
-from dataclasses import asdict
 import gzip
 from hashlib import sha256
 import json
@@ -11,11 +10,11 @@ import re
 
 import torch
 
-from evaluation.coded_risk import calibrate, score
+from evaluation.coded_risk import risk_upper, score
 from evaluation.narrative_data import annotate, stories
 from evaluation.provenance import capture
 from models.duplex_lm import file_sha256
-from models.narrative_reader import load_narrative_reader
+from models.narrative_reader import Instruction, load_narrative_reader
 from models.relational_program import RelationalProgram
 from training.train_duplex_text import write_json
 
@@ -99,8 +98,6 @@ def main():
                 rows.extend(records)
             candidates.append({"threshold": threshold, **score(rows, 0.)})
         # Control selection errors across the same fixed set of full-pipeline thresholds.
-        from evaluation.coded_risk import risk_upper
-
         for candidate in candidates:
             candidate["risk_upper"] = risk_upper(candidate["errors"], candidate["answered"], .05 / len(candidates))
         passing = [candidate for candidate in candidates if candidate["risk_upper"] <= .01]
@@ -120,8 +117,6 @@ def main():
                     summary[key] += counts[key]
                 summary["peak_state_json_bytes"] = max(summary["peak_state_json_bytes"], counts["state_json_bytes"])
                 labelled = [annotate(row["text"]) for row in story]
-                from models.narrative_reader import Instruction
-
                 oracle_instructions = [Instruction(item.operation, item.subject.lower(), item.value.lower() if item.value else None, 1.)
                                        for item in labelled]
                 oracle_records, _ = execute(story, oracle_instructions, threshold=0., task=task, identity=index)

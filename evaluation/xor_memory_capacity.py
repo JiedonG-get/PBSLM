@@ -23,9 +23,12 @@ def main():
     parser.add_argument("--fingerprints", type=int, nargs="+", default=(4, 8, 12, 16))
     parser.add_argument("--seeds", type=int, nargs="+", default=(1933, 2707))
     parser.add_argument("--queries", type=int, default=100000)
+    parser.add_argument("--value-bits", type=int, default=4)
     args = parser.parse_args()
-    if min(*args.sizes, args.queries) < 1 or any(not 1 <= bits <= 28 for bits in args.fingerprints):
-        parser.error("positive sizes and one to 28 fingerprint bits are required")
+    if min(*args.sizes, args.queries) < 1 or not 1 <= args.value_bits <= 31:
+        parser.error("positive sizes and one to 31 value bits are required")
+    if any(not 1 <= bits <= 31 or bits + args.value_bits > 32 for bits in args.fingerprints):
+        parser.error("fingerprints and values must fit 32 bits together")
     args.output.mkdir(parents=True, exist_ok=False)
     results = []
     provenance = capture(("evaluation/xor_memory_capacity.py", "models/xor_memory.py", "evaluation/coded_risk.py"))
@@ -35,7 +38,7 @@ def main():
             candidates = rng.integers(0, 1 << 63, size * 2, dtype=np.uint64)
             _, first = np.unique(candidates, return_index=True)
             keys = candidates[np.sort(first)[:size]]
-            values = rng.integers(0, 16, size, dtype=np.uint8)
+            values = rng.integers(0, 1 << args.value_bits, size, dtype=np.uint32)
             negatives = rng.integers(0, 1 << 63, args.queries * 2, dtype=np.uint64)
             negatives = negatives[~np.isin(negatives, keys)][:args.queries]
             if len(negatives) != args.queries:
@@ -47,7 +50,7 @@ def main():
             for bits in args.fingerprints:
                 path = args.output / f"xor-{seed}-{size}-{bits}.xor"
                 began = perf_counter()
-                metadata = write_xor_memory(path, keys, values, fingerprint_bits=bits, seed=seed)
+                metadata = write_xor_memory(path, keys, values, fingerprint_bits=bits, value_bits=args.value_bits, seed=seed)
                 compile_seconds = perf_counter() - began
                 with XorMemory(path) as memory:
                     began = perf_counter()
@@ -65,7 +68,7 @@ def main():
                           "unknown_risk_upper_95": risk_upper(len(mistaken), len(negatives), .05),
                           "unknown_seconds": unknown_seconds, "nominal_fingerprint_probability": 2. ** -bits,
                           "sha256": file_sha256(path), "dictionary_pickle_bytes": dictionary_bytes,
-                          "source_address_and_value_bits": int(size) * 68,
+                          "source_address_and_value_bits": int(size) * (64 + args.value_bits),
                           "process_peak_rss_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024,
                           "false_answer_key_examples": mistaken[:8]}
                 results.append(result)
