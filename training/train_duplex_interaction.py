@@ -10,6 +10,7 @@ import torch
 from torch.nn import functional as F
 
 from evaluation.duplex_scenarios import scene, scene_digest
+from evaluation.duplex_speech import DATASET_SHA256, speech_scenes
 from evaluation.provenance import capture
 from models.duplex_lm import CopyHead, file_sha256, load_checkpoint, save_checkpoint
 from runtime.duplex import ACTIONS, LANGUAGES, THINK_EVERY, Pulse
@@ -20,6 +21,7 @@ from training.train_duplex_text import TextBatches, loss, write_json
 SOURCES = (
     "models/duplex_lm.py", "runtime/duplex.py", "runtime/duplex_tokens.py",
     "training/train_duplex_interaction.py", "training/train_duplex_text.py", "evaluation/duplex_scenarios.py",
+    "evaluation/duplex_speech.py",
 )
 IGNORE = -100
 
@@ -143,6 +145,9 @@ def main():
     parser.add_argument("--seed", type=int, default=773)
     parser.add_argument("--copy", action="store_true")
     parser.add_argument("--diversified", action="store_true")
+    parser.add_argument("--speech", type=Path)
+    parser.add_argument("--speech-train-per-command", type=int, default=360)
+    parser.add_argument("--speech-validation-per-command", type=int, default=24)
     args = parser.parse_args()
     if min(args.steps, args.train_scenes, args.validation_scenes, args.batch, args.eval_every) < 1:
         parser.error("positive training and validation dimensions required")
@@ -165,6 +170,11 @@ def main():
     tokenizer = DuplexTokenizer.load(args.tokenizer)
     train = [scene("train", index, diversified=args.diversified) for index in range(args.train_scenes)]
     validation = [scene("validation", index, diversified=args.diversified) for index in range(args.validation_scenes)]
+    if args.speech is not None:
+        if file_sha256(args.speech) != DATASET_SHA256:
+            raise ValueError("speech command archive checksum mismatch")
+        train.extend(speech_scenes(args.speech, "train", args.speech_train_per_command))
+        validation.extend(speech_scenes(args.speech, "validation", args.speech_validation_per_command))
     train_examples = [encode_scene(item, tokenizer) for item in train]
     validation_examples = [encode_scene(item, tokenizer) for item in validation]
     if max(len(example.tokens) for example in train_examples + validation_examples) > model.config.window:
@@ -176,8 +186,11 @@ def main():
     scaler = torch.amp.GradScaler(args.device, enabled=args.device == "cuda")
     settings = {
         "base_sha256": file_sha256(args.base), "base_progress": source["progress"]["step"],
-        "train_scenes": args.train_scenes, "validation_scenes": args.validation_scenes,
+        "train_scenes": len(train), "validation_scenes": len(validation),
         "copy": args.copy, "diversified": args.diversified,
+        "speech_source_sha256": DATASET_SHA256 if args.speech is not None else None,
+        "speech_train_per_command": args.speech_train_per_command if args.speech is not None else 0,
+        "speech_validation_per_command": args.speech_validation_per_command if args.speech is not None else 0,
         "train_scenes_sha256": scene_digest(train), "validation_scenes_sha256": scene_digest(validation),
         "batch": args.batch, "steps": args.steps, "seed": args.seed, "lr": args.lr,
         "action_weight": args.action_weight, "text_replay_weight": args.text_replay_weight if corpus else 0.0,
