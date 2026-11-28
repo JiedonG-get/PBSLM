@@ -18,6 +18,25 @@ def relation_slot(subject, *, exception=False):
     return f"{'exception' if exception else 'observation'}:{subject}"
 
 
+def edge_slot(subject, relation):
+    return f"edge:{subject}:{relation}"
+
+
+class _GraphOverlay:
+    def __init__(self, base, edges, evidence=None):
+        self.base = base
+        self.edges = edges
+        self.evidence = evidence
+
+    def get(self, key, default):
+        if key not in self.edges:
+            return self.base.get(key, default)
+        values, record = self.edges[key]
+        if self.evidence is not None:
+            self.evidence[record.event_id] = {"event_id": record.event_id, "source": record.source}
+        return values
+
+
 def wikidata_id(name):
     if isinstance(name, str) and re.fullmatch(r"Q[1-9][0-9]{0,9}", name):
         value = int(name[1:])
@@ -75,6 +94,7 @@ class RelationPathMemory:
     def fit(self, records):
         paths = RelationPaths(self._relations, maximum_length=self._maximum_length)
         exceptions = {}
+        edges = {}
         observations = []
         records = tuple(records)
         for item in records:
@@ -82,7 +102,14 @@ class RelationPathMemory:
             if subject is None:
                 raise ValueError("relation feedback has an unknown subject")
             is_exception = item.slot == relation_slot(item.question, exception=True)
-            if not is_exception and item.slot != relation_slot(item.question):
+            prefix = f"edge:{item.question}:"
+            relation = None
+            if item.slot.startswith(prefix):
+                raw_relation = item.slot.removeprefix(prefix)
+                relation = next((entry for entry in self._relations if str(entry) == raw_relation), None)
+                if relation is None:
+                    raise ValueError("graph feedback predicate is outside the declared path vocabulary")
+            elif not is_exception and item.slot != relation_slot(item.question):
                 raise ValueError("relation feedback slot differs from the named subject")
             targets = json.loads(item.answer)
             if not isinstance(targets, list):
@@ -90,14 +117,20 @@ class RelationPathMemory:
             values = frozenset(self._name_id(name) for name in targets)
             if None in values:
                 raise ValueError("relation feedback requires a list of bound entities")
-            if is_exception:
+            if relation is not None:
+                edges[subject, relation] = (values, item)
+            elif is_exception:
                 exceptions[subject] = (values, item)
             else:
-                paths.observe(self._graph, subject, values)
-                observations.append(item)
-        self._paths, self._exceptions, self._observations, self._records = paths, exceptions, observations, records
+                observations.append((subject, values, item))
+        graph = _GraphOverlay(self._graph, edges)
+        for subject, values, _ in observations:
+            paths.observe(graph, subject, values)
+        self._paths, self._exceptions, self._edges = paths, exceptions, edges
+        self._observations = tuple(item for _, _, item in observations)
+        self._records = records
         return {"observations": len(observations), "consistent_programs": len(paths.candidates),
-                "exception_slots": len(exceptions), "gradient_steps": 0,
+                "exception_slots": len(exceptions), "edge_slots": len(edges), "gradient_steps": 0,
                 "snapshot_bytes": len(self.checkpoint())}
 
     def generate_for(self, question, messages, *, max_new_tokens):
@@ -107,8 +140,10 @@ class RelationPathMemory:
             evidence = [{"event_id": record.event_id, "source": record.source}]
             reason = "confirmed_exception"
         elif subject is not None and self._observations:
-            values = self._paths.answer(self._graph, subject)
+            updates = {}
+            values = self._paths.answer(_GraphOverlay(self._graph, self._edges, updates), subject)
             evidence = [{"event_id": record.event_id, "source": record.source} for record in self._observations]
+            evidence.extend(updates.values())
             reason = "program_consensus" if values else "no_grounded_consensus"
         else:
             values, evidence, reason = None, [], "unknown_subject_or_untrained_program"
