@@ -28,12 +28,17 @@ def main():
     parser.add_argument("--triples", type=int, default=1000000)
     parser.add_argument("--fingerprint-bits", type=int, default=12)
     parser.add_argument("--seed", type=int, default=59191)
+    parser.add_argument("--predicates", type=int, nargs="+", help="retain only specified integer Wikidata predicates")
+    parser.add_argument("--exact-only", action="store_true", help="omit the approximate-membership control")
     args = parser.parse_args()
     if not 1 <= args.triples < (1 << 31) or not 1 <= args.fingerprint_bits <= 28:
         parser.error("positive triple count and valid fingerprint width are required")
     args.output.mkdir(parents=True, exist_ok=False)
     triples = np.empty((args.triples, 3), dtype=np.uint32)
-    count = 0
+    count = scanned = 0
+    selected_predicates = frozenset(args.predicates or ())
+    if any(not 0 < predicate < 1 << 20 for predicate in selected_predicates):
+        parser.error("predicates must be positive 20-bit IDs")
     source_member = None
     began = perf_counter()
     with tarfile.open(args.source, "r:gz") as archive:
@@ -43,16 +48,21 @@ def main():
         source_member = train[0].name
         with archive.extractfile(train[0]) as stream:
             for line in stream:
+                scanned += 1
                 match = TRIPLE.fullmatch(line)
                 if match is None:
                     raise ValueError("invalid Wikidata triple row")
                 head, relation, tail = map(int, match.groups())
                 if not 0 < head < 1 << 32 or not 0 < tail < 1 << 32 or not 0 < relation < 1 << 20:
                     raise ValueError("graph IDs exceed the declared bit widths")
+                if selected_predicates and relation not in selected_predicates:
+                    continue
                 triples[count] = head, relation, tail
                 count += 1
                 if count == args.triples:
                     break
+    if not count:
+        raise ValueError("no triples matched the declared source selection")
     triples = triples[:count]
     ordering = np.lexsort((triples[:, 2], triples[:, 1], triples[:, 0]))
     triples = triples[ordering]
@@ -74,15 +84,21 @@ def main():
                     stream.write(f"Q{head}\tP{relation}\tQ{tail}\n")
     bits = max(1, (len(keys) - 1).bit_length())
     fingerprint = min(args.fingerprint_bits, 32 - bits)
-    coded = write_xor_memory(args.output / "index.xor", keys, np.arange(len(keys), dtype=np.uint32),
-                             value_bits=bits, fingerprint_bits=fingerprint, seed=args.seed)
+    coded = None if args.exact_only else write_xor_memory(
+        args.output / "index.xor", keys, np.arange(len(keys), dtype=np.uint32),
+        value_bits=bits, fingerprint_bits=fingerprint, seed=args.seed)
     files = {path.name: {"bytes": path.stat().st_size, "sha256": file_sha256(path)} for path in args.output.iterdir()}
     manifest = {"format": FORMAT, "triples": len(triples), "source_rows": count, "addresses": len(keys),
+                "source_rows_scanned": scanned, "predicates": sorted(selected_predicates),
                 "source_sha256": file_sha256(args.source), "source_member": source_member,
                 "source_url": "https://huggingface.co/datasets/intfloat/wikidata5m/resolve/main/wikidata5m_transductive.tar.gz",
                 "official_project": "https://deepgraphlearning.github.io/project/wikidata5m",
                 "license": "Wikidata structured data CC0", "construction": coded, "files": files}
     write_json(args.output / "manifest.json", manifest)
+    if args.exact_only:
+        with GraphCodes(args.output, exact_membership=True):
+            pass
+        return
     rng = np.random.default_rng(args.seed)
     chosen = rng.integers(0, len(keys), min(len(keys), 100000))
     errors = 0

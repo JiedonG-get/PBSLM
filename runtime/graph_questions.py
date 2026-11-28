@@ -14,7 +14,7 @@ from models.relation_paths import RelationPaths
 
 
 PATTERNS = tuple((re.compile(pattern, re.IGNORECASE), path) for pattern, path in (
-    (r"(?:what(?: city)?|which city) is the capital(?: city)? of (.+)", (36,)),
+    (r"(?:what|which)(?: city)? is the capital(?: city)? of (.+)", (36,)),
     (r"what is (.+?)(?:'s|’s) capital(?: city)?", (36,)),
     (r"where (?:was|were) (.+) born", (19,)),
     (r"(?:what|which) (?:city|place) (?:was|were) (.+) born in", (19,)),
@@ -24,6 +24,16 @@ PATTERNS = tuple((re.compile(pattern, re.IGNORECASE), path) for pattern, path in
     (r"in (?:what|which) country is (.+?)(?: located| situated)?", (17,)),
     (r"(?:what|which) continent is (.+?)(?: located| situated)? in", (30,)),
     (r"in (?:what|which) continent is (.+?)(?: located| situated)?", (30,)),
+    (r"who directed (.+)", (57,)),
+    (r"who is the director of (.+)", (57,)),
+    (r"who wrote the screenplay for (.+)", (58,)),
+    (r"who (?:wrote|authored) (.+)", (50,)),
+    (r"who is the author of (.+)", (50,)),
+    (r"who composed (.+)", (86,)),
+    (r"(?:what|which) currency is used in (.+)", (38,)),
+    (r"(?:what|which) currency does (.+) use", (38,)),
+    (r"(?:what|which) is the currency of (.+)", (38,)),
+    (r"(?:what|which) is the official language of (.+)", (37,)),
 ))
 RELATIONS = frozenset(relation for _, path in PATTERNS for relation in path)
 
