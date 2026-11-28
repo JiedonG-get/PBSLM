@@ -85,7 +85,8 @@ def main():
                           if not RelationPaths.execute(oracle, int(subject), path)]
             result = check_queries(graph, path, fitting, testing, unknown, incomplete)
         membership_file = {"exact": "keys.u64", "fingerprint": "index.xor", "packed-exact": "keys.pages"}
-        files = ["offsets.u32", "tails.u32", membership_file[args.membership], "manifest.json"]
+        offsets = "offsets.sparse" if packed and "offsets.sparse" in graph.manifest["files"] else "offsets.u32"
+        files = [offsets, "tails.u32", membership_file[args.membership], "manifest.json"]
         deployed_bytes = sum((directory / name).stat().st_size for name in files)
     write_json(args.output, {
         "membership": args.membership, "graph_source_sha256": graph_hash, "graph_file_bytes": deployed_bytes,
@@ -94,7 +95,7 @@ def main():
         "process_peak_rss_bytes_with_exact_oracle": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024,
         "results": result, "provenance": capture(("evaluation/relation_mapped.py",
                                                    "models/graph_codes.py", "models/graph_key_pages.py",
-                                                   "models/relation_paths.py")),
+                                                   "models/graph_degree_offsets.py", "models/relation_paths.py")),
     })
 
 

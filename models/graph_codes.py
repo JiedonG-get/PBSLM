@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from models.duplex_lm import file_sha256
+from models.graph_degree_offsets import GraphDegreeOffsets
 from models.graph_key_pages import GraphKeyPages
 from models.xor_memory import XorMemory
 
@@ -22,13 +23,16 @@ class GraphCodes:
         if self.manifest["format"] != FORMAT:
             raise ValueError("unsupported graph-code bank")
         membership_file = "keys.pages" if packed_exact else "keys.u64" if exact_membership else "index.xor"
-        required = ("offsets.u32", "tails.u32", membership_file)
+        sparse_offsets = packed_exact and "offsets.sparse" in self.manifest["files"]
+        offset_file = "offsets.sparse" if sparse_offsets else "offsets.u32"
+        required = (offset_file, "tails.u32", membership_file)
         for name in required:
             expected = self.manifest["files"][name]
             path = self.directory / name
             if path.stat().st_size != expected["bytes"] or file_sha256(path) != expected["sha256"]:
                 raise ValueError(f"graph-code file integrity mismatch for {name}")
-        self.offsets = np.memmap(self.directory / "offsets.u32", mode="r", dtype="<u4")
+        self.offsets = (GraphDegreeOffsets(self.directory / offset_file, self.manifest["addresses"]) if sparse_offsets
+                        else np.memmap(self.directory / offset_file, mode="r", dtype="<u4"))
         self.tails = np.memmap(self.directory / "tails.u32", mode="r", dtype="<u4")
         self.exact_membership = exact_membership or packed_exact
         self.keys = None
@@ -63,13 +67,17 @@ class GraphCodes:
             group = self.index.answer(key)
             if group is None or group >= len(self.offsets) - 1:
                 return None
-        first, last = map(int, self.offsets[group:group + 2])
+        first, last = int(self.offsets[group]), int(self.offsets[group + 1])
         if not 0 <= first < last <= len(self.tails):
             raise ValueError("invalid graph adjacency offset")
         return tuple(int(value) for value in self.tails[first:last])
 
     def close(self):
-        for value in (self.offsets, self.tails, self.keys):
+        if isinstance(self.offsets, GraphDegreeOffsets):
+            self.offsets.close()
+        else:
+            self.offsets._mmap.close()
+        for value in (self.tails, self.keys):
             if value is not None:
                 value._mmap.close()
         if self.index is not None:
