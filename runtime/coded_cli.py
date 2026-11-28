@@ -13,7 +13,7 @@ import torch
 from models.address_reader import load_reader
 from models.duplex_acoustic import DuplexAcousticEncoder
 from models.duplex_lm import file_sha256
-from models.program_memory import ProgramMemory
+from models.knowledge_bank import open_knowledge
 from models.streaming_stop import FORMAT as STOP_FORMAT, load_stop
 from runtime.coded_duplex import CodedDuplexEngine
 from runtime.coded_memory import CodedMemory, open_session
@@ -79,7 +79,7 @@ def main():
             parser.error("stop calibration belongs to a different acoustic model")
         stop_threshold = selected["validation"]["threshold"]
     args.memory.parent.mkdir(parents=True, exist_ok=True)
-    with ProgramMemory(args.knowledge) as memory:
+    with open_knowledge(args.knowledge) as memory:
         adapter = CodedMemory(reader, memory, file_sha256(args.checkpoint), threshold=threshold)
         indexed = args.journal != "snapshot"
         if args.journal == "auto" and args.memory.exists():
