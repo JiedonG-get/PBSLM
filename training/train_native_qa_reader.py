@@ -7,6 +7,7 @@ from pathlib import Path
 import random
 from time import perf_counter
 
+import numpy as np
 import pyarrow.parquet as pq
 import torch
 from torch.nn import functional as F
@@ -18,7 +19,7 @@ from runtime.duplex_tokens import DuplexTokenizer, START
 from training.train_duplex_text import write_json
 
 
-def encode_example(tokenizer, row, maximum=448):
+def encode_alignment(tokenizer, row, maximum=448):
     question, context = row["question"], row["context"]
     answers = row["answers"]
     answer = answers["text"][0] if answers["text"] else None
@@ -39,7 +40,13 @@ def encode_example(tokenizer, row, maximum=448):
         if matching and offsets[matching[-1]][1] >= answer_last:
             target_start, target_end = matching[0], matching[-1]
     question_tokens = sum(last <= context_begin for first, last in offsets)
-    return ids, target_start, target_end, question_tokens
+    example = ids, target_start, target_end, question_tokens
+    return example, context, [(first - context_begin, last - context_begin) for first, last in offsets]
+
+
+def encode_example(tokenizer, row, maximum=448):
+    example, _, _ = encode_alignment(tokenizer, row, maximum)
+    return example
 
 
 def batch_examples(examples, device):
@@ -70,6 +77,14 @@ def span_loss(logits, lengths, starts, ends, questions, margin_weight):
     target = opening[row, starts] + closing[row, ends]
     gap = torch.where(starts != 0, target - null, null - competing)
     return loss + margin_weight * F.softplus(2 - gap).mean()
+
+
+def teacher_loss(logits, positions, probabilities):
+    # Tight supervision is accepted only where the teacher agrees with the label.
+    log_probs = logits.float().transpose(1, 2).log_softmax(dim=-1)
+    losses = -(log_probs.gather(2, positions) * probabilities).sum()
+    count = probabilities.sum().clamp(min=1.)
+    return losses / count
 
 
 @torch.inference_mode()
@@ -116,6 +131,8 @@ def main():
     parser.add_argument("--shared-reverse", action="store_true")
     parser.add_argument("--positive-fraction", type=float)
     parser.add_argument("--span-margin-weight", type=float, default=0.)
+    parser.add_argument("--teacher-targets", type=Path)
+    parser.add_argument("--teacher-weight", type=float, default=.0)
     args = parser.parse_args()
     if min(args.steps, args.batch, args.length) < 1:
         parser.error("positive training dimensions are required")
@@ -123,6 +140,8 @@ def main():
         parser.error("positive-fraction must be strictly between zero and one")
     if not 0 <= args.span_margin_weight < float("inf"):
         parser.error("span-margin-weight must be finite and nonnegative")
+    if (args.teacher_targets is None) != (args.teacher_weight == 0) or not 0 <= args.teacher_weight < float("inf"):
+        parser.error("teacher targets require a strictly positive finite teacher weight")
     torch.set_num_threads(2)
     torch.manual_seed(args.seed)
     rng = random.Random(args.seed + 1)
@@ -148,15 +167,33 @@ def main():
     training = [encode_example(tokenizer, row, args.length) for row in training_rows]
     validation = [encode_example(tokenizer, row, args.length) for row in validation_rows[:1024]]
     del training_rows, validation_rows
+    teacher = None
+    training_hash = file_sha256(args.training)
+    if args.teacher_targets is not None:
+        with np.load(args.teacher_targets, allow_pickle=False) as archive:
+            if (str(archive["training_sha256"]) != training_hash or str(archive["tokenizer_sha256"]) != tokenizer_hash
+                    or int(archive["maximum_tokens"]) != args.length):
+                raise ValueError("teacher targets do not match training data and tokenization")
+            positions, probabilities = archive["positions"], archive["probabilities"]
+        if (positions.shape != probabilities.shape or positions.ndim != 3 or positions.size == 0
+                or positions.shape[:2] != (len(training), 2)
+                or not np.issubdtype(positions.dtype, np.integer)
+                or positions.min() < 0 or positions.max() >= args.length
+                or not np.isfinite(probabilities).all() or (probabilities < 0).any()):
+            raise ValueError("invalid sparse teacher targets")
+        bounds = np.array([len(example[0]) for example in training])
+        if (positions >= bounds[:, None, None]).any():
+            raise ValueError("teacher targets point outside training examples")
+        teacher = positions, probabilities
     positive_count = None
     if args.positive_fraction is not None:
-        positives = [example for example in training if example[1] != 0]
-        negatives = [example for example in training if example[1] == 0]
+        positives = [index for index, example in enumerate(training) if example[1] != 0]
+        negatives = [index for index, example in enumerate(training) if example[1] == 0]
         if args.batch < 2 or not positives or not negatives:
             raise ValueError("stratified sampling requires both label classes and at least two examples per batch")
         positive_count = min(args.batch - 1, max(1, round(args.positive_fraction * args.batch)))
     settings = {"base_sha256": file_sha256(args.base or args.initial_reader), "initial_reader": args.initial_reader is not None,
-                "training_sha256": file_sha256(args.training),
+                "training_sha256": training_hash,
                 "validation_sha256": file_sha256(args.validation), "tokenizer_sha256": tokenizer_hash,
                 "seed": args.seed, "steps": args.steps, "batch": args.batch, "maximum_tokens": args.length,
                 "training_examples": len(training), "parameters": sum(p.numel() for p in model.parameters()),
@@ -164,6 +201,8 @@ def main():
                 "shared_reverse": model.shared_reverse,
                 "learning_rate": args.lr, "positive_per_batch": positive_count,
                 "span_margin_weight": args.span_margin_weight,
+                "teacher_weight": args.teacher_weight,
+                "teacher_targets_sha256": file_sha256(args.teacher_targets) if teacher is not None else None,
                 "provenance": capture(("training/train_native_qa_reader.py", "models/native_qa_reader.py", "models/parallel_stream.py"))}
     write_json(args.output / "run.json", settings)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr)
@@ -172,15 +211,19 @@ def main():
     began = perf_counter()
     for step in range(1, args.steps + 1):
         if positive_count is None:
-            chosen = [training[rng.randrange(len(training))] for _ in range(args.batch)]
+            chosen = [rng.randrange(len(training)) for _ in range(args.batch)]
         else:
             chosen = rng.choices(positives, k=positive_count) + rng.choices(negatives, k=args.batch - positive_count)
             rng.shuffle(chosen)
-        tokens, lengths, starts, ends, questions = batch_examples(chosen, args.device)
+        tokens, lengths, starts, ends, questions = batch_examples([training[index] for index in chosen], args.device)
         optimizer.zero_grad(set_to_none=True)
         with torch.autocast(args.device, dtype=torch.float16, enabled=args.device == "cuda"):
             logits = model(tokens, lengths, questions)
             loss = span_loss(logits, lengths, starts, ends, questions, args.span_margin_weight)
+            if teacher is not None:
+                positions = torch.as_tensor(teacher[0][chosen], dtype=torch.long, device=args.device)
+                probabilities = torch.as_tensor(teacher[1][chosen], dtype=torch.float32, device=args.device)
+                loss = loss + args.teacher_weight * teacher_loss(logits, positions, probabilities)
         if not torch.isfinite(loss):
             raise FloatingPointError("native reading loss became nonfinite")
         scaler.scale(loss).backward()

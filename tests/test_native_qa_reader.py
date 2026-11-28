@@ -6,10 +6,27 @@ import torch
 
 from models.native_qa_reader import FORMAT, NativeQAReader, load_native_reader
 from models.parallel_stream import StreamConfig, StreamModel
-from training.train_native_qa_reader import span_loss
+from evaluation.native_qa_teacher_targets import project
+from training.train_native_qa_reader import span_loss, teacher_loss
 
 
 class NativeReaderTests(unittest.TestCase):
+    def test_teacher_endpoints_align_by_character_and_require_label_agreement(self):
+        opening = torch.tensor([-3., -4., 8., -3.])
+        closing = torch.tensor([-3., -4., -3., 8.])
+        positions, probabilities = project(
+            (opening, closing), [None, 0, 1, 1], [(0, 0), (0, 1), (0, 2), (2, 4)],
+            [(-1, -1), (0, 4)], "Anna", (1, 1), 2,
+        )
+        self.assertEqual(positions[:, 0].tolist(), [1, 1])
+        logits = torch.zeros(1, 2, 2, requires_grad=True)
+        loss = teacher_loss(logits, torch.from_numpy(positions)[None].long(),
+                            torch.from_numpy(probabilities)[None])
+        loss.backward()
+        self.assertTrue(torch.all(logits.grad[0, 1] < 0))
+        self.assertIsNone(project((opening, closing), [None, 0, 1, 1], [(0, 0), (0, 1), (0, 2), (2, 4)],
+                                  [(-1, -1), (0, 4)], "Anna", (0, 0), 2))
+
     def test_shared_reverse_does_not_treat_padding_as_observed_context(self):
         torch.manual_seed(8122)
         backbone = StreamModel(StreamConfig(64, width=24, depth=2))
