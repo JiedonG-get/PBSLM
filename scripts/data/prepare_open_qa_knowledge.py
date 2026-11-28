@@ -25,17 +25,18 @@ def write_json(path, value):
 
 
 class KnowledgeWriter:
-    def __init__(self, path, *, maximum_gib=5.):
+    def __init__(self, path, *, maximum_gib=5., append=False):
         self.path = path
         self.maximum_bytes = int(maximum_gib * (1 << 30))
         self.database = sqlite3.connect(path)
         self.database.execute("PRAGMA cache_size = -32768")
         self.database.execute("PRAGMA temp_store = MEMORY")
-        self.database.execute("CREATE TABLE documents (id INTEGER PRIMARY KEY, digest TEXT UNIQUE, title TEXT, source TEXT)")
-        self.database.execute("CREATE TABLE passages (id INTEGER PRIMARY KEY, document INTEGER, text BLOB)")
-        self.database.execute("CREATE VIRTUAL TABLE search USING fts5(title, text, content='', tokenize='porter unicode61', detail=full)")
-        self.documents = 0
-        self.passages = 0
+        if not append:
+            self.database.execute("CREATE TABLE documents (id INTEGER PRIMARY KEY, digest TEXT UNIQUE, title TEXT, source TEXT)")
+            self.database.execute("CREATE TABLE passages (id INTEGER PRIMARY KEY, document INTEGER, text BLOB)")
+            self.database.execute("CREATE VIRTUAL TABLE search USING fts5(title, text, content='', tokenize='porter unicode61', detail=full)")
+        self.documents = self.database.execute("SELECT COUNT(*) FROM documents").fetchone()[0]
+        self.passages = self.database.execute("SELECT COUNT(*) FROM passages").fetchone()[0]
 
     def add(self, text, source):
         text = re.sub(r"[ \t]+", " ", text).strip()
