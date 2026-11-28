@@ -1,0 +1,63 @@
+{
+  "phase": "finished",
+  "sources": {
+    "nq_open": {
+      "url": "https://dl.fbaipublicfiles.com/dpr/data/retriever/biencoder-nq-train.json.gz",
+      "etag": "\"d1e086ace18c10a2c24fc003e188e31b-148\"",
+      "consumed_json_objects_sha256": "6268769bc0979c9942638868d9b8ae436860e6a706ab6680b01bd63fa970c363",
+      "source_rows": 14795,
+      "validation": 1228,
+      "train": 10772,
+      "no_positive_negative_pair": 1462,
+      "protected_or_duplicate": 1333
+    },
+    "trivia_qa": {
+      "url": "https://dl.fbaipublicfiles.com/dpr/data/retriever/biencoder-trivia-train.json.gz",
+      "etag": "\"054d3e0964c036f253e24f2b7e77c475-118\"",
+      "consumed_json_objects_sha256": "c6610860f53a23c765a33a0932c9b1796a1cfc5406440d9e54c8aede3848ca90",
+      "source_rows": 17310,
+      "no_positive_negative_pair": 3621,
+      "train": 10772,
+      "protected_or_duplicate": 1689,
+      "validation": 1228
+    }
+  },
+  "artifacts": {
+    "train": {
+      "bytes": 13587463,
+      "examples": 43088,
+      "sha256": "ed95f5b56bec26d9110b27ace4fb855a00a20cd2662a1bd1aac6bbc6b3b3ee10"
+    },
+    "validation": {
+      "bytes": 1560139,
+      "examples": 4912,
+      "sha256": "399dc52090e991cd74a35e6aabcb413489e941dd19de2454bea1faabfa719e51"
+    }
+  },
+  "overlap_counts": {
+    "official_validation": 0,
+    "development": 0,
+    "calibration": 0,
+    "historical_development": 0
+  },
+  "parameters_added": 0,
+  "selection": "DPR training arrays streamed in publisher order, one labelled matching passage and one hard negative per question",
+  "limit_per_source": 12000,
+  "provenance": {
+    "git_commit": "22f11dded73b1441669e4a63ababa00699624d13",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "scripts/data/prepare_dpr_span_evidence.py": "bd4ab42c7bbd02be9ed233a14a216524b697d34e60bf4a4a3625d35fe0143c6a"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
