@@ -69,7 +69,23 @@ def publish(args):
                         f"磁盘剩余 {disk.free / (1 << 30):.2f} GiB。\n\n"
                         "[训练设置](run.json) · [完整指标前缀](metrics.jsonl) · [来源和校验](progress.json)\n")
                 (target / "README.md").write_text(text, encoding="utf-8")
+                for location in args.extra_run:
+                    source = Path(location)
+                    extra = tree / "experiments/coded_memory/live" / source.name
+                    extra.mkdir(parents=True, exist_ok=True)
+                    for name in ("run.json", "status.json", "report.json", "metrics.jsonl"):
+                        path = source / name
+                        if path.is_file():
+                            data = path.read_bytes()
+                            if name.endswith(".jsonl"):
+                                lines = data.splitlines(keepends=True)
+                                data = b"".join(line for line in lines if line.endswith(b"\n"))
+                            else:
+                                json.loads(data)
+                            (extra / name).write_bytes(data)
                 git("add", "--", "experiments/coded_memory/training", cwd=tree)
+                if args.extra_run:
+                    git("add", "--", "experiments/coded_memory/live", cwd=tree)
                 git("diff", "--cached", "--check", cwd=tree)
                 git("commit", "-m", f"Archive coded-memory training at {state['effective_seconds'] / 3600:.3f} effective hours", cwd=tree)
                 commit = git("rev-parse", "HEAD", cwd=tree)
@@ -94,6 +110,7 @@ def main():
     parser.add_argument("--pid", type=int)
     parser.add_argument("--interval", type=float, default=900.)
     parser.add_argument("--once", action="store_true")
+    parser.add_argument("--extra-run", action="append", default=[])
     args = parser.parse_args()
     if args.interval < 60:
         parser.error("publication interval must be at least 60 seconds")
