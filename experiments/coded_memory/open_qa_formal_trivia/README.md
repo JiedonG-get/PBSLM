@@ -18,3 +18,5 @@
 同参数的域适配模型较原生模型多答对 178 道题。两种原生模型峰值 GPU 张量分配约 203.10 MB，公开阅读器为 405.02 MB。三个模型全部完成两个数据集的正式留出，均未达到联合验收条件。[域适配报告](adapted/report.json) · [独立复核](adapted/independent-audit.json) · [两组活动验收](campaign.json)
 
 蒸馏复测沿用 17,645,243 个参数和冻结检索。排除声明训练数据重叠后，11,310 道问题仍答对 584 道。峰值 GPU 张量分配为 203.10 MB。和 NQ 一样，精准率与低风险覆盖都有较大差距。[蒸馏模型报告](native_distilled/report.json) · [独立复核](native_distilled/independent-audit.json)
+
+标题检索与来源合并使用 81.53M 参数的域适配公开读出器和 40 条证据，答对 4,667 / 11,313（41.25%）。排除 3 道声明训练数据重叠题后，答对 4,664 / 11,310（41.24%）。拒答校准认证覆盖为零。十二参数的证据重排在后一组答对 4,693 道，认证覆盖仍为零。[来源合并报告](title_fusion/report.json) · [独立复核](title_fusion/independent-audit.json) · [证据重排](../open_qa_candidate_calibration/title-fusion-trivia_qa.json)

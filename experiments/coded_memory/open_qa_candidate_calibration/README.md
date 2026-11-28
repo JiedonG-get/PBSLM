@@ -14,3 +14,5 @@
 各组的拒答认证覆盖率均为 0%。公开阅读器 TriviaQA 的 20% 以上覆盖候选中，最低认证错误率上界为 31.21%。保留跨度上限来自答案标签，仅用于诊断。在最佳 NQ 组中，即使总能选中已有正确跨度，精确匹配率也只能达到 25.40%。
 
 [程序](../../../evaluation/open_qa_candidate_calibration.py) · [NQ 来源合并](title-fusion-nq_open.json) · [TriviaQA 公开阅读器](external-trivia_qa.json)
+
+更多证据的 TriviaQA 复测中，原公开读出器与标题来源合并答对 4,664 / 11,310，重排后答对 4,693 道，保留跨度命中 5,092 道。认证集覆盖率为 21.34% 的候选，错误率单侧上界为 22.52%，未达到 1% 的验收线。[来源合并重排](title-fusion-trivia_qa.json)
