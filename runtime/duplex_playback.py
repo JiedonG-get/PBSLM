@@ -1,12 +1,12 @@
 """Issue causal playback blocks and feed only acknowledged speech into the model."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import count
 from threading import Lock
 
 import torch
 
-from runtime.parallel_stream import CONTINUE, REVISE, SPEAK
+from runtime.parallel_stream import CONTINUE, REVISE, SPEAK, STOP, OutputPorts
 
 
 @dataclass(frozen=True)
@@ -33,6 +33,7 @@ class DuplexPlayback:
         self._in_flight = None
         self._cancelled = False
         self._waiting = False
+        self._stop_pending = False
         cfg = codec.codec.config
         self._sample_count = cfg.samples
         self._frames_per_output = codec.samples // cfg.samples
@@ -42,28 +43,39 @@ class DuplexPlayback:
         if codec.width != stream.model.config.audio_bins:
             raise ValueError("audio codec and stream port have different dimensions")
 
-    def receive(self, ports):
+    def receive(self, ports, *, stop_probe=None):
         with self._lock:
-            self.stream.receive(ports)
             self._waiting = True
+            self.stream.receive(ports)
+            confirmed_stop = bool(stop_probe()) if stop_probe is not None else False
+            self._stop_pending |= confirmed_stop
             self._credit()
+            return confirmed_stop
 
     def compute(self):
         return self.stream.compute()
 
     def propose(self, *, deliberation=True):
-        return self.stream.propose(deliberation=deliberation)
+        proposal = self.stream.propose(deliberation=deliberation)
+        with self._lock:
+            if self._stop_pending:
+                return replace(proposal, action=STOP, output=OutputPorts())
+            return proposal
 
     def offer(self, proposal, *, delivered=()):
         """Accept an output only after the text/image sink chooses its ports."""
         if not set(delivered) <= {"text", "vision"}:
             raise ValueError("audio delivery requires playback acknowledgments")
         with self._lock:
+            if self._stop_pending and proposal.action != STOP:
+                return False
             if proposal.action != CONTINUE and self._in_flight is not None:
                 return False
             if not self.stream.commit(proposal, delivered=delivered):
                 return False
             self._waiting = False
+            if proposal.action == STOP:
+                self._stop_pending = False
             if proposal.action != CONTINUE:
                 self._settle()
             if proposal.output.audio is not None and proposal.action in (SPEAK, CONTINUE, REVISE):

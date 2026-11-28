@@ -11,11 +11,13 @@ import torch
 
 from evaluation.duplex_speech import DATASET_SHA256
 from evaluation.eval_parallel_runtime import port_inputs
-from evaluation.parallel_speech import AcousticEvents, canonical_outputs, episodes, load_codec, voice_examples
+from evaluation.parallel_speech import (CLASSES, VOICE_START, AcousticEvents, canonical_outputs, episodes,
+                                        load_codec, voice_examples)
 from evaluation.parallel_stream_fixtures import vocabulary
 from evaluation.provenance import capture
-from models.duplex_lm import file_sha256, load_checkpoint
+from models.duplex_lm import AUDIO_SAMPLES, file_sha256, load_checkpoint
 from models.parallel_audio_codec import SAMPLE_RATE
+from models.streaming_stop import load_stop
 from runtime.duplex_playback import DuplexPlayback
 from runtime.duplex_tokens import DuplexTokenizer
 from runtime.parallel_stream import STOP, StreamRuntime
@@ -28,7 +30,7 @@ SOURCES = (
 )
 
 
-async def replay(model, codec, batch, index):
+async def replay(model, codec, batch, index, stop=None, raw=None):
     device = next(model.parameters()).device
     runtime = StreamRuntime(model)
     duplex = DuplexPlayback(runtime, codec)
@@ -45,10 +47,18 @@ async def replay(model, codec, batch, index):
         events.append({"kind": kind, "seconds": perf_counter() - origin, **data})
 
     async def observe():
+        heard_stop = False
         for tick, ports in enumerate(source):
             await asyncio.sleep(max(0., origin + tick * event_seconds - perf_counter()))
             log("received", tick=tick, scheduled=tick * event_seconds)
-            await asyncio.to_thread(duplex.receive, ports)
+            probe = None
+            if stop is not None and not heard_stop and tick >= VOICE_START:
+                samples = (tick - VOICE_START + 1) * codec.samples
+                probe = lambda: stop(raw, samples)
+            confirmed = await asyncio.to_thread(duplex.receive, ports, stop_probe=probe)
+            if confirmed:
+                log("microphone_stop", tick=tick)
+                heard_stop = True
             offers.put_nowait(tick)
         offers.put_nowait(None)
         source_ended.set()
@@ -119,17 +129,39 @@ async def replay(model, codec, batch, index):
             counts["correct_stops"] += event["accepted"] and event["target"] == event["action"] == STOP
     counts["input_events"] = n
     counts["reasoning_updates"] = runtime.thoughts
+    target_stop = any(int(action) == STOP for action in batch.action[:, index])
+    accepted_stop = any(event["kind"] == "proposed" and event["accepted"] and event["action"] == STOP
+                        for event in events)
+    counts["stop_scenes"] = int(target_stop)
+    counts["scenes_with_correct_stop"] = int(target_stop and accepted_stop)
+    counts["scenes_with_false_stop"] = int(not target_stop and accepted_stop)
     return dict(counts), events, torch.cat(pcm).to(device)
 
 
-async def run(model, codec, batch, repeats):
+async def run(model, codec, batch, repeats, stop=None, waveforms=None):
     results, waves, trails = Counter(), [], []
     for index in range(repeats):
-        counts, events, pcm = await replay(model, codec, batch, index)
+        counts, events, pcm = await replay(model, codec, batch, index, stop,
+                                           waveforms[index] if waveforms is not None else None)
         results.update(counts)
         waves.append(pcm.cpu())
         trails.append(events)
     return dict(results), torch.cat(waves), trails
+
+
+def make_stop_gate(model, threshold):
+    @torch.inference_mode()
+    def stop(waveform, samples):
+        # One observation contains only audio available at that clock boundary.
+        first = max(0, samples - 4 * AUDIO_SAMPLES)
+        window = waveform[first:samples]
+        left = max(0, 4 * AUDIO_SAMPLES - samples)
+        right = 4 * AUDIO_SAMPLES - window.numel() - left
+        padded = torch.nn.functional.pad(window, (left, right))
+        logits = model(padded[None])[1]
+        return bool(logits.sigmoid()[0, 0] >= threshold)
+
+    return stop
 
 
 def main():
@@ -142,7 +174,9 @@ def main():
     parser.add_argument("--scenes", type=int, default=24)
     parser.add_argument("--seed", type=int, default=59431)
     parser.add_argument("--joint", action="store_true")
+    parser.add_argument("--stop-detector", type=Path)
     args = parser.parse_args()
+    torch.set_num_threads(2)
     if args.scenes < 1 or file_sha256(args.speech) != DATASET_SHA256:
         parser.error("use verified speech data and a positive scene count")
     if args.joint:
@@ -156,14 +190,23 @@ def main():
             parser.error("use a trained speech model and its matching codec")
     codec = AcousticEvents(load_codec(args.codec, "cpu"))
     train, _ = voice_examples(args.speech, codec, "train", 140)
-    test, _ = voice_examples(args.speech, codec, "test", 42)
+    test, identities, raw = voice_examples(args.speech, codec, "test", 42, include_waveforms=True)
     tokenizer = DuplexTokenizer.load(args.tokenizer)
     words = vocabulary(tokenizer)
     symbols = (words["signal"], words["quiet"], tokenizer.encode("L")[0], tokenizer.encode("R")[0])
-    batch, *_ = episodes(test, canonical_outputs(train), torch.Generator().manual_seed(args.seed),
-                          args.scenes, model.config.image_side, symbols, held_out=True)
+    choices = torch.empty(args.scenes, dtype=torch.long)
+    batch, _, commands, _ = episodes(test, canonical_outputs(train), torch.Generator().manual_seed(args.seed),
+                                      args.scenes, model.config.image_side, symbols, held_out=True,
+                                      clip_indices=choices)
+    gate = None
+    threshold = None
+    if args.stop_detector is not None:
+        detector, record = load_stop(args.stop_detector)
+        threshold = record["validation"]["threshold"]
+        gate = make_stop_gate(detector, threshold)
+    selected = [raw[CLASSES[int(command)]][choice] for command, choice in zip(commands, choices, strict=True)]
     args.output.mkdir(parents=True)
-    counts, pcm, trails = asyncio.run(run(model.eval(), codec, batch, args.scenes))
+    counts, pcm, trails = asyncio.run(run(model.eval(), codec, batch, args.scenes, gate, selected))
     recording = args.output / "playback.wav"
     with wave.open(str(recording), "wb") as handle:
         handle.setparams((1, 2, SAMPLE_RATE, 0, "NONE", "not compressed"))
@@ -171,6 +214,10 @@ def main():
     report = {"format": "pbslm.duplex.playback_clock.v1", "scenes": args.scenes, "seed": args.seed, "counts": counts,
               "sink": "software PCM clock; no hardware buffer timing",
               "checkpoint_sha256": file_sha256(args.checkpoint), "codec_sha256": file_sha256(args.codec),
+              "stop_detector_sha256": file_sha256(args.stop_detector) if args.stop_detector is not None else None,
+              "stop_detector_threshold": threshold,
+              "speech_identities": [identities[CLASSES[int(command)]][choice]
+                                    for command, choice in zip(commands, choices, strict=True)],
               "recording_sha256": file_sha256(recording), "provenance": capture(SOURCES)}
     write_json(args.output / "timeline.json", trails)
     write_json(args.output / "report.json", report)

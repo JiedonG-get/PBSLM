@@ -64,7 +64,7 @@ class AcousticEvents:
 
 
 @torch.inference_mode()
-def voice_examples(source, codec, split, count):
+def voice_examples(source, codec, split, count, *, include_waveforms=False):
     voices = {name: [] for name in CLASSES}
     identities = {name: [] for name in CLASSES}
     for scene in speech_scenes(source, split, count):
@@ -73,11 +73,14 @@ def voice_examples(source, codec, split, count):
             voices[name].append(torch.cat([step.event.audio for step in scene.steps[1:]]))
             identities[name].append(scene.identity)
     device = codec.codec.basis.device
-    return {name: codec.encode(codec.events(torch.stack(waves).to(device))).cpu()
-            for name, waves in voices.items()}, identities
+    waveform_bank = {name: torch.stack(waves) for name, waves in voices.items()}
+    coded = {name: codec.encode(codec.events(waves.to(device))).cpu() for name, waves in waveform_bank.items()}
+    if include_waveforms:
+        return coded, identities, waveform_bank
+    return coded, identities
 
 
-def episodes(voices, narrator, generator, batch, image_side, symbols, *, held_out=False):
+def episodes(voices, narrator, generator, batch, image_side, symbols, *, held_out=False, clip_indices=None):
     """An alert can begin before a new spoken stop request has been heard."""
     ticks = VOICE_EVENTS + VOICE_START + 2
     voice = torch.zeros(ticks, batch, narrator.size(-1))
@@ -103,6 +106,8 @@ def episodes(voices, narrator, generator, batch, image_side, symbols, *, held_ou
         selected = command == index
         examples = torch.randint(len(voices[word]), (batch,), generator=generator)
         voice[VOICE_START:VOICE_START + VOICE_EVENTS, selected] = voices[word][examples[selected]].transpose(0, 1)
+        if clip_indices is not None:
+            clip_indices[selected] = examples[selected]
     present[VOICE_START:VOICE_START + VOICE_EVENTS, :, 3] = True
     left = torch.arange(image_side)[None, None, :] < image_side // 2
     y = torch.arange(image_side)[None, :, None]

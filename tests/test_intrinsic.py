@@ -43,6 +43,31 @@ class PackedWeightsTests(unittest.TestCase):
 
 
 class PlaybackTests(unittest.TestCase):
+    def test_stop_probe_holds_audio_until_the_current_stop_is_committed(self):
+        codec = AcousticEvents(SpeechBlockCodec(AudioConfig(samples=16, spectral_bins=8, code_width=4, width=8)))
+        model = StreamModel(StreamConfig(32, width=24, depth=1, port_version=2, audio_bins=codec.width))
+        with torch.no_grad():
+            model.action.weight.zero_()
+            model.action.bias.copy_(torch.tensor([-1., 1., -1., -1., -1.]))
+            model.emit.weight.zero_()
+            model.emit.bias.copy_(torch.tensor([-1., 1., -1.]))
+        playback = DuplexPlayback(StreamRuntime(model), codec)
+        self.assertTrue(playback.offer(playback.propose()))
+        playing = playback.next_block()
+        self.assertIsNotNone(playing)
+        self.assertTrue(playback.receive(InputPorts(text=torch.tensor([12])), stop_probe=lambda: True))
+        stopped = playback.propose()
+        self.assertEqual(stopped.action, STOP)
+        self.assertFalse(playback.offer(stopped))
+        self.assertIsNone(playback.next_block())
+        self.assertTrue(playback.acknowledge(playing.sequence))
+        self.assertIsNone(playback.next_block())
+        stopped = playback.propose()
+        self.assertEqual(stopped.action, STOP)
+        self.assertTrue(playback.offer(stopped))
+        self.assertIsNone(playback.next_block())
+        self.assertNotEqual(playback.propose().action, STOP)
+
     def test_only_completed_audio_updates_the_delivered_state(self):
         codec = AcousticEvents(SpeechBlockCodec(AudioConfig(samples=16, spectral_bins=8, code_width=4, width=8)))
         model = StreamModel(StreamConfig(32, width=24, depth=1, port_version=2, audio_bins=codec.width))
