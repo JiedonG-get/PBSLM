@@ -1,6 +1,6 @@
 # 离散知识编码研究
 
-[数学设计](DESIGN.md) · [固定协议](PLAN.md) · [十小时进度](training/README.md)
+[数学设计](DESIGN.md) · [当前验证结果](CURRENT_FINDINGS.md) · [固定协议](PLAN.md) · [十小时进度](training/README.md)
 
 [中途权重、知识代码和音频预览](https://github.com/JiedonG-get/PBSLM/releases/tag/pbs-coded-preview-v0.1)提供可运行下载，全部文件已重新下载核验哈希。
 
@@ -23,6 +23,9 @@
 - [Wikidata 关系抽象与实体改名验证](relation_abstraction_wikidata/README.md)
 - [Wikidata 在线归纳、撤销与 PCM 双工验证](relation_online_wikidata/README.md)
 - [精确索引与指纹索引的两跳知识读出](relation_mapped/README.md)
+- [完整 Wikidata5M 上的固定参数容量增长](graph_prefix_growth/README.md)
+- [三档规模下的 CPU 内存与读取时延](graph_index_resources/README.md)
+- [完整图谱上的事务更新与撤销](graph_edge_updates/README.md)
 - [开放问答正文共享分页与开发集对照](open_qa_paged/README.md)
 - [自然问句的证据冲突、修订与双工回放](open_qa_duplex_scope/README.md)
 - [开放问答开发误差归因](open_qa_error_analysis/README.md)
@@ -31,6 +34,8 @@
 - [按问句压缩证据上下文](open_qa_evidence_windows/README.md)
 - [真实问题上的分批证据写入与撤销](open_qa_online_gain/README.md)
 - [Natural Questions 正式留出的公开基线](open_qa_formal_nq/README.md)
+- [TriviaQA 正式留出结果](open_qa_formal_trivia/README.md)
+- [独立认证集上的拒答校准](open_qa_evidence_calibration/README.md)
 - [差分分页精确知识的可运行预览](packed_preview/README.md)
 - [自然问句映射到图谱的范围与失败](named_graph_qa/README.md)
 - [同参数下的双向编码及证据蒸馏](open_qa_weight_reuse/README.md)
