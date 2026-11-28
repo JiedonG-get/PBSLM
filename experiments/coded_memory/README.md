@@ -1,5 +1,11 @@
 # 离散知识编码研究
 
-[数学设计](DESIGN.md) · [固定协议](PLAN.md) · [程序编码结果](capacity_v1/README.md) · [十小时训练进度](training/README.md)
+[数学设计](DESIGN.md) · [固定协议](PLAN.md) · [十小时进度](training/README.md)
 
-研究学习型地址解释与可执行离散知识代码的组合模型。当前结果覆盖受控四位事实、结构化地址和程序残差，持续交互与在线更新的联合实验正在推进。
+- [程序编码与全局压缩](capacity_v1/README.md)
+- [完整恢复与匹配页面对照](capacity_v2/README.md)
+- [语言接口首轮失败](interface_development_v1/README.md)
+- [滚动语音停止检测](streaming_stop/README.md)
+- [在线更正、撤销与双全工](duplex_development/README.md)
+
+组合架构使用小型字节读出器解释地址，由离散知识代码恢复答案。语言接口当前覆盖显式标识和两个十六值属性。代码、来源记录、更新日志与神经参数共同计入部署成本。
