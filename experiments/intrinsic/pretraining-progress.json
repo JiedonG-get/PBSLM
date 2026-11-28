@@ -1,6 +1,6 @@
 {
   "format": "pbslm.parallel_stream.pretraining_progress.v1",
-  "published_utc": "2026-11-28 08:52:08 UTC",
+  "published_utc": "2026-11-28 09:53:13 UTC",
   "phase": "running",
   "architecture": {
     "vocab": 8192,
@@ -13,32 +13,32 @@
   },
   "parameters": 17367225,
   "minimum_training_seconds": 42886,
-  "training_seconds": 10490.078368442017,
-  "train_tokens": 399744000,
-  "step": 86750,
+  "training_seconds": 14150.658707357012,
+  "train_tokens": 631296000,
+  "step": 137000,
   "initialization": "random",
   "latest_validation": {
-    "step": 85500,
-    "train_tokens": 393984000,
-    "training_seconds": 10410.105857178016,
-    "train_loss": 2.9502964324951173,
-    "session_tokens_per_second": 66702.5706431051,
+    "step": 136500,
+    "train_tokens": 628992000,
+    "training_seconds": 14118.512058980006,
+    "train_loss": 2.860767466545105,
+    "session_tokens_per_second": 64994.487015370425,
     "validation": {
       "en": {
-        "token_loss": 3.1795095205307007,
-        "perplexity": 24.034962005136137,
+        "token_loss": 3.1443305015563965,
+        "perplexity": 23.204135139389155,
         "tokens": 27648
       },
       "zh": {
-        "token_loss": 2.7276118199030557,
-        "perplexity": 15.296313014336668,
+        "token_loss": 2.6782841285069785,
+        "perplexity": 14.56008860862129,
         "tokens": 27648
       }
     },
     "peak_cuda_bytes": 1349532672
   },
-  "metrics_lines": 209,
-  "metrics_sha256": "bbed487cc280b52f1b573f33b3f8cde11898b4fa7d9ed8fcea95b68c4ea65493",
+  "metrics_lines": 410,
+  "metrics_sha256": "078dd63eb3f1c4c96cabfbe32232152c7df075d7c57ba859e052c1f473081de3",
   "settings": {
     "text_manifest_sha256": "fbe9c50a7a92bc3cdc87b4a39d391af3abe2956d51b2e27ee0b046c273f66439",
     "batch": 24,
@@ -71,7 +71,7 @@
     "started_utc": "2026-11-28T07:51:58.765983+00:00",
     "source_checkpoint_sha256": "afe974bc16f7803f756e133109f7fe52ea6be69f982ca112ac310db30812c121",
     "prior_active_seconds": 6886.883323002003,
-    "active_seconds": 3603.195045440014,
+    "active_seconds": 7263.775384355009,
     "required_seconds": 36000
   }
 }
