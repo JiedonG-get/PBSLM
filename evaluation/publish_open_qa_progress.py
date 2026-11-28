@@ -2,6 +2,7 @@
 
 import argparse
 from datetime import datetime, timezone
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -20,6 +21,9 @@ REPORT_FIELDS = (
     "peak_cuda_bytes", "knowledge_bytes", "passes_exact_match", "passes_selective",
     "selective_test_error_upper_95", "retrieval_seconds", "retrieval_cache_hits",
 )
+FORMAL_FIELDS = (*REPORT_FIELDS, "selective_test_unseen_fit_error_upper_95", "test_fit_overlap_questions",
+                 "independent_audit_verified", "independent_prediction_sha256")
+FORMAL_METRICS = ("test", "test_unseen_fit", "selective_test", "selective_test_unseen_fit")
 TRAINING_FIELDS = (
     "phase", "step", "steps", "seconds", "effective_seconds", "parameters",
     "training_examples", "positive_examples", "negative_examples", "peak_cuda_bytes",
@@ -75,7 +79,8 @@ def summarize_tree(root):
         if value is not None:
             summary["knowledge"][name] = project_fields(value, TRAINING_FIELDS)
 
-    for name in ("native-reader", "native-query-aware", "native-adapted", "adaptation-disjoint"):
+    for name in ("native-reader", "native-query-aware", "native-adapted", "adaptation-disjoint",
+                 "native-balanced", "native-dpr-span", "native-dpr-reverse"):
         directory = root / name
         status = read_json(directory / "status.json")
         report = read_json(directory / "report.json")
@@ -111,24 +116,35 @@ def summarize_tree(root):
         if isinstance(formal.get("results"), dict):
             summary["formal_campaign"]["results"] = {
                 name: {
-                    **project_fields(result, ("neural_parameters", "selective_test_error_upper_95",
-                                               "selective_test_unseen_fit_error_upper_95",
-                                               "test_fit_overlap_questions",
-                                               "passes_exact_match", "passes_selective",
-                                               "independent_audit_verified", "independent_prediction_sha256")),
-                    **{key: metric_summary(result[key])
-                       for key in ("test", "test_unseen_fit", "selective_test", "selective_test_unseen_fit")
-                       if key in result},
+                    **project_fields(result, FORMAL_FIELDS),
+                    **{key: metric_summary(result[key]) for key in FORMAL_METRICS if key in result},
                 }
                 for name, result in formal["results"].items() if isinstance(result, dict)
             }
     active_runs = {}
+    completed = summary["formal_campaign"].setdefault("results", {})
     for name in ("external", "native", "native-adapted"):
         for dataset in ("nq_open", "trivia_qa"):
             identity = f"{name}-{dataset}"
-            status = read_json(root / "formal" / identity / "status.json")
+            run = root / "formal" / identity
+            status = read_json(run / "status.json")
+            if status is None:
+                status = read_json(root / "formal-nq-native-side" / identity / "status.json")
             if status is not None:
                 active_runs[identity] = project_fields(status, ("phase", "completed", "questions", "seconds"))
+            audit = read_json(run / "independent-audit.json")
+            if audit is not None and audit.get("verified") and audit.get("partition_integrity"):
+                report_bytes = (run / "report.json").read_bytes()
+                report = json.loads(report_bytes)
+                if (sha256(report_bytes).hexdigest() == audit.get("report_sha256")
+                        and report.get("stage") == "held_out" and report.get("dataset") == dataset
+                        and report.get("knowledge_sha256") == summary["formal_campaign"].get("knowledge_sha256")):
+                    completed[identity] = {
+                        **project_fields(report, FORMAL_FIELDS),
+                        **{key: metric_summary(report[key]) for key in FORMAL_METRICS if key in report},
+                        "independent_audit_verified": True,
+                        "independent_prediction_sha256": audit["prediction_sha256"],
+                    }
     if active_runs:
         summary["formal_campaign"]["run_progress"] = active_runs
     return summary
@@ -168,6 +184,12 @@ def render_readme(summary):
                   f"当前阶段为 {campaign.get('phase', 'not_started')}。", ""))
     for name, status in campaign.get("run_progress", {}).items():
         lines.append(f"- {name} 进度为 {status.get('completed', 0):,} / {status.get('questions', 0):,} 题。")
+    for name, result in campaign.get("results", {}).items():
+        test = result.get("test", {})
+        if result.get("independent_audit_verified") and test:
+            selective = result.get("selective_test", {})
+            lines.append(f"- {name} 已独立复核，答对 {test['correct']:,} / {test['questions']:,}，"
+                         f"精确匹配率 {test['exact_match']:.2%}，选择性覆盖率 {selective.get('coverage', 0):.2%}。")
     lines.extend(("", "机器可读数据见 [progress.json](progress.json)。", ""))
     return "\n".join(lines)
 
@@ -180,8 +202,9 @@ def publish(args):
     summary = summarize_tree(args.root)
     document = render_readme(summary)
     for attempt in range(4):
-        git("fetch", "origin", args.branch, cwd=args.repo)
-        base = git("rev-parse", "FETCH_HEAD", cwd=args.repo)
+        remote = f"refs/remotes/origin/{args.branch}"
+        git("fetch", "origin", f"refs/heads/{args.branch}:{remote}", cwd=args.repo)
+        base = git("rev-parse", remote, cwd=args.repo)
         with tempfile.TemporaryDirectory(prefix="open-qa-publish-", dir=args.repo.parent) as directory:
             tree = Path(directory) / "checkout"
             git("worktree", "add", "--detach", str(tree), base, cwd=args.repo)
