@@ -1,0 +1,605 @@
+{
+  "passages_verified": 274653,
+  "ordered_text_sha256": "836527e1a370f15e53ad259b62c50d15fbb186c4238010c7b7bcfe7bb2590bc2",
+  "random_reads_per_layout": 10000,
+  "random_read_milliseconds": {
+    "original": {
+      "p50": 0.017221998859895393,
+      "p95": 0.01834399881772697
+    },
+    "paged": {
+      "p50": 0.03946399738197215,
+      "p95": 0.04294099926482886
+    }
+  },
+  "original_tables_bytes": {
+    "documents": 1126400,
+    "passages": 140414976,
+    "search_config": 4096,
+    "search_data": 147660800,
+    "search_docsize": 3293184,
+    "search_idx": 503808,
+    "sqlite_autoindex_documents_1": 753664,
+    "sqlite_schema": 4096
+  },
+  "packed_tables_bytes": {
+    "documents": 1126400,
+    "passage_pages": 118886400,
+    "passages": 4653056,
+    "search_config": 4096,
+    "search_data": 147611648,
+    "search_docsize": 3293184,
+    "search_idx": 454656,
+    "sqlite_autoindex_documents_1": 671744,
+    "sqlite_schema": 4096
+  },
+  "original_bytes": 296591360,
+  "packed_bytes": 276705280,
+  "page_windows": 8,
+  "pages": 38561,
+  "source_sha256": "deab5aac6e5a98f44ee5471ea2ee3f8ccca4aaf3fc6835f4f2a37bf01e1dbfa3",
+  "paged_sqlite_sha256": "f638960fb2d0b4ebeeabd500b73d7d8d9d08b390ab1b1ef6c463f99ae0db38bd",
+  "code_commit": "90e2821fc41fe32d2db1e7a1d91cf5b85ae2bb42",
+  "saved_bytes": 19886080,
+  "saved_fraction": 0.0670487501726281,
+  "matched_development": {
+    "nq_open": {
+      "both_inference_passes_prediction_identical": 384,
+      "results": {
+        "public": {
+          "question_sha256": "1036355c29554ca1b3b457aee9caa935a3bf70cfc70a5f39db44307f69277d74",
+          "knowledge_sha256": "deab5aac6e5a98f44ee5471ea2ee3f8ccca4aaf3fc6835f4f2a37bf01e1dbfa3",
+          "neural_parameters": 81529346,
+          "test": {
+            "questions": 226,
+            "answered": 226,
+            "correct": 17,
+            "exact_match": 0.0752212389380531,
+            "coverage": 1.0,
+            "errors": 209,
+            "answered_error_rate": 0.9247787610619469,
+            "token_f1_all_predictions": 0.11789155780306221
+          },
+          "selective_test": {
+            "questions": 226,
+            "answered": 0,
+            "correct": 0,
+            "exact_match": 0.0,
+            "coverage": 0.0,
+            "errors": 0,
+            "answered_error_rate": null,
+            "token_f1_all_predictions": 0.11789155780306221
+          },
+          "test_retrieval_recall": 0.35398230088495575,
+          "peak_cuda_bytes": 405015040,
+          "peak_process_rss_bytes": 1024200704,
+          "reader_files": {
+            "special_tokens_map.json": {
+              "bytes": 239,
+              "sha256": "378eb3bf733eb16e65792d7e3fda5b8a4631387ca04d2015199c4d4f22ae554d"
+            },
+            "model.safetensors": {
+              "bytes": 326133904,
+              "sha256": "39955cbf5f636762a2ef642b718c8c6e172d153c94a13de40b37efd00822cd80"
+            },
+            "tokenizer.json": {
+              "bytes": 1355881,
+              "sha256": "33465117406b9007673e8ba283f7f1383d9b5094df947481af60eec94ed7d7bd"
+            },
+            "tokenizer_config.json": {
+              "bytes": 383,
+              "sha256": "3b77521115e4231e4f4c7f7786ddc1e14710c90aae66ca2d8c92f5e1b0ca516c"
+            },
+            "vocab.json": {
+              "bytes": 798293,
+              "sha256": "ed19656ea1707df69134c4af35c8ceda2cc9860bf2c3495026153a133670ab5e"
+            },
+            "merges.txt": {
+              "bytes": 456356,
+              "sha256": "fe36cab26d4f4421ed725e10a2e9ddb7f799449c603a96e7f29b5a3c82a95862"
+            },
+            "config.json": {
+              "bytes": 835,
+              "sha256": "7ce4cd7a367750fda5a31ac623632463a07f853fc65b1079c27ff4e8bb52ad67"
+            }
+          },
+          "seconds": 19.060687049997796
+        },
+        "paged": {
+          "question_sha256": "1036355c29554ca1b3b457aee9caa935a3bf70cfc70a5f39db44307f69277d74",
+          "knowledge_sha256": "f638960fb2d0b4ebeeabd500b73d7d8d9d08b390ab1b1ef6c463f99ae0db38bd",
+          "neural_parameters": 81529346,
+          "test": {
+            "questions": 226,
+            "answered": 226,
+            "correct": 17,
+            "exact_match": 0.0752212389380531,
+            "coverage": 1.0,
+            "errors": 209,
+            "answered_error_rate": 0.9247787610619469,
+            "token_f1_all_predictions": 0.11789155780306221
+          },
+          "selective_test": {
+            "questions": 226,
+            "answered": 0,
+            "correct": 0,
+            "exact_match": 0.0,
+            "coverage": 0.0,
+            "errors": 0,
+            "answered_error_rate": null,
+            "token_f1_all_predictions": 0.11789155780306221
+          },
+          "test_retrieval_recall": 0.35398230088495575,
+          "peak_cuda_bytes": 405015040,
+          "peak_process_rss_bytes": 1025933312,
+          "reader_files": {
+            "special_tokens_map.json": {
+              "bytes": 239,
+              "sha256": "378eb3bf733eb16e65792d7e3fda5b8a4631387ca04d2015199c4d4f22ae554d"
+            },
+            "model.safetensors": {
+              "bytes": 326133904,
+              "sha256": "39955cbf5f636762a2ef642b718c8c6e172d153c94a13de40b37efd00822cd80"
+            },
+            "tokenizer.json": {
+              "bytes": 1355881,
+              "sha256": "33465117406b9007673e8ba283f7f1383d9b5094df947481af60eec94ed7d7bd"
+            },
+            "tokenizer_config.json": {
+              "bytes": 383,
+              "sha256": "3b77521115e4231e4f4c7f7786ddc1e14710c90aae66ca2d8c92f5e1b0ca516c"
+            },
+            "vocab.json": {
+              "bytes": 798293,
+              "sha256": "ed19656ea1707df69134c4af35c8ceda2cc9860bf2c3495026153a133670ab5e"
+            },
+            "merges.txt": {
+              "bytes": 456356,
+              "sha256": "fe36cab26d4f4421ed725e10a2e9ddb7f799449c603a96e7f29b5a3c82a95862"
+            },
+            "config.json": {
+              "bytes": 835,
+              "sha256": "7ce4cd7a367750fda5a31ac623632463a07f853fc65b1079c27ff4e8bb52ad67"
+            }
+          },
+          "seconds": 19.126894336000987
+        },
+        "native": {
+          "question_sha256": "1036355c29554ca1b3b457aee9caa935a3bf70cfc70a5f39db44307f69277d74",
+          "knowledge_sha256": "deab5aac6e5a98f44ee5471ea2ee3f8ccca4aaf3fc6835f4f2a37bf01e1dbfa3",
+          "neural_parameters": 17645243,
+          "test": {
+            "questions": 226,
+            "answered": 226,
+            "correct": 3,
+            "exact_match": 0.01327433628318584,
+            "coverage": 1.0,
+            "errors": 223,
+            "answered_error_rate": 0.9867256637168141,
+            "token_f1_all_predictions": 0.025021070375052672
+          },
+          "selective_test": {
+            "questions": 226,
+            "answered": 0,
+            "correct": 0,
+            "exact_match": 0.0,
+            "coverage": 0.0,
+            "errors": 0,
+            "answered_error_rate": null,
+            "token_f1_all_predictions": 0.025021070375052672
+          },
+          "test_retrieval_recall": 0.35398230088495575,
+          "peak_cuda_bytes": 203689984,
+          "peak_process_rss_bytes": 882073600,
+          "reader_files": {
+            "best.pt": {
+              "bytes": 70605531,
+              "sha256": "88c480c9744d9f49a2c0e41b54237f2df2fb8da6d82a02945990bb40c9e77d34"
+            },
+            "tokenizer.json": {
+              "bytes": 261345,
+              "sha256": "45667bf1c30d34455b1757b413e23a106ee5f02f1a2b4333fe258ef76736693d"
+            }
+          },
+          "seconds": 42.8136441630013
+        },
+        "query-attn": {
+          "question_sha256": "1036355c29554ca1b3b457aee9caa935a3bf70cfc70a5f39db44307f69277d74",
+          "knowledge_sha256": "deab5aac6e5a98f44ee5471ea2ee3f8ccca4aaf3fc6835f4f2a37bf01e1dbfa3",
+          "neural_parameters": 18237371,
+          "test": {
+            "questions": 226,
+            "answered": 226,
+            "correct": 3,
+            "exact_match": 0.01327433628318584,
+            "coverage": 1.0,
+            "errors": 223,
+            "answered_error_rate": 0.9867256637168141,
+            "token_f1_all_predictions": 0.03081255028157683
+          },
+          "selective_test": {
+            "questions": 226,
+            "answered": 0,
+            "correct": 0,
+            "exact_match": 0.0,
+            "coverage": 0.0,
+            "errors": 0,
+            "answered_error_rate": null,
+            "token_f1_all_predictions": 0.03081255028157683
+          },
+          "test_retrieval_recall": 0.35398230088495575,
+          "peak_cuda_bytes": 205468672,
+          "peak_process_rss_bytes": 922419200,
+          "reader_files": {
+            "best.pt": {
+              "bytes": 72975671,
+              "sha256": "75f48228bd14ca18af336e1c5ca1621f07f0aad9ec28f852105d1b97f42a60f1"
+            },
+            "tokenizer.json": {
+              "bytes": 261345,
+              "sha256": "45667bf1c30d34455b1757b413e23a106ee5f02f1a2b4333fe258ef76736693d"
+            }
+          },
+          "seconds": 45.866152096001315
+        },
+        "adapted": {
+          "question_sha256": "1036355c29554ca1b3b457aee9caa935a3bf70cfc70a5f39db44307f69277d74",
+          "knowledge_sha256": "deab5aac6e5a98f44ee5471ea2ee3f8ccca4aaf3fc6835f4f2a37bf01e1dbfa3",
+          "neural_parameters": 17645243,
+          "test": {
+            "questions": 226,
+            "answered": 226,
+            "correct": 9,
+            "exact_match": 0.03982300884955752,
+            "coverage": 1.0,
+            "errors": 217,
+            "answered_error_rate": 0.9601769911504425,
+            "token_f1_all_predictions": 0.04993678887484197
+          },
+          "selective_test": {
+            "questions": 226,
+            "answered": 0,
+            "correct": 0,
+            "exact_match": 0.0,
+            "coverage": 0.0,
+            "errors": 0,
+            "answered_error_rate": null,
+            "token_f1_all_predictions": 0.04993678887484197
+          },
+          "test_retrieval_recall": 0.35398230088495575,
+          "peak_cuda_bytes": 203689984,
+          "peak_process_rss_bytes": 882143232,
+          "reader_files": {
+            "best.pt": {
+              "bytes": 70605595,
+              "sha256": "40d7cb4048c96d5eb7d4f905bcc6806244e7300e5c6ff67ab4cd3d41bd88b35d"
+            },
+            "tokenizer.json": {
+              "bytes": 261345,
+              "sha256": "45667bf1c30d34455b1757b413e23a106ee5f02f1a2b4333fe258ef76736693d"
+            }
+          },
+          "seconds": 31.367075537997152
+        }
+      }
+    },
+    "trivia_qa": {
+      "both_inference_passes_prediction_identical": 384,
+      "results": {
+        "public": {
+          "question_sha256": "48e53f31dd98ca67a7139c409108ad33115647dde923549e764ebebae1df201b",
+          "knowledge_sha256": "deab5aac6e5a98f44ee5471ea2ee3f8ccca4aaf3fc6835f4f2a37bf01e1dbfa3",
+          "neural_parameters": 81529346,
+          "test": {
+            "questions": 237,
+            "answered": 237,
+            "correct": 33,
+            "exact_match": 0.13924050632911392,
+            "coverage": 1.0,
+            "errors": 204,
+            "answered_error_rate": 0.8607594936708861,
+            "token_f1_all_predictions": 0.18383229522470027
+          },
+          "selective_test": {
+            "questions": 237,
+            "answered": 0,
+            "correct": 0,
+            "exact_match": 0.0,
+            "coverage": 0.0,
+            "errors": 0,
+            "answered_error_rate": null,
+            "token_f1_all_predictions": 0.18383229522470027
+          },
+          "test_retrieval_recall": 0.37130801687763715,
+          "peak_cuda_bytes": 405015040,
+          "peak_process_rss_bytes": 1027960832,
+          "reader_files": {
+            "special_tokens_map.json": {
+              "bytes": 239,
+              "sha256": "378eb3bf733eb16e65792d7e3fda5b8a4631387ca04d2015199c4d4f22ae554d"
+            },
+            "model.safetensors": {
+              "bytes": 326133904,
+              "sha256": "39955cbf5f636762a2ef642b718c8c6e172d153c94a13de40b37efd00822cd80"
+            },
+            "tokenizer.json": {
+              "bytes": 1355881,
+              "sha256": "33465117406b9007673e8ba283f7f1383d9b5094df947481af60eec94ed7d7bd"
+            },
+            "tokenizer_config.json": {
+              "bytes": 383,
+              "sha256": "3b77521115e4231e4f4c7f7786ddc1e14710c90aae66ca2d8c92f5e1b0ca516c"
+            },
+            "vocab.json": {
+              "bytes": 798293,
+              "sha256": "ed19656ea1707df69134c4af35c8ceda2cc9860bf2c3495026153a133670ab5e"
+            },
+            "merges.txt": {
+              "bytes": 456356,
+              "sha256": "fe36cab26d4f4421ed725e10a2e9ddb7f799449c603a96e7f29b5a3c82a95862"
+            },
+            "config.json": {
+              "bytes": 835,
+              "sha256": "7ce4cd7a367750fda5a31ac623632463a07f853fc65b1079c27ff4e8bb52ad67"
+            }
+          },
+          "seconds": 20.661653674000263
+        },
+        "paged": {
+          "question_sha256": "48e53f31dd98ca67a7139c409108ad33115647dde923549e764ebebae1df201b",
+          "knowledge_sha256": "f638960fb2d0b4ebeeabd500b73d7d8d9d08b390ab1b1ef6c463f99ae0db38bd",
+          "neural_parameters": 81529346,
+          "test": {
+            "questions": 237,
+            "answered": 237,
+            "correct": 33,
+            "exact_match": 0.13924050632911392,
+            "coverage": 1.0,
+            "errors": 204,
+            "answered_error_rate": 0.8607594936708861,
+            "token_f1_all_predictions": 0.18383229522470027
+          },
+          "selective_test": {
+            "questions": 237,
+            "answered": 0,
+            "correct": 0,
+            "exact_match": 0.0,
+            "coverage": 0.0,
+            "errors": 0,
+            "answered_error_rate": null,
+            "token_f1_all_predictions": 0.18383229522470027
+          },
+          "test_retrieval_recall": 0.37130801687763715,
+          "peak_cuda_bytes": 405015040,
+          "peak_process_rss_bytes": 1030103040,
+          "reader_files": {
+            "special_tokens_map.json": {
+              "bytes": 239,
+              "sha256": "378eb3bf733eb16e65792d7e3fda5b8a4631387ca04d2015199c4d4f22ae554d"
+            },
+            "model.safetensors": {
+              "bytes": 326133904,
+              "sha256": "39955cbf5f636762a2ef642b718c8c6e172d153c94a13de40b37efd00822cd80"
+            },
+            "tokenizer.json": {
+              "bytes": 1355881,
+              "sha256": "33465117406b9007673e8ba283f7f1383d9b5094df947481af60eec94ed7d7bd"
+            },
+            "tokenizer_config.json": {
+              "bytes": 383,
+              "sha256": "3b77521115e4231e4f4c7f7786ddc1e14710c90aae66ca2d8c92f5e1b0ca516c"
+            },
+            "vocab.json": {
+              "bytes": 798293,
+              "sha256": "ed19656ea1707df69134c4af35c8ceda2cc9860bf2c3495026153a133670ab5e"
+            },
+            "merges.txt": {
+              "bytes": 456356,
+              "sha256": "fe36cab26d4f4421ed725e10a2e9ddb7f799449c603a96e7f29b5a3c82a95862"
+            },
+            "config.json": {
+              "bytes": 835,
+              "sha256": "7ce4cd7a367750fda5a31ac623632463a07f853fc65b1079c27ff4e8bb52ad67"
+            }
+          },
+          "seconds": 20.504441693003173
+        },
+        "native": {
+          "question_sha256": "48e53f31dd98ca67a7139c409108ad33115647dde923549e764ebebae1df201b",
+          "knowledge_sha256": "deab5aac6e5a98f44ee5471ea2ee3f8ccca4aaf3fc6835f4f2a37bf01e1dbfa3",
+          "neural_parameters": 17645243,
+          "test": {
+            "questions": 237,
+            "answered": 237,
+            "correct": 0,
+            "exact_match": 0.0,
+            "coverage": 1.0,
+            "errors": 237,
+            "answered_error_rate": 1.0,
+            "token_f1_all_predictions": 0.01809018454588075
+          },
+          "selective_test": {
+            "questions": 237,
+            "answered": 0,
+            "correct": 0,
+            "exact_match": 0.0,
+            "coverage": 0.0,
+            "errors": 0,
+            "answered_error_rate": null,
+            "token_f1_all_predictions": 0.01809018454588075
+          },
+          "test_retrieval_recall": 0.37130801687763715,
+          "peak_cuda_bytes": 203689984,
+          "peak_process_rss_bytes": 886288384,
+          "reader_files": {
+            "best.pt": {
+              "bytes": 70605531,
+              "sha256": "88c480c9744d9f49a2c0e41b54237f2df2fb8da6d82a02945990bb40c9e77d34"
+            },
+            "tokenizer.json": {
+              "bytes": 261345,
+              "sha256": "45667bf1c30d34455b1757b413e23a106ee5f02f1a2b4333fe258ef76736693d"
+            }
+          },
+          "seconds": 47.33630715400068
+        },
+        "query-attn": {
+          "question_sha256": "48e53f31dd98ca67a7139c409108ad33115647dde923549e764ebebae1df201b",
+          "knowledge_sha256": "deab5aac6e5a98f44ee5471ea2ee3f8ccca4aaf3fc6835f4f2a37bf01e1dbfa3",
+          "neural_parameters": 18237371,
+          "test": {
+            "questions": 237,
+            "answered": 237,
+            "correct": 4,
+            "exact_match": 0.016877637130801686,
+            "coverage": 1.0,
+            "errors": 233,
+            "answered_error_rate": 0.9831223628691983,
+            "token_f1_all_predictions": 0.03386273829311804
+          },
+          "selective_test": {
+            "questions": 237,
+            "answered": 0,
+            "correct": 0,
+            "exact_match": 0.0,
+            "coverage": 0.0,
+            "errors": 0,
+            "answered_error_rate": null,
+            "token_f1_all_predictions": 0.03386273829311804
+          },
+          "test_retrieval_recall": 0.37130801687763715,
+          "peak_cuda_bytes": 205468672,
+          "peak_process_rss_bytes": 925331456,
+          "reader_files": {
+            "best.pt": {
+              "bytes": 72975671,
+              "sha256": "75f48228bd14ca18af336e1c5ca1621f07f0aad9ec28f852105d1b97f42a60f1"
+            },
+            "tokenizer.json": {
+              "bytes": 261345,
+              "sha256": "45667bf1c30d34455b1757b413e23a106ee5f02f1a2b4333fe258ef76736693d"
+            }
+          },
+          "seconds": 48.05763549800031
+        },
+        "adapted": {
+          "question_sha256": "48e53f31dd98ca67a7139c409108ad33115647dde923549e764ebebae1df201b",
+          "knowledge_sha256": "deab5aac6e5a98f44ee5471ea2ee3f8ccca4aaf3fc6835f4f2a37bf01e1dbfa3",
+          "neural_parameters": 17645243,
+          "test": {
+            "questions": 237,
+            "answered": 237,
+            "correct": 1,
+            "exact_match": 0.004219409282700422,
+            "coverage": 1.0,
+            "errors": 236,
+            "answered_error_rate": 0.9957805907172996,
+            "token_f1_all_predictions": 0.020809359416954352
+          },
+          "selective_test": {
+            "questions": 237,
+            "answered": 0,
+            "correct": 0,
+            "exact_match": 0.0,
+            "coverage": 0.0,
+            "errors": 0,
+            "answered_error_rate": null,
+            "token_f1_all_predictions": 0.020809359416954352
+          },
+          "test_retrieval_recall": 0.37130801687763715,
+          "peak_cuda_bytes": 203689984,
+          "peak_process_rss_bytes": 886280192,
+          "reader_files": {
+            "best.pt": {
+              "bytes": 70605595,
+              "sha256": "40d7cb4048c96d5eb7d4f905bcc6806244e7300e5c6ff67ab4cd3d41bd88b35d"
+            },
+            "tokenizer.json": {
+              "bytes": 261345,
+              "sha256": "45667bf1c30d34455b1757b413e23a106ee5f02f1a2b4333fe258ef76736693d"
+            }
+          },
+          "seconds": 34.196088079999754
+        }
+      }
+    }
+  },
+  "adaptation_partition": {
+    "phase": "finished",
+    "datasets": {
+      "nq_open": {
+        "official_validation_questions": 3610,
+        "development_questions": 384,
+        "reserved_calibration_questions": 8192,
+        "adaptation_questions": 3000,
+        "positive_examples": 974,
+        "negative_examples": 2984,
+        "reserved_question_ids_sha256": "696b21e5b199afdaa7d32652b27c72d0daf590a139318a10175d62ba9e3460bc"
+      },
+      "trivia_qa": {
+        "official_validation_questions": 11313,
+        "development_questions": 384,
+        "reserved_calibration_questions": 8192,
+        "adaptation_questions": 3000,
+        "positive_examples": 961,
+        "negative_examples": 2979,
+        "reserved_question_ids_sha256": "bdc88dc52153b666f917ad44813e3e61d9ca109571b2a69f43bd0fbd25bfc302"
+      }
+    },
+    "source_hashes": {
+      "nq_open": {
+        "train_sha256": "25d3a544324f900b31ebc05a3a5686bdd5b9b42738133500675c3f20eee7d83a",
+        "test_sha256": "b074bed0bccb56fa1551a8ac1c9c51ce89bc11c7fbb6a9c713b2c33a98531e12"
+      },
+      "trivia_qa": {
+        "train_sha256": "0a7253ec32dbf5b6fb07d71ce344d028e38f9cf86a27082033ce8957f5709100",
+        "test_sha256": "58925ac87e2e2031154899e9c1226f15d81e1675237da1a308e234b77b7bdcaf"
+      }
+    },
+    "knowledge_sha256": "deab5aac6e5a98f44ee5471ea2ee3f8ccca4aaf3fc6835f4f2a37bf01e1dbfa3",
+    "squad_training_questions_sha256": "75ac3eaf456955a912476bf40c8e8759df23796831111533b980fb40c2880918",
+    "artifacts": {
+      "train": {
+        "sha256": "38166ab44e9660605a70b38b5d1ab062832fc1a3ea9eaa55aa898141573086ac",
+        "examples": 7146
+      },
+      "validation": {
+        "sha256": "2d3414c88daba6c00499a95a1197646f7eafa8e0ea489ab46d005556e1082e42",
+        "examples": 752
+      }
+    },
+    "partition_artifacts": {
+      "development": {
+        "nq_open": {
+          "sha256": "1036355c29554ca1b3b457aee9caa935a3bf70cfc70a5f39db44307f69277d74",
+          "questions": 384
+        },
+        "trivia_qa": {
+          "sha256": "48e53f31dd98ca67a7139c409108ad33115647dde923549e764ebebae1df201b",
+          "questions": 384
+        }
+      },
+      "calibration": {
+        "nq_open": {
+          "sha256": "7a02e93acb524e379971ce1a0471d2ff99812b82f34150100eee697b908eaad1",
+          "questions": 8192
+        },
+        "trivia_qa": {
+          "sha256": "98e315aa30c3509297c1e97cc9efa41071bca90a1de3ef894e1d0b1e7e77e8c2",
+          "questions": 8192
+        }
+      }
+    },
+    "partition_audit": {
+      "unique_fitting_questions": 6000,
+      "overlap_counts": {
+        "official_validation": 0,
+        "development": 0,
+        "calibration": 0
+      },
+      "fitting_questions_sha256": "5740ac66a03c6d6bc5dc633b6de5d47d058875c6f75c21e4b2f96222eda04108"
+    },
+    "partition_rule": "normalized questions are disjoint across both datasets' fitting, calibration, development and official validation partitions; exact SQuAD training question matches are excluded from calibration and development",
+    "weak_supervision": "literal training-answer aliases in independently retrieved passages; misses can be false negatives"
+  }
+}
