@@ -159,7 +159,10 @@ class CodedDuplexEngine:
                 self._heard[epoch] = self._heard.get(epoch, "") + " " + event["phrase"]
                 self._heard = dict(list(self._heard.items())[-64:])
                 address, value, _, _ = self._utterances.get(epoch, (None, None, (), 0))
-                spoken_value = value is not None and re.search(rf"(?<![0-9]){value}(?![0-9])", self._heard[epoch]) is not None
+                boundary = "[0-9]" if isinstance(value, int) else r"\w"
+                spoken_value = value is not None and re.search(
+                    rf"(?<!{boundary}){re.escape(str(value))}(?!{boundary})", self._heard[epoch]
+                ) is not None
                 self.trace.append({"kind": "heard_phrase", "epoch": epoch, "phrase": event["phrase"],
                                    "address": address, "value": value if spoken_value else None,
                                    "delivered_samples": self.delivered_samples})
