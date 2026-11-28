@@ -52,3 +52,5 @@ PyTorch、numpy 和 tokenizers 即可运行文本。读本地视频或音频需�
 [三路同时运行的首轮结果](TRIPLE_PILOT_RESULTS.md)包含事件回放、置零消融，以及按音频采样时钟的逐块记录。
 
 [模型和运行时架构](ARCHITECTURE.md)说明因果状态、感知读出、输出时钟和记忆读出的分工。
+
+[固定输入时钟对照](FIXED_CLOCK_RESULTS.md)按持续的音画时钟复核并行行为，并记录滚动音频能否单独支持暂停。

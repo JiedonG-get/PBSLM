@@ -1,0 +1,51 @@
+{
+  "format": "pbslm.duplex_stop_calibration.v1",
+  "checkpoint_sha256": "5a5b42dea2958f226543dfd04de5d7b5402ce0486135f34836c2043baaf07072",
+  "speech_source_sha256": "49650f2341b26d886b46b3f4fb8fed59e30300b17550f1ee4a768b3106cf93a0",
+  "validation": {
+    "threshold": 0.999,
+    "positive": 40,
+    "negative": 280,
+    "correct_stops": 2,
+    "false_stops": 1,
+    "median_window_to_stop": 3,
+    "early_stops": 1
+  },
+  "test": {
+    "threshold": 0.999,
+    "positive": 63,
+    "negative": 441,
+    "correct_stops": 5,
+    "false_stops": 0,
+    "median_window_to_stop": 5,
+    "early_stops": 1
+  },
+  "test_at_point_five": {
+    "threshold": 0.5,
+    "positive": 63,
+    "negative": 441,
+    "correct_stops": 62,
+    "false_stops": 270,
+    "median_window_to_stop": 2,
+    "early_stops": 50
+  },
+  "window_seconds": 0.256,
+  "provenance": {
+    "git_commit": "4ab61f67a0aacf6f2ae3f24ec9fd5e99df1abff3",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/calibrate_duplex_stop.py": "5cb95e024fc5afa517e04cdf22e35b5e62fa27d7e10498e87ee99f87c067bbaa",
+      "models/duplex_acoustic.py": "b96feddeb55011169ebb3a3af621ff4e071c0cd3516c353f683bec44dfd02848"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
