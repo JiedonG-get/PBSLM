@@ -50,3 +50,5 @@ PyTorch、numpy 和 tokenizers 即可运行文本。读本地视频或音频需�
 训练参数 `--spoken-interruptions --triple-train 360 --triple-validation 24 --learned-thoughts` 启用同期人声和画面、语音暂停和模型自身控制的内部步骤。三路留出回放提供 `mask_voice`、`mask_frames` 对照。真实输出时序回放会生成 PCM，并以采样时钟记录人声或画面抵达时是否有声波正在输出。回放中的视频任务依然是受控图形，人声来自留出的真人短命令。
 
 [三路同时运行的首轮结果](TRIPLE_PILOT_RESULTS.md)包含事件回放、置零消融，以及按音频采样时钟的逐块记录。
+
+[模型和运行时架构](ARCHITECTURE.md)说明因果状态、感知读出、输出时钟和记忆读出的分工。
