@@ -1,0 +1,55 @@
+{
+  "membership": "packed-exact",
+  "graph_source_sha256": "6fe7d5b0431485725c96076d86248bf71be46cf53ce9c19f2e5fa0bab00150c3",
+  "graph_file_bytes": 7286767,
+  "observation_report_sha256": "0c19a1f41fd8f21b0b278a99f13be25fb455fac3b369b63d6ae9ad22000ccb58",
+  "prediction_sha256": "50e47d96e5f1fa6975898fb3be61167f95be30d7c3d383dbd777ca3e5e827c84",
+  "neural_parameters": 0,
+  "gpu_bytes": 0,
+  "process_peak_rss_bytes_with_exact_oracle": 368230400,
+  "results": {
+    "known": 511,
+    "correct": 511,
+    "answered": 511,
+    "unknown": 100000,
+    "unknown_answered": 0,
+    "incomplete_path": 38667,
+    "incomplete_path_answered": 0,
+    "program": [
+      [
+        19,
+        17
+      ]
+    ],
+    "target_program": [
+      19,
+      17
+    ],
+    "serialized_program_bytes": 117,
+    "read_microseconds": {
+      "p50": 92.31300282408483,
+      "p95": 102.5040000968147
+    }
+  },
+  "provenance": {
+    "git_commit": "cdc6d99059319b9daf2e8eeaa97dc25955ea7f39",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/relation_mapped.py": "08255be8e501a53bb32c3c55082dc93f158479a1cf944a8ece99a69f9e7f6231",
+      "models/graph_codes.py": "f8c8be410f5278ece58375e2c7c3f9e871d15755ac0cabbe16e867981f09fd46",
+      "models/graph_key_pages.py": "f5547e23c406c54716f28950fbdc954135921e01f7790a8d7bdcfeaf50dfdaf1",
+      "models/graph_degree_offsets.py": "83d3811feed20a9796b88f1eae2eb9a8e5e8b19b099c431041cdecf98db49598",
+      "models/relation_paths.py": "bcffef1534373e2f8bc2cc9a8be01572223a8dea2d8de7f04c9860dfdb24fac0"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": null,
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
