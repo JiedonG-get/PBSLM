@@ -78,6 +78,7 @@ def main():
     parser.add_argument("--checkpoint", required=True, type=Path)
     parser.add_argument("--data", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--calibration-unit", choices=("question", "story"), default="story")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)
     torch.set_num_threads(2)
@@ -93,13 +94,21 @@ def main():
         candidates = []
         for threshold in (0., .5, .8, .9, .95, .99, .995, .999):
             rows = []
+            answered_stories = 0
+            erroneous_stories = 0
             for index, (story, instructions) in enumerate(zip(validation, validation_instructions, strict=True)):
                 records, _ = execute(story, instructions, threshold=threshold, task=task, identity=index)
                 rows.extend(records)
-            candidates.append({"threshold": threshold, **score(rows, 0.)})
+                answered = [record for record in records if record["prediction"] is not None]
+                answered_stories += bool(answered)
+                erroneous_stories += any(record["prediction"] != record["target"] for record in answered)
+            candidates.append({"threshold": threshold, **score(rows, 0.), "answered_stories": answered_stories,
+                               "erroneous_stories": erroneous_stories})
         # Control selection errors across the same fixed set of full-pipeline thresholds.
         for candidate in candidates:
-            candidate["risk_upper"] = risk_upper(candidate["errors"], candidate["answered"], .05 / len(candidates))
+            errors = candidate["erroneous_stories"] if args.calibration_unit == "story" else candidate["errors"]
+            answered = candidate["answered_stories"] if args.calibration_unit == "story" else candidate["answered"]
+            candidate["risk_upper"] = risk_upper(errors, answered, .05 / len(candidates))
         passing = [candidate for candidate in candidates if candidate["risk_upper"] <= .01]
         threshold = max(passing, key=lambda item: item["answered"])["threshold"] if passing else 2.
         testing = stories(args.data, "test", task=task)
@@ -145,7 +154,10 @@ def main():
             print(json.dumps(result), flush=True)
     report = {"phase": "finished", "checkpoint_sha256": file_sha256(args.checkpoint),
               "checkpoint_bytes": args.checkpoint.stat().st_size, "source_sha256": file_sha256(args.data),
-              "selected_training_step": checkpoint["step"], "results": formal, "provenance": provenance}
+              "selected_training_step": checkpoint["step"], "results": formal, "provenance": provenance,
+              "calibration_unit": args.calibration_unit,
+              "risk_target": "any erroneous answer in an accepted independent story" if args.calibration_unit == "story"
+                             else "answer-level error, within-story independence is unverified"}
     write_json(args.output / "report.json", report)
 
 

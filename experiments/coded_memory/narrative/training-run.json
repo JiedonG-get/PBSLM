@@ -1,0 +1,30 @@
+{
+  "source_sha256": "84f5296ab9a1ad0dc9464e08c491d65cd08830fca3acae9ab86f75e0fb81573c",
+  "seed": 49091,
+  "steps": 4000,
+  "batch": 96,
+  "width": 48,
+  "train_unique_sentences": 337,
+  "validation_unique_sentences": 337,
+  "operand_unknown_probability": 0.35,
+  "parameters": 31352,
+  "provenance": {
+    "git_commit": "5b70f33e936b125748dea07d84cc4a576b6a2969",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "training/train_narrative_reader.py": "dac754035fdf4e74958e4fc71de1d7e1107fbeff2f1948d8ec91b13072203ab5",
+      "evaluation/narrative_data.py": "2cd796bfb2311ab30785a037dd626c79e70ff01ada3f9c2923985f989c1e2958",
+      "models/narrative_reader.py": "a1790cab69f5306c86800782bac3bae1b3f47917e84329dd893b221c61da1ae2"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

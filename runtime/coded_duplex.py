@@ -107,13 +107,17 @@ class CodedDuplexEngine:
                 prior = self._utterances.get(latest)
                 heard = self._heard.get(latest, "").split()
             offset = 0
-            if prior is not None and prior[:2] == (cursor.address, cursor.value):
-                for expected, completed in zip(cursor.words, heard):
+            if prior is not None and prior[:3] == (cursor.address, cursor.value, cursor.words):
+                offset = prior[3]
+                for expected, completed in zip(cursor.words[offset:], heard):
                     if expected.strip() != completed:
                         break
                     offset += 1
-        return replace(cursor, state=Position(cursor.state.position + 1), offset=offset,
-                       paused=action == INTERRUPT)
+        controlled = replace(cursor, state=Position(cursor.state.position + 1), offset=offset,
+                             paused=action == INTERRUPT)
+        with self._lock:
+            self._current = controlled
+        return controlled
 
     def feedback_committed(self, cursor, receipt):
         related = cursor.question is not None and cursor.address is not None and receipt["slot"] == slot_for(*cursor.address)
@@ -142,7 +146,7 @@ class CodedDuplexEngine:
             with self._lock:
                 if self._current is not None:
                     self._utterances[event["speech_epoch"]] = (self._current.address, self._current.value,
-                                                               self._current.words)
+                                                               self._current.words, self._current.offset)
                     self._utterances = dict(list(self._utterances.items())[-64:])
 
     def acknowledge_audio(self, event):
@@ -154,7 +158,7 @@ class CodedDuplexEngine:
                 epoch = event["epoch"]
                 self._heard[epoch] = self._heard.get(epoch, "") + " " + event["phrase"]
                 self._heard = dict(list(self._heard.items())[-64:])
-                address, value, _ = self._utterances.get(epoch, (None, None, ()))
+                address, value, _, _ = self._utterances.get(epoch, (None, None, (), 0))
                 spoken_value = value is not None and re.search(rf"(?<![0-9]){value}(?![0-9])", self._heard[epoch]) is not None
                 self.trace.append({"kind": "heard_phrase", "epoch": epoch, "phrase": event["phrase"],
                                    "address": address, "value": value if spoken_value else None,

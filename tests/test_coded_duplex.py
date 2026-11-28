@@ -10,6 +10,7 @@ from runtime.coded_duplex import CodedDuplexEngine
 from runtime.coded_memory import CodedMemory, open_session, slot_for
 from runtime.duplex import DuplexSession, Pulse
 from runtime.online_learning import Feedback
+from runtime.duplex_tokens import INTERRUPT, RESUME
 
 
 class Reader:
@@ -50,6 +51,18 @@ class CodedDuplexTests(unittest.IsolatedAsyncioTestCase):
                     engine.acknowledge_audio({"kind": "audio_finished", "epoch": first_epoch + 1,
                                               "phrase": "7.", "interrupted": False})
                     self.assertEqual(engine.trace[-1]["value"], 7)
+                    planned = engine._plan(session._cursor, "0")
+                    engine.observe_event({"kind": "input_processed", "action": "speak", "speech_epoch": 10})
+                    engine.acknowledge_audio({"kind": "audio_finished", "epoch": 10,
+                                              "phrase": "The recorded", "interrupted": False})
+                    paused = engine.control(planned, INTERRUPT)
+                    resumed = engine.control(paused, RESUME)
+                    self.assertEqual(resumed.offset, 2)
+                    engine.observe_event({"kind": "input_processed", "action": "resume", "speech_epoch": 11})
+                    engine.acknowledge_audio({"kind": "audio_finished", "epoch": 11,
+                                              "phrase": "code is", "interrupted": False})
+                    again = engine.control(engine.control(resumed, INTERRUPT), RESUME)
+                    self.assertEqual(again.offset, 4)
                 finally:
                     await session.close()
                     ledger.close()
