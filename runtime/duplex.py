@@ -68,6 +68,8 @@ class Pulse:
 class Cursor:
     state: object
     hidden: torch.Tensor
+    copy_keys: torch.Tensor | None = None
+    copy_ids: torch.Tensor | None = None
 
 
 @dataclass(frozen=True)
@@ -94,11 +96,13 @@ class DuplexEngine:
         self.auxiliary_memory = auxiliary_memory
 
     @torch.inference_mode()
-    def advance(self, cursor, ids, *, frames=None, audio=None):
+    def advance(self, cursor, ids, *, frames=None, audio=None, copy_positions=()):
         frames = frames or {}
         audio = audio or {}
         window = self.model.config.window
         state = cursor.state if cursor is not None else None
+        copy_keys = cursor.copy_keys if cursor is not None else None
+        copy_ids = cursor.copy_ids if cursor is not None else None
 
         def media(items, start, stop, *, pixels):
             subset = [(index - start, value) for index, value in items.items() if start <= index < stop]
@@ -119,7 +123,19 @@ class DuplexEngine:
                     frames=media(frames, start, stop, pixels=True),
                     audio=media(audio, start, stop, pixels=False),
                 )
-        return Cursor(state, hidden[:, -1, :].clone())
+                if self.model.copy is not None:
+                    chunk_keys = self.model.copy.key(hidden)
+                    source = torch.tensor([
+                        token if index in copy_positions else 0
+                        for index, token in enumerate(ids[start:stop], start=start)
+                    ], device=self.device)
+                    if copy_keys is not None:
+                        chunk_keys = torch.cat((copy_keys, chunk_keys), dim=1)
+                        source = torch.cat((copy_ids, source))
+                    keep = self.model.config.copy_window
+                    copy_keys = chunk_keys[:, -keep:, :].clone()
+                    copy_ids = source[-keep:].clone()
+        return Cursor(state, hidden[:, -1, :].clone(), copy_keys, copy_ids)
 
     def initial(self, language):
         return self.advance(None, [START, LANGUAGES[language]])
@@ -127,7 +143,8 @@ class DuplexEngine:
     @torch.inference_mode()
     def ingest(self, cursor, pulse):
         ids, frames, audio = pulse.wire(self.tokenizer)
-        cursor = self.advance(cursor, ids, frames=frames, audio=audio)
+        positions = range(ids.index(INPUT) + 1, len(ids) - 1) if pulse.text else ()
+        cursor = self.advance(cursor, ids, frames=frames, audio=audio, copy_positions=positions)
         selected = int(self.model.action_head(cursor.hidden.float()).argmax(dim=-1))
         action = ACTIONS[selected]
         return self.advance(cursor, [action]), action
@@ -141,7 +158,12 @@ class DuplexEngine:
         # Speculate until a complete UTF-8 fragment is visible. Discard the entire
         # proposal if input arrives in that interval.
         for count in range(1, min(token_budget, 8) + 1):
-            scores = self.model.logits(cursor.hidden.float())[0]
+            scores = self.model.logits(cursor.hidden.float())
+            if self.model.copy is not None:
+                copy_ids = cursor.copy_ids.unsqueeze(0)
+                scores = self.model.copy(cursor.hidden.float(), scores, cursor.copy_keys.float(),
+                                         copy_ids, copy_ids != 0)
+            scores = scores[0]
             if self.auxiliary_memory is not None:
                 scores = self.auxiliary_memory.adjust(cursor.hidden, scores)
             end_score = scores[END].clone()

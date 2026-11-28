@@ -1,7 +1,7 @@
 """Train native action, audiovisual, and interleaved language prediction."""
 
 import argparse
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from time import perf_counter
 import json
@@ -11,9 +11,9 @@ from torch.nn import functional as F
 
 from evaluation.duplex_scenarios import scene, scene_digest
 from evaluation.provenance import capture
-from models.duplex_lm import file_sha256, load_checkpoint, save_checkpoint
+from models.duplex_lm import CopyHead, file_sha256, load_checkpoint, save_checkpoint
 from runtime.duplex import ACTIONS, LANGUAGES, THINK_EVERY, Pulse
-from runtime.duplex_tokens import END, PAD, START, THINK, DuplexTokenizer
+from runtime.duplex_tokens import END, INPUT, PAD, START, THINK, DuplexTokenizer
 from training.train_duplex_text import TextBatches, loss, write_json
 
 
@@ -31,11 +31,13 @@ class Example:
     routes: dict
     frames: dict
     audio: dict
+    observed: list
 
 
 def encode_scene(item, tokenizer):
     tokens = [START, LANGUAGES[item.language]]
     words, routes, frames, audio = {}, {}, {}, {}
+    observed = [0, 0]
     committed_since_thought = 0
     for step in item.steps:
         if isinstance(step.event, Pulse):
@@ -43,6 +45,11 @@ def encode_scene(item, tokenizer):
             frames.update({len(tokens) + index: value for index, value in frame_inputs.items()})
             audio.update({len(tokens) + index: value for index, value in audio_inputs.items()})
             tokens.extend(ids)
+            if step.event.text:
+                text_start = ids.index(INPUT) + 1
+                observed.extend([0] * text_start + ids[text_start:-1] + [0])
+            else:
+                observed.extend([0] * len(ids))
             routes[len(tokens) - 1] = ACTIONS.index(step.action)
         tokens.append(step.action)
         if step.action in ACTIONS[1:] or not isinstance(step.event, Pulse):
@@ -61,7 +68,8 @@ def encode_scene(item, tokenizer):
             words[len(tokens) - 1] = END
             tokens.append(END)
             committed_since_thought = 0
-    return Example(tokens, words, routes, frames, audio)
+        observed.extend([0] * (len(tokens) - len(observed)))
+    return Example(tokens, words, routes, frames, audio, observed)
 
 
 def batchify(examples, device, window):
@@ -70,10 +78,12 @@ def batchify(examples, device, window):
         raise ValueError(f"scene has {width} tokens and exceeds the {window}-token training window")
     tokens = torch.full((len(examples), width), PAD, dtype=torch.long)
     words = torch.full_like(tokens, IGNORE)
+    observed = torch.zeros_like(tokens)
     routes = torch.full_like(tokens, IGNORE)
     frames, audio = {}, {}
     for index, item in enumerate(examples):
         tokens[index, :len(item.tokens)] = torch.tensor(item.tokens)
+        observed[index, :len(item.observed)] = torch.tensor(item.observed)
         for offset, label in item.words.items():
             words[index, offset] = label
         for offset, label in item.routes.items():
@@ -88,18 +98,24 @@ def batchify(examples, device, window):
         raw = torch.stack(tuple(items.values())).to(device)
         return positions, raw.float() / 255.0 if pixels else raw
 
-    return (tokens.to(device), words.to(device), routes.to(device),
+    return (tokens.to(device), words.to(device), routes.to(device), observed.to(device),
             media(frames, pixels=True), media(audio, pixels=False))
 
 
 def objective(model, examples, device, *, action_weight):
-    tokens, words, routes, frames, audio = batchify(examples, device, model.config.window)
+    tokens, words, routes, observed, frames, audio = batchify(examples, device, model.config.window)
     with torch.autocast(device, dtype=torch.float16, enabled=device == "cuda"):
         hidden, _ = model.encode(tokens, frames=frames, audio=audio)
         spoken = words != IGNORE
         scored = routes != IGNORE
         logits = model.logits(hidden[spoken])
         actions = model.action_head(hidden[scored])
+        if model.copy is not None:
+            stream, at = spoken.nonzero(as_tuple=True)
+            distance = at[:, None] - torch.arange(tokens.shape[1], device=device)
+            source = observed[stream]
+            valid = (source != 0) & (distance >= 0) & (distance < model.config.copy_window)
+            logits = model.copy(hidden[spoken], logits, model.copy.key(hidden)[stream], source, valid)
         # Low-frequency batches can contain only silence scenarios.
         lm_loss = F.cross_entropy(logits, words[spoken], reduction="sum") / spoken.sum().clamp(min=1)
         route_loss = F.cross_entropy(actions, routes[scored])
@@ -125,6 +141,8 @@ def main():
     parser.add_argument("--text-replay-weight", type=float, default=0.30)
     parser.add_argument("--eval-every", type=int, default=200)
     parser.add_argument("--seed", type=int, default=773)
+    parser.add_argument("--copy", action="store_true")
+    parser.add_argument("--diversified", action="store_true")
     args = parser.parse_args()
     if min(args.steps, args.train_scenes, args.validation_scenes, args.batch, args.eval_every) < 1:
         parser.error("positive training and validation dimensions required")
@@ -133,6 +151,9 @@ def main():
     torch.manual_seed(args.seed)
     generator = torch.Generator().manual_seed(args.seed + 1)
     model, source = load_checkpoint(args.base, args.tokenizer)
+    if args.copy:
+        model.config = replace(model.config, copy_window=model.config.window)
+        model.copy = CopyHead(model.config.width)
     if source["stage"] != "text":
         raise ValueError("expected a native text pretraining checkpoint")
     if args.corpus is not None:
@@ -142,8 +163,8 @@ def main():
     else:
         corpus = None
     tokenizer = DuplexTokenizer.load(args.tokenizer)
-    train = [scene("train", index) for index in range(args.train_scenes)]
-    validation = [scene("validation", index) for index in range(args.validation_scenes)]
+    train = [scene("train", index, diversified=args.diversified) for index in range(args.train_scenes)]
+    validation = [scene("validation", index, diversified=args.diversified) for index in range(args.validation_scenes)]
     train_examples = [encode_scene(item, tokenizer) for item in train]
     validation_examples = [encode_scene(item, tokenizer) for item in validation]
     if max(len(example.tokens) for example in train_examples + validation_examples) > model.config.window:
@@ -156,6 +177,7 @@ def main():
     settings = {
         "base_sha256": file_sha256(args.base), "base_progress": source["progress"]["step"],
         "train_scenes": args.train_scenes, "validation_scenes": args.validation_scenes,
+        "copy": args.copy, "diversified": args.diversified,
         "train_scenes_sha256": scene_digest(train), "validation_scenes_sha256": scene_digest(validation),
         "batch": args.batch, "steps": args.steps, "seed": args.seed, "lr": args.lr,
         "action_weight": args.action_weight, "text_replay_weight": args.text_replay_weight if corpus else 0.0,

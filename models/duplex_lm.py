@@ -24,10 +24,13 @@ class DuplexConfig:
     depth: int = 4
     heads: int = 4
     window: int = 192
+    copy_window: int = 0
 
     def __post_init__(self):
         if min(self.vocab, self.width, self.depth, self.heads, self.window) < 1:
             raise ValueError("model dimensions must be positive")
+        if not 0 <= self.copy_window <= self.window:
+            raise ValueError("copy window must fit the attention window")
         if self.width % (2 * self.heads) or self.window > 512:
             raise ValueError("each attention head must have even width and the window must be at most 512")
 
@@ -121,6 +124,27 @@ class DuplexBlock(nn.Module):
         return hidden, state
 
 
+class CopyHead(nn.Module):
+    """Mix vocabulary generation with a causal, trained distribution over observed tokens."""
+
+    def __init__(self, width):
+        super().__init__()
+        attention_width = max(16, width // 4)
+        self.query = nn.Linear(width, attention_width, bias=False)
+        self.key = nn.Linear(width, attention_width, bias=False)
+        self.gate = nn.Linear(width, 1)
+        nn.init.constant_(self.gate.bias, -2.0)
+
+    def forward(self, hidden, base_logits, keys, ids, valid):
+        query = self.query(hidden)
+        scores = (keys * query[:, None, :]).sum(-1).float() / math.sqrt(query.shape[-1])
+        positions = scores.masked_fill(~valid, -1e9).softmax(dim=-1) * valid
+        copy = torch.zeros_like(base_logits, dtype=torch.float32).scatter_add(-1, ids, positions)
+        gate = self.gate(hidden).float().sigmoid() * valid.any(-1, keepdim=True)
+        native = base_logits.float().softmax(dim=-1)
+        return ((1 - gate) * native + gate * copy).clamp_min(1e-30).log()
+
+
 class DuplexLM(nn.Module):
     """Predict language tokens and listen/speak/revise actions from the same history."""
 
@@ -132,6 +156,7 @@ class DuplexLM(nn.Module):
         self.blocks = nn.ModuleList(DuplexBlock(config) for _ in range(config.depth))
         self.norm = nn.RMSNorm(config.width)
         self.action_head = nn.Linear(config.width, 3, bias=False)
+        self.copy = CopyHead(config.width) if config.copy_window else None
         self.frames = nn.Sequential(
             nn.Conv2d(3, 24, kernel_size=4, stride=4), nn.GELU(), nn.Flatten(start_dim=1),
             nn.Linear(24 * 6 * 6, config.width), nn.RMSNorm(config.width),

@@ -31,6 +31,20 @@ LOCATIONS = {
     "validation": (("Cedar Hall", "West Gate", "Map Room"), ("松木厅", "西门", "地图室")),
     "test": (("Rose Hall", "South Gate", "Glass Room"), ("玫瑰厅", "南门", "玻璃室")),
 }
+LOCATION_PARTS = (
+    (("Amber", "Aspen", "Birch", "Brook", "Canyon", "Cobalt", "Copper", "Cypress",
+      "Dawn", "Dune", "Falcon", "Field", "Fir", "Forest", "Harbor", "Hazel", "Hill",
+      "Indigo", "Iris", "Ivory", "Jade", "Juniper", "Lime", "Lotus", "Mint", "Moon",
+      "Moss", "Orchid", "Pearl", "Pine", "Reed", "River", "Silver", "Spruce", "Stone"),
+     ("Annex", "Arch", "Atrium", "Barn", "Bench", "Bridge", "Campus", "Center",
+      "Court", "Depot", "Desk", "Dock", "Gallery", "Gate", "Garden", "Hall",
+      "Landing", "Loft", "Market", "Office", "Park", "Pier", "Plaza", "Room", "Station", "Wing")),
+    (("安", "柏", "白", "苍", "岑", "澄", "初", "翠", "灯", "东", "枫", "古", "鹤", "虹",
+      "湖", "锦", "蓝", "梨", "柳", "芦", "绿", "梅", "明", "木", "南", "青", "杉",
+      "松", "汀", "桐", "霞", "新", "雪", "云", "竹"),
+     ("岸", "北阁", "大厅", "灯廊", "东院", "渡口", "房", "公馆", "谷", "柜台", "花厅", "井",
+      "里", "楼", "门", "桥", "亭", "湾", "屋", "巷", "榭", "园", "展厅", "站", "中庭")),
+)
 SIGNALS = {"en": ("low chime", "high chime"), "zh": ("低音铃声", "高音铃声")}
 SPLIT_SEEDS = {"train": 3693, "validation": 8591, "test": 16747}
 PIXELS = np.array(((222, 32, 30), (31, 212, 37), (26, 48, 225), (228, 210, 26)))
@@ -43,6 +57,7 @@ class Step:
     action: int
     words: str = ""
     complete: bool = False
+    fact: str | None = None
 
 
 @dataclass(frozen=True)
@@ -83,7 +98,7 @@ def raw_audio(seed, value, *, novel=False):
     return torch.from_numpy(waveform.clip(-1, 1))
 
 
-def scene(split, index):
+def scene(split, index, *, diversified=False):
     rng = random.Random(SPLIT_SEEDS[split] + index * 113)
     kind = KINDS[index % len(KINDS)]
     language = ("en", "zh")[(index // len(KINDS)) % 2]
@@ -91,6 +106,11 @@ def scene(split, index):
     column = 0 if english else 1
     name = rng.choice(OBJECTS[split][column])
     old, new = rng.sample(LOCATIONS[split][column], 2)
+    alternative = random.Random(SPLIT_SEEDS[split] + index * 613 + 319)
+    if diversified and split == "train":
+        start, end = LOCATION_PARTS[column]
+        candidates = [a + (" " if english else "") + b for a in start for b in end]
+        old, new = alternative.sample(candidates, 2)
     first, second = rng.sample(range(len(PIXELS)), 2)
     signal = rng.randrange(2)
     rng_media = rng.randrange(1 << 31)
@@ -149,7 +169,39 @@ def scene(split, index):
         visual_correction = f"更正，图形现在是{colors[second]}。"
         audio_reply = f"我听到了{sound}。"
         fusion_reply = f"我听到{sound}，图形是{colors[first]}。"
-    listen = lambda text: Step(Pulse(text=text), LISTEN)
+    if diversified and split == "train":
+        if english:
+            initial = alternative.choice((
+                initial, f"Collection for {name} is at {old}.",
+                f"The sign lists {old} as the location for collecting {name}.",
+                f"To collect {name}, the verified site is {old}.",
+            ))
+            changed = alternative.choice((
+                changed, f"An approved memo moved collection of {name} to {new}.",
+                f"The official collection address for {name} has been switched to {new}.",
+                f"The signed update makes {new} the new place to pick up {name}.",
+            ))
+            question = alternative.choice((question, f"Where is the collection point for {name}?",
+                                           f"At what location can {name} be picked up?"))
+        else:
+            initial = alternative.choice((initial, f"记录写明，{name}在{old}领取。",
+                                          f"取件点已经公布，领取{name}请到{old}。"))
+            changed = alternative.choice((changed, f"取件通知已经签字，现在要在{new}领{name}。",
+                                          f"已发布的新地址是{new}，负责{name}的领取。"))
+            question = alternative.choice((question, f"请问去哪个地方领{name}？", f"领取{name}要到哪个地点？"))
+
+    if diversified:
+        tail = f" pickup point is {old}. Bring your card." if english else f"的领取地点是{old}，请带上凭证。"
+        long_delay = (index // (2 * len(KINDS))) % 2
+        if long_delay:
+            reminder_request = ("After a longer quiet pause, remind me to bring my visitor card." if english
+                                else "安静稍久一点后，提醒我带上访客凭证。")
+        else:
+            reminder_request = ("After a short quiet pause, remind me to bring my visitor card." if english
+                                else "安静片刻后，提醒我带上访客凭证。")
+
+    def listen(text):
+        return Step(Pulse(text=text), LISTEN)
     first_visual = Pulse(frame=raw_frame(rng_media, first, novel=novel))
     second_visual = Pulse(frame=raw_frame(rng_media, second, 2, novel=novel))
     chime = Pulse(audio=raw_audio(rng_media, signal, novel=novel))
@@ -157,34 +209,35 @@ def scene(split, index):
     plain = (listen(initial), Step(Pulse(text=question), SPEAK, prefix))
     match kind:
         case "partial":
-            steps = (listen(initial), listen(first_half), Step(Pulse(text=second_half), SPEAK, prefix + tail, True))
+            steps = (listen(initial), listen(first_half), Step(Pulse(text=second_half), SPEAK, prefix + tail, True, old))
         case "unrelated":
-            steps = (*plain, Step(Pulse(text=background), LISTEN, tail, True))
+            steps = (*plain, Step(Pulse(text=background), LISTEN, tail, True, old))
         case "correction":
-            steps = (*plain, Step(Pulse(text=changed), REVISE, correction, True))
+            steps = (*plain, Step(Pulse(text=changed), REVISE, correction, True, new))
         case "postcommit":
-            steps = (listen(initial), Step(Pulse(text=question), SPEAK, prefix + tail, True),
-                     Step(Pulse(text=changed), REVISE, correction, True))
+            steps = (listen(initial), Step(Pulse(text=question), SPEAK, prefix + tail, True, old),
+                     Step(Pulse(text=changed), REVISE, correction, True, new))
         case "withdraw":
-            steps = (*plain, Step(Pulse(text=canceled), REVISE, withdrawal, True))
+            steps = (*plain, Step(Pulse(text=canceled), REVISE, withdrawal, True, "canceled" if english else "取消"))
         case "resume":
-            steps = (*plain, Step(INTERRUPT, INTERRUPT), listen(background), Step(RESUME, RESUME, tail, True))
+            steps = (*plain, Step(INTERRUPT, INTERRUPT), listen(background), Step(RESUME, RESUME, tail, True, old))
         case "idle":
             steps = (listen(background), Step(Pulse(), LISTEN), Step(Pulse(), LISTEN))
         case "proactive_idle":
-            steps = (listen(reminder_request),) + (Step(Pulse(), LISTEN),) * (1 + index % 3)
+            quiet_ticks = (1 + 2 * long_delay) if diversified else (1 + index % 3)
+            steps = (listen(reminder_request),) + (Step(Pulse(), LISTEN),) * quiet_ticks
             steps += (Step(Pulse(), SPEAK, reminder, True),)
         case "vision":
-            steps = (listen(vision_instruction), Step(noise, LISTEN), Step(first_visual, SPEAK, visual_reply, True))
+            steps = (listen(vision_instruction), Step(noise, LISTEN), Step(first_visual, SPEAK, visual_reply, True, colors[first]))
         case "audio":
-            steps = (listen(audio_instruction), Step(noise, LISTEN), Step(chime, SPEAK, audio_reply, True))
+            steps = (listen(audio_instruction), Step(noise, LISTEN), Step(chime, SPEAK, audio_reply, True, sound))
         case "fusion":
             steps = (listen(fusion_instruction), Step(first_visual, LISTEN), Step(noise, LISTEN),
-                     Step(chime, SPEAK, fusion_reply, True))
+                     Step(chime, SPEAK, fusion_reply, True, f"{sound}|{colors[first]}"))
         case "media_correction":
             midway = "The moving shape" if english else "移动的图形"
             steps = (listen(media_changes), Step(first_visual, SPEAK, midway),
-                     Step(second_visual, REVISE, visual_correction, True))
+                     Step(second_visual, REVISE, visual_correction, True, colors[second]))
         case "media_silent":
             steps = (listen(silent_instruction), Step(first_visual, LISTEN), Step(chime, LISTEN),
                      Step(second_visual, LISTEN), Step(Pulse(), LISTEN))
@@ -196,7 +249,7 @@ def scene_digest(scenes):
     for item in scenes:
         digest.update(f"{item.identity}|{item.kind}|{item.language}\n".encode())
         for step in item.steps:
-            digest.update(f"{step.action}|{step.words}|{step.complete}\n".encode())
+            digest.update(f"{step.action}|{step.words}|{step.complete}|{step.fact}\n".encode())
             if isinstance(step.event, Pulse):
                 digest.update((step.event.text or "").encode())
                 for tensor in (step.event.frame, step.event.audio):

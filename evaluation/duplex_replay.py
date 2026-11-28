@@ -82,6 +82,8 @@ async def replay(engine, example, *, arm="native"):
             "index": index, "expected_action": ACTION_NAMES[step.action], "action": receipt["action"],
             "expected": step.words, "delivered": heard, "expected_full_response": step.complete,
             "words_correct": correct_words, "during_speech": receipt["during_speech"],
+            "expected_fact": step.fact,
+            "fact_correct": all(normalized(part) in observed for part in step.fact.split("|")) if step.fact else None,
             "decision_seconds": receipt["at"] - receipt["received_at"],
             "first_output_seconds": outputs[0]["at"] - receipt["received_at"] if outputs else None,
         })
@@ -116,6 +118,9 @@ def scores(records):
             if step["expected_full_response"]:
                 counts["full_responses"] += 1
                 counts["correct_full_responses"] += step["words_correct"]
+            if step["expected_fact"] is not None:
+                counts["fact_responses"] += 1
+                counts["correct_fact_responses"] += step["fact_correct"]
             if step["expected_action"] == "revise":
                 counts["revise_during_speech"] += step["during_speech"]
         counts["scenes_all_actions_correct"] += actions
@@ -154,6 +159,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--split", choices=("validation", "test"), default="test")
     parser.add_argument("--scenes", type=int, default=104)
+    parser.add_argument("--diversified", action="store_true")
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     parser.add_argument("--arms", choices=ARMS, nargs="+", default=("native", "no_thought", "mask_frames", "mask_audio"))
     args = parser.parse_args()
@@ -167,11 +173,12 @@ def main():
     del saved
     precision = "float16" if args.device == "cuda" else "float32"
     engine = DuplexEngine(engine_model.to(args.device), DuplexTokenizer.load(args.tokenizer), precision=precision)
-    examples = [scene(args.split, index) for index in range(args.scenes)]
+    examples = [scene(args.split, index, diversified=args.diversified) for index in range(args.scenes)]
     results = asyncio.run(run(engine, examples, args.arms))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     write_json(args.output, {
         "format": "pbslm.duplex.replay.v1", "split": args.split, "scenes": len(examples),
+        "diversified": args.diversified,
         "scenes_sha256": scene_digest(examples), "checkpoint": checkpoint_info,
         "tokenizer_sha256": file_sha256(args.tokenizer), "device": args.device, "precision": precision,
         "arms": results, "provenance": capture(SOURCES),
