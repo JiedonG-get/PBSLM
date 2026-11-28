@@ -45,21 +45,30 @@ class LexicalKnowledge:
         self.database.execute("PRAGMA cache_size = -32768")
         self.database.execute("PRAGMA mmap_size = 0")
 
-    def retrieve(self, question, limit=10):
+    def retrieve(self, question, limit=10, *, rerank=False):
         terms = list(dict.fromkeys(word.lower() for word in re.findall(r"[\w]+", question)
                                    if word.lower() not in STOP_WORDS and len(word) > 1))[:24]
         if not terms:
             return []
         query = " OR ".join('"' + word.replace('"', '') + '"' for word in terms)
         results = self.database.execute("SELECT rowid,bm25(search,2.0,1.0) AS score FROM search WHERE search MATCH ? "
-                                        "ORDER BY score LIMIT ?", (query, limit)).fetchall()
+                                        "ORDER BY score LIMIT ?", (query, max(limit, 50) if rerank else limit)).fetchall()
         passages = []
         for identity, score in results:
             row = self.database.execute("SELECT passages.text,documents.title,documents.source "
                                         "FROM passages JOIN documents ON documents.id=passages.document WHERE passages.id=?", (identity,)).fetchone()
             passages.append({"id": identity, "score": score, "text": zlib.decompress(row[0]).decode(),
                              "title": row[1], "source": row[2]})
-        return passages
+        if rerank:
+            wanted = set(terms)
+            for passage in passages:
+                present = set(re.findall(r"[\w]+", passage["text"].lower()))
+                title = set(re.findall(r"[\w]+", passage["title"].lower()))
+                # A fixed feature score adds query coverage without consulting answer annotations.
+                passage["coverage_score"] = len(wanted & present) / len(wanted) + .2 * len(wanted & title) / len(wanted)
+                passage["hybrid_score"] = -passage["score"] * (1 + passage["coverage_score"])
+            passages.sort(key=lambda item: item["hybrid_score"], reverse=True)
+        return passages[:limit]
 
     def close(self):
         self.database.close()

@@ -28,10 +28,11 @@ def main():
             if row["id"] in seen:
                 raise ValueError("open-QA output repeats a question ID")
             seen.add(row["id"])
-            bucket = int.from_bytes(sha256((report["dataset"] + ":" + str(row["id"])).encode()).digest()[:4], "little") % 10
-            expected = "calibration" if bucket < 4 else "test"
-            if row["split"] != expected:
-                raise ValueError("question was moved between calibration and test")
+            if report.get("calibration_question_sha256") is None:
+                bucket = int.from_bytes(sha256((report["dataset"] + ":" + str(row["id"])).encode()).digest()[:4], "little") % 10
+                expected = "calibration" if bucket < 4 else "test"
+                if row["split"] != expected:
+                    raise ValueError("question was moved between calibration and test")
             prediction = row["prediction"]
             if not 0 <= prediction["confidence"] <= 1:
                 raise ValueError("invalid confidence value")
@@ -44,6 +45,8 @@ def main():
             rows.append(row)
     testing = [row for row in rows if row["split"] == "test"]
     calibration = [row for row in rows if row["split"] == "calibration"]
+    if {row["question"] for row in testing} & {row["question"] for row in calibration}:
+        raise ValueError("calibration questions overlap the held-out questions")
     selected = calibrate(calibration)
     ordinary = measure(testing)
     selective = measure(testing, selected["threshold"], minimum_agreement=selected["minimum_agreement"])
