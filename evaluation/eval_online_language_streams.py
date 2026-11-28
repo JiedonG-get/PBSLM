@@ -10,7 +10,6 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
-from evaluation.coded_risk import risk_upper
 from evaluation.provenance import capture
 from models.duplex_lm import file_sha256, load_checkpoint
 from models.online_language_memory import FORMAT, OnlineLanguageMemory
