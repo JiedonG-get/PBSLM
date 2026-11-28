@@ -95,6 +95,7 @@ class Cursor:
     sensor: "Cursor | None" = None
     near_field: tuple[torch.Tensor, ...] = ()
     recent_frames: tuple[torch.Tensor, ...] = ()
+    response_context: torch.Tensor | None = None
 
 
 @dataclass(frozen=True)
@@ -166,7 +167,8 @@ class DuplexEngine:
         return Cursor(state, hidden[:, -1, :].clone(), copy_keys, copy_ids,
                       cursor.sensor if cursor is not None else None,
                       cursor.near_field if cursor is not None else (),
-                      cursor.recent_frames if cursor is not None else ())
+                      cursor.recent_frames if cursor is not None else (),
+                      cursor.response_context if cursor is not None else None)
 
     def initial(self, language):
         ids = [START, LANGUAGES[language]]
@@ -177,6 +179,10 @@ class DuplexEngine:
 
     def control(self, cursor, action):
         controlled = self.advance(cursor, [action])
+        if self.model.config.response_context and action in START_SPEECH:
+            controlled = replace(controlled, response_context=controlled.hidden.float())
+        elif self.model.config.response_context and action == INTERRUPT:
+            controlled = replace(controlled, response_context=None)
         if cursor.sensor is not None:
             return replace(controlled, sensor=self.advance(cursor.sensor, [action], sensor=True))
         return controlled
@@ -214,7 +220,7 @@ class DuplexEngine:
 
     @torch.inference_mode()
     def scores(self, cursor):
-        hidden = cursor.hidden.float()
+        hidden = self.model.response_features(cursor.hidden.float(), cursor.response_context)
         scores = self.model.logits(hidden)
         if self.model.copy is not None:
             copy_ids = cursor.copy_ids.unsqueeze(0)

@@ -72,7 +72,12 @@ class NativeMemory:
             language = "zh" if any("\u3400" <= char <= "\u9fff" for char in record.question) else "en"
             cursor = self.encoder.initial(language)
             ids, _, _ = Pulse(text=record.question).wire(self.encoder.tokenizer)
-            cursor = self.encoder.advance(cursor, [*ids, SPEAK], copy_positions=range(1, len(ids) - 1))
+            positions = range(1, len(ids) - 1)
+            if self.encoder.model.config.response_context:
+                cursor = self.encoder.advance(cursor, ids, copy_positions=positions)
+                cursor = self.encoder.control(cursor, SPEAK)
+            else:
+                cursor = self.encoder.advance(cursor, [*ids, SPEAK], copy_positions=positions)
             for index, target in enumerate([*tokens, END]):
                 if index and index % THINK_EVERY == 0:
                     cursor = self.encoder.advance(cursor, [THINK])

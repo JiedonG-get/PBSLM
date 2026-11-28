@@ -160,7 +160,16 @@ def objective(model, examples, device, *, action_weight, copy_weight=0.0, route_
         hidden, _ = model.encode(tokens, frames=frames, audio=audio, voice=voice)
         spoken = words != IGNORE
         scored = routes != IGNORE
-        logits = model.logits(hidden[spoken])
+        word_hidden = hidden[spoken]
+        if model.config.response_context:
+            at = torch.arange(tokens.size(1), device=device)
+            anchors = torch.isin(tokens, tokens.new_tensor(START_SPEECH))
+            index = torch.where(anchors, at, -1).cummax(dim=-1).values
+            stream, position = spoken.nonzero(as_tuple=True)
+            context = hidden[stream, index[stream, position].clamp_min(0)]
+            present = index[stream, position] >= 0
+            word_hidden = torch.where(present[:, None], model.response_features(word_hidden, context), word_hidden)
+        logits = model.logits(word_hidden)
         main_labels = routes[scored]
         event_labels = main_labels
         stop_scores = None
@@ -184,7 +193,7 @@ def objective(model, examples, device, *, action_weight, copy_weight=0.0, route_
             distance = at[:, None] - torch.arange(tokens.shape[1], device=device)
             source = observed[stream]
             valid = (source != 0) & (distance >= 0) & (distance < model.config.copy_window)
-            prediction = model.copy(hidden[spoken], logits, model.copy.key(hidden)[stream], source, valid,
+            prediction = model.copy(word_hidden, logits, model.copy.key(hidden)[stream], source, valid,
                                     return_alignment=copy_weight > 0)
             if copy_weight > 0:
                 logits, attention = prediction
@@ -251,6 +260,7 @@ def main():
     parser.add_argument("--split-stop", action="store_true")
     parser.add_argument("--native-acoustic", type=Path)
     parser.add_argument("--visual-transition", action="store_true")
+    parser.add_argument("--response-context", action="store_true")
     parser.add_argument("--native-video", type=Path)
     parser.add_argument("--human-video-repeat", type=int, default=1)
     parser.add_argument("--learned-thoughts", action="store_true")
@@ -274,12 +284,12 @@ def main():
     torch.manual_seed(args.seed)
     generator = torch.Generator().manual_seed(args.seed + 1)
     model, source = load_checkpoint(args.base, args.tokenizer)
-    if args.visual_transition or args.native_video is not None:
+    if args.visual_transition or args.native_video is not None or args.response_context:
         config = replace(model.config, visual_transition=args.visual_transition,
-                         temporal_video=args.native_video is not None)
+                         temporal_video=args.native_video is not None, response_context=args.response_context)
         extended = DuplexLM(config)
         unloaded = extended.load_state_dict(model.state_dict(), strict=False)
-        added = ("visual_transition.", "temporal_video.", "temporal_projection.")
+        added = ("visual_transition.", "temporal_video.", "temporal_projection.", "response_context.")
         if unloaded.unexpected_keys or any(not name.startswith(added) for name in unloaded.missing_keys):
             raise ValueError("native vision checkpoint has incompatible base tensors")
         model = extended
@@ -374,7 +384,8 @@ def main():
         "human_video_sha256": file_sha256(args.human_video / "manifest.json") if args.human_video else None,
         "motion_train": args.motion_train, "motion_validation": args.motion_validation,
         "watch_train": args.watch_train, "watch_validation": args.watch_validation,
-        "visual_transition": args.visual_transition, "human_video_repeat": args.human_video_repeat,
+        "visual_transition": args.visual_transition, "response_context": args.response_context,
+        "human_video_repeat": args.human_video_repeat,
         "native_video_sha256": file_sha256(args.native_video) if args.native_video else None,
         "native_acoustic_sha256": file_sha256(args.native_acoustic) if args.native_acoustic else None,
         "sensory_policy": args.sensory_policy, "split_stop": args.split_stop, "jitter_output": args.jitter_output, "varied_briefs": args.varied_briefs, "triple_train": args.triple_train, "triple_validation": args.triple_validation,

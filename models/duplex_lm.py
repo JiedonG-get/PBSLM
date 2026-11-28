@@ -35,6 +35,7 @@ class DuplexConfig:
     split_stop: bool = False
     visual_transition: bool = False
     temporal_video: bool = False
+    response_context: bool = False
 
     def __post_init__(self):
         if min(self.vocab, self.width, self.depth, self.heads, self.window) < 1:
@@ -175,6 +176,13 @@ class DuplexLM(nn.Module):
         self.action_head = nn.Linear(config.width, 3 if config.split_stop else config.action_count, bias=False)
         self.stop_head = nn.Linear(config.width, 1) if config.split_stop else None
         self.copy = CopyHead(config.width) if config.copy_window else None
+        self.response_context = None
+        if config.response_context:
+            self.response_context = nn.Sequential(
+                nn.Linear(2 * config.width, config.width), nn.SiLU(), nn.Linear(config.width, config.width),
+            )
+            nn.init.zeros_(self.response_context[-1].weight)
+            nn.init.zeros_(self.response_context[-1].bias)
         self.frames = nn.Sequential(
             nn.Conv2d(3, 24, kernel_size=4, stride=4), nn.GELU(), nn.Flatten(start_dim=1),
             nn.Linear(24 * 6 * 6, config.width), nn.RMSNorm(config.width),
@@ -241,6 +249,11 @@ class DuplexLM(nn.Module):
                 new_layers.append(current)
         updated = StreamState(start + ids.shape[1], tuple(new_layers)) if keep_state else None
         return self.norm(hidden), updated
+
+    def response_features(self, hidden, context=None):
+        if self.response_context is None or context is None:
+            return hidden
+        return hidden + self.response_context(torch.cat((hidden, context), dim=-1))
 
     def logits(self, hidden):
         return F.linear(hidden, self.tokens.weight)
