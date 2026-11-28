@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from models.duplex_lm import file_sha256
+from models.graph_key_pages import GraphKeyPages
 from models.xor_memory import XorMemory
 
 
@@ -13,12 +14,15 @@ FORMAT = "pbslm.graph_codes.v1"
 
 
 class GraphCodes:
-    def __init__(self, directory, *, exact_membership=False):
+    def __init__(self, directory, *, exact_membership=False, packed_exact=False):
+        if exact_membership and packed_exact:
+            raise ValueError("select a single graph membership representation")
         self.directory = Path(directory)
         self.manifest = json.loads((self.directory / "manifest.json").read_bytes())
         if self.manifest["format"] != FORMAT:
             raise ValueError("unsupported graph-code bank")
-        required = ("offsets.u32", "tails.u32", "keys.u64" if exact_membership else "index.xor")
+        membership_file = "keys.pages" if packed_exact else "keys.u64" if exact_membership else "index.xor"
+        required = ("offsets.u32", "tails.u32", membership_file)
         for name in required:
             expected = self.manifest["files"][name]
             path = self.directory / name
@@ -26,21 +30,32 @@ class GraphCodes:
                 raise ValueError(f"graph-code file integrity mismatch for {name}")
         self.offsets = np.memmap(self.directory / "offsets.u32", mode="r", dtype="<u4")
         self.tails = np.memmap(self.directory / "tails.u32", mode="r", dtype="<u4")
-        self.exact_membership = exact_membership
+        self.exact_membership = exact_membership or packed_exact
         self.keys = None
         self.index = None
+        self.packed = None
         if exact_membership:
             self.keys = np.memmap(self.directory / "keys.u64", mode="r", dtype="<u8")
+        elif packed_exact:
+            self.packed = GraphKeyPages(self.directory / "keys.pages")
         else:
             self.index = XorMemory(self.directory / "index.xor")
         if len(self.offsets) != self.manifest["addresses"] + 1 or int(self.offsets[-1]) != len(self.tails):
+            self.close()
             raise ValueError("graph offsets do not match the manifest")
+        if self.packed is not None and self.packed.count != self.manifest["addresses"]:
+            self.close()
+            raise ValueError("graph key pages do not match the manifest")
 
     def answer(self, subject, relation):
         if not 0 < subject < 1 << 32 or not 0 < relation < 1 << 20:
             return None
         key = (subject << 20) | relation
-        if self.exact_membership:
+        if self.packed is not None:
+            group = self.packed.find(key)
+            if group is None:
+                return None
+        elif self.exact_membership:
             group = int(np.searchsorted(self.keys, np.uint64(key)))
             if group >= len(self.keys) or int(self.keys[group]) != key:
                 return None
@@ -59,6 +74,8 @@ class GraphCodes:
                 value._mmap.close()
         if self.index is not None:
             self.index.close()
+        if self.packed is not None:
+            self.packed.close()
 
     def get(self, key, default=()):
         """Read adjacency by the integer entity and predicate used by RelationPaths."""

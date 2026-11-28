@@ -18,7 +18,9 @@ def main():
     parser.add_argument("--knowledge", type=Path, required=True)
     parser.add_argument("--calibration", type=Path)
     parser.add_argument("--threshold", type=float, default=.99)
-    parser.add_argument("--exact-membership", action="store_true")
+    membership = parser.add_mutually_exclusive_group()
+    membership.add_argument("--exact-membership", action="store_true")
+    membership.add_argument("--packed-exact-membership", action="store_true")
     args = parser.parse_args()
     if not 0 <= args.threshold <= 2:
         parser.error("confidence threshold must be between zero and two")
@@ -32,7 +34,8 @@ def main():
         if record["checkpoint_sha256"] != file_sha256(args.checkpoint):
             parser.error("calibration references a different graph reader")
         threshold = record["threshold"]
-    with GraphCodes(args.knowledge, exact_membership=args.exact_membership) as memory:
+    with GraphCodes(args.knowledge, exact_membership=args.exact_membership,
+                    packed_exact=args.packed_exact_membership) as memory:
         for line in sys.stdin:
             question = line.strip()
             if question == "/quit":
@@ -45,7 +48,8 @@ def main():
                               "subject": f"Q{address.site}" if address else None,
                               "relation": f"P{address.region}" if address else None,
                               "confidence": address.confidence if address else 0.,
-                              "membership": "exact" if args.exact_membership else "fingerprint",
+                              "membership": "packed-exact" if args.packed_exact_membership else
+                                            "exact" if args.exact_membership else "fingerprint",
                               "source": memory.manifest["source_url"]}, ensure_ascii=False), flush=True)
 
 

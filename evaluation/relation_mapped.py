@@ -62,11 +62,16 @@ def main():
     parser.add_argument("--observations", type=Path, required=True)
     parser.add_argument("--predictions", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--membership", choices=("exact", "fingerprint"), required=True)
+    parser.add_argument("--membership", choices=("exact", "fingerprint", "packed-exact"), required=True)
+    parser.add_argument("--packed-knowledge", type=Path)
     args = parser.parse_args()
+    packed = args.membership == "packed-exact"
+    if packed and args.packed_knowledge is None:
+        parser.error("packed-exact measurement requires the packed graph directory")
     path, fitting, testing, graph_hash = cases(args)
     exact = args.membership == "exact"
-    with GraphCodes(args.knowledge, exact_membership=exact) as graph:
+    directory = args.packed_knowledge if packed else args.knowledge
+    with GraphCodes(directory, exact_membership=exact, packed_exact=packed) as graph:
         if graph.manifest["files"]["triples.tsv.gz"]["sha256"] != graph_hash:
             raise ValueError("the online fitting examples refer to a different graph")
         # The source identifier width permits these high IDs, which are verified
@@ -79,15 +84,17 @@ def main():
             incomplete = [int(subject) for subject in candidates
                           if not RelationPaths.execute(oracle, int(subject), path)]
             result = check_queries(graph, path, fitting, testing, unknown, incomplete)
-        files = ["offsets.u32", "tails.u32", "keys.u64" if exact else "index.xor", "manifest.json"]
-        deployed_bytes = sum((args.knowledge / name).stat().st_size for name in files)
+        membership_file = {"exact": "keys.u64", "fingerprint": "index.xor", "packed-exact": "keys.pages"}
+        files = ["offsets.u32", "tails.u32", membership_file[args.membership], "manifest.json"]
+        deployed_bytes = sum((directory / name).stat().st_size for name in files)
     write_json(args.output, {
         "membership": args.membership, "graph_source_sha256": graph_hash, "graph_file_bytes": deployed_bytes,
         "observation_report_sha256": file_sha256(args.observations), "prediction_sha256": file_sha256(args.predictions),
         "neural_parameters": 0, "gpu_bytes": 0,
         "process_peak_rss_bytes_with_exact_oracle": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024,
         "results": result, "provenance": capture(("evaluation/relation_mapped.py",
-                                                   "models/graph_codes.py", "models/relation_paths.py")),
+                                                   "models/graph_codes.py", "models/graph_key_pages.py",
+                                                   "models/relation_paths.py")),
     })
 
 
