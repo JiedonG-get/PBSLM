@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-11-28T18:13:08.306719+00:00",
+  "generated_utc": "2026-11-28T18:28:12.662765+00:00",
   "acceptance": {
     "minimum_em": 0.3,
     "minimum_selective_coverage": 0.2,
@@ -122,9 +122,17 @@
     "native-dpr-reverse": {
       "status": {
         "phase": "running",
-        "step": 1000,
-        "seconds": 323.77163339300023,
+        "step": 3000,
+        "seconds": 1033.7390951429988,
         "peak_cuda_bytes": 1986268160
+      },
+      "report": {
+        "phase": "finished",
+        "seconds": 1033.7396975359989,
+        "best_file_bytes": 70605851,
+        "steps": 3000,
+        "parameters": 17645243,
+        "training_examples": 10848
       }
     }
   },
@@ -303,6 +311,94 @@
         "errors": 0,
         "answered_error_rate": null,
         "token_f1_all_predictions": 0.016031498905661228
+      }
+    },
+    "development-disjoint-dpr-reverse-nq_open": {
+      "phase": "finished",
+      "dataset": "nq_open",
+      "stage": "development",
+      "neural_parameters": 17645243,
+      "reader_parameters": 17645243,
+      "reader_kind": "native",
+      "seconds": 48.888301158000104,
+      "test_retrieval_recall": 0.35398230088495575,
+      "peak_process_rss_bytes": 898248704,
+      "peak_cuda_bytes": 251799040,
+      "knowledge_bytes": 296591360,
+      "passes_exact_match": false,
+      "passes_selective": false,
+      "selective_test_error_upper_95": null,
+      "retrieval_seconds": 0.0838639979774598,
+      "retrieval_cache_hits": 384,
+      "calibration": {
+        "threshold": 2.0,
+        "minimum_agreement": 1,
+        "maximum_risk": 0.01,
+        "delta": 0.05
+      },
+      "test": {
+        "questions": 226,
+        "answered": 226,
+        "correct": 7,
+        "exact_match": 0.030973451327433628,
+        "coverage": 1.0,
+        "errors": 219,
+        "answered_error_rate": 0.9690265486725663,
+        "token_f1_all_predictions": 0.06103066058818271
+      },
+      "selective_test": {
+        "questions": 226,
+        "answered": 0,
+        "correct": 0,
+        "exact_match": 0.0,
+        "coverage": 0.0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "token_f1_all_predictions": 0.06103066058818271
+      }
+    },
+    "development-disjoint-dpr-reverse-trivia_qa": {
+      "phase": "finished",
+      "dataset": "trivia_qa",
+      "stage": "development",
+      "neural_parameters": 17645243,
+      "reader_parameters": 17645243,
+      "reader_kind": "native",
+      "seconds": 51.45528342000034,
+      "test_retrieval_recall": 0.37130801687763715,
+      "peak_process_rss_bytes": 901009408,
+      "peak_cuda_bytes": 251799040,
+      "knowledge_bytes": 296591360,
+      "passes_exact_match": false,
+      "passes_selective": false,
+      "selective_test_error_upper_95": null,
+      "retrieval_seconds": 0.08614063403001637,
+      "retrieval_cache_hits": 384,
+      "calibration": {
+        "threshold": 2.0,
+        "minimum_agreement": 1,
+        "maximum_risk": 0.01,
+        "delta": 0.05
+      },
+      "test": {
+        "questions": 237,
+        "answered": 237,
+        "correct": 3,
+        "exact_match": 0.012658227848101266,
+        "coverage": 1.0,
+        "errors": 234,
+        "answered_error_rate": 0.9873417721518988,
+        "token_f1_all_predictions": 0.023332328712075544
+      },
+      "selective_test": {
+        "questions": 237,
+        "answered": 0,
+        "correct": 0,
+        "exact_match": 0.0,
+        "coverage": 0.0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "token_f1_all_predictions": 0.023332328712075544
       }
     },
     "development-disjoint-dpr-span-nq_open": {
@@ -1231,15 +1327,15 @@
       },
       "external-trivia_qa": {
         "phase": "running",
-        "completed": 2500,
+        "completed": 3900,
         "questions": 19505,
-        "seconds": 1583.5776391079999
+        "seconds": 2443.2944724539993
       },
       "native-nq_open": {
         "phase": "running",
-        "completed": 1600,
+        "completed": 9500,
         "questions": 11802,
-        "seconds": 184.5568096120005
+        "seconds": 1094.54677696
       }
     }
   }
