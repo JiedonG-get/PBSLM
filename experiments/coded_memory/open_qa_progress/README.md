@@ -1,6 +1,6 @@
 # Natural Questions 与 TriviaQA 开放问答进度
 
-快照时间为 2026-11-28T22:47:04.070634+00:00。验收使用小于 100M 神经参数的系统，
+快照时间为 2026-11-28T23:02:08.044668+00:00。验收使用小于 100M 神经参数的系统，
 每个数据集需达到至少 30% 精确匹配率。风险校准的留出问答需达到至少 20% 覆盖率，
 且已回答错误率的独立单侧 95% 上界不超过 1%。
 
@@ -78,6 +78,6 @@
 ## 来源合并的后续留出
 
 - public-dpr-title-fusion-nq_open 已独立复核，答对 786 / 3,610，精确匹配率 21.77%。
-- public-dpr-title-fusion-trivia_qa 当前已处理 10,500 道题。
+- public-dpr-title-fusion-trivia_qa 当前已处理 12,400 道题。
 
 机器可读数据见 [progress.json](progress.json)。
