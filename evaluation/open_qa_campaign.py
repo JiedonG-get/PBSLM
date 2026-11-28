@@ -1,0 +1,89 @@
+"""Run frozen full real-QA acceptance after the reader and independent knowledge finish."""
+
+import argparse
+import json
+from pathlib import Path
+import subprocess
+import sys
+from time import sleep
+
+from models.duplex_lm import file_sha256
+from training.train_duplex_text import write_json
+
+
+def alive(pid):
+    process = Path("/proc", str(pid), "stat")
+    return process.exists() and not process.read_text().rsplit(") ", 1)[-1].startswith("Z ")
+
+
+def wait_file(path, pid, description):
+    while not path.exists():
+        if not alive(pid):
+            raise RuntimeError(f"{description} stopped before the required evidence was written")
+        sleep(30)
+    data = json.loads(path.read_bytes())
+    if data["phase"] != "finished":
+        raise RuntimeError(f"{description} has not reached its declared finish")
+    return data
+
+
+def invoke(module, *args):
+    subprocess.run([sys.executable, "-B", "-u", "-m", module, *map(str, args)], check=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--knowledge-pid", type=int, required=True)
+    parser.add_argument("--reader-pid", type=int, required=True)
+    parser.add_argument("--tokenizer", type=Path, required=True)
+    args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=True)
+    status = args.output / "status.json"
+    report = {"format": "pbslm.open_qa.campaign.v1"}
+    try:
+        write_json(status, {**report, "phase": "waiting_for_independent_knowledge"})
+        knowledge = args.root / "knowledge-ranked"
+        wait_file(knowledge / "trivia-report.json", args.knowledge_pid, "independent training-only knowledge preparation")
+        write_json(status, {**report, "phase": "waiting_for_native_reader"})
+        native = args.root / "native-reader"
+        wait_file(native / "report.json", args.reader_pid, "native question-evidence training")
+        knowledge_file = knowledge / "knowledge.sqlite3"
+        report["knowledge_sha256"] = file_sha256(knowledge_file)
+        report["knowledge_bytes"] = knowledge_file.stat().st_size
+        reports = {}
+        for kind, reader in (("external", args.root / "reader"), ("native", native / "best.pt")):
+            for dataset in ("nq_open", "trivia_qa"):
+                run = args.output / f"{kind}-{dataset}"
+                write_json(status, {**report, "phase": f"{kind}-{dataset}"})
+                if not (run / "report.json").exists():
+                    if run.exists():
+                        raise RuntimeError("an interrupted QA run requires evidence inspection before retry")
+                    invoke("evaluation.eval_open_qa", "--dataset", dataset, "--questions",
+                           args.root / dataset / "validation-00000-of-00001.parquet",
+                           "--calibration-questions", args.root / dataset / "train-00000-of-00001.parquet",
+                           "--knowledge", knowledge_file, "--reader", reader, "--reader-kind", kind,
+                           "--tokenizer", args.tokenizer, "--output", run, "--top-k", 10)
+                record = json.loads((run / "report.json").read_bytes())
+                if record["stage"] != "held_out" or record["knowledge_sha256"] != report["knowledge_sha256"]:
+                    raise RuntimeError("formal QA evidence has a different task or knowledge file")
+                if not (run / "independent-audit.json").exists():
+                    invoke("evaluation.audit_open_qa", "--run", run, "--output", run / "independent-audit.json")
+                reports[f"{kind}-{dataset}"] = {"report_sha256": file_sha256(run / "report.json"),
+                        "neural_parameters": record["neural_parameters"], "test": record["test"],
+                        "selective_test": record["selective_test"], "passes_exact_match": record["passes_exact_match"],
+                        "passes_selective": record["passes_selective"]}
+                write_json(status, {**report, "phase": "evaluating", "results": reports})
+        if file_sha256(knowledge_file) != report["knowledge_sha256"]:
+            raise RuntimeError("knowledge changed during formal evaluation")
+        write_json(status, {**report, "phase": "finished", "results": reports,
+                           "acceptance": {"minimum_EM": .30, "minimum_selective_coverage": .20,
+                                          "maximum_selective_error": .01, "maximum_parameters_exclusive": 100000000}})
+    except BaseException as error:
+        write_json(status, {**report, "phase": "failed", "error": f"{type(error).__name__}: {error}"})
+        raise
+
+
+if __name__ == "__main__":
+    main()
