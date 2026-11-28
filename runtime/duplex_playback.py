@@ -34,6 +34,7 @@ class DuplexPlayback:
         self._cancelled = False
         self._waiting = False
         self._stop_pending = False
+        self._microphone_paused = False
         cfg = codec.codec.config
         self._sample_count = cfg.samples
         self._frames_per_output = codec.samples // cfg.samples
@@ -47,6 +48,8 @@ class DuplexPlayback:
         with self._lock:
             self._waiting = True
             self.stream.receive(ports)
+            if ports.text is not None:
+                self._microphone_paused = False
             confirmed_stop = bool(stop_probe()) if stop_probe is not None else False
             self._stop_pending |= confirmed_stop
             self._credit()
@@ -60,6 +63,8 @@ class DuplexPlayback:
         with self._lock:
             if self._stop_pending:
                 return replace(proposal, action=STOP, output=OutputPorts())
+            if self._microphone_paused:
+                return replace(proposal, output=replace(proposal.output, audio=None))
             return proposal
 
     def offer(self, proposal, *, delivered=()):
@@ -69,12 +74,15 @@ class DuplexPlayback:
         with self._lock:
             if self._stop_pending and proposal.action != STOP:
                 return False
+            if self._microphone_paused and proposal.output.audio is not None:
+                return False
             if proposal.action != CONTINUE and self._in_flight is not None:
                 return False
             if not self.stream.commit(proposal, delivered=delivered):
                 return False
             self._waiting = False
             if proposal.action == STOP:
+                self._microphone_paused |= self._stop_pending
                 self._stop_pending = False
             if proposal.action != CONTINUE:
                 self._settle()

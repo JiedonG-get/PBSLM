@@ -207,6 +207,20 @@ def main():
     selected = [raw[CLASSES[int(command)]][choice] for command, choice in zip(commands, choices, strict=True)]
     args.output.mkdir(parents=True)
     counts, pcm, trails = asyncio.run(run(model.eval(), codec, batch, args.scenes, gate, selected))
+    detector_scenes = Counter()
+    for command, trail in zip(commands, trails, strict=True):
+        triggered = next((event for event in trail if event["kind"] == "microphone_stop"), None)
+        detector_scenes["stop_clips"] += int(CLASSES[int(command)] == "stop")
+        detector_scenes["other_clips"] += int(CLASSES[int(command)] != "stop")
+        if triggered is None:
+            continue
+        detector_scenes["trigger_on_stop_clip" if CLASSES[int(command)] == "stop" else "trigger_on_other_clip"] += 1
+        accepted = next((event for event in trail if event["kind"] == "proposed" and event["accepted"]
+                         and event["action"] == STOP and event["seconds"] >= triggered["seconds"]), None)
+        if accepted is not None:
+            detector_scenes["committed"] += 1
+            detector_scenes["blocks_after_stop_commit"] += sum(event["kind"] == "playing"
+                                                              and event["seconds"] > accepted["seconds"] for event in trail)
     recording = args.output / "playback.wav"
     with wave.open(str(recording), "wb") as handle:
         handle.setparams((1, 2, SAMPLE_RATE, 0, "NONE", "not compressed"))
@@ -216,9 +230,10 @@ def main():
               "checkpoint_sha256": file_sha256(args.checkpoint), "codec_sha256": file_sha256(args.codec),
               "stop_detector_sha256": file_sha256(args.stop_detector) if args.stop_detector is not None else None,
               "stop_detector_threshold": threshold,
+              "microphone": dict(detector_scenes),
               "speech_identities": [identities[CLASSES[int(command)]][choice]
                                     for command, choice in zip(commands, choices, strict=True)],
-              "recording_sha256": file_sha256(recording), "provenance": capture(SOURCES)}
+              "recording_sha256": file_sha256(recording), "provenance": capture((*SOURCES, "models/streaming_stop.py"))}
     write_json(args.output / "timeline.json", trails)
     write_json(args.output / "report.json", report)
     print(counts)

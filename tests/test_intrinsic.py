@@ -66,7 +66,13 @@ class PlaybackTests(unittest.TestCase):
         self.assertEqual(stopped.action, STOP)
         self.assertTrue(playback.offer(stopped))
         self.assertIsNone(playback.next_block())
-        self.assertNotEqual(playback.propose().action, STOP)
+        silent = playback.propose()
+        self.assertNotEqual(silent.action, STOP)
+        self.assertIsNone(silent.output.audio)
+        self.assertTrue(playback.offer(silent))
+        self.assertIsNone(playback.next_block())
+        playback.receive(InputPorts(text=torch.tensor([23])))
+        self.assertIsNotNone(playback.propose().output.audio)
 
     def test_only_completed_audio_updates_the_delivered_state(self):
         codec = AcousticEvents(SpeechBlockCodec(AudioConfig(samples=16, spectral_bins=8, code_width=4, width=8)))
