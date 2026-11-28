@@ -103,7 +103,10 @@ async def serve(engine, args, ledger):
                               executable=args.espeak) if spoken else None
     session = DuplexSession(engine, language=args.language, on_output=display, ledger=ledger,
                             on_event=renderer.observe if renderer else None,
-                            output_interval=args.output_interval)
+                            output_interval=args.output_interval,
+                            output_ready=renderer.can_accept if renderer else None)
+    if renderer is not None:
+        renderer.on_capacity_change = session.wake_output
     mix = bool(args.media is not None and (args.microphone is not None or args.voice_file is not None))
     tracks = MediaInputs(session) if mix else session
     tick = None

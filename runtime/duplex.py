@@ -272,7 +272,8 @@ class DuplexSession:
     """Prioritize arrivals and publish candidates only when their input revision is current."""
 
     def __init__(self, engine, *, language="en", max_tokens=64, queue_limit=64, think_every=THINK_EVERY,
-                 journal_limit=2048, on_output=None, on_event=None, ledger=None, output_interval=0.0):
+                 journal_limit=2048, on_output=None, on_event=None, ledger=None, output_interval=0.0,
+                 output_ready=None):
         if language not in LANGUAGES or min(max_tokens, queue_limit, journal_limit) < 1 or think_every < 0:
             raise ValueError("invalid native duplex session configuration")
         self.engine = engine
@@ -285,6 +286,7 @@ class DuplexSession:
         self.on_output = on_output
         self.on_event = on_event
         self.output_interval = output_interval
+        self.output_ready = output_ready
         self._output_at = 0.0
         self._speech_epoch = 0
         self.queue = asyncio.Queue(maxsize=queue_limit)
@@ -299,6 +301,7 @@ class DuplexSession:
         self._consecutive_thoughts = 0
         self._idle = asyncio.Event()
         self._changed = asyncio.Event()
+        self._wakeup = asyncio.Event()
         self._closing = False
         self._worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix="pbs-duplex")
         self._task = asyncio.create_task(self._serve())
@@ -315,6 +318,7 @@ class DuplexSession:
         self.queue.put_nowait(arrival)
         self._next += 1
         self._idle.clear()
+        self._wakeup.set()
         if self.on_event is not None:
             self._record("input_received", sequence=arrival.sequence, received_at=arrival.at)
         return future
@@ -428,37 +432,40 @@ class DuplexSession:
             self._record("speech_ended", speech_epoch=self._speech_epoch,
                          reason="end_token" if candidate.ended else "token_limit")
 
+    def wake_output(self):
+        """Wake the scheduler after the output sink releases capacity."""
+        self._wakeup.set()
+
     async def _serve(self):
         try:
             self._cursor = await self._call(lambda: self.engine.initial(self.language))
             while True:
+                self._wakeup.clear()
                 if not self.queue.empty():
-                    arrival = self.queue.get_nowait()
-                elif self._closing:
+                    await self._arrive(self.queue.get_nowait())
+                    continue
+                if self._closing:
                     break
-                elif self._speaking:
-                    remaining = self._output_at - perf_counter()
-                    if remaining <= 0:
-                        await self._emit()
-                        continue
-                    try:
-                        arrival = await asyncio.wait_for(self.queue.get(), timeout=remaining)
-                    except TimeoutError:
-                        continue
+                timeout = None
+                if self._speaking:
+                    if self.output_ready is None or self.output_ready():
+                        timeout = self._output_at - perf_counter()
+                        if timeout <= 0:
+                            await self._emit()
+                            continue
                 else:
                     self._idle.set()
-                    arrival = await self.queue.get()
-                if arrival is None:
-                    self.queue.task_done()
-                else:
-                    await self._arrive(arrival)
+                try:
+                    await asyncio.wait_for(self._wakeup.wait(), timeout=timeout)
+                except TimeoutError:
+                    continue
         finally:
             self._idle.set()
             self._changed.set()
             while not self.queue.empty():
                 item = self.queue.get_nowait()
                 self.queue.task_done()
-                if item is not None and not item.future.done():
+                if not item.future.done():
                     item.future.set_exception(RuntimeError("duplex worker stopped"))
 
     async def wait_event(self, predicate, *, timeout=60):
@@ -483,8 +490,7 @@ class DuplexSession:
     async def close(self):
         if not self._closing:
             self._closing = True
-            if self.queue.empty() and not self._task.done():
-                self.queue.put_nowait(None)
+            self._wakeup.set()
         try:
             await self._task
         finally:

@@ -61,7 +61,20 @@ class SpeechRenderer:
         self.events = deque(maxlen=2048)
         self.overflows = 0
         self.wav_origin = None
+        self.on_capacity_change = None
         self.task = asyncio.create_task(self._run())
+        self.task.add_done_callback(self._notify_capacity)
+
+    def _notify_capacity(self, _task=None):
+        if self.on_capacity_change is not None:
+            self.on_capacity_change()
+
+    def can_accept(self):
+        if self.task.done():
+            self.task.result()
+            return False
+        # Leave room for a completed word, punctuation and the final fragment.
+        return len(self.pending) < MAX_BUFFERED_UTTERANCES - 2
 
     def _schedule(self):
         phrase, self.fragment = self.fragment.strip(), ""
@@ -146,6 +159,7 @@ class SpeechRenderer:
                         await self.changed.wait()
                         continue
                     epoch, phrase = self.pending.popleft()
+                    self._notify_capacity()
                     pcm = await self._synthesize(phrase)
                     emitted = 0
                     blocks = []

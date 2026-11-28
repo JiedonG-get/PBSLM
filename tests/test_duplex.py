@@ -76,6 +76,27 @@ class DuplexSessionTests(unittest.IsolatedAsyncioTestCase):
             await session.close()
 
 
+    async def test_input_remains_live_when_speech_cannot_accept_more_output(self):
+        engine = GatedEngine()
+        outputs = []
+        ready = asyncio.Event()
+        session = DuplexSession(engine, output_ready=ready.is_set,
+                                on_output=lambda row: outputs.append(row["text"]))
+        try:
+            self.assertEqual((await session.submit(Pulse(text="tell")))["action"], "speak")
+            self.assertEqual((await session.submit(Pulse(text="quiet")))["action"], "listen")
+            self.assertEqual(outputs, [])
+            ready.set()
+            session.wake_output()
+            await session.wait_event(lambda row: row["kind"] == "output_committed")
+            self.assertEqual(outputs, ["prefix"])
+            engine.release_decode.set()
+            await session.flush()
+        finally:
+            engine.release_decode.set()
+            await session.close()
+
+
 class DuplexModelTests(unittest.TestCase):
     def test_cached_causality_and_bounded_window_with_audio_and_vision(self):
         torch.manual_seed(612)
