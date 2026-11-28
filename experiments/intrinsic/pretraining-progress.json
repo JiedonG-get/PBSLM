@@ -1,7 +1,7 @@
 {
   "format": "pbslm.parallel_stream.pretraining_progress.v1",
-  "published_utc": "2026-11-28 18:31:34 UTC",
-  "phase": "running",
+  "published_utc": "2026-11-28 19:31:39 UTC",
+  "phase": "finished",
   "architecture": {
     "vocab": 8192,
     "width": 384,
@@ -13,32 +13,32 @@
   },
   "parameters": 17367225,
   "minimum_training_seconds": 42886,
-  "training_seconds": 39312.777350771,
-  "train_tokens": 1808640000,
-  "step": 392500,
+  "training_seconds": 42887.494570084,
+  "train_tokens": 1966763520,
+  "step": 426815,
   "initialization": "random",
   "latest_validation": {
-    "step": 391500,
-    "train_tokens": 1804032000,
-    "training_seconds": 39194.839495473,
-    "train_loss": 2.750719408035278,
-    "session_tokens_per_second": 45746.78041841403,
+    "step": 426815,
+    "train_tokens": 1966763520,
+    "training_seconds": 42886.911350464004,
+    "train_loss": 2.7359394990480865,
+    "session_tokens_per_second": 45524.20407260399,
     "validation": {
       "en": {
-        "token_loss": 3.0601404507954917,
-        "perplexity": 21.330552844764288,
+        "token_loss": 3.056209603945414,
+        "perplexity": 21.24687028771405,
         "tokens": 27648
       },
       "zh": {
-        "token_loss": 2.5930705865224204,
-        "perplexity": 13.370764724481718,
+        "token_loss": 2.5957901080449424,
+        "perplexity": 13.407176295507012,
         "tokens": 27648
       }
     },
     "peak_cuda_bytes": 1349532672
   },
-  "metrics_lines": 1432,
-  "metrics_sha256": "8dc4f1c877231995891cbaf50bc5ca6796c50cddc8f6639dcf0edcda27c1192d",
+  "metrics_lines": 1570,
+  "metrics_sha256": "af67b9ef08faf830ffc582d2ea3e2cb23cea08efd4e8aa8ba07e9dc3c40a5c9d",
   "settings": {
     "text_manifest_sha256": "fbe9c50a7a92bc3cdc87b4a39d391af3abe2956d51b2e27ee0b046c273f66439",
     "batch": 24,
@@ -67,11 +67,24 @@
     "cudnn_benchmark": false,
     "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
   },
+  "checkpoint_sha256": "f6d9fc8eda8b28f886a6d4b9366467991dea294b4a13e4595e36eb79ab6d18fc",
+  "test": {
+    "en": {
+      "token_loss": 2.961319406827291,
+      "perplexity": 19.323450435866068,
+      "tokens": 27648
+    },
+    "zh": {
+      "token_loss": 3.1116440693537393,
+      "perplexity": 22.457936470975643,
+      "tokens": 27648
+    }
+  },
   "continuation": {
     "started_utc": "2026-11-28T07:51:58.765983+00:00",
     "source_checkpoint_sha256": "afe974bc16f7803f756e133109f7fe52ea6be69f982ca112ac310db30812c121",
     "prior_active_seconds": 6886.883323002003,
-    "active_seconds": 32425.894027768998,
+    "active_seconds": 36000.611247082,
     "required_seconds": 36000
   }
 }
