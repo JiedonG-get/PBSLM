@@ -1,6 +1,8 @@
 """Build a disk-bounded lexical knowledge file from training-only Wikipedia documents."""
 
 import argparse
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
@@ -12,6 +14,8 @@ import time
 import urllib.error
 import urllib.request
 import zlib
+
+from scripts.data.download_pinned_file import read_range
 
 
 def write_json(path, value):
@@ -114,21 +118,81 @@ def natural_questions(writer, url, output, maximum_documents):
             "documents": writer.documents, "passages": writer.passages, "complete_source": complete}
 
 
+def parallel_natural_questions(writer, url, output, maximum_documents, workers):
+    request = urllib.request.Request(url, headers={"Range": "bytes=0-0"})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        size = int(response.headers["Content-Range"].split("/")[1])
+    chunk = 2097152
+    ranges = iter((start, min(size, start + chunk) - 1) for start in range(0, size, chunk))
+    waiting = deque()
+    prefix = sha256()
+    remainder = b""
+    rows = offset = 0
+    finished = False
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        def submit():
+            nonlocal finished
+            item = next(ranges, None)
+            if item is None:
+                finished = True
+            else:
+                waiting.append(pool.submit(read_range, url, *item))
+
+        for _ in range(workers):
+            submit()
+        while waiting:
+            raw = waiting.popleft().result()
+            if not finished:
+                submit()
+            data = remainder + raw
+            lines = data.split(b"\n")
+            remainder = lines.pop()
+            for line in lines:
+                row = json.loads(line)
+                writer.add(row["context"], "nq-training-wikipedia")
+                prefix.update(line + b"\n")
+                offset += len(line) + 1
+                rows += 1
+            state = {"phase": "building", "source": url, "source_rows": rows, "source_bytes": offset,
+                     "source_prefix_sha256": prefix.hexdigest(), "documents": writer.documents,
+                     "passages": writer.passages, "database_bytes": writer.path.stat().st_size,
+                     "disk_free_bytes": shutil.disk_usage(writer.path).free,
+                     "utc": datetime.now(timezone.utc).isoformat()}
+            write_json(output / "status.json", state)
+            if rows // 1000 != (rows - len(lines)) // 1000:
+                print(state, flush=True)
+            if not writer.commit() or writer.documents >= maximum_documents:
+                for future in waiting:
+                    future.cancel()
+                return {**state, "complete_source": False}
+    if remainder.strip():
+        writer.add(json.loads(remainder)["context"], "nq-training-wikipedia")
+        rows += 1
+        prefix.update(remainder)
+        offset += len(remainder)
+    return {"source": url, "source_rows": rows, "source_bytes": offset, "source_prefix_sha256": prefix.hexdigest(),
+            "documents": writer.documents, "passages": writer.passages, "complete_source": offset == size}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--revisions", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--maximum-gib", type=float, default=5.)
     parser.add_argument("--maximum-documents", type=int, default=200000)
+    parser.add_argument("--workers", type=int, default=8)
     args = parser.parse_args()
-    if args.maximum_gib <= 0 or args.maximum_documents < 1:
+    if args.maximum_gib <= 0 or args.maximum_documents < 1 or args.workers < 1:
         parser.error("positive storage and document budgets are required")
     args.output.mkdir(parents=True, exist_ok=False)
     revisions = json.loads(args.revisions.read_bytes())
     url = f"https://hf-mirror.com/datasets/LLukas22/nq/resolve/{revisions['nq']['sha']}/train.json?download=true"
     writer = KnowledgeWriter(args.output / "knowledge.sqlite3", maximum_gib=args.maximum_gib)
     try:
-        report = natural_questions(writer, url, args.output, args.maximum_documents)
+        if args.workers == 1:
+            report = natural_questions(writer, url, args.output, args.maximum_documents)
+        else:
+            report = parallel_natural_questions(writer, url, args.output, args.maximum_documents, args.workers)
     finally:
         writer.close()
     report.update(phase="finished", database_bytes=(args.output / "knowledge.sqlite3").stat().st_size,
