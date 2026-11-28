@@ -1,10 +1,13 @@
 from pathlib import Path
+from io import BytesIO
 import tempfile
 import unittest
 
 import numpy as np
+import torch
 
 from evaluation.coded_risk import binomial_cdf, calibrate, risk_upper
+from evaluation.provenance import capture
 from models.address_reader import Address
 from models.program_memory import ProgramMemory, write_memory
 from runtime.coded_memory import CodedMemory, open_session, slot_for
@@ -59,6 +62,13 @@ class CodedMemoryTests(unittest.TestCase):
         rows = [{"confidence": 1., "prediction": 3, "target": 3} for _ in range(2048)]
         self.assertEqual(calibrate(rows)["threshold"], 0.)
         self.assertEqual(calibrate([])["threshold"], 2.)
+
+    def test_source_metadata_can_be_loaded_with_restricted_torch_loader(self):
+        buffer = BytesIO()
+        metadata = capture(("evaluation/provenance.py",))
+        torch.save({"metadata": metadata, "weight": torch.ones(1)}, buffer)
+        buffer.seek(0)
+        self.assertEqual(torch.load(buffer, weights_only=True)["metadata"], metadata)
 
 
 if __name__ == "__main__":

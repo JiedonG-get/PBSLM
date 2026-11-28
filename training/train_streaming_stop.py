@@ -8,7 +8,7 @@ from time import perf_counter
 import torch
 from torch.nn import functional as F
 
-from evaluation.calibrate_duplex_stop import count, select, streams
+from evaluation.calibrate_duplex_stop import count, evidence, select, streams
 from evaluation.duplex_speech import DATASET_SHA256
 from evaluation.provenance import capture
 from models.duplex_lm import file_sha256
@@ -25,13 +25,6 @@ def rolling(waves, offsets):
     position = torch.arange(waves.size(1), device=waves.device)[None] + offsets[:, None]
     selected = waves.gather(1, position.clamp(0, waves.size(1) - 1))
     return selected * ((position >= 0) & (position < waves.size(1)))
-
-
-@torch.inference_mode()
-def evidence(model, windows, device):
-    probabilities = torch.cat([model(chunk.to(device))[1].sigmoid().cpu().flatten()
-                               for chunk in windows.flatten(0, 1).split(64)])
-    return probabilities.reshape(windows.shape[:2])
 
 
 def main():

@@ -25,7 +25,7 @@ def capture(paths):
         sources[name] = hashlib.sha256(data).hexdigest()
     return {'git_commit': git_commit, 'git_status': git('status', '--short'),
             'source_sha256_at_capture': sources, 'python': sys.version,
-            'platform': platform.platform(), 'torch': torch.__version__,
+            'platform': platform.platform(), 'torch': str(torch.__version__),
             'cuda_build': torch.version.cuda, 'cudnn': torch.backends.cudnn.version(),
             'gpu': torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
             'deterministic_algorithms': torch.are_deterministic_algorithms_enabled(),
