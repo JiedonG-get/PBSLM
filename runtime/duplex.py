@@ -85,6 +85,7 @@ class Cursor:
     copy_keys: torch.Tensor | None = None
     copy_ids: torch.Tensor | None = None
     sensor: "Cursor | None" = None
+    near_field: tuple[torch.Tensor, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -112,9 +113,10 @@ class DuplexEngine:
         self.learned_thoughts = model.config.learned_thoughts
 
     @torch.inference_mode()
-    def advance(self, cursor, ids, *, frames=None, audio=None, copy_positions=(), sensor=False):
+    def advance(self, cursor, ids, *, frames=None, audio=None, voice=None, copy_positions=(), sensor=False):
         frames = frames or {}
         audio = audio or {}
+        voice = voice or {}
         window = self.model.config.window
         state = cursor.state if cursor is not None else None
         copy_keys = cursor.copy_keys if cursor is not None else None
@@ -138,6 +140,7 @@ class DuplexEngine:
                     batch, state=state, keep_state=True,
                     frames=media(frames, start, stop, pixels=True),
                     audio=media(audio, start, stop, pixels=False),
+                    voice=media(voice, start, stop, pixels=False),
                 )
                 if self.model.copy is not None and not sensor:
                     chunk_keys = self.model.copy.key(hidden)
@@ -152,7 +155,8 @@ class DuplexEngine:
                     copy_keys = chunk_keys[:, -keep:, :].clone()
                     copy_ids = source[-keep:].clone()
         return Cursor(state, hidden[:, -1, :].clone(), copy_keys, copy_ids,
-                      cursor.sensor if cursor is not None else None)
+                      cursor.sensor if cursor is not None else None,
+                      cursor.near_field if cursor is not None else ())
 
     def initial(self, language):
         ids = [START, LANGUAGES[language]]
@@ -172,11 +176,17 @@ class DuplexEngine:
         ids, frames, audio = pulse.wire(self.tokenizer)
         text_start = next((index for index in range(len(ids) - 1, -1, -1) if ids[index] == INPUT), None)
         positions = range(text_start + 1, len(ids) - 1) if pulse.text else ()
-        cursor = self.advance(cursor, ids, frames=frames, audio=audio, copy_positions=positions)
+        near = {}
+        if pulse.voice is not None and self.model.near_field is not None:
+            windows = (*cursor.near_field[-3:], pulse.voice)
+            padded = (torch.zeros_like(pulse.voice),) * (4 - len(windows)) + windows
+            near[max(audio)] = torch.cat(padded)
+            cursor = replace(cursor, near_field=windows)
+        cursor = self.advance(cursor, ids, frames=frames, audio=audio, voice=near, copy_positions=positions)
         if cursor.sensor is None:
             policy = cursor
         else:
-            policy = self.advance(cursor.sensor, ids, frames=frames, audio=audio, sensor=True)
+            policy = self.advance(cursor.sensor, ids, frames=frames, audio=audio, voice=near, sensor=True)
             cursor = replace(cursor, sensor=policy)
         selected = int(self.model.action_head(policy.hidden.float()).argmax(dim=-1))
         action = ACTIONS[selected]

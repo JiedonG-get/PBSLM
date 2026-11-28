@@ -10,6 +10,8 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
+from models.duplex_acoustic import DuplexAcousticEncoder
+
 
 CHECKPOINT_FORMAT = "pbslm.duplex.checkpoint.v1"
 FRAME_SHAPE = (3, 24, 24)
@@ -28,6 +30,7 @@ class DuplexConfig:
     action_count: int = 3
     learned_thoughts: bool = False
     sensory_policy: bool = False
+    acoustic_context: bool = False
 
     def __post_init__(self):
         if min(self.vocab, self.width, self.depth, self.heads, self.window) < 1:
@@ -171,6 +174,8 @@ class DuplexLM(nn.Module):
         )
         self.register_buffer("audio_window", torch.hann_window(256))
         self.audio = nn.Sequential(nn.Linear(16 * 48, config.width), nn.GELU(), nn.RMSNorm(config.width))
+        self.near_field = DuplexAcousticEncoder(classes=9) if config.acoustic_context else None
+        self.voice_projection = nn.Linear(128 + 9, config.width, bias=False) if self.near_field is not None else None
 
     def _audio_features(self, waveform):
         windows = waveform.float().reshape(-1, 16, 256) * self.audio_window.float()
@@ -178,11 +183,15 @@ class DuplexLM(nn.Module):
         bands = torch.cat((spectrum[..., :32], spectrum[..., 32:128].reshape(-1, 16, 16, 6).mean(-1)), dim=-1)
         return torch.log1p(bands).flatten(start_dim=1)
 
-    def encode(self, ids, *, state=None, keep_state=False, frames=None, audio=None):
+    def voice_embedding(self, waveform):
+        features, evidence = self.near_field(waveform)
+        return self.voice_projection(torch.cat((features, evidence.log_softmax(-1)), dim=-1))
+
+    def encode(self, ids, *, state=None, keep_state=False, frames=None, audio=None, voice=None):
         if ids.ndim != 2 or not 1 <= ids.shape[1] <= self.config.window:
             raise ValueError("expected (batch, tokens) fitting one attention window")
         hidden = self.tokens(ids)
-        if frames is not None or audio is not None:
+        if frames is not None or audio is not None or voice is not None:
             flat = hidden.flatten(0, 1)
             if frames is not None:
                 positions, pixels = frames
@@ -190,6 +199,9 @@ class DuplexLM(nn.Module):
             if audio is not None:
                 positions, waveform = audio
                 flat = flat.index_add(0, positions, self.audio(self._audio_features(waveform)).to(flat.dtype))
+            if voice is not None:
+                positions, waveform = voice
+                flat = flat.index_add(0, positions, self.voice_embedding(waveform).to(flat.dtype))
             hidden = flat.reshape_as(hidden)
         start = state.position if state is not None else 0
         new_layers = []

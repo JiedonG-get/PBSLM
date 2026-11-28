@@ -17,15 +17,17 @@ from evaluation.duplex_timing_training import jitter_scene
 from evaluation.duplex_triple import triple_scenes
 from evaluation.duplex_watch import watch_scene
 from evaluation.provenance import capture
+from models.duplex_acoustic import DuplexAcousticEncoder
 from models.duplex_lm import CopyHead, file_sha256, load_checkpoint, save_checkpoint
 from runtime.duplex import ACTIONS, LANGUAGES, START_SPEECH, THINK_EVERY, Pulse
 from runtime.duplex_tokens import END, INPUT, INTERRUPT, PAD, REVISE, START, THINK, DuplexTokenizer
+from training.train_duplex_acoustic import CLASSES as ACOUSTIC_CLASSES, FORMAT as ACOUSTIC_FORMAT
 from training.train_duplex_text import TextBatches, loss, write_json
 
 
 SOURCES = (
-    "models/duplex_lm.py", "runtime/duplex.py", "runtime/duplex_tokens.py",
-    "training/train_duplex_interaction.py", "training/train_duplex_text.py", "evaluation/duplex_scenarios.py",
+    "models/duplex_acoustic.py", "models/duplex_lm.py", "runtime/duplex.py", "runtime/duplex_tokens.py",
+    "training/train_duplex_acoustic.py", "training/train_duplex_interaction.py", "training/train_duplex_text.py", "evaluation/duplex_scenarios.py",
     "evaluation/duplex_human_video.py", "evaluation/duplex_speech.py", "evaluation/duplex_motion.py", "evaluation/duplex_watch.py", "evaluation/duplex_triple.py", "evaluation/duplex_timing_training.py",
 )
 IGNORE = -100
@@ -38,13 +40,15 @@ class Example:
     routes: dict
     frames: dict
     audio: dict
+    voice: dict
     observed: list
     alignment: dict
 
 
-def encode_scene(item, tokenizer, *, learned_thoughts=False, sensory_only=False):
+def encode_scene(item, tokenizer, *, learned_thoughts=False, sensory_only=False, acoustic_context=False):
     tokens = [START, LANGUAGES[item.language]]
-    words, routes, frames, audio = {}, {}, {}, {}
+    words, routes, frames, audio, voice = {}, {}, {}, {}, {}
+    near_field = []
     observed = [0, 0]
     alignment = {}
     committed_since_thought = 0
@@ -53,6 +57,10 @@ def encode_scene(item, tokenizer, *, learned_thoughts=False, sensory_only=False)
             ids, frame_inputs, audio_inputs = step.event.wire(tokenizer)
             frames.update({len(tokens) + index: value for index, value in frame_inputs.items()})
             audio.update({len(tokens) + index: value for index, value in audio_inputs.items()})
+            if acoustic_context and step.event.voice is not None:
+                near_field = [*near_field[-3:], step.event.voice]
+                padding = [torch.zeros_like(step.event.voice)] * (4 - len(near_field))
+                voice[len(tokens) + max(audio_inputs)] = torch.cat(padding + near_field)
             tokens.extend(ids)
             if step.event.text:
                 text_start = next(index for index in range(len(ids) - 1, -1, -1) if ids[index] == INPUT) + 1
@@ -100,7 +108,7 @@ def encode_scene(item, tokenizer, *, learned_thoughts=False, sensory_only=False)
             tokens.append(END)
             committed_since_thought = 0
         observed.extend([0] * (len(tokens) - len(observed)))
-    return Example(tokens, words, routes, frames, audio, observed, alignment)
+    return Example(tokens, words, routes, frames, audio, voice, observed, alignment)
 
 
 def batchify(examples, device, window):
@@ -112,7 +120,7 @@ def batchify(examples, device, window):
     observed = torch.zeros_like(tokens)
     alignment = torch.full_like(tokens, IGNORE)
     routes = torch.full_like(tokens, IGNORE)
-    frames, audio = {}, {}
+    frames, audio, voice = {}, {}, {}
     for index, item in enumerate(examples):
         tokens[index, :len(item.tokens)] = torch.tensor(item.tokens)
         observed[index, :len(item.observed)] = torch.tensor(item.observed)
@@ -124,6 +132,7 @@ def batchify(examples, device, window):
             routes[index, offset] = label
         frames.update({index * width + offset: tensor for offset, tensor in item.frames.items()})
         audio.update({index * width + offset: tensor for offset, tensor in item.audio.items()})
+        voice.update({index * width + offset: tensor for offset, tensor in item.voice.items()})
 
     def media(items, *, pixels):
         if not items:
@@ -133,21 +142,21 @@ def batchify(examples, device, window):
         return positions, raw.float() / 255.0 if pixels else raw
 
     return (tokens.to(device), words.to(device), routes.to(device), observed.to(device), alignment.to(device),
-            media(frames, pixels=True), media(audio, pixels=False))
+            media(frames, pixels=True), media(audio, pixels=False), media(voice, pixels=False))
 
 
 def objective(model, examples, device, *, action_weight, copy_weight=0.0, route_examples=None):
-    tokens, words, routes, observed, alignment, frames, audio = batchify(examples, device, model.config.window)
+    tokens, words, routes, observed, alignment, frames, audio, voice = batchify(examples, device, model.config.window)
     with torch.autocast(device, dtype=torch.float16, enabled=device == "cuda"):
-        hidden, _ = model.encode(tokens, frames=frames, audio=audio)
+        hidden, _ = model.encode(tokens, frames=frames, audio=audio, voice=voice)
         spoken = words != IGNORE
         scored = routes != IGNORE
         logits = model.logits(hidden[spoken])
         if route_examples is not None:
-            route_tokens, _, routes, _, _, route_frames, route_audio = batchify(
+            route_tokens, _, routes, _, _, route_frames, route_audio, route_voice = batchify(
                 route_examples, device, model.config.window,
             )
-            route_hidden, _ = model.encode(route_tokens, frames=route_frames, audio=route_audio)
+            route_hidden, _ = model.encode(route_tokens, frames=route_frames, audio=route_audio, voice=route_voice)
             scored = routes != IGNORE
             actions = model.action_head(route_hidden[scored])
         else:
@@ -208,6 +217,7 @@ def main():
     parser.add_argument("--varied-briefs", action="store_true")
     parser.add_argument("--jitter-output", action="store_true")
     parser.add_argument("--sensory-policy", action="store_true")
+    parser.add_argument("--native-acoustic", type=Path)
     parser.add_argument("--learned-thoughts", action="store_true")
     parser.add_argument("--speech-train-per-command", type=int, default=360)
     parser.add_argument("--speech-validation-per-command", type=int, default=24)
@@ -225,6 +235,15 @@ def main():
     torch.manual_seed(args.seed)
     generator = torch.Generator().manual_seed(args.seed + 1)
     model, source = load_checkpoint(args.base, args.tokenizer)
+    if args.native_acoustic is not None:
+        acoustic = torch.load(args.native_acoustic, map_location="cpu", weights_only=True)
+        if acoustic["format"] != ACOUSTIC_FORMAT or acoustic["classes"] != ACOUSTIC_CLASSES:
+            raise ValueError("native acoustic checkpoint uses a different command inventory")
+        model.config = replace(model.config, acoustic_context=True)
+        model.near_field = DuplexAcousticEncoder(classes=len(ACOUSTIC_CLASSES))
+        model.near_field.load_state_dict(acoustic["weights"])
+        model.near_field.requires_grad_(False)
+        model.voice_projection = torch.nn.Linear(128 + len(ACOUSTIC_CLASSES), model.config.width, bias=False)
     if args.sensory_policy:
         model.config = replace(model.config, sensory_policy=True)
     if args.learned_thoughts:
@@ -270,10 +289,15 @@ def main():
     if args.jitter_output:
         timed = [jitter_scene(item) for item in train if item.kind.startswith(("triple_", "watch_", "correction", "unrelated"))]
         train.extend(timed)
-    train_examples = [encode_scene(item, tokenizer, learned_thoughts=args.learned_thoughts) for item in train]
-    validation_examples = [encode_scene(item, tokenizer, learned_thoughts=args.learned_thoughts) for item in validation]
-    train_routes = [encode_scene(item, tokenizer, sensory_only=True) for item in train] if args.sensory_policy else None
-    val_routes = [encode_scene(item, tokenizer, sensory_only=True) for item in validation] if args.sensory_policy else None
+    def encode_all(scenes, *, sensory_only=False):
+        return [encode_scene(item, tokenizer, learned_thoughts=args.learned_thoughts,
+                             sensory_only=sensory_only, acoustic_context=model.config.acoustic_context)
+                for item in scenes]
+
+    train_examples = encode_all(train)
+    validation_examples = encode_all(validation)
+    train_routes = encode_all(train, sensory_only=True) if args.sensory_policy else None
+    val_routes = encode_all(validation, sensory_only=True) if args.sensory_policy else None
     if max(len(example.tokens) for example in train_examples + validation_examples) > model.config.window:
         raise ValueError("interleaved scene exceeds the native context window")
 
@@ -288,6 +312,7 @@ def main():
         "human_video_sha256": file_sha256(args.human_video / "manifest.json") if args.human_video else None,
         "motion_train": args.motion_train, "motion_validation": args.motion_validation,
         "watch_train": args.watch_train, "watch_validation": args.watch_validation,
+        "native_acoustic_sha256": file_sha256(args.native_acoustic) if args.native_acoustic else None,
         "sensory_policy": args.sensory_policy, "jitter_output": args.jitter_output, "varied_briefs": args.varied_briefs, "triple_train": args.triple_train, "triple_validation": args.triple_validation,
         "spoken_interruptions": args.spoken_interruptions, "learned_thoughts": args.learned_thoughts,
         "speech_source_sha256": DATASET_SHA256 if args.speech is not None else None,
