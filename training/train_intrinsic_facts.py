@@ -119,6 +119,56 @@ class SpanBook(FactorizedBook):
                 + F.cross_entropy(roles.flatten(0, 1), examples.roles[rows].flatten()))
 
 
+class SpeechReplay:
+    """Train and score speech with the same backbone that learns the facts."""
+
+    def __init__(self, args, tokenizer, model):
+        from evaluation.duplex_speech import DATASET_SHA256
+        from evaluation.parallel_speech import AcousticEvents, canonical_outputs, load_codec, voice_examples
+        from evaluation.parallel_stream_fixtures import vocabulary
+        from models.duplex_acoustic import DuplexAcousticEncoder
+        from training.train_duplex_acoustic import CLASSES
+        from training.train_parallel_speech import tensor_dataset
+
+        if file_sha256(args.speech) != DATASET_SHA256:
+            raise ValueError("speech corpus checksum mismatch")
+        self.codec = AcousticEvents(load_codec(args.codec, args.device))
+        if model.config.audio_bins != self.codec.width or model.config.port_version != 2:
+            raise ValueError("speech checkpoint and codec have incompatible ports")
+        self.hashes = {
+            "speech_sha256": DATASET_SHA256,
+            "codec_sha256": file_sha256(args.codec),
+            "scorer_sha256": file_sha256(args.scorer),
+        }
+        payload = torch.load(args.scorer, weights_only=True, map_location="cpu")
+        if tuple(payload["classes"]) != CLASSES:
+            raise ValueError("scorer label inventory mismatch")
+        self.recognizer = DuplexAcousticEncoder(classes=len(CLASSES)).to(args.device).eval()
+        self.recognizer.load_state_dict(payload["weights"])
+        self.train, _ = voice_examples(args.speech, self.codec, "train", 140)
+        test, _ = voice_examples(args.speech, self.codec, "test", 42)
+        self.narrator = canonical_outputs(self.train)
+        codes = vocabulary(tokenizer)
+        self.symbols = (codes["signal"], codes["quiet"], tokenizer.encode("L")[0], tokenizer.encode("R")[0])
+        self.test = tensor_dataset(test, self.narrator, model, self.symbols, 160, 98291, args.device,
+                                   held_out=True)
+        self.generator = torch.Generator().manual_seed(args.seed + 11)
+        self.device = args.device
+
+    def loss(self, model, count):
+        from evaluation.parallel_speech import episodes
+        from training.train_parallel_speech import objective
+
+        batch, *_ = episodes(self.train, self.narrator, self.generator, count, model.config.image_side, self.symbols)
+        feedback = (torch.rand(count, generator=self.generator) < .8).to(self.device)
+        return objective(model, batch.to(self.device), feedback)
+
+    def score(self, model):
+        from training.train_parallel_speech import measure
+
+        return measure(model, self.test, self.codec, self.narrator.to(self.device), self.recognizer)[0]
+
+
 @torch.inference_mode()
 def predict(model, examples, batch):
     return torch.cat([model(seq, last) for seq, last in zip(examples.tokens.split(batch), examples.last.split(batch),
@@ -198,11 +248,18 @@ def main():
     parser.add_argument("--diverse-prompts", action="store_true")
     parser.add_argument("--factorized", action="store_true")
     parser.add_argument("--span-roles", action="store_true")
+    parser.add_argument("--speech", type=Path)
+    parser.add_argument("--codec", type=Path)
+    parser.add_argument("--scorer", type=Path)
     args = parser.parse_args()
     if min(args.steps, args.batch, args.eval_batch) < 1 or args.sites < 32 or not 0 <= args.max_error < 1:
         parser.error("use positive training sizes, at least 32 sites, and an error bound in [0, 1)")
     if args.span_roles and not args.factorized:
         parser.error("span roles require a factorized fact model")
+    if any(path is not None for path in (args.speech, args.codec, args.scorer)) and not all(
+        path is not None for path in (args.speech, args.codec, args.scorer, args.base)
+    ):
+        parser.error("joint speech training requires a base speech checkpoint, corpus, codec and scorer")
     torch.manual_seed(args.seed)
     generator = torch.Generator().manual_seed(args.seed + 1)
     tokenizer = DuplexTokenizer.load(args.tokenizer)
@@ -222,6 +279,9 @@ def main():
     else:
         model = FactorizedBook(backbone, args.sites) if args.factorized else ClosedBook(backbone)
     model.to(args.device)
+    replay = SpeechReplay(args, tokenizer, model.backbone) if args.speech is not None else None
+    speech_before = replay.score(model.backbone.eval()) if replay is not None else None
+    model.train()
     optimizer = torch.optim.AdamW(model.parameters(), lr=.001, fused=args.device == "cuda")
     args.output.mkdir(parents=True)
     started = perf_counter()
@@ -232,6 +292,8 @@ def main():
                 loss = model.loss(train, index)
             else:
                 loss = F.cross_entropy(model(train.tokens[index], train.last[index]), train.answers[index])
+            if replay is not None and step % 3 == 0:
+                loss = loss + replay.loss(model.backbone, min(args.batch, 24))
             optimizer.zero_grad(set_to_none=True)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.)
@@ -266,11 +328,18 @@ def main():
         scores[str(bits)]["checkpoint_sha256"] = file_sha256(dest)
         bits_estimate = scores[str(bits)]["test"]["fano_bits_estimate"]
         scores[str(bits)]["estimated_fact_bits_per_file_byte"] = bits_estimate / dest.stat().st_size
+        if replay is not None:
+            scores[str(bits)]["speech_test"] = replay.score(arm.backbone)
         del arm
     report = {"phase": "finished", "world_seed": args.world_seed, "seed": args.seed, "sites": args.sites,
               "steps": args.steps, "base_sha256": source_hash, "diverse_prompts": args.diverse_prompts,
               "factorized": args.factorized, "span_roles": args.span_roles, "scores": scores,
-              "provenance": capture(SOURCES)}
+              "provenance": capture(SOURCES if replay is None else (*SOURCES,
+                                    "evaluation/parallel_speech.py", "training/train_parallel_speech.py",
+                                    "models/parallel_audio_codec.py"))}
+    if replay is not None:
+        report["speech_before"] = speech_before
+        report["speech_sources"] = replay.hashes
     write_json(args.output / "status.json", report)
     print(json.dumps(report, allow_nan=False))
 

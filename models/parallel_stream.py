@@ -56,6 +56,8 @@ class StateBlock(nn.Module):
         decay = self.decay()
         if initial is None:
             initial = target.new_zeros((len(target), target.shape[-1]))
+        else:
+            initial = initial.to(target.dtype)
         if elapsed is not None:
             if x.size(1) != 1:
                 raise ValueError("elapsed time is supported for individual updates")
@@ -141,7 +143,7 @@ class StreamModel(nn.Module):
 
     def start(self, batch=1):
         zeros = self.empty.new_zeros((batch, self.config.width))
-        return StreamState(tuple(zeros.clone() for _ in self.blocks), zeros, zeros, zeros)
+        return StreamState(tuple(zeros.float().clone() for _ in self.blocks), zeros, zeros, zeros)
 
     def ingest(self, state, *, text=None, audio=None, vision=None, voice=None, present=None, elapsed=1.0):
         batch = len(state.perception)
@@ -152,7 +154,7 @@ class StreamModel(nn.Module):
             if source is not None:
                 if port is None:
                     raise ValueError("this checkpoint does not provide a microphone port")
-                value = scales[index] * port(source)
+                value = scales[index] * port(source if index == 0 else source.to(encoded.dtype))
                 encoded = encoded + (value if present is None else value * present[:, index:index + 1])
         hidden, carry = self.encode(encoded[:, None], state.layers, elapsed=elapsed)
         return StreamState(carry, hidden[:, 0], state.reasoning, state.delivered)
@@ -183,7 +185,7 @@ class StreamModel(nn.Module):
         for index, (source, port) in enumerate(zip((text, audio, vision),
                                                    (self.tokens, self.audio, self.vision), strict=True)):
             if source is not None:
-                value = port(source)
+                value = port(source if index == 0 else source.to(change.dtype))
                 change = change + (value if present is None else value * present[:, index:index + 1])
         delivered = self.commit(change, state.delivered)
         if present is not None:
