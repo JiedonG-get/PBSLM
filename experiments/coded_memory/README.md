@@ -8,5 +8,6 @@
 - [语言接口首轮失败](interface_development_v1/README.md)
 - [滚动语音停止检测](streaming_stop/README.md)
 - [在线更正、撤销与双全工](duplex_development/README.md)
+- [知识增长与审计成本](online_growth/README.md)
 
 组合架构使用小型字节读出器解释地址，由离散知识代码恢复答案。语言接口当前覆盖显式标识和两个十六值属性。代码、来源记录、更新日志与神经参数共同计入部署成本。
