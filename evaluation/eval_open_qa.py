@@ -1,6 +1,7 @@
 """Freeze offline retrieval and a small reader on NQ Open or TriviaQA questions."""
 
 import argparse
+from functools import partial
 import gzip
 import json
 from math import exp
@@ -88,15 +89,16 @@ def frozen_files(paths):
     return {path.name: {"bytes": path.stat().st_size, "sha256": file_sha256(path)} for path in paths}
 
 
-def answer_with_fusion(reader, question, passages):
+def answer_with_fusion(reader, question, passages, *, evidence_limit=3, spans_per_passage=1):
     from evaluation.open_qa_candidate_fusion import fuse
 
-    prediction = reader.answer(question, passages, evidence_limit=len(passages))
+    prediction = reader.answer(question, passages, evidence_limit=len(passages) * spans_per_passage,
+                               spans_per_passage=spans_per_passage)
     ranks = {item["id"]: position for position, item in enumerate(passages, 1)}
     answer, agreement = fuse(question, {"reader": prediction}, ranks)
     if answer is None:
         return prediction
-    evidence = sorted(prediction["evidence"], key=lambda entry: entry["answer"] != answer)[:3]
+    evidence = sorted(prediction["evidence"], key=lambda entry: entry["answer"] != answer)[:evidence_limit]
     margin = evidence[0]["margin"]
     confidence = 1 / (1 + exp(-max(-60., min(60., margin))))
     return {**prediction, "answer": answer, "margin": margin, "confidence": confidence,
@@ -126,6 +128,8 @@ def main():
     parser.add_argument("--passage-reranker", type=Path)
     parser.add_argument("--title-index", type=Path)
     parser.add_argument("--answer-fusion", action="store_true")
+    parser.add_argument("--spans-per-passage", type=int, default=1)
+    parser.add_argument("--evidence-limit", type=int, default=3)
     parser.add_argument("--retrieval-pool", type=int, default=40)
     parser.add_argument("--retrieval-workers", type=int, default=1)
     parser.add_argument("--resume", action="store_true")
@@ -140,6 +144,8 @@ def main():
         parser.error("the reranker pool must cover the reader's top-k")
     if args.title_index and (args.passage_reranker or args.rerank or args.focused_retrieval):
         parser.error("title merging expects an unmodified BM25 passage pool")
+    if not 1 <= args.spans_per_passage <= 5 or not 1 <= args.evidence_limit <= 40:
+        parser.error("use at most five distinct spans per passage and forty retained evidence spans")
     args.output.mkdir(parents=True, exist_ok=args.resume)
     if (args.output / "report.json").exists():
         raise ValueError("the frozen evaluation already finished")
@@ -210,6 +216,8 @@ def main():
                 "rerank": args.rerank,
                 "focused_retrieval": args.focused_retrieval,
                 "answer_fusion": args.answer_fusion,
+                "spans_per_passage": args.spans_per_passage,
+                "evidence_limit": args.evidence_limit,
                 "title_index": {"sha256": file_sha256(args.title_index), "bytes": args.title_index.stat().st_size}
                                if args.title_index else None,
                 "reader_kind": args.reader_kind,
@@ -231,6 +239,7 @@ def main():
     cache = None
     titles = None
     workers = RetrievalWorkers(knowledge, args.retrieval_workers)
+    answer = partial(answer_with_fusion, reader) if args.answer_fusion else reader.answer
     try:
         if args.title_index:
             titles = TitleLookup(args.title_index, knowledge_sha256)
@@ -251,8 +260,8 @@ def main():
                     passages = merge_passages(passages, title_matches, args.top_k)
                 retrieval_seconds += perf_counter() - start
                 read_started = perf_counter()
-                prediction = (answer_with_fusion(reader, item["question"], passages) if args.answer_fusion
-                              else reader.answer(item["question"], passages))
+                prediction = answer(item["question"], passages, evidence_limit=args.evidence_limit,
+                                    spans_per_passage=args.spans_per_passage)
                 # Evaluation labels are used only after retrieval and reader prediction.
                 aliases = [f" {text} " for alias in item["aliases"] if (text := normalize(alias))]
                 retrieval_hit = any(any(alias in f" {text} " for alias in aliases)
