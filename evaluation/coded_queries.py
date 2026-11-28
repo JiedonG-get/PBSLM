@@ -46,7 +46,23 @@ FORMS = {
         "Question 92: {attribute}. Context: {region}, item {site}. Give the recorded value.",
         "先记下区域{region}和编号{site}。我问的是该条目的{attribute}值。",
     ),
+    "challenge_followup": (
+        "The audit number is 864. For the unit marked {site}, which {attribute} is on file in {region}?",
+        "取出设备{site}登记的{attribute}，请在{region}的台账里核查。审计编号651。",
+        "I am checking the record in {region}. The requested field is {attribute} and the unit is {site}.",
+        "若所属分区为{region}且编号为{site}，留档的{attribute}应当是多少？",
+    ),
 }
+CODED_LANGUAGE_AUGMENTATION = (
+    "Record number 607. Retrieve {attribute} from the entry for {site}, sector {region}.",
+    "编号719的审计单与条目无关。取{site}的{attribute}，它登记在{region}。",
+    "If the equipment label is {site}, locate its {attribute} among the records for {region}.",
+    "管理区域写作{region}。我要求查询设施{site}以前存下的{attribute}。",
+    "Provide the {attribute} already documented for {site}; consult the register of {region}.",
+    "检查登记在{region}的对象{site}。只读其中的{attribute}这一栏。",
+    "In sector {region}, use entry {site}. Report the field named {attribute}.",
+    "第392项任务读取{attribute}。目标对象为{site}，地点在{region}。",
+)
 IDENTITY = re.compile(r"S[0-9]{3,8}")
 REGION = re.compile(r"R[0-9]{2}")
 
@@ -64,12 +80,13 @@ class Query:
         return (self.site, self.region, self.attribute) if self.attribute < 2 and self.kind == "valid" else None
 
 
-def make_query(rng, split, *, site=None, region=None, attribute=None, negative=False):
+def make_query(rng, split, *, site=None, region=None, attribute=None, negative=False, augmented=False):
     site = rng.randrange(1 << 23) if site is None else site
     region = rng.randrange(16) if region is None else region
     attribute = rng.randrange(2) if attribute is None else attribute
     word = rng.choice(ATTRIBUTES[attribute]) if attribute < 2 else rng.choice(("humidity", "温度", "owner"))
-    form = rng.choice(FORMS[split])
+    forms = FORMS[split] + CODED_LANGUAGE_AUGMENTATION if augmented and split == "train" else FORMS[split]
+    form = rng.choice(forms)
     text = form.format(site=f"S{site:07d}", region=f"R{region:02d}", attribute=word)
     kind = "valid" if attribute < 2 else "unsupported"
     if negative:
@@ -79,12 +96,13 @@ def make_query(rng, split, *, site=None, region=None, attribute=None, negative=F
     return Query(text, site, region, attribute, kind)
 
 
-def queries(seed, split, count):
+def queries(seed, split, count, *, augmented=False):
     rng = random.Random(seed)
     result = []
     for _ in range(count):
         kind = rng.random()
-        result.append(make_query(rng, split, attribute=2 if kind < .1 else None, negative=.1 <= kind < .2))
+        result.append(make_query(rng, split, attribute=2 if kind < .1 else None, negative=.1 <= kind < .2,
+                                 augmented=augmented))
     return result
 
 
