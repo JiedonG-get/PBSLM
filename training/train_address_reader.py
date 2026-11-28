@@ -2,6 +2,7 @@
 
 import argparse
 from datetime import datetime, timezone
+from functools import partial
 import json
 import math
 from pathlib import Path
@@ -59,15 +60,19 @@ def main():
     parser.add_argument("--attribute-spans", action="store_true")
     parser.add_argument("--local-spans", action="store_true")
     parser.add_argument("--address-kind", choices=("coded", "graph"), default="coded")
+    parser.add_argument("--graph-language-augmentation", action="store_true")
     args = parser.parse_args()
     if min(args.steps, args.batch, args.width, args.embedding, args.eval_every, args.report_every) < 1:
         parser.error("training dimensions and intervals must be positive")
     if not math.isfinite(args.minimum_seconds) or args.minimum_seconds < 0 or not 0 < args.lr < 1:
         parser.error("invalid duration or learning rate")
+    if args.graph_language_augmentation and args.address_kind != "graph":
+        parser.error("language augmentation requires the graph address reader")
     torch.set_num_threads(2)
     torch.manual_seed(args.seed)
     if args.address_kind == "graph":
         from evaluation.graph_queries import queries as query_generator
+        query_generator = partial(query_generator, augmented=args.graph_language_augmentation)
     else:
         query_generator = queries
     config = {"embedding": args.embedding, "width": args.width}
@@ -78,6 +83,8 @@ def main():
     if args.address_kind == "graph":
         config["address_kind"] = "graph"
     settings = {"seed": args.seed, "batch": args.batch, "lr": args.lr, "config": config}
+    if args.graph_language_augmentation:
+        settings["graph_language_augmentation"] = True
     model = AddressReader(**config).to(args.device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr)
     generator = random.Random(args.seed + 1)

@@ -19,15 +19,30 @@ FORMS = {
                   "问题编号123与查询无关。Q{site}在P{region}这一项的记录是什么？"),
 }
 
+AUGMENTED_GRAPH_FORMS = (
+    "列出Q{site}经由谓词P{region}连接的条目。",
+    "请从图数据中读取Q{site}以P{region}关联的全部值。",
+    "只考虑属性P{region}，请取出Q{site}相连的对象。",
+    "对于Q{site}，沿P{region}所能找到的目标有哪些？",
+    "已知节点Q{site}及边P{region}，求目标节点。",
+    "帮我核查Q{site}沿着P{region}连到了哪些节点。",
+    "List graph values for subject Q{site}, with relation P{region}.",
+    "Retrieve the targets of P{region} on Q{site}.",
+)
 
-def queries(seed, split, count):
+
+def queries(seed, split, count, *, augmented=False):
     rng = random.Random(seed)
     result = []
+    formats = FORMS[split] + AUGMENTED_GRAPH_FORMS if augmented and split == "train" else FORMS[split]
     for _ in range(count):
         site, relation = rng.randrange(1, 100000000), rng.randrange(1, 65536)
-        text = rng.choice(FORMS[split]).format(site=site, region=relation)
+        text = rng.choice(formats).format(site=site, region=relation)
         ambiguous = rng.random() < .2
         if ambiguous:
-            text += f" Compare Q{site + 1} and P{relation + 1}."
+            suffix = " 另对照Q{site2}及P{relation2}。" if augmented and any(ord(character) > 127 for character in text) else (
+                " Compare Q{site2} and P{relation2}."
+            )
+            text += suffix.format(site2=site + 1, relation2=relation + 1)
         result.append(Query(text, site, relation, 2 if ambiguous else 0, "ambiguous" if ambiguous else "valid"))
     return result

@@ -35,7 +35,9 @@ def collect_addresses(exact, count, rng, prior=None):
 
 def evaluate(exact, packed, addresses, reader, rng):
     parsed = []
-    texts = [rng.choice(FORMS["evaluation"]).format(site=site, region=relation) for site, relation in addresses]
+    forms = [rng.randrange(len(FORMS["evaluation"])) for _ in addresses]
+    texts = [FORMS["evaluation"][choice].format(site=site, region=relation)
+             for choice, (site, relation) in zip(forms, addresses, strict=True)]
     for begin in range(0, len(texts), 128):
         parsed.extend(reader.read(texts[begin:begin + 128]))
     per_graph = []
@@ -44,8 +46,9 @@ def evaluate(exact, packed, addresses, reader, rng):
         reference.append([oracle.answer(site, relation) for oracle in exact])
     for stage, bank in enumerate(packed):
         counts = Counter()
+        by_language = {"en": Counter(), "zh": Counter()}
         latency = []
-        for (site, relation), address, targets in zip(addresses, parsed, reference, strict=True):
+        for (site, relation), address, targets, form in zip(addresses, parsed, reference, forms, strict=True):
             target = targets[stage]
             started = perf_counter()
             packed_answer = bank.answer(site, relation)
@@ -53,16 +56,18 @@ def evaluate(exact, packed, addresses, reader, rng):
             if packed_answer != target:
                 raise RuntimeError("compressed knowledge differs from the exact source")
             prediction = bank.answer(address.site, address.region) if address is not None else None
-            counts.update(queries=1, known=target is not None, answered=prediction is not None,
+            result = dict(queries=1, known=target is not None, answered=prediction is not None,
                           correct=prediction is not None and prediction == target,
                           false_answers=prediction is not None and prediction != target,
                           correct_address=address is not None and (address.site, address.region) == (site, relation))
+            counts.update(result)
+            by_language["en" if form == 0 else "zh"].update(result)
             if stage and targets[stage - 1] is not None:
                 counts["old_answers_contained"] += set(targets[stage - 1]).issubset(packed_answer or ())
                 counts["old_known"] += 1
                 counts["old_answer_unchanged"] += targets[stage - 1] == packed_answer
         latency.sort()
-        per_graph.append({**counts, "lookup_median_seconds": latency[len(latency) // 2],
+        per_graph.append({**counts, "by_language": by_language, "lookup_median_seconds": latency[len(latency) // 2],
                           "lookup_p95_seconds": latency[int(.95 * (len(latency) - 1))]})
     return per_graph
 
