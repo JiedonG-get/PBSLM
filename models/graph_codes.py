@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from models.duplex_lm import file_sha256
+from models.file_hash import file_sha256
 from models.graph_degree_offsets import GraphDegreeOffsets
 from models.graph_key_pages import GraphKeyPages
 from models.xor_memory import XorMemory

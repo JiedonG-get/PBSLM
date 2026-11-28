@@ -1,10 +1,8 @@
 """Native PBSLM with local causal attention and a persistent recurrent state."""
 
 from dataclasses import asdict, dataclass
-from hashlib import file_digest
 import json
 import math
-from pathlib import Path
 
 import torch
 from torch import nn
@@ -13,6 +11,7 @@ from torch.nn import functional as F
 from models.duplex_acoustic import DuplexAcousticEncoder
 from models.parallel_stream import CHECKPOINT_FORMAT as STREAM_FORMAT, StreamConfig, StreamModel
 from models.duplex_video import DuplexVideoEncoder
+from models.file_hash import file_sha256
 
 
 CHECKPOINT_FORMAT = "pbslm.duplex.checkpoint.v1"
@@ -275,11 +274,6 @@ class DuplexLM(nn.Module):
     def forward(self, ids, **options):
         hidden, state = self.encode(ids, **options)
         return self.logits(hidden), self.action_head(hidden), state
-
-
-def file_sha256(path):
-    with Path(path).open("rb") as stream:
-        return file_digest(stream, "sha256").hexdigest()
 
 
 def save_checkpoint(path, model, *, tokenizer_sha256, stage, progress, optimizer, rng, settings):
