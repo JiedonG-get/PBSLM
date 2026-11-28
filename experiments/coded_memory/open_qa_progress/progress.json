@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-11-28T17:33:51.086708+00:00",
+  "generated_utc": "2026-11-28T17:48:55.138545+00:00",
   "acceptance": {
     "minimum_em": 0.3,
     "minimum_selective_coverage": 0.2,
@@ -1028,16 +1028,72 @@
   },
   "formal_campaign": {
     "format": "pbslm.open_qa.campaign.v1",
-    "phase": "external-nq_open",
+    "phase": "external-trivia_qa",
     "knowledge_sha256": "f342fa4f69d7096e99c11ffa36fa584c8db69d950db7f7f0e01cc477e08d4d5e",
     "knowledge_bytes": 6444478464,
-    "results": {},
+    "results": {
+      "external-nq_open": {
+        "neural_parameters": 81529346,
+        "selective_test_error_upper_95": null,
+        "selective_test_unseen_fit_error_upper_95": null,
+        "test_fit_overlap_questions": 0,
+        "passes_exact_match": false,
+        "passes_selective": false,
+        "independent_audit_verified": true,
+        "independent_prediction_sha256": "1d72346446574cb965e5e4ef00acb0994315b24248221997b8263e67bd8c17ff",
+        "test": {
+          "questions": 3610,
+          "answered": 3610,
+          "correct": 597,
+          "exact_match": 0.16537396121883657,
+          "coverage": 1.0,
+          "errors": 3013,
+          "answered_error_rate": 0.8346260387811635,
+          "token_f1_all_predictions": 0.23841632915320957
+        },
+        "test_unseen_fit": {
+          "questions": 3610,
+          "answered": 3610,
+          "correct": 597,
+          "exact_match": 0.16537396121883657,
+          "coverage": 1.0,
+          "errors": 3013,
+          "answered_error_rate": 0.8346260387811635,
+          "token_f1_all_predictions": 0.23841632915320957
+        },
+        "selective_test": {
+          "questions": 3610,
+          "answered": 0,
+          "correct": 0,
+          "exact_match": 0.0,
+          "coverage": 0.0,
+          "errors": 0,
+          "answered_error_rate": null,
+          "token_f1_all_predictions": 0.23841632915320957
+        },
+        "selective_test_unseen_fit": {
+          "questions": 3610,
+          "answered": 0,
+          "correct": 0,
+          "exact_match": 0.0,
+          "coverage": 0.0,
+          "errors": 0,
+          "answered_error_rate": null,
+          "token_f1_all_predictions": 0.23841632915320957
+        }
+      }
+    },
     "run_progress": {
       "external-nq_open": {
+        "phase": "finished",
+        "completed": 11802,
+        "questions": 11802
+      },
+      "external-trivia_qa": {
         "phase": "running",
-        "completed": 10100,
-        "questions": 11802,
-        "seconds": 3996.736536262997
+        "completed": 200,
+        "questions": 19505,
+        "seconds": 128.7352965479986
       }
     }
   }
