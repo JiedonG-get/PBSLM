@@ -220,7 +220,10 @@ class ExtractiveReader:
         return starts, ends, offsets, sequences
 
     @torch.inference_mode()
-    def answer(self, question, passages, *, maximum_tokens=384, maximum_answer=30, evidence_limit=3):
+    def answer(self, question, passages, *, maximum_tokens=384, maximum_answer=30, evidence_limit=3,
+               spans_per_passage=1):
+        if spans_per_passage < 1:
+            raise ValueError("spans_per_passage must be positive")
         if not passages:
             return {"answer": None, "confidence": 0., "margin": None, "evidence": [], "agreement": 0}
         starts, ends, offsets, sequences = self._scores(question, passages, maximum_tokens)
@@ -240,16 +243,28 @@ class ExtractiveReader:
                 continue
             pairs = top_start.values[:, None] + top_end.values[None, :]
             scores = pairs.masked_fill(~legal, -torch.inf)
-            left_index, right_index = divmod(int(scores.argmax()), count)
-            span = float(scores[left_index, right_index])
-            left, right = int(top_start.indices[left_index]), int(top_end.indices[right_index])
-            begin, finish = int(offsets[index, left, 0]), int(offsets[index, right, 1])
-            answer = passage["text"][begin:finish]
             null = float(starts[index, 0] + ends[index, 0])
-            margin = span - null
-            candidates.append({"answer": answer, "margin": margin, "passage_id": passage["id"],
-                               "offset": [begin, finish], "title": passage["title"], "retrieval_score": passage["score"],
-                               "text": passage["text"], "source": passage["source"]})
+            flat = scores.flatten()
+            choices = ([int(flat.argmax())] if spans_per_passage == 1
+                       else flat.argsort(descending=True, stable=True).tolist())
+            seen = set()
+            for choice in choices:
+                left_index, right_index = divmod(choice, count)
+                if not legal[left_index, right_index]:
+                    break
+                left, right = int(top_start.indices[left_index]), int(top_end.indices[right_index])
+                begin, finish = int(offsets[index, left, 0]), int(offsets[index, right, 1])
+                answer = passage["text"][begin:finish]
+                key = normalized(answer)
+                if key in seen:
+                    continue
+                seen.add(key)
+                candidates.append({"answer": answer, "margin": float(flat[choice]) - null,
+                                   "passage_id": passage["id"], "offset": [begin, finish],
+                                   "title": passage["title"], "retrieval_score": passage["score"],
+                                   "text": passage["text"], "source": passage["source"]})
+                if len(seen) == spans_per_passage:
+                    break
         if not candidates:
             return {"answer": None, "confidence": 0., "margin": None, "evidence": [], "agreement": 0}
         best = max(candidates, key=lambda item: item["margin"])
