@@ -1,0 +1,52 @@
+{
+  "format": "pbslm.intrinsic.research.v1",
+  "started_utc": "2026-11-28T07:51:58.765983+00:00",
+  "worker_pid": 41314,
+  "source_commit": "4fc1c27",
+  "source_checkpoint_sha256": "afe974bc16f7803f756e133109f7fe52ea6be69f982ca112ac310db30812c121",
+  "start_step": 34500,
+  "prior_active_seconds": 6886.883323002003,
+  "required_additional_seconds": 36000,
+  "goal": "Verify ten more hours of native training, full-duplex interaction, model-only knowledge and quantized deployment.",
+  "resumptions": [
+    {
+      "utc": "2026-11-28T11:48:45.139230+00:00",
+      "previous_worker_pid": 557476,
+      "worker_pid": 41314,
+      "last_observed_status": {
+        "step": 153500,
+        "train_tokens": 707328000,
+        "training_seconds": 15203.126884775993,
+        "train_loss": 2.860130795478821,
+        "session_tokens_per_second": 65937.46273834983,
+        "peak_cuda_bytes": 1349532672,
+        "phase": "running"
+      },
+      "command": [
+        "/home/ubuntu/codex-work/pbslm-lab/venv/bin/python",
+        "-B",
+        "-u",
+        "-m",
+        "training.train_duplex_text",
+        "--corpus",
+        "/home/ubuntu/codex-work/pbslm-lab/native-text-v1-ready",
+        "--output",
+        "/home/ubuntu/codex-work/pbslm-lab/intrinsic-ten-hour-v1",
+        "--architecture",
+        "parallel",
+        "--seed",
+        "1611",
+        "--steps",
+        "34501",
+        "--minimum-seconds",
+        "42886.883323002",
+        "--eval-every",
+        "1500",
+        "--report-every",
+        "250",
+        "--snapshot",
+        "--resume"
+      ]
+    }
+  ]
+}
