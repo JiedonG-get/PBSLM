@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-11-28T15:48:24.646580+00:00",
+  "generated_utc": "2026-11-28T16:03:28.471774+00:00",
   "acceptance": {
     "minimum_em": 0.3,
     "minimum_selective_coverage": 0.2,
@@ -13,6 +13,9 @@
       "documents": 174609,
       "passages": 5046045,
       "source_rows": 259810
+    },
+    "trivia-report.json": {
+      "phase": "finished"
     }
   },
   "readers": {
@@ -33,17 +36,33 @@
     "native-query-aware": {
       "status": {
         "phase": "running",
-        "step": 12000,
-        "seconds": 3455.8891187869995,
+        "step": 15000,
+        "seconds": 4370.2415479679985,
         "peak_cuda_bytes": 1182369792
+      },
+      "report": {
+        "phase": "finished",
+        "seconds": 4370.242156744,
+        "best_file_bytes": 72975671,
+        "steps": 15000,
+        "parameters": 18237371,
+        "training_examples": 130319
       }
     },
     "native-adapted": {
       "status": {
         "phase": "running",
-        "step": 500,
-        "seconds": 150.56358865500079,
+        "step": 3000,
+        "seconds": 860.1941565859997,
         "peak_cuda_bytes": 1137923584
+      },
+      "report": {
+        "phase": "finished",
+        "seconds": 860.1947108679997,
+        "best_file_bytes": 70605659,
+        "steps": 3000,
+        "parameters": 17645243,
+        "training_examples": 7151
       }
     },
     "adaptation-development": {
@@ -481,6 +500,8 @@
   },
   "formal_campaign": {
     "format": "pbslm.open_qa.campaign.v1",
-    "phase": "waiting_for_independent_knowledge"
+    "phase": "external-nq_open",
+    "knowledge_sha256": "f342fa4f69d7096e99c11ffa36fa584c8db69d950db7f7f0e01cc477e08d4d5e",
+    "knowledge_bytes": 6444478464
   }
 }
