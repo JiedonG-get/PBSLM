@@ -24,7 +24,7 @@ def summarize(values):
     difference = np.asarray(values["normal"]) - np.asarray(values["off"])
     rng = np.random.default_rng(59173)
     bootstrap = np.mean(difference[rng.integers(0, len(difference), (2000, len(difference)))], axis=1)
-    result["paired_document_delta"] = {"mean_nll": float(difference.mean()),
+    result["paired_stream_delta"] = {"mean_nll": float(difference.mean()),
                                        "bootstrap_95": np.quantile(bootstrap, [.025, .975]).tolist()}
     return result
 
@@ -63,7 +63,7 @@ def evaluate(model, corpus, language, args):
     return {"streams": args.streams, "tokens_per_stream": args.length, "metrics": summarize(values),
             "source_spans_nonoverlapping": True, "source_offsets": starts.tolist(),
             "position_quartile_nll": {mode: np.mean(parts, axis=0).tolist() for mode, parts in bins.items()},
-            "paired_document_losses": values}
+            "paired_stream_losses": values}
 
 
 def main():

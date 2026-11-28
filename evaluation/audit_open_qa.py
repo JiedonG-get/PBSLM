@@ -8,7 +8,6 @@ from pathlib import Path
 
 from evaluation.open_qa_metrics import calibrate, measure
 from models.duplex_lm import file_sha256
-from runtime.open_qa import exact_match
 from training.train_duplex_text import write_json
 
 
