@@ -41,18 +41,22 @@ def interpret(question):
     return None
 
 
-def answer(graph, aliases, question):
+def answer(graph, aliases, question, *, allow_alternate_names=False):
     query = interpret(question)
     if query is None:
         return None, "unsupported_question"
     name, path = query
-    row = aliases.execute("SELECT entity FROM aliases WHERE name=?", (name,)).fetchone()
+    lookup = "SELECT aliases.entity,labels.name FROM aliases LEFT JOIN labels USING(entity) WHERE aliases.name=?"
+    row = aliases.execute(lookup, (name,)).fetchone()
     if row is None and name.startswith("the "):
-        row = aliases.execute("SELECT entity FROM aliases WHERE name=?", (name[4:],)).fetchone()
+        name = name[4:]
+        row = aliases.execute(lookup, (name,)).fetchone()
     if row is None:
         return None, "unbound_name"
     if row[0] == 0:
         return None, "ambiguous_name"
+    if not allow_alternate_names and (row[1] is None or binding(row[1]) != name):
+        return None, "unconfirmed_alternate_name"
     results = RelationPaths.execute(graph, row[0], path)
     if not results:
         return None, "missing_path"
@@ -81,6 +85,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--knowledge", type=Path, required=True)
     parser.add_argument("--aliases", type=Path, required=True)
+    parser.add_argument("--allow-alternate-names", action="store_true")
     args = parser.parse_args()
     with GraphCodes(args.knowledge, packed_exact=True) as graph, closing(open_aliases(args.aliases, graph)) as aliases:
         for line in sys.stdin:
@@ -88,7 +93,7 @@ def main():
             if question == "/quit":
                 break
             if question:
-                value, reason = answer(graph, aliases, question)
+                value, reason = answer(graph, aliases, question, allow_alternate_names=args.allow_alternate_names)
                 print(json.dumps({"answer": value, "reason": reason}, ensure_ascii=False), flush=True)
 
 
