@@ -81,6 +81,44 @@ class FactorizedBook(ClosedBook):
         return F.nll_loss(scores, examples.answers[rows]) + identification + .6 * relation
 
 
+class SpanBook(FactorizedBook):
+    """Pool learned identity, region and property spans before reading fact weights."""
+
+    def __init__(self, backbone, sites):
+        super().__init__(backbone, sites)
+        width = backbone.config.width
+        self.roles = nn.Linear(width, 4)
+        self.address = nn.Linear(width * 2, width)
+        self.fusion = nn.Linear(width * 3, width)
+
+    def _read(self, tokens, last):
+        hidden, _ = self.backbone.encode(self.backbone.tokens(tokens))
+        roles = self.roles(hidden)
+        mask = torch.arange(tokens.size(-1), device=tokens.device)[None] <= last[:, None]
+        weights = roles[..., 1:].float().masked_fill(~mask[..., None], float("-inf")).softmax(dim=1)
+        summaries = (weights.transpose(1, 2).to(hidden.dtype) @ hidden)
+        identity, region, relation = summaries.unbind(dim=1)
+        destination = self.address(torch.cat((identity, region), dim=-1)).tanh()
+        features = self.fusion(summaries.flatten(1)).tanh()
+        return features, self.site_head(destination), self.property_head(relation), roles
+
+    def forward(self, tokens, last):
+        features, entities, properties, _ = self._read(tokens, last)
+        entity = entities.argmax(-1)
+        scores = self._scores(features, entity.clamp_max(self.sites - 1), properties.argmax(-1))
+        scores[entity == self.sites, UNKNOWN] = 0
+        return scores
+
+    def loss(self, examples, rows):
+        features, entities, properties, roles = self._read(examples.tokens[rows], examples.last[rows])
+        site, prop = examples.sites[rows], examples.properties[rows]
+        scores = self._scores(features, site.clamp_min(0), prop)
+        destination = torch.where(site >= 0, site, self.sites)
+        return (F.nll_loss(scores, examples.answers[rows]) + F.cross_entropy(entities, destination)
+                + .6 * F.cross_entropy(properties, prop)
+                + F.cross_entropy(roles.flatten(0, 1), examples.roles[rows].flatten()))
+
+
 @torch.inference_mode()
 def predict(model, examples, batch):
     return torch.cat([model(seq, last) for seq, last in zip(examples.tokens.split(batch), examples.last.split(batch),
@@ -92,6 +130,7 @@ def export(path, model, args, bits, source_hash):
         "format": CORPUS_FORMAT, "config": asdict(model.backbone.config),
         "bits": bits, "group_size": args.group_size, "tile_rows": args.tile_rows,
         "fact_sites": model.sites if isinstance(model, FactorizedBook) else None,
+        "span_roles": isinstance(model, SpanBook),
         "tokenizer_sha256": file_sha256(args.tokenizer), "source_checkpoint_sha256": source_hash,
         "model": model.state_dict(),
     }, path)
@@ -104,7 +143,10 @@ def open_export(path, tokenizer):
         raise ValueError("checkpoint format or tokenizer mismatch")
     backbone = StreamModel(StreamConfig(**payload["config"]))
     sites = payload.get("fact_sites")
-    model = FactorizedBook(backbone, sites) if sites else ClosedBook(backbone)
+    if payload.get("span_roles"):
+        model = SpanBook(backbone, sites)
+    else:
+        model = FactorizedBook(backbone, sites) if sites else ClosedBook(backbone)
     if payload["bits"] == 16:
         model.half()
     if payload["bits"] < 16:
@@ -155,9 +197,12 @@ def main():
     parser.add_argument("--max-error", type=float, default=.05)
     parser.add_argument("--diverse-prompts", action="store_true")
     parser.add_argument("--factorized", action="store_true")
+    parser.add_argument("--span-roles", action="store_true")
     args = parser.parse_args()
     if min(args.steps, args.batch, args.eval_batch) < 1 or args.sites < 32 or not 0 <= args.max_error < 1:
         parser.error("use positive training sizes, at least 32 sites, and an error bound in [0, 1)")
+    if args.span_roles and not args.factorized:
+        parser.error("span roles require a factorized fact model")
     torch.manual_seed(args.seed)
     generator = torch.Generator().manual_seed(args.seed + 1)
     tokenizer = DuplexTokenizer.load(args.tokenizer)
@@ -172,7 +217,11 @@ def main():
     datasets = {split: encode(tokenizer, facts, split, diverse=args.diverse_prompts).to(args.device)
                 for split, facts in world(args.world_seed, args.sites).items()}
     train = datasets["train"]
-    model = (FactorizedBook(backbone, args.sites) if args.factorized else ClosedBook(backbone)).to(args.device)
+    if args.span_roles:
+        model = SpanBook(backbone, args.sites)
+    else:
+        model = FactorizedBook(backbone, args.sites) if args.factorized else ClosedBook(backbone)
+    model.to(args.device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=.001, fused=args.device == "cuda")
     args.output.mkdir(parents=True)
     started = perf_counter()
@@ -219,7 +268,8 @@ def main():
         scores[str(bits)]["estimated_fact_bits_per_file_byte"] = bits_estimate / dest.stat().st_size
         del arm
     report = {"phase": "finished", "world_seed": args.world_seed, "seed": args.seed, "sites": args.sites,
-              "steps": args.steps, "base_sha256": source_hash, "diverse_prompts": args.diverse_prompts, "factorized": args.factorized, "scores": scores,
+              "steps": args.steps, "base_sha256": source_hash, "diverse_prompts": args.diverse_prompts,
+              "factorized": args.factorized, "span_roles": args.span_roles, "scores": scores,
               "provenance": capture(SOURCES)}
     write_json(args.output / "status.json", report)
     print(json.dumps(report, allow_nan=False))

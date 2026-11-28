@@ -1,6 +1,7 @@
 """Independent worlds for measuring facts stored in model weights."""
 
 from dataclasses import dataclass
+import re
 
 import torch
 
@@ -36,10 +37,11 @@ class Examples:
     kinds: tuple[str, ...]
     sites: torch.Tensor
     properties: torch.Tensor
+    roles: torch.Tensor
 
     def to(self, device):
         return Examples(self.tokens.to(device), self.last.to(device), self.answers.to(device), self.kinds,
-                        self.sites.to(device), self.properties.to(device))
+                        self.sites.to(device), self.properties.to(device), self.roles.to(device))
 
 
 def world(seed, sites):
@@ -71,18 +73,30 @@ def world(seed, sites):
 
 
 def encode(tokenizer, facts, split, *, diverse=False):
-    sequences, answers, kinds, sites, properties = [], [], [], [], []
+    sequences, answers, kinds, sites, properties, roles = [], [], [], [], [], []
     forms = DIVERSE if diverse and split == "train" else TEMPLATES[split]
     for region, site, attr, answer, kind in facts:
         for form in forms:
-            sequences.append(tokenizer.encode(form.format(r=region, s=site, a=attr)))
+            text = form.format(r=region, s=site, a=attr)
+            encoded = tokenizer.encode_with_offsets(text)
+            sequences.append(encoded.ids)
+            region_match = re.search(r"R[0-9]+", text)
+            site_match = next(item for item in re.finditer(r"[0-9]+", text) if item.start() >= region_match.end()
+                              or item.end() <= region_match.start())
+            spans = (site_match.span(), region_match.span(), (text.index(attr), text.index(attr) + len(attr)))
+            roles.append([
+                next((role for role, (left, right) in enumerate(spans, 1) if start < right and left < end), 0)
+                for start, end in encoded.offsets
+            ])
             answers.append(answer)
             kinds.append(kind)
             sites.append(site if kind != "unknown" else -1)
             properties.append(ATTRIBUTES.index(attr))
     lengths = torch.tensor([len(ids) for ids in sequences])
     padded = torch.zeros((len(sequences), int(lengths.max())), dtype=torch.long)
+    targets = torch.full_like(padded, -100)
     for row, ids in enumerate(sequences):
         padded[row, :len(ids)] = torch.tensor(ids)
+        targets[row, :len(ids)] = torch.tensor(roles[row])
     return Examples(padded, lengths - 1, torch.tensor(answers), tuple(kinds),
-                    torch.tensor(sites), torch.tensor(properties))
+                    torch.tensor(sites), torch.tensor(properties), targets)
