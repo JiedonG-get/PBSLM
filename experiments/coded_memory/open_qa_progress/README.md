@@ -1,6 +1,6 @@
 # Natural Questions 与 TriviaQA 开放问答进度
 
-快照时间为 2026-11-28T15:39:39.851761+00:00。验收使用小于 100M 神经参数的系统，
+快照时间为 2026-11-28T15:48:24.646580+00:00。验收使用小于 100M 神经参数的系统，
 每个数据集需达到至少 30% 精确匹配率。风险校准的留出问答需达到至少 20% 覆盖率，
 且已回答错误率的独立单侧 95% 上界不超过 1%。
 
@@ -14,7 +14,8 @@
 ## 阅读器训练
 
 - native-reader: finished, 17,645,243 参数, 第 15,000 步.
-- native-query-aware: running, 第 10,000 步.
+- native-query-aware: running, 第 12,000 步.
+- native-adapted: running, 第 500 步.
 - adaptation-development: finished.
 
 ## 开发集观察
