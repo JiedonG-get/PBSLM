@@ -1,15 +1,14 @@
 """Align training QA evidence while preserving all reserved calibration and test questions."""
 
 import argparse
-import json
+from hashlib import sha256
 from pathlib import Path
 import re
 
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from evaluation.eval_open_qa import questions
-from hashlib import sha256
+from evaluation.open_qa_data import questions, reserve_questions
 from models.duplex_lm import file_sha256
 from runtime.open_qa import LexicalKnowledge, normalized
 from training.train_duplex_text import write_json
@@ -37,15 +36,13 @@ def main():
             train = args.root / dataset / "train-00000-of-00001.parquet"
             test = args.root / dataset / "validation-00000-of-00001.parquet"
             sources[dataset] = {"train_sha256": file_sha256(train), "test_sha256": file_sha256(test)}
-            heldout = {normalized(row["question"]) for row in questions(test, dataset)}
+            testing = questions(test, dataset)
+            heldout = {normalized(row["question"]) for row in testing}
             training = questions(train, dataset)
-            development = {str(row["id"]) for row in sorted(training, key=lambda row: str(row["id"]))[:128]}
-            eligible = [row for row in training if normalized(row["question"]) not in heldout
-                        and str(row["id"]) not in development]
-            eligible.sort(key=lambda row: sha256(("reserved-qa-calibration:" + str(row["id"])).encode()).digest())
-            reserved = {str(row["id"]) for row in eligible[:8192]}
-            adaptation = [row for row in training if normalized(row["question"]) not in heldout
-                          and str(row["id"]) not in reserved]
+            calibration = reserve_questions(training, testing)
+            reserved = {str(row["id"]) for row in calibration}
+            excluded = heldout | {normalized(row["question"]) for row in calibration}
+            adaptation = [row for row in training if normalized(row["question"]) not in excluded and str(row["id"]) not in reserved]
             adaptation.sort(key=lambda row: sha256(("native-adaptation:" + str(row["id"])).encode()).digest())
             positives = negatives = 0
             for item in adaptation[:args.limit]:

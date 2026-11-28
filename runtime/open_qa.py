@@ -32,15 +32,29 @@ def normalized(text):
     return " ".join(text.split())
 
 
-def exact_match(answer, aliases):
-    return bool(answer) and any(normalized(answer) == normalized(alias) for alias in aliases)
+def benchmark_normalizer(dataset):
+    if dataset == "trivia_qa":
+        remove = str.maketrans({character: " " for character in string.punctuation + "‘’´`"})
+    elif dataset == "nq_open":
+        remove = str.maketrans("", "", string.punctuation)
+    else:
+        return normalized
+
+    def normalize(text):
+        return " ".join(re.sub(r"\b(a|an|the)\b", " ", text.lower().translate(remove)).split())
+
+    return normalize
 
 
-def token_f1(answer, aliases):
-    prediction = normalized(answer).split()
+def exact_match(answer, aliases, *, normalize=normalized):
+    return bool(answer) and any(normalize(answer) == normalize(alias) for alias in aliases)
+
+
+def token_f1(answer, aliases, *, normalize=normalized):
+    prediction = normalize(answer).split()
     best = 0.
     for alias in aliases:
-        target = normalized(alias).split()
+        target = normalize(alias).split()
         intersection = sum((Counter(prediction) & Counter(target)).values())
         if intersection:
             precision, recall = intersection / len(prediction), intersection / len(target)

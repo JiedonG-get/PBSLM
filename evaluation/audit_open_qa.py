@@ -6,8 +6,10 @@ import gzip
 import json
 from pathlib import Path
 
+from evaluation.coded_risk import risk_upper
 from evaluation.open_qa_metrics import calibrate, measure
 from models.duplex_lm import file_sha256
+from runtime.open_qa import normalized
 from training.train_duplex_text import write_json
 
 
@@ -55,13 +57,18 @@ def main():
             raise ValueError("question identities, aliases or partitions changed during inference")
     testing = [row for row in rows if row["split"] == "test"]
     calibration = [row for row in rows if row["split"] == "calibration"]
-    if {row["question"] for row in testing} & {row["question"] for row in calibration}:
+    if {normalized(row["question"]) for row in testing} & {normalized(row["question"]) for row in calibration}:
         raise ValueError("calibration questions overlap the held-out questions")
-    selected = calibrate(calibration)
-    ordinary = measure(testing)
-    selective = measure(testing, selected["threshold"], minimum_agreement=selected["minimum_agreement"])
+    dataset = report["dataset"] if report.get("answer_normalization") == "dataset_standard" else None
+    selected = calibrate(calibration, dataset=dataset)
+    ordinary = measure(testing, dataset=dataset)
+    selective = measure(testing, selected["threshold"], minimum_agreement=selected["minimum_agreement"], dataset=dataset)
     if ordinary != report["test"] or selective != report["selective_test"] or selected != report["calibration"]:
         raise ValueError("independent scoring differs from the experiment report")
+    if "selective_test_error_upper_95" in report:
+        upper = risk_upper(selective["errors"], selective["answered"], .05) if selective["answered"] else None
+        if upper != report["selective_test_error_upper_95"]:
+            raise ValueError("independent selective-risk confidence bound differs")
     result = {"verified": True, "questions": len(rows), "test": ordinary, "selective_test": selective,
               "prediction_sha256": file_sha256(args.run / "predictions.jsonl.gz"),
               "report_sha256": file_sha256(args.run / "report.json"),
