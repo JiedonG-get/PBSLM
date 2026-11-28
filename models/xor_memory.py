@@ -10,8 +10,10 @@ import tempfile
 import numpy as np
 
 
-MAGIC = b"PBSXOR01"
-HEADER = struct.Struct("<8sQIIQ")
+LEGACY_MAGIC = b"PBSXOR01"
+MAGIC = b"PBSXOR02"
+LEGACY_HEADER = struct.Struct("<8sQIIQ")
+HEADER = struct.Struct("<8sQIIIQ")
 
 
 def mix64(values):
@@ -70,15 +72,17 @@ def pack_codes(codes, bits):
     return bytes(result)
 
 
-def write_xor_memory(path, keys, values, *, fingerprint_bits=12, seed=1933):
+def write_xor_memory(path, keys, values, *, fingerprint_bits=12, value_bits=4, seed=1933):
     path = Path(path)
     keys = np.asarray(keys)
     values = np.asarray(values)
     if keys.ndim != 1 or values.shape != keys.shape or not 0 < len(keys) < (1 << 32):
-        raise ValueError("expected one four-bit value per nonempty 64-bit address")
+        raise ValueError("expected one value per nonempty 64-bit address")
     if keys.dtype != np.uint64 or not np.issubdtype(values.dtype, np.integer):
         raise ValueError("expected uint64 keys and integer values")
-    if np.any(values < 0) or np.any(values > 15) or not 1 <= fingerprint_bits <= 28:
+    if not 1 <= value_bits <= 31 or not 1 <= fingerprint_bits <= 31 or value_bits + fingerprint_bits > 32:
+        raise ValueError("values and fingerprints must fit a 32-bit code word")
+    if np.any(values < 0) or np.any(values >= (1 << value_bits)):
         raise ValueError("invalid fact values or fingerprint width")
     if len(np.unique(keys)) != len(keys):
         raise ValueError("fact addresses must be unique")
@@ -96,7 +100,7 @@ def write_xor_memory(path, keys, values, *, fingerprint_bits=12, seed=1933):
             break
     else:
         raise RuntimeError("could not construct an acyclic retrieval code")
-    targets = (tags(keys, chosen, fingerprint_bits) << 4) | values.astype(np.uint32)
+    targets = (tags(keys, chosen, fingerprint_bits) << value_bits) | values.astype(np.uint32)
     weights = np.zeros(block * 3, dtype=np.uint32)
     edges, vertices = order
     for edge, vertex in zip(edges[::-1], vertices[::-1], strict=True):
@@ -104,8 +108,8 @@ def write_xor_memory(path, keys, values, *, fingerprint_bits=12, seed=1933):
         weights[vertex] = targets[edge] ^ weights[first] ^ weights[second] ^ weights[third]
     if not np.array_equal(weights[positions[:, 0]] ^ weights[positions[:, 1]] ^ weights[positions[:, 2]], targets):
         raise AssertionError("retrieval constraints were not solved exactly")
-    bits = fingerprint_bits + 4
-    header = HEADER.pack(MAGIC, len(keys), block, bits, chosen)
+    bits = fingerprint_bits + value_bits
+    header = HEADER.pack(MAGIC, len(keys), block, bits, value_bits, chosen)
     body = header + pack_codes(weights, bits)
     checksum = blake2b(body, digest_size=32).digest()
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -120,7 +124,7 @@ def write_xor_memory(path, keys, values, *, fingerprint_bits=12, seed=1933):
     finally:
         if pending is not None:
             pending.unlink(missing_ok=True)
-    return {"entries": len(keys), "cells": block * 3, "fingerprint_bits": fingerprint_bits,
+    return {"entries": len(keys), "cells": block * 3, "fingerprint_bits": fingerprint_bits, "value_bits": value_bits,
             "file_bytes": path.stat().st_size, "construction_attempts": attempt + 1, "seed": chosen}
 
 
@@ -130,12 +134,24 @@ class XorMemory:
         self._file = self.path.open("rb")
         try:
             self._mapped = mmap.mmap(self._file.fileno(), 0, access=mmap.ACCESS_READ)
-            if blake2b(self._mapped[:-32], digest_size=32).digest() != self._mapped[-32:]:
+            checksum = blake2b(digest_size=32)
+            for start in range(0, len(self._mapped) - 32, 1024 * 1024):
+                checksum.update(self._mapped[start:min(start + 1024 * 1024, len(self._mapped) - 32)])
+            if checksum.digest() != self._mapped[-32:]:
                 raise ValueError("retrieval code checksum mismatch")
-            magic, self.entries, self.block, self.bits, self.seed = HEADER.unpack(self._mapped[:HEADER.size])
-            if magic != MAGIC or not 5 <= self.bits <= 32 or self.block < 3:
+            magic = self._mapped[:8]
+            if magic == LEGACY_MAGIC:
+                _, self.entries, self.block, self.bits, self.seed = LEGACY_HEADER.unpack(self._mapped[:LEGACY_HEADER.size])
+                self.value_bits = 4
+                self._header_size = LEGACY_HEADER.size
+            elif magic == MAGIC:
+                _, self.entries, self.block, self.bits, self.value_bits, self.seed = HEADER.unpack(self._mapped[:HEADER.size])
+                self._header_size = HEADER.size
+            else:
+                raise ValueError("unsupported retrieval code format")
+            if not 1 <= self.value_bits < self.bits <= 32 or self.block < 3:
                 raise ValueError("invalid retrieval code header")
-            if len(self._mapped) != HEADER.size + (self.block * 3 * self.bits + 7) // 8 + 32:
+            if len(self._mapped) != self._header_size + (self.block * 3 * self.bits + 7) // 8 + 32:
                 raise ValueError("invalid packed retrieval code size")
         except BaseException:
             if hasattr(self, "_mapped"):
@@ -155,7 +171,7 @@ class XorMemory:
 
     def _cell(self, index):
         offset = index * self.bits
-        begin = HEADER.size + offset // 8
+        begin = self._header_size + offset // 8
         # A 32-bit value at an arbitrary bit offset fits in five bytes.
         return (int.from_bytes(self._mapped[begin:begin + 5], "little") >> (offset % 8)) & ((1 << self.bits) - 1)
 
@@ -164,5 +180,5 @@ class XorMemory:
             return None
         positions = coordinates(np.array([key], dtype=np.uint64), self.seed, self.block)[0]
         value = self._cell(int(positions[0])) ^ self._cell(int(positions[1])) ^ self._cell(int(positions[2]))
-        fingerprint = int(tags(np.array([key], dtype=np.uint64), self.seed, self.bits - 4)[0])
-        return value & 15 if value >> 4 == fingerprint else None
+        fingerprint = int(tags(np.array([key], dtype=np.uint64), self.seed, self.bits - self.value_bits)[0])
+        return value & ((1 << self.value_bits) - 1) if value >> self.value_bits == fingerprint else None
