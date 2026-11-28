@@ -33,7 +33,7 @@ class KnowledgeWriter:
         self.database.execute("PRAGMA temp_store = MEMORY")
         self.database.execute("CREATE TABLE documents (id INTEGER PRIMARY KEY, digest TEXT UNIQUE, title TEXT, source TEXT)")
         self.database.execute("CREATE TABLE passages (id INTEGER PRIMARY KEY, document INTEGER, text BLOB)")
-        self.database.execute("CREATE VIRTUAL TABLE search USING fts5(title, text, content='', tokenize='porter unicode61', detail=none)")
+        self.database.execute("CREATE VIRTUAL TABLE search USING fts5(title, text, content='', tokenize='porter unicode61', detail=full)")
         self.documents = 0
         self.passages = 0
 

@@ -19,7 +19,7 @@ class OpenQATests(unittest.TestCase):
             with sqlite3.connect(path) as database:
                 database.execute("CREATE TABLE documents (id INTEGER PRIMARY KEY,title TEXT,source TEXT)")
                 database.execute("CREATE TABLE passages (id INTEGER PRIMARY KEY,document INTEGER,text BLOB)")
-                database.execute("CREATE VIRTUAL TABLE search USING fts5(title,text,content='',tokenize='porter unicode61',detail=none)")
+                database.execute("CREATE VIRTUAL TABLE search USING fts5(title,text,content='',tokenize='porter unicode61',detail=full)")
                 database.execute("INSERT INTO documents VALUES (1,'France','training-wikipedia')")
                 text = "Paris is the capital of France."
                 database.execute("INSERT INTO passages VALUES (1,1,?)", (zlib.compress(text.encode()),))
@@ -30,6 +30,23 @@ class OpenQATests(unittest.TestCase):
                 self.assertEqual(len(rows), 1)
                 self.assertEqual(rows[0]["text"], text)
                 self.assertEqual(knowledge.retrieve("the of is"), [])
+            finally:
+                knowledge.close()
+
+    def test_term_frequency_rank_beats_an_earlier_distractor(self):
+        from scripts.data.prepare_open_qa_knowledge import KnowledgeWriter
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "knowledge.sqlite3"
+            writer = KnowledgeWriter(path)
+            writer.add("Other topic\nFrance has many cities and mountains with several historical regions.", "test")
+            writer.add("France capital\nParis is the capital of France. Paris is the largest city in France.", "test")
+            writer.close()
+            knowledge = LexicalKnowledge(path)
+            try:
+                rows = knowledge.retrieve("What is the capital of France?", 2)
+                self.assertEqual(rows[0]["title"], "France capital")
+                self.assertLess(rows[0]["score"], rows[1]["score"])
             finally:
                 knowledge.close()
 
