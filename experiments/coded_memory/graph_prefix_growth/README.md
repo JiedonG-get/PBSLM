@@ -15,3 +15,5 @@
 修复前，原始权重与增强权重都拒答了全部中文对照，因为 UTF-8 邻接字节被标进了 ASCII ID。限制 ID 字节范围后，原权重和增强训练权重在同一对照上均可读取中文。增强权重的额外检验使用两个新问法。结果覆盖显式 ID，常规自然问句的实体与关系识别见另一项实验。
 
 [修复前](baseline-before-fix.json) · [原权重复测](baseline-after-fix.json) · [增强训练新问法](augmented-fresh.json) · [完整图清单](full-manifest.json) · [自然问句图谱读出](../named_graph_qa/README.md)
+
+完整图谱与增强训练检查点的发布包为 76.08 MB。下载后校验 SHA-256，并用解压出的权重与知识文件运行中英文显式 ID 查询。两种语言都读出同一组 18 个对象。演示命令指定 `--threshold 0`，与这里使用的逐题测量一致。[GitHub 发布包](https://github.com/JiedonG-get/PBSLM/releases/tag/pbs-coded-full-graph-v0.4) · [SHA-256](release-SHA256SUMS)
