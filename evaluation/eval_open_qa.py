@@ -69,6 +69,15 @@ def save_batch(directory, first, rows):
     pending.replace(path)
 
 
+def model_files(directory):
+    return tuple(path for path in directory.iterdir() if path.is_file()
+                 and path.suffix in (".json", ".txt", ".safetensors", ".bin") and not path.name.endswith(".transfer.json"))
+
+
+def frozen_files(paths):
+    return {path.name: {"bytes": path.stat().st_size, "sha256": file_sha256(path)} for path in paths}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--questions", type=Path, required=True)
@@ -87,12 +96,16 @@ def main():
     parser.add_argument("--calibration-questions", type=Path)
     parser.add_argument("--calibration-limit", type=int, default=CALIBRATION_QUESTIONS)
     parser.add_argument("--retrieval-cache", type=Path)
+    parser.add_argument("--passage-reranker", type=Path)
+    parser.add_argument("--retrieval-pool", type=int, default=40)
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
     if args.top_k < 1 or args.calibration_limit < 1 or args.limit < 0 or args.limit and not args.development:
         parser.error("top-k must be positive; limiting questions is a development option")
     if args.rerank and args.focused_retrieval:
         parser.error("choose one retrieval policy")
+    if args.passage_reranker and args.retrieval_pool < args.top_k:
+        parser.error("the reranker pool must cover the reader's top-k")
     args.output.mkdir(parents=True, exist_ok=args.resume)
     if (args.output / "report.json").exists():
         raise ValueError("the frozen evaluation already finished")
@@ -111,14 +124,25 @@ def main():
         reader_files = (args.reader, args.tokenizer)
     else:
         reader = ExtractiveReader(args.reader, device=args.device)
-        reader_files = tuple(path for path in args.reader.iterdir()
-                             if path.is_file() and path.suffix in (".json", ".txt", ".safetensors", ".bin")
-                             and not path.name.endswith(".transfer.json"))
+        reader_files = model_files(args.reader)
+    passage_reranker = None
+    initial_limit = args.top_k
+    total_params = reader.parameters
+    reranker_files = {}
+    if args.passage_reranker is not None:
+        from runtime.open_qa_reranker import PassageReranker
+
+        passage_reranker = PassageReranker(args.passage_reranker, device=args.device)
+        initial_limit = args.retrieval_pool
+        total_params += passage_reranker.parameters
+        reranker_files = frozen_files(model_files(args.passage_reranker))
+    if total_params >= 100_000_000:
+        raise ValueError(f"the complete QA stack has {total_params:,} parameters, exceeding the limit")
     manifest = {"dataset": args.dataset, "stage": "development" if args.development else "held_out",
                 "question_sha256": file_sha256(args.questions), "knowledge_sha256": file_sha256(args.knowledge),
-                "reader_files": {path.name: {"bytes": path.stat().st_size, "sha256": file_sha256(path)}
-                                 for path in reader_files},
-                "neural_parameters": reader.parameters, "top_k": args.top_k,
+                "reader_files": frozen_files(reader_files), "reranker_files": reranker_files,
+                "neural_parameters": total_params, "reader_parameters": reader.parameters,
+                "top_k": args.top_k, "retrieval_pool": initial_limit,
                 "question_partition": "independent training questions for calibration, full validation for test"
                                       if args.calibration_questions is not None else "sha256(dataset:id) modulo 10, 0..3 calibration, 4..9 test",
                 "calibration_question_sha256": file_sha256(args.calibration_questions) if args.calibration_questions is not None else None,
@@ -130,7 +154,7 @@ def main():
                 "scope": "offline retrieval on the declared knowledge file; source lineage distinguishes native and external readers",
                 "device": args.device,
                 "provenance": capture(("evaluation/eval_open_qa.py", "evaluation/open_qa_data.py", "evaluation/open_qa_cache.py",
-                                       "evaluation/open_qa_metrics.py", "runtime/open_qa.py"))}
+                                       "evaluation/open_qa_metrics.py", "runtime/open_qa.py", "runtime/open_qa_reranker.py"))}
     manifest = frozen_run(args.output, manifest, data)
     parts = args.output / "batches"
     parts.mkdir(exist_ok=True)
@@ -141,7 +165,7 @@ def main():
     cache = None
     try:
         if args.retrieval_cache is not None:
-            signature = {key: manifest[key] for key in ("knowledge_sha256", "top_k", "rerank", "focused_retrieval")}
+            signature = {key: manifest[key] for key in ("knowledge_sha256", "retrieval_pool", "rerank", "focused_retrieval")}
             signature["runtime_sha256"] = file_sha256(Path(__file__).resolve().parents[1] / "runtime/open_qa.py")
             cache = RetrievalCache(args.retrieval_cache, signature)
         for first in range(len(rows), len(data), 100):
@@ -149,11 +173,13 @@ def main():
             for item in data[first:first + 100]:
                 start = perf_counter()
                 if cache is None:
-                    passages = knowledge.retrieve(item["question"], args.top_k, rerank=args.rerank, focused=args.focused_retrieval)
+                    passages = knowledge.retrieve(item["question"], initial_limit, rerank=args.rerank, focused=args.focused_retrieval)
                     reused = False
                 else:
-                    passages, reused = cache.retrieve(knowledge, item["question"], args.top_k, rerank=args.rerank,
+                    passages, reused = cache.retrieve(knowledge, item["question"], initial_limit, rerank=args.rerank,
                                                       focused=args.focused_retrieval)
+                if passage_reranker is not None:
+                    passages = passage_reranker.rank(item["question"], passages, args.top_k)
                 retrieved = perf_counter()
                 prediction = reader.answer(item["question"], passages)
                 # Evaluation labels are used only after retrieval and reader prediction.
