@@ -1,0 +1,29 @@
+{
+  "matched_configuration": {
+    "dataset": "nq_open",
+    "stage": "held_out",
+    "question_sha256": "b074bed0bccb56fa1551a8ac1c9c51ce89bc11c7fbb6a9c713b2c33a98531e12",
+    "knowledge_sha256": "f342fa4f69d7096e99c11ffa36fa584c8db69d950db7f7f0e01cc477e08d4d5e",
+    "top_k": 10,
+    "retrieval_pool": 10,
+    "rerank": false,
+    "focused_retrieval": false
+  },
+  "readers": {
+    "external-nq_open": {
+      "counts": {
+        "questions": 3610,
+        "answer_alias_in_retrieved_text": 1847,
+        "exact_match": 597,
+        "correct_span_retained": 791,
+        "correct_span_not_ranked_first": 194,
+        "correct_span_not_retained_despite_alias": 1056,
+        "candidates_at_or_above_half": 2619,
+        "correct_at_or_above_half": 529
+      },
+      "prediction_sha256": "1d72346446574cb965e5e4ef00acb0994315b24248221997b8263e67bd8c17ff",
+      "parameter_count": 81529346
+    }
+  },
+  "interpretation": "Alias presence is a lexical measure. Retained-span oracle benefits from labels and is diagnostic only."
+}
