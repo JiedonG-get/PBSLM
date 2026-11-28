@@ -53,21 +53,48 @@ def batch_examples(examples, device):
     return tokens, lengths, starts, ends, questions
 
 
+def span_loss(logits, lengths, starts, ends, questions, margin_weight):
+    opening, closing = logits.float().unbind(dim=-1)
+    loss = (F.cross_entropy(opening, starts) + F.cross_entropy(closing, ends)) / 2
+    if not margin_weight:
+        return loss
+    row = torch.arange(opening.shape[0], device=opening.device)
+    position = torch.arange(opening.shape[1], device=opening.device)[None]
+    context = ((position >= questions.to(opening.device)[:, None])
+               & (position < lengths.to(opening.device)[:, None]))
+    # Competing endpoints must define a valid span of at most 30 tokens.
+    next_ends = F.max_pool1d(F.pad(closing.masked_fill(~context, -1e4)[:, None], (0, 29), value=-1e4),
+                            kernel_size=30, stride=1).squeeze(1)
+    competing = (opening + next_ends).masked_fill(~context, -1e4).max(dim=1).values
+    null = opening[:, 0] + closing[:, 0]
+    target = opening[row, starts] + closing[row, ends]
+    gap = torch.where(starts != 0, target - null, null - competing)
+    return loss + margin_weight * F.softplus(2 - gap).mean()
+
+
 @torch.inference_mode()
-def evaluate(model, examples, device, batch):
+def evaluate(model, examples, device, batch, margin_weight=0.):
     model.eval()
     losses = []
-    exact = count = 0
+    exact = count = positive = positive_exact = negative = negative_exact = 0
     for offset in range(0, len(examples), batch):
         tokens, lengths, starts, ends, questions = batch_examples(examples[offset:offset + batch], device)
         with torch.autocast(device, dtype=torch.float16, enabled=device == "cuda"):
             logits = model(tokens, lengths, questions)
-            loss = (F.cross_entropy(logits[..., 0].float(), starts) + F.cross_entropy(logits[..., 1].float(), ends)) / 2
-        exact += int(((logits[..., 0].argmax(-1) == starts) & (logits[..., 1].argmax(-1) == ends)).sum())
+            loss = span_loss(logits, lengths, starts, ends, questions, margin_weight)
+        matched = (logits[..., 0].argmax(-1) == starts) & (logits[..., 1].argmax(-1) == ends)
+        has_span = starts != 0
+        exact += int(matched.sum())
+        positive += int(has_span.sum())
+        negative += int((~has_span).sum())
+        positive_exact += int((matched & has_span).sum())
+        negative_exact += int((matched & ~has_span).sum())
         count += len(tokens)
         losses.append(float(loss))
     model.train()
-    return {"examples": count, "boundary_exact": exact, "loss": sum(losses) / len(losses)}
+    return {"examples": count, "boundary_exact": exact, "loss": sum(losses) / len(losses),
+            "positive_examples": positive, "positive_boundary_exact": positive_exact,
+            "negative_examples": negative, "negative_null_exact": negative_exact}
 
 
 def main():
@@ -86,9 +113,15 @@ def main():
     parser.add_argument("--seed", type=int, default=519183)
     parser.add_argument("--lr", type=float, default=.0001)
     parser.add_argument("--query-attention", action="store_true")
+    parser.add_argument("--positive-fraction", type=float)
+    parser.add_argument("--span-margin-weight", type=float, default=0.)
     args = parser.parse_args()
     if min(args.steps, args.batch, args.length) < 1:
         parser.error("positive training dimensions are required")
+    if args.positive_fraction is not None and not 0 < args.positive_fraction < 1:
+        parser.error("positive-fraction must be strictly between zero and one")
+    if not 0 <= args.span_margin_weight < float("inf"):
+        parser.error("span-margin-weight must be finite and nonnegative")
     torch.set_num_threads(2)
     torch.manual_seed(args.seed)
     rng = random.Random(args.seed + 1)
@@ -111,12 +144,21 @@ def main():
     training = [encode_example(tokenizer, row, args.length) for row in training_rows]
     validation = [encode_example(tokenizer, row, args.length) for row in validation_rows[:1024]]
     del training_rows, validation_rows
+    positive_count = None
+    if args.positive_fraction is not None:
+        positives = [example for example in training if example[1] != 0]
+        negatives = [example for example in training if example[1] == 0]
+        if args.batch < 2 or not positives or not negatives:
+            raise ValueError("stratified sampling requires both label classes and at least two examples per batch")
+        positive_count = min(args.batch - 1, max(1, round(args.positive_fraction * args.batch)))
     settings = {"base_sha256": file_sha256(args.base or args.initial_reader), "initial_reader": args.initial_reader is not None,
                 "training_sha256": file_sha256(args.training),
                 "validation_sha256": file_sha256(args.validation), "tokenizer_sha256": tokenizer_hash,
                 "seed": args.seed, "steps": args.steps, "batch": args.batch, "maximum_tokens": args.length,
                 "training_examples": len(training), "parameters": sum(p.numel() for p in model.parameters()),
                 "query_attention": model.query_attention,
+                "learning_rate": args.lr, "positive_per_batch": positive_count,
+                "span_margin_weight": args.span_margin_weight,
                 "provenance": capture(("training/train_native_qa_reader.py", "models/native_qa_reader.py", "models/parallel_stream.py"))}
     write_json(args.output / "run.json", settings)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr)
@@ -124,12 +166,16 @@ def main():
     best = float("inf")
     began = perf_counter()
     for step in range(1, args.steps + 1):
-        chosen = [training[rng.randrange(len(training))] for _ in range(args.batch)]
+        if positive_count is None:
+            chosen = [training[rng.randrange(len(training))] for _ in range(args.batch)]
+        else:
+            chosen = rng.choices(positives, k=positive_count) + rng.choices(negatives, k=args.batch - positive_count)
+            rng.shuffle(chosen)
         tokens, lengths, starts, ends, questions = batch_examples(chosen, args.device)
         optimizer.zero_grad(set_to_none=True)
         with torch.autocast(args.device, dtype=torch.float16, enabled=args.device == "cuda"):
             logits = model(tokens, lengths, questions)
-            loss = (F.cross_entropy(logits[..., 0].float(), starts) + F.cross_entropy(logits[..., 1].float(), ends)) / 2
+            loss = span_loss(logits, lengths, starts, ends, questions, args.span_margin_weight)
         if not torch.isfinite(loss):
             raise FloatingPointError("native reading loss became nonfinite")
         scaler.scale(loss).backward()
@@ -138,7 +184,7 @@ def main():
         scaler.step(optimizer)
         scaler.update()
         if step == 1 or step % 500 == 0 or step == args.steps:
-            measured = evaluate(model, validation, args.device, args.batch)
+            measured = evaluate(model, validation, args.device, args.batch, args.span_margin_weight)
             if measured["loss"] < best:
                 best = measured["loss"]
                 torch.save({"format": FORMAT, "config": asdict(model.backbone.config), "reader_width": model.reader_width,

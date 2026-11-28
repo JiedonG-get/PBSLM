@@ -6,9 +6,22 @@ import torch
 
 from models.native_qa_reader import FORMAT, NativeQAReader, load_native_reader
 from models.parallel_stream import StreamConfig, StreamModel
+from training.train_native_qa_reader import span_loss
 
 
 class NativeReaderTests(unittest.TestCase):
+    def test_margin_uses_only_real_context_spans_when_training_abstention(self):
+        logits = torch.tensor([[[-2., -2.], [4., 4.], [-3., -3.], [10., 10.]]], requires_grad=True)
+        lengths, null, questions = torch.tensor([3]), torch.tensor([0]), torch.tensor([2])
+        margin = span_loss(logits, lengths, null, null, questions, 1.) - span_loss(
+            logits, lengths, null, null, questions, 0.,
+        )
+        self.assertAlmostEqual(float(margin), float(torch.nn.functional.softplus(torch.tensor(0.))), places=5)
+        margin.backward()
+        self.assertTrue(torch.equal(logits.grad[0, 1], torch.zeros(2)))
+        self.assertTrue(torch.equal(logits.grad[0, 3], torch.zeros(2)))
+        self.assertTrue(torch.all(logits.grad[0, 0] < 0))
+
     def test_question_attention_has_gradients_and_requires_prefix_lengths(self):
         torch.manual_seed(7173)
         model = NativeQAReader(StreamModel(StreamConfig(64, width=24, depth=2)), reader_width=12, query_attention=True)
