@@ -1,7 +1,6 @@
 """Learned addressing and versioned, reversible updates of discrete knowledge codes."""
 
 import hashlib
-import json
 import struct
 
 from models.duplex_lm import file_sha256

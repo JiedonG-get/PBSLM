@@ -46,6 +46,18 @@ class ProgramMemoryTests(unittest.TestCase):
         learner.observe(2, 0)
         self.assertIsNone(learner.answer(9))
 
+    def test_entropy_pages_and_exclusive_publication(self):
+        values = np.stack(((np.arange(256) * 3 + 2) % 16, (np.arange(256) * 5 + 7) % 16), axis=1).astype(np.uint8)
+        regions = np.full(256, 3, dtype=np.uint8)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "memory.cdm"
+            write_memory(path, values, regions, page_codec="adaptive")
+            with self.assertRaises(FileExistsError):
+                write_memory(path, values, regions)
+            with ProgramMemory(path) as memory:
+                for row in range(256):
+                    self.assertEqual(memory.answer(row, 3, 0), int(values[row, 0]))
+
 
 if __name__ == "__main__":
     unittest.main()

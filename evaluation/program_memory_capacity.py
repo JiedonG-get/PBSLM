@@ -1,7 +1,6 @@
 """Compare executable knowledge codes on identical random and structured worlds."""
 
 import argparse
-from dataclasses import asdict
 import json
 import pickle
 from pathlib import Path
@@ -35,6 +34,15 @@ def world(seed, sites, exceptions):
 
 
 def verify(memory, values, regions, valid, *, count, seed):
+    checked_facts = 0
+    for page in range(memory.pages):
+        decoded, decoded_regions, decoded_valid = memory.page(page)
+        start = page * PAGE_SIZE
+        stop = start + len(decoded)
+        np.testing.assert_array_equal(decoded, values[start:stop])
+        np.testing.assert_array_equal(decoded_regions, regions[start:stop])
+        np.testing.assert_array_equal(decoded_valid, valid[start:stop])
+        checked_facts += decoded.size
     rng = np.random.default_rng(seed)
     rows = rng.integers(0, len(values), count)
     attrs = rng.integers(0, 2, count)
@@ -47,6 +55,7 @@ def verify(memory, values, regions, valid, *, count, seed):
         false_unknown += memory.answer(int(row), (int(regions[row]) + 1) % 16, int(attr)) is not None
     seconds = perf_counter() - began
     return {"queries": count, "errors": errors, "wrong_region_false_answers": false_unknown,
+            "exhaustive_facts_restored": checked_facts,
             "seconds": seconds, "microseconds_per_paired_query": seconds * 1e6 / count,
             "allocated_index_and_page_bytes": memory.allocated_bytes,
             "outside_capacity_abstains": memory.answer(len(values) + 3, 0, 0) is None}
@@ -92,10 +101,11 @@ def main():
                 entry = {"seed": seed, "sites": sites, "facts": sites * 2,
                          "replacement_probability": exception_rate, "raw_packed_bytes": len(raw),
                          "zlib_bytes": len(zlib.compress(raw, level=9)), "variants": {}}
-                for name, programs in (("literal", False), ("program", True)):
+                for name, programs, codec in (("literal", False, "none"), ("program", True, "none"),
+                                              ("block_zlib", False, "zlib"), ("adaptive", True, "adaptive")):
                     path = args.output / f"world-{seed}-{sites}-{exception_rate}-{name}.cdm"
                     began = perf_counter()
-                    size = write_memory(path, values, regions, valid, programs=programs)
+                    size = write_memory(path, values, regions, valid, programs=programs, page_codec=codec)
                     elapsed = perf_counter() - began
                     with ProgramMemory(path) as memory:
                         measured = verify(memory, values, regions, valid, count=args.queries, seed=seed + 1)

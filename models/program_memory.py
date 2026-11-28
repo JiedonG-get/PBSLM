@@ -7,11 +7,13 @@ from pathlib import Path
 import struct
 import tempfile
 from threading import RLock
+import zlib
 
 import numpy as np
 
 
-MAGIC = b"PBSCDM01"
+LEGACY_MAGIC = b"PBSCDM01"
+MAGIC = b"PBSCDM02"
 HEADER = struct.Struct("<8sQII")
 PAGE_SIZE = 256
 VALUES = 16
@@ -82,7 +84,18 @@ def encode_page(values, regions, valid, *, programs=True):
     return header + b"".join(fields) + bits
 
 
-def write_memory(path, values, regions, valid=None, *, programs=True):
+def page_payload(values, regions, valid, *, programs, page_codec):
+    direct = encode_page(values, regions, valid, programs=False)
+    selected = encode_page(values, regions, valid, programs=True) if programs else direct
+    candidates = [b"\0" + selected]
+    if page_codec in ("zlib", "adaptive"):
+        candidates.append(b"\1" + zlib.compress(selected, level=9))
+    if page_codec == "adaptive" and programs:
+        candidates.extend((b"\0" + direct, b"\1" + zlib.compress(direct, level=9)))
+    return min(candidates, key=len)
+
+
+def write_memory(path, values, regions, valid=None, *, programs=True, page_codec="none"):
     """Compile training observations to a new immutable file via atomic publication."""
     path = Path(path)
     values = np.asarray(values)
@@ -96,6 +109,8 @@ def write_memory(path, values, regions, valid=None, *, programs=True):
     valid = np.ones(values.shape, dtype=bool) if valid is None else np.asarray(valid, dtype=bool)
     if valid.shape != values.shape:
         raise ValueError("one validity bit per fact is required")
+    if page_codec not in ("none", "zlib", "adaptive"):
+        raise ValueError("unsupported page compressor")
     if path.exists():
         raise FileExistsError(path)
     pages = (len(values) + PAGE_SIZE - 1) // PAGE_SIZE
@@ -110,7 +125,8 @@ def write_memory(path, values, regions, valid=None, *, programs=True):
             for page in range(pages):
                 start = page * PAGE_SIZE
                 stop = start + PAGE_SIZE
-                payload = encode_page(values[start:stop], regions[start:stop], valid[start:stop], programs=programs)
+                payload = page_payload(values[start:stop], regions[start:stop], valid[start:stop],
+                                       programs=programs, page_codec=page_codec)
                 compiled.write(page_checksum(page, payload) + payload)
                 offsets.append(compiled.tell())
             compiled.seek(HEADER.size)
@@ -134,7 +150,8 @@ class ProgramMemory:
         try:
             self._mapped = mmap.mmap(self._stream.fileno(), 0, access=mmap.ACCESS_READ)
             magic, self.sites, self.page_size, self.pages = HEADER.unpack(self._mapped[:HEADER.size])
-            if magic != MAGIC or self.sites < 1 or self.page_size != PAGE_SIZE:
+            self._legacy = magic == LEGACY_MAGIC
+            if magic not in (MAGIC, LEGACY_MAGIC) or self.sites < 1 or self.page_size != PAGE_SIZE:
                 raise ValueError("unsupported knowledge file")
             if self.pages != (self.sites + PAGE_SIZE - 1) // PAGE_SIZE:
                 raise ValueError("invalid page count")
@@ -173,6 +190,18 @@ class ProgramMemory:
         payload = raw[16:]
         if raw[:16] != page_checksum(index, payload):
             raise ValueError("knowledge page checksum mismatch")
+        if not self._legacy:
+            if payload[0] == 1:
+                decoder = zlib.decompressobj()
+                maximum_size = 6 + 3 * (1 + (PAGE_SIZE + 1) // 2) + (PAGE_SIZE * 2 + 7) // 8
+                inflated = decoder.decompress(payload[1:], maximum_size + 1)
+                if len(inflated) > maximum_size or not decoder.eof or decoder.unused_data:
+                    raise ValueError("invalid compressed page size")
+                payload = inflated
+            elif payload[0] == 0:
+                payload = payload[1:]
+            else:
+                raise ValueError("unsupported page compression")
         count = min(PAGE_SIZE, self.sites - index * PAGE_SIZE)
         sizes = struct.unpack("<HHH", payload[:6])
         cursor = 6
