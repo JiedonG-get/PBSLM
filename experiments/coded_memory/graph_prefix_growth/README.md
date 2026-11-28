@@ -17,3 +17,7 @@
 [修复前](baseline-before-fix.json) · [原权重复测](baseline-after-fix.json) · [增强训练新问法](augmented-fresh.json) · [完整图清单](full-manifest.json) · [自然问句图谱读出](../named_graph_qa/README.md)
 
 完整图谱与增强训练检查点的发布包为 76.08 MB。下载后校验 SHA-256，并用解压出的权重与知识文件运行中英文显式 ID 查询。两种语言都读出同一组 18 个对象。演示命令指定 `--threshold 0`，与这里使用的逐题测量一致。[GitHub 发布包](https://github.com/JiedonG-get/PBSLM/releases/tag/pbs-coded-full-graph-v0.4) · [SHA-256](release-SHA256SUMS)
+
+## 对象分页
+
+使用固定的 1,024 对象一页，三个索引分别缩至 5.87、26.87 和 93.78 MB。完整图比直接存储对象 ID 时缩小 27.0%，编译阶段逐页核对了全部对象 ID。相同检查点与问句复测中，各组正确数、误答数和旧对象保留计数一致。完整图新增地址的直接读取中位数约为 74.4 微秒，原索引为 40.1 微秒，均在本机内存文件系统测量。[复测记录](object-pages.json) · [压缩文件清单](object-pages-full-manifest.json)
