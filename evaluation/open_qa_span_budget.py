@@ -1,9 +1,10 @@
 """Measure candidate recall when each source passage can supply several spans."""
 
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 from contextlib import closing
 import json
+from math import exp, fsum, log2
 from pathlib import Path
 import sqlite3
 from time import perf_counter
@@ -14,9 +15,35 @@ from evaluation.open_qa_candidate_fusion import fuse
 from evaluation.open_qa_data import questions
 from evaluation.provenance import capture
 from models.file_hash import file_sha256
-from runtime.open_qa import ExtractiveReader, LexicalKnowledge, benchmark_normalizer, exact_match
+from runtime.open_qa import (ExtractiveReader, LexicalKnowledge, benchmark_normalizer, exact_match, normalized)
 from runtime.open_qa_titles import TitleLookup, merge_passages
 from training.train_duplex_text import write_json
+
+
+def fuse_normalized_spans(evidence, ranks, normalize):
+    """Give each passage a bounded vote shared across its candidate spans."""
+    passages = defaultdict(list)
+    for candidate in evidence:
+        if normalize(candidate["answer"]):
+            passages[candidate["passage_id"]].append(candidate)
+    support = defaultdict(dict)
+    representatives = {}
+    for passage, candidates in passages.items():
+        highest = max(item["margin"] for item in candidates)
+        weights = [exp((item["margin"] - highest) / 2.) for item in candidates]
+        evidence_strength = 1. / (1. + exp(-max(-60., min(60., highest))))
+        allocation = evidence_strength / (fsum(weights) * log2(2 + ranks[passage]))
+        for candidate, weight in zip(candidates, weights, strict=True):
+            key = normalize(candidate["answer"])
+            source = normalized(candidate["title"])
+            vote = allocation * weight
+            support[key][source] = max(vote, support[key].get(source, 0.))
+            if key not in representatives or vote > representatives[key][0]:
+                representatives[key] = vote, candidate["answer"]
+    if not support:
+        return None
+    best = max(support, key=lambda key: (fsum(support[key].values()), key))
+    return representatives[best][1]
 
 
 def study(args):
@@ -51,10 +78,12 @@ def study(args):
                         evidence.append(candidate)
                         counts[passage] += 1
                 answer, _ = fuse(question, {"public": {"evidence": evidence}}, ranks)
+                normalized_answer = fuse_normalized_spans(evidence, ranks, normalize)
                 correct = [exact_match(candidate["answer"], row["aliases"], normalize=normalize)
                            for candidate in evidence]
                 summary.update(questions=1, answered=answer is not None,
                                correct=exact_match(answer, row["aliases"], normalize=normalize),
+                               normalized_vote_correct=exact_match(normalized_answer, row["aliases"], normalize=normalize),
                                evidence_spans=len(evidence), oracle_correct=any(correct),
                                oracle_correct_in_top3=any(correct[:3]), oracle_correct_in_top10=any(correct[:10]))
             if index % 100 == 0:
