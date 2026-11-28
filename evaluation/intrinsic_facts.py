@@ -34,9 +34,12 @@ class Examples:
     last: torch.Tensor
     answers: torch.Tensor
     kinds: tuple[str, ...]
+    sites: torch.Tensor
+    properties: torch.Tensor
 
     def to(self, device):
-        return Examples(self.tokens.to(device), self.last.to(device), self.answers.to(device), self.kinds)
+        return Examples(self.tokens.to(device), self.last.to(device), self.answers.to(device), self.kinds,
+                        self.sites.to(device), self.properties.to(device))
 
 
 def world(seed, sites):
@@ -68,15 +71,18 @@ def world(seed, sites):
 
 
 def encode(tokenizer, facts, split, *, diverse=False):
-    sequences, answers, kinds = [], [], []
+    sequences, answers, kinds, sites, properties = [], [], [], [], []
     forms = DIVERSE if diverse and split == "train" else TEMPLATES[split]
     for region, site, attr, answer, kind in facts:
         for form in forms:
             sequences.append(tokenizer.encode(form.format(r=region, s=site, a=attr)))
             answers.append(answer)
             kinds.append(kind)
+            sites.append(site if kind != "unknown" else -1)
+            properties.append(ATTRIBUTES.index(attr))
     lengths = torch.tensor([len(ids) for ids in sequences])
     padded = torch.zeros((len(sequences), int(lengths.max())), dtype=torch.long)
     for row, ids in enumerate(sequences):
         padded[row, :len(ids)] = torch.tensor(ids)
-    return Examples(padded, lengths - 1, torch.tensor(answers), tuple(kinds))
+    return Examples(padded, lengths - 1, torch.tensor(answers), tuple(kinds),
+                    torch.tensor(sites), torch.tensor(properties))

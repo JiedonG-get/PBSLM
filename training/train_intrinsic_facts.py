@@ -10,7 +10,7 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from evaluation.intrinsic_facts import CORPUS_FORMAT, VALUES, encode, world
+from evaluation.intrinsic_facts import ATTRIBUTES, CORPUS_FORMAT, UNKNOWN, VALUES, encode, world
 from evaluation.intrinsic_metrics import calibrate, measure
 from evaluation.provenance import capture
 from models.duplex_lm import file_sha256, load_checkpoint
@@ -32,10 +32,53 @@ class ClosedBook(nn.Module):
         self.backbone = backbone
         self.answer = nn.Linear(backbone.config.width, VALUES + 1)
 
-    def forward(self, tokens, last):
+    def features(self, tokens, last):
         hidden, _ = self.backbone.encode(self.backbone.tokens(tokens))
-        features = hidden[torch.arange(len(tokens), device=tokens.device), last]
-        return self.answer(features)
+        return hidden[torch.arange(len(tokens), device=tokens.device), last]
+
+    def forward(self, tokens, last):
+        return self.answer(self.features(tokens, last))
+
+
+class FactorizedBook(ClosedBook):
+    """Resolve identity and property, then read the corresponding learned weight row."""
+
+    def __init__(self, backbone, sites):
+        super().__init__(backbone)
+        self.sites = sites
+        width = backbone.config.width
+        self.site_head = nn.Linear(width, sites + 1)
+        self.property_head = nn.Linear(width, len(ATTRIBUTES))
+        self.facts = nn.Embedding(sites * len(ATTRIBUTES), VALUES)
+        self.known = nn.Linear(width, 1)
+
+    def _scores(self, features, site, prop):
+        route = site * len(ATTRIBUTES) + prop
+        values = self.answer(features)
+        logits = values[..., :VALUES] + self.facts(route)
+        gate = self.known(features).float()
+        # Marginalize the model's learned known/unknown decision.
+        values = logits.float().log_softmax(-1) + F.logsigmoid(gate)
+        return torch.cat((values, F.logsigmoid(-gate)), dim=-1)
+
+    def forward(self, tokens, last):
+        features = self.features(tokens, last)
+        entities = self.site_head(features)
+        properties = self.property_head(features)
+        entity = entities.argmax(-1)
+        scores = self._scores(features, entity.clamp_max(self.sites - 1), properties.argmax(-1))
+        scores[entity == self.sites, UNKNOWN] = 0
+        return scores
+
+    def loss(self, examples, rows):
+        features = self.features(examples.tokens[rows], examples.last[rows])
+        site = examples.sites[rows]
+        prop = examples.properties[rows]
+        scores = self._scores(features, site.clamp_min(0), prop)
+        entity = torch.where(site >= 0, site, self.sites)
+        identification = F.cross_entropy(self.site_head(features), entity)
+        relation = F.cross_entropy(self.property_head(features), prop)
+        return F.nll_loss(scores, examples.answers[rows]) + identification + .6 * relation
 
 
 @torch.inference_mode()
@@ -48,6 +91,7 @@ def export(path, model, args, bits, source_hash):
     torch.save({
         "format": CORPUS_FORMAT, "config": asdict(model.backbone.config),
         "bits": bits, "group_size": args.group_size, "tile_rows": args.tile_rows,
+        "fact_sites": model.sites if isinstance(model, FactorizedBook) else None,
         "tokenizer_sha256": file_sha256(args.tokenizer), "source_checkpoint_sha256": source_hash,
         "model": model.state_dict(),
     }, path)
@@ -58,7 +102,9 @@ def open_export(path, tokenizer):
     payload = torch.load(path, weights_only=True, map_location="cpu")
     if payload["format"] != CORPUS_FORMAT or payload["tokenizer_sha256"] != file_sha256(tokenizer):
         raise ValueError("checkpoint format or tokenizer mismatch")
-    model = ClosedBook(StreamModel(StreamConfig(**payload["config"])))
+    backbone = StreamModel(StreamConfig(**payload["config"]))
+    sites = payload.get("fact_sites")
+    model = FactorizedBook(backbone, sites) if sites else ClosedBook(backbone)
     if payload["bits"] == 16:
         model.half()
     if payload["bits"] < 16:
@@ -108,6 +154,7 @@ def main():
     parser.add_argument("--tile-rows", type=int, default=512)
     parser.add_argument("--max-error", type=float, default=.05)
     parser.add_argument("--diverse-prompts", action="store_true")
+    parser.add_argument("--factorized", action="store_true")
     args = parser.parse_args()
     if min(args.steps, args.batch, args.eval_batch) < 1 or args.sites < 32 or not 0 <= args.max_error < 1:
         parser.error("use positive training sizes, at least 32 sites, and an error bound in [0, 1)")
@@ -125,15 +172,17 @@ def main():
     datasets = {split: encode(tokenizer, facts, split, diverse=args.diverse_prompts).to(args.device)
                 for split, facts in world(args.world_seed, args.sites).items()}
     train = datasets["train"]
-    model = ClosedBook(backbone).to(args.device)
+    model = (FactorizedBook(backbone, args.sites) if args.factorized else ClosedBook(backbone)).to(args.device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=.001, fused=args.device == "cuda")
     args.output.mkdir(parents=True)
     started = perf_counter()
     with (args.output / "training.jsonl").open("x", buffering=1) as log:
         for step in range(1, args.steps + 1):
             index = torch.randint(len(train.answers), (args.batch,), generator=generator).to(args.device)
-            logits = model(train.tokens[index], train.last[index])
-            loss = F.cross_entropy(logits, train.answers[index])
+            if args.factorized:
+                loss = model.loss(train, index)
+            else:
+                loss = F.cross_entropy(model(train.tokens[index], train.last[index]), train.answers[index])
             optimizer.zero_grad(set_to_none=True)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.)
@@ -144,7 +193,7 @@ def main():
                 log.write(json.dumps(data) + "\n")
                 write_json(args.output / "status.json", {"phase": "running", **data})
     model.cpu().eval()
-    del optimizer, logits, loss
+    del optimizer, loss
     torch.cuda.empty_cache() if args.device == "cuda" else None
     scores = {}
     path = args.output / "model-fp32.pt"
@@ -170,7 +219,7 @@ def main():
         scores[str(bits)]["estimated_fact_bits_per_file_byte"] = bits_estimate / dest.stat().st_size
         del arm
     report = {"phase": "finished", "world_seed": args.world_seed, "seed": args.seed, "sites": args.sites,
-              "steps": args.steps, "base_sha256": source_hash, "diverse_prompts": args.diverse_prompts, "scores": scores,
+              "steps": args.steps, "base_sha256": source_hash, "diverse_prompts": args.diverse_prompts, "factorized": args.factorized, "scores": scores,
               "provenance": capture(SOURCES)}
     write_json(args.output / "status.json", report)
     print(json.dumps(report, allow_nan=False))
