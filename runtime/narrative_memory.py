@@ -17,6 +17,7 @@ class NarrativeMemory:
         self.fingerprint = hashlib.sha256(f"pbslm.narrative.memory.v1:{checkpoint_sha256}:{threshold}".encode()).hexdigest()
         self.program = RelationalProgram()
         self.operations = []
+        self.unresolved_sources = []
 
     def checkpoint(self):
         return json.dumps(self.operations, ensure_ascii=False, separators=(",", ":")).encode()
@@ -28,26 +29,29 @@ class NarrativeMemory:
         if not isinstance(codes, list):
             raise ValueError("narrative snapshot must contain instruction codes")
         program = RelationalProgram()
+        unresolved = []
         for code in codes:
             if set(code) != {"instruction", "event_id"} or not isinstance(code["event_id"], str):
                 raise ValueError("invalid narrative instruction code")
+            if code["instruction"] is None:
+                unresolved.append(code["event_id"])
+                continue
             instruction = Instruction(**code["instruction"])
             if instruction.operation in ("query", "before_query"):
                 raise ValueError("queries cannot be stored as observations")
             program.apply(instruction, code["event_id"])
-        self.program, self.operations = program, codes
+        self.program, self.operations, self.unresolved_sources = program, codes, unresolved
 
     def fit(self, records):
         instructions = self.reader.read([record.question for record in records]) if records else []
         codes = []
         for record, instruction in zip(records, instructions, strict=True):
-            if instruction is None or instruction.confidence < self.threshold:
-                raise ValueError("observation could not be interpreted")
-            if instruction.operation in ("query", "before_query"):
-                raise ValueError("confirmed narrative observations must contain an update")
             if record.slot != f"observation:{record.event_id}" or record.answer != "observed":
                 raise ValueError("a narrative observation needs its own source slot and observed marker")
-            codes.append({"instruction": asdict(instruction), "event_id": record.event_id})
+            if instruction is not None and instruction.operation in ("query", "before_query"):
+                raise ValueError("confirmed narrative observations must contain an update")
+            compiled = asdict(instruction) if instruction is not None and instruction.confidence >= self.threshold else None
+            codes.append({"instruction": compiled, "event_id": record.event_id})
         self.restore(json.dumps(codes).encode())
         return {"instructions": len(codes), "compiled_snapshot_bytes": len(self.checkpoint()), "gradient_steps": 0}
 
@@ -55,10 +59,11 @@ class NarrativeMemory:
         instruction = self.reader.read([question])[0]
         answer = None
         evidence = ()
-        if instruction is not None and instruction.confidence >= self.threshold and instruction.operation in ("query", "before_query"):
+        if not self.unresolved_sources and instruction is not None and instruction.confidence >= self.threshold and instruction.operation in ("query", "before_query"):
             answer, evidence = self.program.apply(instruction, "query")
         return answer or "不确定", {"evidence": evidence, "operation": instruction.operation if instruction else None,
                                   "confidence": instruction.confidence if instruction else 0.,
+                                  "unresolved_sources": tuple(self.unresolved_sources),
                                   "state_bytes": len(json.dumps(self.program.snapshot()).encode())}
 
 

@@ -33,6 +33,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--worlds", type=int, default=512)
     parser.add_argument("--seed", type=int, default=581671)
+    parser.add_argument("--invalidate-unresolved", action="store_true")
     args = parser.parse_args()
     if args.worlds < 1:
         parser.error("a positive independent world count is required")
@@ -61,6 +62,8 @@ def main():
             question = f"Where is {person}?"
             query = reader.read([question])[0]
             value = state.apply(query, 3)[0] if query is not None else None
+            if args.invalidate_unresolved and instruction is None:
+                value = None
             target = destination if should_update else original
             answered += value is not None
             correct += value == target
@@ -76,6 +79,7 @@ def main():
         for row in records:
             stream.write(json.dumps(row) + "\n")
     report = {"phase": "finished", "checkpoint_sha256": file_sha256(args.checkpoint), "world_seed": args.seed,
+              "unresolved_observation_abstention": args.invalidate_unresolved,
               "results": results, "provenance": capture(("evaluation/narrative_generalization.py",
                                                           "models/narrative_reader.py", "models/relational_program.py"))}
     write_json(args.output / "report.json", report)
