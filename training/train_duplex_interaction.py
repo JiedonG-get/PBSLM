@@ -9,6 +9,7 @@ import json
 import torch
 from torch.nn import functional as F
 
+from evaluation.duplex_human_video import human_video_scenes
 from evaluation.duplex_motion import motion_scene
 from evaluation.duplex_scenarios import scene, scene_digest
 from evaluation.duplex_speech import DATASET_SHA256, speech_scenes
@@ -25,7 +26,7 @@ from training.train_duplex_text import TextBatches, loss, write_json
 SOURCES = (
     "models/duplex_lm.py", "runtime/duplex.py", "runtime/duplex_tokens.py",
     "training/train_duplex_interaction.py", "training/train_duplex_text.py", "evaluation/duplex_scenarios.py",
-    "evaluation/duplex_speech.py", "evaluation/duplex_motion.py", "evaluation/duplex_watch.py", "evaluation/duplex_triple.py", "evaluation/duplex_timing_training.py",
+    "evaluation/duplex_human_video.py", "evaluation/duplex_speech.py", "evaluation/duplex_motion.py", "evaluation/duplex_watch.py", "evaluation/duplex_triple.py", "evaluation/duplex_timing_training.py",
 )
 IGNORE = -100
 
@@ -195,6 +196,7 @@ def main():
     parser.add_argument("--copy", action="store_true")
     parser.add_argument("--copy-weight", type=float, default=0.0)
     parser.add_argument("--diversified", action="store_true")
+    parser.add_argument("--human-video", type=Path)
     parser.add_argument("--motion-train", type=int, default=0)
     parser.add_argument("--motion-validation", type=int, default=0)
     parser.add_argument("--watch-train", type=int, default=0)
@@ -262,6 +264,9 @@ def main():
         train.extend(triple_scenes(args.speech, "train", args.triple_train, varied_briefs=args.varied_briefs))
     if args.triple_validation:
         validation.extend(triple_scenes(args.speech, "validation", args.triple_validation))
+    if args.human_video is not None:
+        train.extend(human_video_scenes(args.human_video, "train"))
+        validation.extend(human_video_scenes(args.human_video, "validation", limit=28))
     if args.jitter_output:
         timed = [jitter_scene(item) for item in train if item.kind.startswith(("triple_", "watch_", "correction", "unrelated"))]
         train.extend(timed)
@@ -280,6 +285,7 @@ def main():
         "base_sha256": file_sha256(args.base), "base_progress": source["progress"]["step"],
         "train_scenes": len(train), "validation_scenes": len(validation),
         "copy": args.copy, "copy_weight": args.copy_weight, "diversified": args.diversified,
+        "human_video_sha256": file_sha256(args.human_video / "manifest.json") if args.human_video else None,
         "motion_train": args.motion_train, "motion_validation": args.motion_validation,
         "watch_train": args.watch_train, "watch_validation": args.watch_validation,
         "sensory_policy": args.sensory_policy, "jitter_output": args.jitter_output, "varied_briefs": args.varied_briefs, "triple_train": args.triple_train, "triple_validation": args.triple_validation,
