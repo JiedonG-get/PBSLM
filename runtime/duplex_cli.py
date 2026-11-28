@@ -185,6 +185,7 @@ async def serve(engine, args, ledger):
                 json.dump({
                     "checkpoint_sha256": file_sha256(args.checkpoint), "events": list(session.journal),
                     "audio_playback": list(renderer.events) if renderer else [],
+                    "voice_wav_origin": renderer.wav_origin if renderer else None,
                     "speech_buffer_overflows": renderer.overflows if renderer else 0,
                     "media_input_overruns": tracks.overruns if mix else 0,
                 },

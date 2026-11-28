@@ -91,6 +91,7 @@ async def measured_scene(engine, scene, wav, executable, *, fixed_ingress=False)
     updates = [row for row in actual if row["expected_action"] == "revise"]
     return {
         "id": scene.identity, "kind": scene.kind, "input": actual, "model_events": timeline,
+        "wav_origin": renderer.wav_origin,
         "playback": speech, "output": "".join(row["text"] for row in timeline if row["kind"] == "output_committed"),
         "full_output_match": full_responses, "expected_full_output": expected_full_responses,
         "visual_and_voice_arrivals": len(mixed), "arrivals_during_pcm": overlap,

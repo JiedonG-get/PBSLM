@@ -60,6 +60,7 @@ class SpeechRenderer:
         self.closed = False
         self.events = deque(maxlen=2048)
         self.overflows = 0
+        self.wav_origin = None
         self.task = asyncio.create_task(self._run())
 
     def _schedule(self):
@@ -135,7 +136,9 @@ class SpeechRenderer:
         with device as speaker, self.wav.open("xb") if self.wav else nullcontext() as stream:
             writer = wave.open(stream, "wb") if stream is not None else nullcontext()
             with writer as recording:
+                recorded_samples = 0
                 if recording is not None:
+                    self.wav_origin = perf_counter()
                     recording.setparams((1, 2, PLAYBACK_RATE, 0, "NONE", "not compressed"))
                 while self.pending or not self.closed:
                     if not self.pending:
@@ -161,7 +164,14 @@ class SpeechRenderer:
                         else:
                             await asyncio.sleep(len(part) / (2 * PLAYBACK_RATE))
                         if recording is not None:
+                            target = round((start - self.wav_origin) * PLAYBACK_RATE)
+                            gap = max(0, target - recorded_samples)
+                            # Keep real pauses in the exported WAV without allocating
+                            # a long unbroken silence buffer.
+                            for offset in range(0, gap, PLAYBACK_RATE):
+                                recording.writeframesraw(b"\0\0" * min(PLAYBACK_RATE, gap - offset))
                             recording.writeframesraw(part)
+                            recorded_samples += gap + len(part) // 2
                         emitted += len(part)
                         blocks.append([start, end])
                     self.events.append({"kind": "audio_finished", "at": perf_counter(), "epoch": epoch,
