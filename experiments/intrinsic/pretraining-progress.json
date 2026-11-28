@@ -1,6 +1,6 @@
 {
   "format": "pbslm.parallel_stream.pretraining_progress.v1",
-  "published_utc": "2026-11-28 08:21:13 UTC",
+  "published_utc": "2026-11-28 08:52:08 UTC",
   "phase": "running",
   "architecture": {
     "vocab": 8192,
@@ -13,32 +13,32 @@
   },
   "parameters": 17367225,
   "minimum_training_seconds": 42886,
-  "training_seconds": 8627.199960196012,
-  "train_tokens": 276480000,
-  "step": 60000,
+  "training_seconds": 10490.078368442017,
+  "train_tokens": 399744000,
+  "step": 86750,
   "initialization": "random",
   "latest_validation": {
-    "step": 60000,
-    "train_tokens": 276480000,
-    "training_seconds": 8627.199960196012,
-    "train_loss": 3.005702006340027,
-    "session_tokens_per_second": 67518.74771774332,
+    "step": 85500,
+    "train_tokens": 393984000,
+    "training_seconds": 10410.105857178016,
+    "train_loss": 2.9502964324951173,
+    "session_tokens_per_second": 66702.5706431051,
     "validation": {
       "en": {
-        "token_loss": 3.2288436889648438,
-        "perplexity": 25.250442718278872,
+        "token_loss": 3.1795095205307007,
+        "perplexity": 24.034962005136137,
         "tokens": 27648
       },
       "zh": {
-        "token_loss": 2.79179855187734,
-        "perplexity": 16.310328409142734,
+        "token_loss": 2.7276118199030557,
+        "perplexity": 15.296313014336668,
         "tokens": 27648
       }
     },
     "peak_cuda_bytes": 1349532672
   },
-  "metrics_lines": 102,
-  "metrics_sha256": "9925962a00a4f9e4bd8be0dbdd9e89842e1f0199194dd2104d92b5c3411bf273",
+  "metrics_lines": 209,
+  "metrics_sha256": "bbed487cc280b52f1b573f33b3f8cde11898b4fa7d9ed8fcea95b68c4ea65493",
   "settings": {
     "text_manifest_sha256": "fbe9c50a7a92bc3cdc87b4a39d391af3abe2956d51b2e27ee0b046c273f66439",
     "batch": 24,
@@ -71,7 +71,7 @@
     "started_utc": "2026-11-28T07:51:58.765983+00:00",
     "source_checkpoint_sha256": "afe974bc16f7803f756e133109f7fe52ea6be69f982ca112ac310db30812c121",
     "prior_active_seconds": 6886.883323002003,
-    "active_seconds": 1740.3166371940097,
+    "active_seconds": 3603.195045440014,
     "required_seconds": 36000
   }
 }
