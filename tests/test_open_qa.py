@@ -8,6 +8,31 @@ from runtime.open_qa import LexicalKnowledge, benchmark_normalizer, exact_match,
 
 
 class OpenQATests(unittest.TestCase):
+    def test_paged_corpus_preserves_utf8_evidence_and_ranking(self):
+        from scripts.data.pack_open_qa_passages import convert
+        from scripts.data.prepare_open_qa_knowledge import KnowledgeWriter
+
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "original.sqlite3"
+            target = Path(directory) / "paged.sqlite3"
+            writer = KnowledgeWriter(source)
+            sentences = " ".join(f"québec ville depuis position{index}" for index in range(256))
+            writer.add(f"Québec\n{sentences}", "fixture")
+            writer.add("Paris\nThe city of Paris hosts museums and exhibitions.", "fixture")
+            writer.close()
+            report = convert(source, target, page_windows=3, random_reads=8, reserve=0)
+            self.assertGreater(report["passages_verified"], report["pages"])
+            original = LexicalKnowledge(source)
+            paged = LexicalKnowledge(target)
+            try:
+                for policy in ({}, {"focused": True}):
+                    self.assertEqual(original.retrieve("québec ville position33", **policy),
+                                     paged.retrieve("québec ville position33", **policy))
+                self.assertEqual(original.retrieve("Paris museum"), paged.retrieve("Paris museum"))
+            finally:
+                original.close()
+                paged.close()
+
     def test_answer_alias_normalization_and_partial_f1(self):
         self.assertTrue(exact_match("The New_York!", ["new york"]))
         self.assertFalse(exact_match(None, ["new york"]))

@@ -1,6 +1,7 @@
 """Offline lexical retrieval and auditable sub-100M extractive open-domain QA."""
 
 from collections import Counter
+from functools import lru_cache
 from hashlib import sha256
 from math import exp, log1p
 from pathlib import Path
@@ -70,6 +71,11 @@ class LexicalKnowledge:
         self._term_lookup = False
         self.database.execute("PRAGMA cache_size = -32768")
         self.database.execute("PRAGMA mmap_size = 0")
+        self._paged = self.database.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='passage_pages'"
+        ).fetchone() is not None
+        if self._paged:
+            self._page = lru_cache(maxsize=16)(self._page)
 
     def retrieve(self, question, limit=10, *, rerank=False, focused=False):
         if limit < 1 or (rerank and focused):
@@ -100,12 +106,25 @@ class LexicalKnowledge:
         ).fetchall()
 
     def _passage(self, identity, score):
-        text, title, source = self.database.execute(
-            "SELECT passages.text,documents.title,documents.source FROM passages "
-            "JOIN documents ON documents.id=passages.document WHERE passages.id=?", (identity,),
-        ).fetchone()
-        return {"id": identity, "score": score, "text": zlib.decompress(text).decode(),
+        if self._paged:
+            page, start, finish, title, source = self.database.execute(
+                "SELECT p.page,p.first_byte,p.last_byte,d.title,d.source FROM passages AS p "
+                "JOIN passage_pages AS g ON g.id=p.page JOIN documents AS d ON d.id=g.document WHERE p.id=?",
+                (identity,),
+            ).fetchone()
+            text = self._page(page)[start:finish]
+        else:
+            blob, title, source = self.database.execute(
+                "SELECT passages.text,documents.title,documents.source FROM passages "
+                "JOIN documents ON documents.id=passages.document WHERE passages.id=?", (identity,),
+            ).fetchone()
+            text = zlib.decompress(blob)
+        return {"id": identity, "score": score, "text": text.decode(),
                 "title": title, "source": source}
+
+    def _page(self, page):
+        (blob,) = self.database.execute("SELECT body FROM passage_pages WHERE id=?", (page,)).fetchone()
+        return zlib.decompress(blob)
 
     def passages_by_id(self, positions):
         with self._lock:
@@ -170,6 +189,8 @@ class LexicalKnowledge:
 
     def close(self):
         with self._lock:
+            if self._paged:
+                self._page.cache_clear()
             self.database.close()
 
 
