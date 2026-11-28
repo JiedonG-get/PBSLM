@@ -1,0 +1,1196 @@
+{
+  "phase": "finished",
+  "provenance": {
+    "git_commit": "8aec8102336fc8ae8d2f8c1c15fb7ae41ffaa952",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "models/program_memory.py": "781db638974f38e7a227b26914ee7e99eceeda3c5bc6286ee0143a5dd8f6f0bb",
+      "evaluation/program_memory_capacity.py": "4cdd41502f17ed0a00d88f36b21942038fa4c88af5836ac429fdf6795b5a1a07"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  },
+  "results": [
+    {
+      "seed": 1933,
+      "sites": 512,
+      "facts": 1024,
+      "replacement_probability": 0.0,
+      "raw_packed_bytes": 896,
+      "zlib_bytes": 443,
+      "variants": {
+        "literal": {
+          "file_bytes": 994,
+          "compile_seconds": 0.0004117050002605538,
+          "sha256": "4213695094ca68b83783a481d318aa814a05e5f9d404af83939c5ac8aa1f44c4",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.19748206599979312,
+          "microseconds_per_paired_query": 19.748206599979312,
+          "allocated_index_and_page_bytes": 1304,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 494,
+          "compile_seconds": 0.0028787579994968837,
+          "sha256": "a840fea0b53ab0ee1bbd482892d7e19f2fa73e23a987bd2475f8eca80a41eb08",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.44806492299994716,
+          "microseconds_per_paired_query": 44.806492299994716,
+          "allocated_index_and_page_bytes": 1304,
+          "outside_capacity_abstains": true
+        }
+      },
+      "pickled_dictionary_bytes": 9560,
+      "process_peak_rss_bytes": 354336768
+    },
+    {
+      "seed": 1933,
+      "sites": 512,
+      "facts": 1024,
+      "replacement_probability": 0.02,
+      "raw_packed_bytes": 896,
+      "zlib_bytes": 517,
+      "variants": {
+        "literal": {
+          "file_bytes": 994,
+          "compile_seconds": 0.00026267400062351953,
+          "sha256": "5a423f077655f6b8fa6b3113e1c551fbe9475d45be7a5b58b8dcb16c117cae2f",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.19846468600007938,
+          "microseconds_per_paired_query": 19.846468600007938,
+          "allocated_index_and_page_bytes": 1304,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 528,
+          "compile_seconds": 0.002744774999882793,
+          "sha256": "139b8c748c0721cb313482aeb15181c0cd1240778cecc71d66d13f7ed1fdc233",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.49090922200048226,
+          "microseconds_per_paired_query": 49.090922200048226,
+          "allocated_index_and_page_bytes": 1304,
+          "outside_capacity_abstains": true
+        }
+      },
+      "pickled_dictionary_bytes": 9560,
+      "process_peak_rss_bytes": 354406400
+    },
+    {
+      "seed": 1933,
+      "sites": 512,
+      "facts": 1024,
+      "replacement_probability": 0.2,
+      "raw_packed_bytes": 896,
+      "zlib_bytes": 814,
+      "variants": {
+        "literal": {
+          "file_bytes": 994,
+          "compile_seconds": 0.0002454010000292328,
+          "sha256": "1f4120844279f47c9a84ab1bfba278e8941ce2029591fbe6fef323271adf685f",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.1980151890002162,
+          "microseconds_per_paired_query": 19.80151890002162,
+          "allocated_index_and_page_bytes": 1304,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 795,
+          "compile_seconds": 0.002766366000287235,
+          "sha256": "f398a359636c8a23e8a279184b6060f13d6e22c1e6f3838eea3f6ad2bab3f166",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.4966154319999987,
+          "microseconds_per_paired_query": 49.66154319999987,
+          "allocated_index_and_page_bytes": 1304,
+          "outside_capacity_abstains": true
+        }
+      },
+      "pickled_dictionary_bytes": 9601,
+      "process_peak_rss_bytes": 354422784
+    },
+    {
+      "seed": 1933,
+      "sites": 512,
+      "facts": 1024,
+      "replacement_probability": 1.0,
+      "raw_packed_bytes": 896,
+      "zlib_bytes": 907,
+      "variants": {
+        "literal": {
+          "file_bytes": 994,
+          "compile_seconds": 0.0002548299999034498,
+          "sha256": "18a8480333ffb682adac84b8ebfd5bce595b168d9a462ab325f9d2b89731c6e9",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.20163700499961124,
+          "microseconds_per_paired_query": 20.163700499961124,
+          "allocated_index_and_page_bytes": 1304,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 994,
+          "compile_seconds": 0.0027235759998802678,
+          "sha256": "18a8480333ffb682adac84b8ebfd5bce595b168d9a462ab325f9d2b89731c6e9",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.20202524599972094,
+          "microseconds_per_paired_query": 20.202524599972094,
+          "allocated_index_and_page_bytes": 1304,
+          "outside_capacity_abstains": true
+        }
+      },
+      "pickled_dictionary_bytes": 9589,
+      "process_peak_rss_bytes": 354430976
+    },
+    {
+      "seed": 1933,
+      "sites": 8192,
+      "facts": 16384,
+      "replacement_probability": 0.0,
+      "raw_packed_bytes": 14336,
+      "zlib_bytes": 6135,
+      "variants": {
+        "literal": {
+          "file_bytes": 15424,
+          "compile_seconds": 0.00096885199945973,
+          "sha256": "6bef4ce30cc69ba40db903c4e1e3f42a118c1568b05f8cee76f4f82ea60955b9",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.355968404000123,
+          "microseconds_per_paired_query": 35.5968404000123,
+          "allocated_index_and_page_bytes": 1544,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 7424,
+          "compile_seconds": 0.04075624999950378,
+          "sha256": "63199926407924b414f5f5644e4b5a8802961d86bdc9bc5cda0742e2cd282ff8",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.833947574999911,
+          "microseconds_per_paired_query": 83.3947574999911,
+          "allocated_index_and_page_bytes": 1544,
+          "outside_capacity_abstains": true
+        }
+      },
+      "pickled_dictionary_bytes": 162135,
+      "process_peak_rss_bytes": 357003264
+    },
+    {
+      "seed": 1933,
+      "sites": 8192,
+      "facts": 16384,
+      "replacement_probability": 0.02,
+      "raw_packed_bytes": 14336,
+      "zlib_bytes": 7176,
+      "variants": {
+        "literal": {
+          "file_bytes": 15424,
+          "compile_seconds": 0.0009790409994820948,
+          "sha256": "97b0c32000142211b237874983d733a0b0f65a156c48e02f50d2f2ed9fc035af",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.35499553400040895,
+          "microseconds_per_paired_query": 35.499553400040895,
+          "allocated_index_and_page_bytes": 1544,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 7895,
+          "compile_seconds": 0.04078865100018447,
+          "sha256": "d5a6428586b63c725ee22a5840645384aab7b3c0e1ffecc0230d12ace8deca1e",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.9143701339999097,
+          "microseconds_per_paired_query": 91.43701339999097,
+          "allocated_index_and_page_bytes": 1544,
+          "outside_capacity_abstains": true
+        }
+      },
+      "pickled_dictionary_bytes": 162146,
+      "process_peak_rss_bytes": 358002688
+    },
+    {
+      "seed": 1933,
+      "sites": 8192,
+      "facts": 16384,
+      "replacement_probability": 0.2,
+      "raw_packed_bytes": 14336,
+      "zlib_bytes": 11840,
+      "variants": {
+        "literal": {
+          "file_bytes": 15424,
+          "compile_seconds": 0.0010059730002467404,
+          "sha256": "5fbab8d4e348bff51a98582216933e44bc298d722b6680e5aec78f9bfe317b0f",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.35310126900003524,
+          "microseconds_per_paired_query": 35.310126900003524,
+          "allocated_index_and_page_bytes": 1544,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 12045,
+          "compile_seconds": 0.04071196599943505,
+          "sha256": "ab4a1a18b6c7981a3adc6d9888b243f3d9af7b1c914772a334066774932121e7",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.9285498690005625,
+          "microseconds_per_paired_query": 92.85498690005625,
+          "allocated_index_and_page_bytes": 1544,
+          "outside_capacity_abstains": true
+        }
+      },
+      "pickled_dictionary_bytes": 162282,
+      "process_peak_rss_bytes": 358010880
+    },
+    {
+      "seed": 1933,
+      "sites": 8192,
+      "facts": 16384,
+      "replacement_probability": 1.0,
+      "raw_packed_bytes": 14336,
+      "zlib_bytes": 13871,
+      "variants": {
+        "literal": {
+          "file_bytes": 15424,
+          "compile_seconds": 0.0010014050003519515,
+          "sha256": "3b84a3c173f15b137d649570a57beda9ba80a698d7968c6bf26c312ccbbc1bf1",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.3595565870000428,
+          "microseconds_per_paired_query": 35.95565870000428,
+          "allocated_index_and_page_bytes": 1544,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 15424,
+          "compile_seconds": 0.04030365900052857,
+          "sha256": "3b84a3c173f15b137d649570a57beda9ba80a698d7968c6bf26c312ccbbc1bf1",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.3549172160001035,
+          "microseconds_per_paired_query": 35.49172160001035,
+          "allocated_index_and_page_bytes": 1544,
+          "outside_capacity_abstains": true
+        }
+      },
+      "pickled_dictionary_bytes": 162365,
+      "process_peak_rss_bytes": 358010880
+    },
+    {
+      "seed": 1933,
+      "sites": 65536,
+      "facts": 131072,
+      "replacement_probability": 0.0,
+      "raw_packed_bytes": 114688,
+      "zlib_bytes": 46832,
+      "variants": {
+        "literal": {
+          "file_bytes": 123168,
+          "compile_seconds": 0.006370118000631919,
+          "sha256": "2a1769be1b1a71dbd3b2e9505d7617e56f6e3b67142c3f32663de005c4aae2f1",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.3617820170002233,
+          "microseconds_per_paired_query": 36.17820170002233,
+          "allocated_index_and_page_bytes": 3336,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 59168,
+          "compile_seconds": 0.32276710199948866,
+          "sha256": "ca902227518f43ec4a0e83740509221b570a4123ff2a8f64b03148e4dfa85ab6",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.8624063319994093,
+          "microseconds_per_paired_query": 86.24063319994093,
+          "allocated_index_and_page_bytes": 3336,
+          "outside_capacity_abstains": true
+        }
+      },
+      "pickled_dictionary_bytes": 1298612,
+      "process_peak_rss_bytes": 380252160
+    },
+    {
+      "seed": 1933,
+      "sites": 65536,
+      "facts": 131072,
+      "replacement_probability": 0.02,
+      "raw_packed_bytes": 114688,
+      "zlib_bytes": 54946,
+      "variants": {
+        "literal": {
+          "file_bytes": 123168,
+          "compile_seconds": 0.006430152000575617,
+          "sha256": "af731822447d467650c05372f26da11bba3ad22246640018a27c4c85722c3034",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.36096268500023143,
+          "microseconds_per_paired_query": 36.09626850002314,
+          "allocated_index_and_page_bytes": 3336,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 62950,
+          "compile_seconds": 0.32356953199996497,
+          "sha256": "bf874903c4636d50a550588dc19577f6fa2ab4b36ee9c37ed7e097d806f416d6",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.9436375429995678,
+          "microseconds_per_paired_query": 94.36375429995678,
+          "allocated_index_and_page_bytes": 3336,
+          "outside_capacity_abstains": true
+        }
+      },
+      "pickled_dictionary_bytes": 1298586,
+      "process_peak_rss_bytes": 384573440
+    },
+    {
+      "seed": 1933,
+      "sites": 65536,
+      "facts": 131072,
+      "replacement_probability": 0.2,
+      "raw_packed_bytes": 114688,
+      "zlib_bytes": 92390,
+      "variants": {
+        "literal": {
+          "file_bytes": 123168,
+          "compile_seconds": 0.0064519320003455505,
+          "sha256": "b2b2eafd0f9af9fe8ce9cc5ab05dbbe0fd68c07ac0c86bea5218fc64542770a6",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.3633965649996753,
+          "microseconds_per_paired_query": 36.33965649996753,
+          "allocated_index_and_page_bytes": 3336,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 96333,
+          "compile_seconds": 0.324118845999692,
+          "sha256": "ff76f5e89161c938e531d8d30a4857ebc86255cc2dc80f44761d421576875a78",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.9517421259997718,
+          "microseconds_per_paired_query": 95.17421259997718,
+          "allocated_index_and_page_bytes": 3336,
+          "outside_capacity_abstains": true
+        }
+      },
+      "pickled_dictionary_bytes": 1298418,
+      "process_peak_rss_bytes": 384573440
+    },
+    {
+      "seed": 1933,
+      "sites": 65536,
+      "facts": 131072,
+      "replacement_probability": 1.0,
+      "raw_packed_bytes": 114688,
+      "zlib_bytes": 107562,
+      "variants": {
+        "literal": {
+          "file_bytes": 123168,
+          "compile_seconds": 0.006457913999838638,
+          "sha256": "b042a6d8e15c6b52b00635463ab55293c9042eacecaf734ab131bf0d062100fa",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.3599224760000652,
+          "microseconds_per_paired_query": 35.99224760000652,
+          "allocated_index_and_page_bytes": 3336,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 123168,
+          "compile_seconds": 0.3206176779995076,
+          "sha256": "b042a6d8e15c6b52b00635463ab55293c9042eacecaf734ab131bf0d062100fa",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.36254707500029326,
+          "microseconds_per_paired_query": 36.254707500029326,
+          "allocated_index_and_page_bytes": 3336,
+          "outside_capacity_abstains": true
+        }
+      },
+      "pickled_dictionary_bytes": 1298566,
+      "process_peak_rss_bytes": 384573440
+    },
+    {
+      "seed": 1933,
+      "sites": 1048576,
+      "facts": 2097152,
+      "replacement_probability": 0.0,
+      "raw_packed_bytes": 1835008,
+      "zlib_bytes": 733099,
+      "variants": {
+        "literal": {
+          "file_bytes": 1970208,
+          "compile_seconds": 0.09868201199969917,
+          "sha256": "f8ede35f57cd15569a038d4e8a73869dd38cac9c208aa5b6cf9f2723ddc0c074",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.3664592889999767,
+          "microseconds_per_paired_query": 36.64592889999767,
+          "allocated_index_and_page_bytes": 34056,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 946208,
+          "compile_seconds": 5.160414662999756,
+          "sha256": "477cd46daa6e62ee7b45a624561bb864de8438602df0c67262f34fea0201e2b4",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.8594301519997316,
+          "microseconds_per_paired_query": 85.94301519997316,
+          "allocated_index_and_page_bytes": 34056,
+          "outside_capacity_abstains": true
+        }
+      },
+      "process_peak_rss_bytes": 421089280
+    },
+    {
+      "seed": 1933,
+      "sites": 1048576,
+      "facts": 2097152,
+      "replacement_probability": 0.02,
+      "raw_packed_bytes": 1835008,
+      "zlib_bytes": 851839,
+      "variants": {
+        "literal": {
+          "file_bytes": 1970208,
+          "compile_seconds": 0.09895777100064151,
+          "sha256": "5bb5a3d253d792ea286f3ad2358a44cb1def6ba1f22f79b7c14659ae5b5daa13",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.3630348739998226,
+          "microseconds_per_paired_query": 36.30348739998226,
+          "allocated_index_and_page_bytes": 34056,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 1007081,
+          "compile_seconds": 5.168947162000222,
+          "sha256": "11988705feb0e9de16127eae8bb27f4a8c3a5c80c5c5a81c2af877958e7c3718",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.942603446999783,
+          "microseconds_per_paired_query": 94.2603446999783,
+          "allocated_index_and_page_bytes": 34056,
+          "outside_capacity_abstains": true
+        }
+      },
+      "process_peak_rss_bytes": 428081152
+    },
+    {
+      "seed": 1933,
+      "sites": 1048576,
+      "facts": 2097152,
+      "replacement_probability": 0.2,
+      "raw_packed_bytes": 1835008,
+      "zlib_bytes": 1454972,
+      "variants": {
+        "literal": {
+          "file_bytes": 1970208,
+          "compile_seconds": 0.10035290599989821,
+          "sha256": "064b12ba6de0ba11fd26529111b6825cab433ad4c320320e3c9f36baccb1b213",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.36483660499925463,
+          "microseconds_per_paired_query": 36.48366049992546,
+          "allocated_index_and_page_bytes": 34056,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 1539541,
+          "compile_seconds": 5.176294822000273,
+          "sha256": "93cd81a0651a0f05cfc219992fef1903453f313a7ba64c6620f3b9dc318dc4ea",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.9514023170004293,
+          "microseconds_per_paired_query": 95.14023170004293,
+          "allocated_index_and_page_bytes": 34056,
+          "outside_capacity_abstains": true
+        }
+      },
+      "process_peak_rss_bytes": 435367936
+    },
+    {
+      "seed": 1933,
+      "sites": 1048576,
+      "facts": 2097152,
+      "replacement_probability": 1.0,
+      "raw_packed_bytes": 1835008,
+      "zlib_bytes": 1718704,
+      "variants": {
+        "literal": {
+          "file_bytes": 1970208,
+          "compile_seconds": 0.09907544299949222,
+          "sha256": "a0e8cdb27d9c311899bf709eb6eb063d22f302c4d0bc02db99602919f3cf37ba",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.3611468610006341,
+          "microseconds_per_paired_query": 36.11468610006341,
+          "allocated_index_and_page_bytes": 34056,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 1970208,
+          "compile_seconds": 5.127615160999994,
+          "sha256": "a0e8cdb27d9c311899bf709eb6eb063d22f302c4d0bc02db99602919f3cf37ba",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.3678223639999487,
+          "microseconds_per_paired_query": 36.78223639999487,
+          "allocated_index_and_page_bytes": 34056,
+          "outside_capacity_abstains": true
+        }
+      },
+      "process_peak_rss_bytes": 437510144
+    },
+    {
+      "seed": 2707,
+      "sites": 512,
+      "facts": 1024,
+      "replacement_probability": 0.0,
+      "raw_packed_bytes": 896,
+      "zlib_bytes": 429,
+      "variants": {
+        "literal": {
+          "file_bytes": 994,
+          "compile_seconds": 0.0002845149992936058,
+          "sha256": "509a795eb26351d70db1463bc9592c30c59d74b8c25e125e3ffb01d26e5bdfd7",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.19924031600021408,
+          "microseconds_per_paired_query": 19.924031600021408,
+          "allocated_index_and_page_bytes": 1304,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 494,
+          "compile_seconds": 0.0027554950002013356,
+          "sha256": "3c957a83e605805999fce096cdb7b1bc1f4f279e166875ba7bc2876ca63628e7",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.44590779400004976,
+          "microseconds_per_paired_query": 44.590779400004976,
+          "allocated_index_and_page_bytes": 1304,
+          "outside_capacity_abstains": true
+        }
+      },
+      "pickled_dictionary_bytes": 9837,
+      "process_peak_rss_bytes": 437510144
+    },
+    {
+      "seed": 2707,
+      "sites": 512,
+      "facts": 1024,
+      "replacement_probability": 0.02,
+      "raw_packed_bytes": 896,
+      "zlib_bytes": 486,
+      "variants": {
+        "literal": {
+          "file_bytes": 994,
+          "compile_seconds": 0.0002457730006426573,
+          "sha256": "ffccdba20a1ac6a4f756cd521475eb13c7a2693330a23e122d2aa8d0b6a0d4d6",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.19632869599990954,
+          "microseconds_per_paired_query": 19.632869599990954,
+          "allocated_index_and_page_bytes": 1304,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 521,
+          "compile_seconds": 0.0027318500006003887,
+          "sha256": "1726a84a9ae33390df82c56920fce9a61e85ce9dde5c859649831f777a2299bd",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.48434124300001713,
+          "microseconds_per_paired_query": 48.43412430000171,
+          "allocated_index_and_page_bytes": 1304,
+          "outside_capacity_abstains": true
+        }
+      },
+      "pickled_dictionary_bytes": 9837,
+      "process_peak_rss_bytes": 437510144
+    },
+    {
+      "seed": 2707,
+      "sites": 512,
+      "facts": 1024,
+      "replacement_probability": 0.2,
+      "raw_packed_bytes": 896,
+      "zlib_bytes": 774,
+      "variants": {
+        "literal": {
+          "file_bytes": 994,
+          "compile_seconds": 0.0002388399998380919,
+          "sha256": "dfd5c36786274758d9a345a226bee175af58d20bdeaaa366759cff27dc63afc5",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.19944538000072498,
+          "microseconds_per_paired_query": 19.944538000072498,
+          "allocated_index_and_page_bytes": 1304,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 767,
+          "compile_seconds": 0.0027545639995878446,
+          "sha256": "67c178e4fef4a03c3e23bdbbb8df1aaa3d16fe410d3b39bbd32c65fcc82febf9",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.49028597100004845,
+          "microseconds_per_paired_query": 49.028597100004845,
+          "allocated_index_and_page_bytes": 1304,
+          "outside_capacity_abstains": true
+        }
+      },
+      "pickled_dictionary_bytes": 9837,
+      "process_peak_rss_bytes": 437510144
+    },
+    {
+      "seed": 2707,
+      "sites": 512,
+      "facts": 1024,
+      "replacement_probability": 1.0,
+      "raw_packed_bytes": 896,
+      "zlib_bytes": 907,
+      "variants": {
+        "literal": {
+          "file_bytes": 994,
+          "compile_seconds": 0.0002483159996700124,
+          "sha256": "33e52dce38cfceb84c54ac96b0d1122aef87f3d369ce991cd4d3b828655e8735",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.1984945730000618,
+          "microseconds_per_paired_query": 19.84945730000618,
+          "allocated_index_and_page_bytes": 1304,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 994,
+          "compile_seconds": 0.002718255999752728,
+          "sha256": "33e52dce38cfceb84c54ac96b0d1122aef87f3d369ce991cd4d3b828655e8735",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.19850227599999926,
+          "microseconds_per_paired_query": 19.850227599999926,
+          "allocated_index_and_page_bytes": 1304,
+          "outside_capacity_abstains": true
+        }
+      },
+      "pickled_dictionary_bytes": 9910,
+      "process_peak_rss_bytes": 437510144
+    },
+    {
+      "seed": 2707,
+      "sites": 8192,
+      "facts": 16384,
+      "replacement_probability": 0.0,
+      "raw_packed_bytes": 14336,
+      "zlib_bytes": 6084,
+      "variants": {
+        "literal": {
+          "file_bytes": 15424,
+          "compile_seconds": 0.0009884810006042244,
+          "sha256": "f8d625563fb202bfb93373a9a1f694d233004995a8a4b05c68ebc8e881513120",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.3566772590002074,
+          "microseconds_per_paired_query": 35.66772590002074,
+          "allocated_index_and_page_bytes": 1544,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 7424,
+          "compile_seconds": 0.040560923000157345,
+          "sha256": "069bde3984e1da0c3ef6da18865c8f5fcaa6f90d5d203a2481e5b2f64208c31e",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.8311653300006583,
+          "microseconds_per_paired_query": 83.11653300006583,
+          "allocated_index_and_page_bytes": 1544,
+          "outside_capacity_abstains": true
+        }
+      },
+      "pickled_dictionary_bytes": 162330,
+      "process_peak_rss_bytes": 437510144
+    },
+    {
+      "seed": 2707,
+      "sites": 8192,
+      "facts": 16384,
+      "replacement_probability": 0.02,
+      "raw_packed_bytes": 14336,
+      "zlib_bytes": 7081,
+      "variants": {
+        "literal": {
+          "file_bytes": 15424,
+          "compile_seconds": 0.0009906550003506709,
+          "sha256": "8b6deb5a5013f58f205456df4396b88ce55d16d1562c649a8f4577845003dc76",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.3580913510004393,
+          "microseconds_per_paired_query": 35.80913510004393,
+          "allocated_index_and_page_bytes": 1544,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 7891,
+          "compile_seconds": 0.04058007900039229,
+          "sha256": "e1c082a50343e4634ffb2ca30860e1ec2eaf1d1ae998b9a9849120909487fd46",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.9141426760006652,
+          "microseconds_per_paired_query": 91.41426760006652,
+          "allocated_index_and_page_bytes": 1544,
+          "outside_capacity_abstains": true
+        }
+      },
+      "pickled_dictionary_bytes": 162286,
+      "process_peak_rss_bytes": 437510144
+    },
+    {
+      "seed": 2707,
+      "sites": 8192,
+      "facts": 16384,
+      "replacement_probability": 0.2,
+      "raw_packed_bytes": 14336,
+      "zlib_bytes": 11652,
+      "variants": {
+        "literal": {
+          "file_bytes": 15424,
+          "compile_seconds": 0.0009838619998845388,
+          "sha256": "172774cff39d0c555d0de044a3e46f9af12d6e8f045b05dbc2803fd244196d03",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.3536263879996113,
+          "microseconds_per_paired_query": 35.36263879996113,
+          "allocated_index_and_page_bytes": 1544,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 11954,
+          "compile_seconds": 0.04070689699983632,
+          "sha256": "cb9636ed4b97d4a20a61ce7022ac2add8cc46fa1096564a1985f28b70c0e3961",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.923417760999655,
+          "microseconds_per_paired_query": 92.3417760999655,
+          "allocated_index_and_page_bytes": 1544,
+          "outside_capacity_abstains": true
+        }
+      },
+      "pickled_dictionary_bytes": 162179,
+      "process_peak_rss_bytes": 437510144
+    },
+    {
+      "seed": 2707,
+      "sites": 8192,
+      "facts": 16384,
+      "replacement_probability": 1.0,
+      "raw_packed_bytes": 14336,
+      "zlib_bytes": 13882,
+      "variants": {
+        "literal": {
+          "file_bytes": 15424,
+          "compile_seconds": 0.0009853030005615437,
+          "sha256": "739c97dfb8a7044dcf72e404f720cfc7a93996b0acb25e910ce734cf98be7b2c",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.3553753599999254,
+          "microseconds_per_paired_query": 35.53753599999254,
+          "allocated_index_and_page_bytes": 1544,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 15424,
+          "compile_seconds": 0.04024385600041569,
+          "sha256": "739c97dfb8a7044dcf72e404f720cfc7a93996b0acb25e910ce734cf98be7b2c",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.35863064599925565,
+          "microseconds_per_paired_query": 35.863064599925565,
+          "allocated_index_and_page_bytes": 1544,
+          "outside_capacity_abstains": true
+        }
+      },
+      "pickled_dictionary_bytes": 162044,
+      "process_peak_rss_bytes": 437510144
+    },
+    {
+      "seed": 2707,
+      "sites": 65536,
+      "facts": 131072,
+      "replacement_probability": 0.0,
+      "raw_packed_bytes": 114688,
+      "zlib_bytes": 46835,
+      "variants": {
+        "literal": {
+          "file_bytes": 123168,
+          "compile_seconds": 0.006426484000257915,
+          "sha256": "61b78056d868802c1abe658f9f0ad4be267262c4929c6ef52381ef0ac45ae6fa",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.36059397000008175,
+          "microseconds_per_paired_query": 36.059397000008175,
+          "allocated_index_and_page_bytes": 3336,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 59168,
+          "compile_seconds": 0.3231291149995741,
+          "sha256": "5b23166f9deddbc85546926e082eb1f1b68c0d340172369cd58a8141358721a5",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.856916222000109,
+          "microseconds_per_paired_query": 85.6916222000109,
+          "allocated_index_and_page_bytes": 3336,
+          "outside_capacity_abstains": true
+        }
+      },
+      "pickled_dictionary_bytes": 1297342,
+      "process_peak_rss_bytes": 437510144
+    },
+    {
+      "seed": 2707,
+      "sites": 65536,
+      "facts": 131072,
+      "replacement_probability": 0.02,
+      "raw_packed_bytes": 114688,
+      "zlib_bytes": 54893,
+      "variants": {
+        "literal": {
+          "file_bytes": 123168,
+          "compile_seconds": 0.0064902340000116965,
+          "sha256": "5251df8478d5d5533334002abb95743bf818994180b8df2dc92f121c5ef644c3",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.35800234300040756,
+          "microseconds_per_paired_query": 35.800234300040756,
+          "allocated_index_and_page_bytes": 3336,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 62902,
+          "compile_seconds": 0.32337081900004705,
+          "sha256": "b1f3312020acbd63edcf5ea37f0362feaa337ed4d08155588b335a39d0e58f6b",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.9366375509998761,
+          "microseconds_per_paired_query": 93.66375509998761,
+          "allocated_index_and_page_bytes": 3336,
+          "outside_capacity_abstains": true
+        }
+      },
+      "pickled_dictionary_bytes": 1297379,
+      "process_peak_rss_bytes": 437510144
+    },
+    {
+      "seed": 2707,
+      "sites": 65536,
+      "facts": 131072,
+      "replacement_probability": 0.2,
+      "raw_packed_bytes": 114688,
+      "zlib_bytes": 91921,
+      "variants": {
+        "literal": {
+          "file_bytes": 123168,
+          "compile_seconds": 0.006444108000323467,
+          "sha256": "5eac6a2c86f611d0da974ba3c0b06ded27fc31ab8f37e80a9e17e093cc21a5dd",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.3647092050005085,
+          "microseconds_per_paired_query": 36.47092050005085,
+          "allocated_index_and_page_bytes": 3336,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 95772,
+          "compile_seconds": 0.3237773939999897,
+          "sha256": "d25e77401d668e7f11e567620616a05a1b44d466b715f2569e72fca45259ce86",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.9490222180002093,
+          "microseconds_per_paired_query": 94.90222180002093,
+          "allocated_index_and_page_bytes": 3336,
+          "outside_capacity_abstains": true
+        }
+      },
+      "pickled_dictionary_bytes": 1297228,
+      "process_peak_rss_bytes": 437510144
+    },
+    {
+      "seed": 2707,
+      "sites": 65536,
+      "facts": 131072,
+      "replacement_probability": 1.0,
+      "raw_packed_bytes": 114688,
+      "zlib_bytes": 107633,
+      "variants": {
+        "literal": {
+          "file_bytes": 123168,
+          "compile_seconds": 0.006481186999735655,
+          "sha256": "40a37635da07ed1d05e4f5e16612bc08c13b5ae15a5f399e4a490bdf9ccc9be7",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.3618249979999746,
+          "microseconds_per_paired_query": 36.18249979999746,
+          "allocated_index_and_page_bytes": 3336,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 123168,
+          "compile_seconds": 0.32067971600008605,
+          "sha256": "40a37635da07ed1d05e4f5e16612bc08c13b5ae15a5f399e4a490bdf9ccc9be7",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.364172215000508,
+          "microseconds_per_paired_query": 36.4172215000508,
+          "allocated_index_and_page_bytes": 3336,
+          "outside_capacity_abstains": true
+        }
+      },
+      "pickled_dictionary_bytes": 1297253,
+      "process_peak_rss_bytes": 437510144
+    },
+    {
+      "seed": 2707,
+      "sites": 1048576,
+      "facts": 2097152,
+      "replacement_probability": 0.0,
+      "raw_packed_bytes": 1835008,
+      "zlib_bytes": 732350,
+      "variants": {
+        "literal": {
+          "file_bytes": 1970208,
+          "compile_seconds": 0.09932970099998784,
+          "sha256": "b845edccbfe39f305a01b4d27ff1ea85ddb5c868ea72a733c717a63c16e85110",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.3628139189995636,
+          "microseconds_per_paired_query": 36.28139189995636,
+          "allocated_index_and_page_bytes": 34056,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 946208,
+          "compile_seconds": 5.156503631000305,
+          "sha256": "faac4eea8dae1a3dde8239289b2a499170c3ae1084373a686a2e0651374fe51c",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.8589978990003146,
+          "microseconds_per_paired_query": 85.89978990003146,
+          "allocated_index_and_page_bytes": 34056,
+          "outside_capacity_abstains": true
+        }
+      },
+      "process_peak_rss_bytes": 437510144
+    },
+    {
+      "seed": 2707,
+      "sites": 1048576,
+      "facts": 2097152,
+      "replacement_probability": 0.02,
+      "raw_packed_bytes": 1835008,
+      "zlib_bytes": 851185,
+      "variants": {
+        "literal": {
+          "file_bytes": 1970208,
+          "compile_seconds": 0.09972224900047877,
+          "sha256": "03b940aa846162fb9eb605f5b7f0706c7bcd599714c9c7c7e6e4f89489ac78a6",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.3574863929998173,
+          "microseconds_per_paired_query": 35.74863929998173,
+          "allocated_index_and_page_bytes": 34056,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 1007179,
+          "compile_seconds": 5.168952850999631,
+          "sha256": "65e3beeddd63a9b5cb498b7d354ce51c5fcbbc34676271c2176e8c1e89ba0707",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.9490775719996236,
+          "microseconds_per_paired_query": 94.90775719996236,
+          "allocated_index_and_page_bytes": 34056,
+          "outside_capacity_abstains": true
+        }
+      },
+      "process_peak_rss_bytes": 437510144
+    },
+    {
+      "seed": 2707,
+      "sites": 1048576,
+      "facts": 2097152,
+      "replacement_probability": 0.2,
+      "raw_packed_bytes": 1835008,
+      "zlib_bytes": 1453240,
+      "variants": {
+        "literal": {
+          "file_bytes": 1970208,
+          "compile_seconds": 0.09908723400076269,
+          "sha256": "cd4e546f71a054c336f40e2f08604b84f7e8d0ae3677d57cb6db194736df3ae9",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.3682425349998084,
+          "microseconds_per_paired_query": 36.82425349998084,
+          "allocated_index_and_page_bytes": 34056,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 1537829,
+          "compile_seconds": 5.175887443000647,
+          "sha256": "8cea8065b0cc3ceb61095ce340643a4ca96bcfa072660cbda256e92c95fcd349",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.9530290200000309,
+          "microseconds_per_paired_query": 95.30290200000309,
+          "allocated_index_and_page_bytes": 34056,
+          "outside_capacity_abstains": true
+        }
+      },
+      "process_peak_rss_bytes": 440061952
+    },
+    {
+      "seed": 2707,
+      "sites": 1048576,
+      "facts": 2097152,
+      "replacement_probability": 1.0,
+      "raw_packed_bytes": 1835008,
+      "zlib_bytes": 1718159,
+      "variants": {
+        "literal": {
+          "file_bytes": 1970208,
+          "compile_seconds": 0.09928106900042621,
+          "sha256": "b38c9ebbb2fa741eac59fcb64aa8171d2341bbb0ec6423ea4259aafd0ce3b412",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.36115839300055086,
+          "microseconds_per_paired_query": 36.115839300055086,
+          "allocated_index_and_page_bytes": 34056,
+          "outside_capacity_abstains": true
+        },
+        "program": {
+          "file_bytes": 1970208,
+          "compile_seconds": 5.116190738999649,
+          "sha256": "b38c9ebbb2fa741eac59fcb64aa8171d2341bbb0ec6423ea4259aafd0ce3b412",
+          "queries": 10000,
+          "errors": 0,
+          "wrong_region_false_answers": 0,
+          "seconds": 0.36368900499928714,
+          "microseconds_per_paired_query": 36.36890049992871,
+          "allocated_index_and_page_bytes": 34056,
+          "outside_capacity_abstains": true
+        }
+      },
+      "process_peak_rss_bytes": 440061952
+    }
+  ],
+  "rules": [
+    {
+      "replacement_probability": 0.0,
+      "systems": 1024,
+      "questions": 16384,
+      "answered": 16384,
+      "correct": 16384,
+      "errors": 0,
+      "contradictions": 0
+    },
+    {
+      "replacement_probability": 0.02,
+      "systems": 1024,
+      "questions": 16384,
+      "answered": 15664,
+      "correct": 15339,
+      "errors": 325,
+      "contradictions": 45
+    },
+    {
+      "replacement_probability": 0.2,
+      "systems": 1024,
+      "questions": 16384,
+      "answered": 8944,
+      "correct": 6990,
+      "errors": 1954,
+      "contradictions": 465
+    }
+  ]
+}

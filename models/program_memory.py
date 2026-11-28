@@ -2,9 +2,11 @@
 
 from hashlib import blake2b
 import mmap
+import os
 from pathlib import Path
 import struct
 import tempfile
+from threading import RLock
 
 import numpy as np
 
@@ -99,26 +101,27 @@ def write_memory(path, values, regions, valid=None, *, programs=True):
     pages = (len(values) + PAGE_SIZE - 1) // PAGE_SIZE
     offsets = [HEADER.size + (pages + 1) * 8]
     path.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryFile(dir=path.parent) as compiled:
-        compiled.write(HEADER.pack(MAGIC, len(values), PAGE_SIZE, pages))
-        compiled.write(b"\0" * ((pages + 1) * 8))
-        for page in range(pages):
-            start = page * PAGE_SIZE
-            stop = start + PAGE_SIZE
-            payload = encode_page(values[start:stop], regions[start:stop], valid[start:stop], programs=programs)
-            compiled.write(page_checksum(page, payload) + payload)
-            offsets.append(compiled.tell())
-        compiled.seek(HEADER.size)
-        compiled.write(np.asarray(offsets, dtype="<u8").tobytes())
-        compiled.seek(0)
-        # Exclusive creation also protects against concurrent compilers publishing the same name.
-        with path.open("xb") as destination:
-            try:
-                while data := compiled.read(1024 * 1024):
-                    destination.write(data)
-            except BaseException:
-                path.unlink(missing_ok=True)
-                raise
+    pending = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".knowledge-", delete=False) as compiled:
+            pending = Path(compiled.name)
+            compiled.write(HEADER.pack(MAGIC, len(values), PAGE_SIZE, pages))
+            compiled.write(b"\0" * ((pages + 1) * 8))
+            for page in range(pages):
+                start = page * PAGE_SIZE
+                stop = start + PAGE_SIZE
+                payload = encode_page(values[start:stop], regions[start:stop], valid[start:stop], programs=programs)
+                compiled.write(page_checksum(page, payload) + payload)
+                offsets.append(compiled.tell())
+            compiled.seek(HEADER.size)
+            compiled.write(np.asarray(offsets, dtype="<u8").tobytes())
+            compiled.flush()
+            os.fsync(compiled.fileno())
+        # An exclusive hard link publishes only a fully written file.
+        os.link(pending, path)
+    finally:
+        if pending is not None:
+            pending.unlink(missing_ok=True)
     return path.stat().st_size
 
 
@@ -148,11 +151,13 @@ class ProgramMemory:
             raise
         self._cached_page = None
         self._decoded = None
+        self._lock = RLock()
 
     def close(self):
-        self._decoded = None
-        self._mapped.close()
-        self._stream.close()
+        with self._lock:
+            self._decoded = None
+            self._mapped.close()
+            self._stream.close()
 
     def __enter__(self):
         return self
@@ -186,11 +191,12 @@ class ProgramMemory:
     def answer(self, site, region, attribute):
         if not 0 <= site < self.sites or not 0 <= region < VALUES or attribute not in (0, 1):
             return None
-        values, regions, valid = self.page(site // PAGE_SIZE)
-        offset = site % PAGE_SIZE
-        if not valid[offset, attribute] or regions[offset] != region:
-            return None
-        return int(values[offset, attribute])
+        with self._lock:
+            values, regions, valid = self.page(site // PAGE_SIZE)
+            offset = site % PAGE_SIZE
+            if not valid[offset, attribute] or regions[offset] != region:
+                return None
+            return int(values[offset, attribute])
 
     @property
     def allocated_bytes(self):
