@@ -188,7 +188,12 @@ class DuplexEngine:
         else:
             policy = self.advance(cursor.sensor, ids, frames=frames, audio=audio, voice=near, sensor=True)
             cursor = replace(cursor, sensor=policy)
-        selected = int(self.model.action_head(policy.hidden.float()).argmax(dim=-1))
+        if self.model.stop_head is None:
+            selected = int(self.model.action_head(policy.hidden.float()).argmax(dim=-1))
+        elif self.model.stop_head(policy.hidden.float()).item() > 0:
+            selected = ACTIONS.index(INTERRUPT)
+        else:
+            selected = int(self.model.action_head(cursor.hidden.float()).argmax(dim=-1))
         action = ACTIONS[selected]
         return self.control(cursor, action), action
 

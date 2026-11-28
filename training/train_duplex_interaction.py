@@ -152,13 +152,21 @@ def objective(model, examples, device, *, action_weight, copy_weight=0.0, route_
         spoken = words != IGNORE
         scored = routes != IGNORE
         logits = model.logits(hidden[spoken])
+        main_labels = routes[scored]
+        event_labels = main_labels
+        stop_scores = None
         if route_examples is not None:
             route_tokens, _, routes, _, _, route_frames, route_audio, route_voice = batchify(
                 route_examples, device, model.config.window,
             )
             route_hidden, _ = model.encode(route_tokens, frames=route_frames, audio=route_audio, voice=route_voice)
-            scored = routes != IGNORE
-            actions = model.action_head(route_hidden[scored])
+            route_scored = routes != IGNORE
+            event_labels = routes[route_scored]
+            if model.stop_head is not None:
+                stop_scores = model.stop_head(route_hidden[route_scored]).squeeze(-1)
+                actions = model.action_head(hidden[scored])
+            else:
+                actions = model.action_head(route_hidden[route_scored])
         else:
             actions = model.action_head(hidden[scored])
         pointer_loss = logits.new_zeros(())
@@ -179,10 +187,20 @@ def objective(model, examples, device, *, action_weight, copy_weight=0.0, route_
                 logits = prediction
         # Low-frequency batches can contain only silence scenarios.
         lm_loss = F.cross_entropy(logits, words[spoken], reduction="sum") / spoken.sum().clamp(min=1)
-        route_loss = F.cross_entropy(actions, routes[scored])
+        prediction = actions.argmax(-1)
+        if stop_scores is None:
+            route_loss = F.cross_entropy(actions, event_labels)
+        else:
+            stop = event_labels == ACTIONS.index(INTERRUPT)
+            other = main_labels != ACTIONS.index(INTERRUPT)
+            contextual = F.cross_entropy(actions[other], main_labels[other], reduction="sum") / other.sum().clamp(min=1)
+            target = stop.float()
+            cost = F.binary_cross_entropy_with_logits(stop_scores, target, pos_weight=target.new_tensor(9.0))
+            route_loss = contextual + cost
+            prediction = torch.where(stop_scores > 0, ACTIONS.index(INTERRUPT), prediction)
     with torch.no_grad():
-        correct = int((actions.argmax(-1) == routes[scored]).sum())
-        count = int(scored.sum())
+        correct = int((prediction == event_labels).sum())
+        count = len(event_labels)
     return lm_loss + action_weight * route_loss + copy_weight * pointer_loss, (float(lm_loss), float(route_loss), correct, count)
 
 
@@ -217,6 +235,7 @@ def main():
     parser.add_argument("--varied-briefs", action="store_true")
     parser.add_argument("--jitter-output", action="store_true")
     parser.add_argument("--sensory-policy", action="store_true")
+    parser.add_argument("--split-stop", action="store_true")
     parser.add_argument("--native-acoustic", type=Path)
     parser.add_argument("--learned-thoughts", action="store_true")
     parser.add_argument("--speech-train-per-command", type=int, default=360)
@@ -228,6 +247,8 @@ def main():
         parser.error("invalid loss or optimizer settings")
     if (args.triple_train or args.triple_validation) and not args.spoken_interruptions:
         parser.error("triple streams require spoken interruption training")
+    if args.split_stop and not (args.spoken_interruptions and args.sensory_policy):
+        parser.error("separate stop training requires sensory policy and spoken interruptions")
     if args.spoken_interruptions and args.speech is None:
         parser.error("spoken interruption training requires the speech archive")
     if args.copy_weight and not args.copy:
@@ -249,11 +270,14 @@ def main():
     if args.learned_thoughts:
         model.config = replace(model.config, learned_thoughts=True)
     if args.spoken_interruptions:
-        model.config = replace(model.config, action_count=4)
-        projection = torch.nn.Linear(model.config.width, 4, bias=False)
-        with torch.no_grad():
-            projection.weight[:3].copy_(model.action_head.weight)
-        model.action_head = projection
+        model.config = replace(model.config, action_count=4, split_stop=args.split_stop)
+        if args.split_stop:
+            model.stop_head = torch.nn.Linear(model.config.width, 1)
+        else:
+            projection = torch.nn.Linear(model.config.width, 4, bias=False)
+            with torch.no_grad():
+                projection.weight[:3].copy_(model.action_head.weight)
+            model.action_head = projection
     if args.copy:
         model.config = replace(model.config, copy_window=model.config.window)
         model.copy = CopyHead(model.config.width)
@@ -313,7 +337,7 @@ def main():
         "motion_train": args.motion_train, "motion_validation": args.motion_validation,
         "watch_train": args.watch_train, "watch_validation": args.watch_validation,
         "native_acoustic_sha256": file_sha256(args.native_acoustic) if args.native_acoustic else None,
-        "sensory_policy": args.sensory_policy, "jitter_output": args.jitter_output, "varied_briefs": args.varied_briefs, "triple_train": args.triple_train, "triple_validation": args.triple_validation,
+        "sensory_policy": args.sensory_policy, "split_stop": args.split_stop, "jitter_output": args.jitter_output, "varied_briefs": args.varied_briefs, "triple_train": args.triple_train, "triple_validation": args.triple_validation,
         "spoken_interruptions": args.spoken_interruptions, "learned_thoughts": args.learned_thoughts,
         "speech_source_sha256": DATASET_SHA256 if args.speech is not None else None,
         "speech_train_per_command": args.speech_train_per_command if args.speech is not None else 0,

@@ -31,10 +31,13 @@ class DuplexConfig:
     learned_thoughts: bool = False
     sensory_policy: bool = False
     acoustic_context: bool = False
+    split_stop: bool = False
 
     def __post_init__(self):
         if min(self.vocab, self.width, self.depth, self.heads, self.window) < 1:
             raise ValueError("model dimensions must be positive")
+        if self.split_stop and (self.action_count != 4 or not self.sensory_policy):
+            raise ValueError("a separate stop projection requires the four-action sensory policy")
         if self.action_count not in (3, 4):
             raise ValueError("native action head must have three or four classes")
         if not 0 <= self.copy_window <= self.window:
@@ -166,7 +169,8 @@ class DuplexLM(nn.Module):
         nn.init.normal_(self.tokens.weight, std=0.02)
         self.blocks = nn.ModuleList(DuplexBlock(config) for _ in range(config.depth))
         self.norm = nn.RMSNorm(config.width)
-        self.action_head = nn.Linear(config.width, config.action_count, bias=False)
+        self.action_head = nn.Linear(config.width, 3 if config.split_stop else config.action_count, bias=False)
+        self.stop_head = nn.Linear(config.width, 1) if config.split_stop else None
         self.copy = CopyHead(config.width) if config.copy_window else None
         self.frames = nn.Sequential(
             nn.Conv2d(3, 24, kernel_size=4, stride=4), nn.GELU(), nn.Flatten(start_dim=1),
