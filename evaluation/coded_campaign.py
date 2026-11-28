@@ -1,7 +1,6 @@
 """Verify the ten-hour run, freeze its reader and complete the preregistered studies."""
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -52,7 +51,8 @@ def campaign(args):
         shutil.copyfile(args.training / "report.json", args.output / "reader-training.json")
         report.update(effective_training_seconds=training["effective_seconds"], reader_sha256=training["best_sha256"])
         operations = (
-            ("held_out", "evaluation.eval_coded_memory", ("--checkpoint", reader)),
+            ("held_out", "evaluation.eval_coded_memory", ("--checkpoint", reader,
+                                                       "--training-report", args.output / "reader-training.json")),
             ("online_growth", "evaluation.coded_online_growth", ("--checkpoint", reader)),
             ("duplex", "evaluation.coded_duplex_replay", ("--checkpoint", reader, "--knowledge",
                 args.output / "held_out/knowledge-8192.cdm", "--acoustic", args.acoustic,

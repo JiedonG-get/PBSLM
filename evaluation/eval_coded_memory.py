@@ -96,6 +96,7 @@ def main():
     parser.add_argument("--questions", type=int, default=8192)
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--development", action="store_true")
+    parser.add_argument("--training-report", type=Path)
     args = parser.parse_args()
     if min(*args.sizes, args.batch, args.calibration, args.questions) < 1:
         parser.error("positive memory sizes and evaluation counts are required")
@@ -104,9 +105,12 @@ def main():
     reader, checkpoint = load_reader(args.checkpoint, args.device)
     stage = "development" if args.development else "held_out"
     if not args.development:
-        report = json.loads((args.checkpoint.parent / "report.json").read_bytes())
+        training_report = args.training_report or args.checkpoint.parent / "report.json"
+        report = json.loads(training_report.read_bytes())
         if report["phase"] != "finished" or report["effective_seconds"] < 36000:
             raise ValueError("formal evaluation requires the completed ten-hour run")
+        if report["best_sha256"] != file_sha256(args.checkpoint):
+            raise ValueError("formal reader differs from the selected training checkpoint")
     largest = max(args.sizes)
     values, regions, valid = stable_world(args.seed, largest)
     reports = []
