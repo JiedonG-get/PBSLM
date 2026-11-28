@@ -84,7 +84,10 @@ class CodedDuplexEngine:
                 device = next(self.acoustic.parameters()).device
                 padded = (torch.zeros_like(pulse.voice),) * (4 - len(near)) + near
                 _, logits = self.acoustic(torch.cat(padded)[None].to(device))
-                stop = float(logits.float().softmax(-1)[0, CLASSES.index("stop")])
+                if logits.size(-1) == 1:
+                    stop = float(logits.sigmoid()[0, 0])
+                else:
+                    stop = float(logits.float().softmax(-1)[0, CLASSES.index("stop")])
                 self.trace.append({"kind": "acoustic_stop", "probability": stop,
                                    "threshold": self.stop_threshold, "knowledge_version": self.ledger.version})
                 if stop >= self.stop_threshold:

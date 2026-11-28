@@ -13,6 +13,7 @@ from models.address_reader import load_reader
 from models.duplex_acoustic import DuplexAcousticEncoder
 from models.duplex_lm import file_sha256
 from models.program_memory import ProgramMemory
+from models.streaming_stop import FORMAT as STOP_FORMAT, load_stop
 from runtime.coded_duplex import CodedDuplexEngine
 from runtime.coded_memory import CodedMemory, open_session
 from runtime.duplex_cli import serve
@@ -62,10 +63,14 @@ def main():
     stop_threshold = .995
     if args.acoustic is not None:
         payload = torch.load(args.acoustic, weights_only=True, map_location="cpu")
-        if payload["format"] != FORMAT or tuple(payload["classes"]) != CLASSES:
+        if payload["format"] == STOP_FORMAT:
+            acoustic, _ = load_stop(args.acoustic, args.device)
+            stop_threshold = payload["validation"]["threshold"]
+        elif payload["format"] == FORMAT and tuple(payload["classes"]) == CLASSES:
+            acoustic = DuplexAcousticEncoder(classes=len(CLASSES)).to(args.device).eval()
+            acoustic.load_state_dict(payload["weights"])
+        else:
             parser.error("incompatible acoustic checkpoint")
-        acoustic = DuplexAcousticEncoder(classes=len(CLASSES)).to(args.device).eval()
-        acoustic.load_state_dict(payload["weights"])
     if args.stop_calibration is not None:
         selected = json.loads(args.stop_calibration.read_bytes())
         if args.acoustic is None or selected["checkpoint_sha256"] != file_sha256(args.acoustic):
