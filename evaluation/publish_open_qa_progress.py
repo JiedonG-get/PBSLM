@@ -75,7 +75,7 @@ def summarize_tree(root):
         if value is not None:
             summary["knowledge"][name] = project_fields(value, TRAINING_FIELDS)
 
-    for name in ("native-reader", "native-query-aware", "adaptation-development"):
+    for name in ("native-reader", "native-query-aware", "native-adapted", "adaptation-development"):
         directory = root / name
         status = read_json(directory / "status.json")
         report = read_json(directory / "report.json")
@@ -87,6 +87,7 @@ def summarize_tree(root):
                                     "parameters": report.get("settings", {}).get("parameters")}
             else:
                 record["report"] = project_fields(report, TRAINING_FIELDS)
+                record["report"].update(project_fields(report.get("settings"), TRAINING_FIELDS))
                 if isinstance(report.get("datasets"), dict):
                     record["datasets"] = {
                         dataset: project_fields(values, TRAINING_FIELDS)

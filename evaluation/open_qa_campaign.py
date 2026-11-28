@@ -37,6 +37,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--knowledge-pid", type=int, required=True)
     parser.add_argument("--reader-pid", type=int, required=True)
+    parser.add_argument("--adapted-reader-pid", type=int, required=True)
     parser.add_argument("--tokenizer", type=Path, required=True)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -49,14 +50,20 @@ def main():
         write_json(status, {**report, "phase": "waiting_for_native_reader"})
         native = args.root / "native-reader"
         wait_file(native / "report.json", args.reader_pid, "native question-evidence training")
+        write_json(status, {**report, "phase": "waiting_for_open_qa_adaptation"})
+        adapted = args.root / "native-adapted"
+        wait_file(adapted / "report.json", args.adapted_reader_pid, "disjoint open-QA domain adaptation")
         knowledge_file = knowledge / "knowledge.sqlite3"
         report["knowledge_sha256"] = file_sha256(knowledge_file)
         report["knowledge_bytes"] = knowledge_file.stat().st_size
         reports = {}
-        for kind, reader in (("external", args.root / "reader"), ("native", native / "best.pt")):
+        readers = (("external", "external", args.root / "reader"),
+                   ("native", "native", native / "best.pt"),
+                   ("native-adapted", "native", adapted / "best.pt"))
+        for name, kind, reader in readers:
             for dataset in ("nq_open", "trivia_qa"):
-                run = args.output / f"{kind}-{dataset}"
-                write_json(status, {**report, "phase": f"{kind}-{dataset}"})
+                run = args.output / f"{name}-{dataset}"
+                write_json(status, {**report, "phase": f"{name}-{dataset}"})
                 if not (run / "report.json").exists():
                     invoke("evaluation.eval_open_qa", "--dataset", dataset, "--questions",
                            args.root / dataset / "validation-00000-of-00001.parquet",
@@ -75,7 +82,7 @@ def main():
                         or audit.get("reader_neural_parameters") != record["neural_parameters"]
                         or not audit.get("parameter_budget_passes")):
                     raise RuntimeError("independent audit did not verify the formal QA report")
-                reports[f"{kind}-{dataset}"] = {"report_sha256": file_sha256(run / "report.json"),
+                reports[f"{name}-{dataset}"] = {"report_sha256": file_sha256(run / "report.json"),
                         "neural_parameters": record["neural_parameters"], "test": record["test"],
                         "selective_test": record["selective_test"], "passes_exact_match": record["passes_exact_match"],
                         "selective_test_error_upper_95": record["selective_test_error_upper_95"],
