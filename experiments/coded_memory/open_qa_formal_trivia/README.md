@@ -5,7 +5,10 @@
 | 独立审计 | 作答正确 | 精确匹配 | 选择性覆盖 |
 | --- | ---: | ---: | ---: |
 | 公开阅读器 | 3,797 / 11,313 | 33.56% | 0% |
+| 原生 PBSLM | 276 / 11,313 | 2.44% | 0% |
 
 官方验证集有 3 道题与声明的 SQuAD2 训练问句重叠。报告保留完整验证集和排除后 11,310 道题的统计。两组均通过 30% 精确匹配门槛。8,192 道校准题上的拒答规则均无法认证 1% 错误率上界，选择性覆盖也低于 20% 门槛。零覆盖的错误率和上界记为空。
 
 [公开阅读器报告](external/report.json) · [独立审计](external/independent-audit.json) · [正式评测协议](../OPEN_QA_PROTOCOL.md) · [实时进度](../open_qa_progress/README.md)
+
+原生 PBSLM 的权重参数为 17,645,243，与 Natural Questions 阶段相同。作答和拒答未达到验收门槛。[原生阅读器报告](native/report.json) · [独立复核](native/independent-audit.json)

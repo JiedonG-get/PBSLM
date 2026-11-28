@@ -11,3 +11,5 @@
 表格仅列认证覆盖率至少 20% 的候选。三个阅读器的两种策略均无法认证目标错误率 1%，因此独立测试题上的作答覆盖率为零。分数调整不会改变原有候选答案，主要缺口仍在正确答案的提取。错误上界以问题可交换为条件。
 
 [公开阅读器](external-nq_open.json) · [原生阅读器](native-nq_open.json) · [域适配阅读器](native-adapted-nq_open.json) · [复现代码](../../../evaluation/open_qa_evidence_calibration.py)
+
+同一程序用于 TriviaQA 公开基线及 Natural Questions 来源合并的追加结果。最低认证错误上界分别从 43.78% 降至 28.39%，以及从 62.45% 降至 55.96%。两组独立留出的认证覆盖仍为零。[TriviaQA](external-trivia_qa.json) · [Natural Questions 来源合并](title-fusion-nq_open.json)
