@@ -21,14 +21,15 @@ class Instruction:
 
 
 class NarrativeReader(nn.Module):
-    def __init__(self, vocabulary, *, width=48):
+    def __init__(self, vocabulary, *, width=48, operations=OPERATIONS):
         super().__init__()
         self.vocabulary = dict(vocabulary)
         self.width = width
+        self.operations = tuple(operations)
         self.embedding = nn.Embedding(len(vocabulary) + 2, width, padding_idx=0)
         self.context = nn.GRU(width, width, bidirectional=True, batch_first=True)
         self.roles = nn.Linear(2 * width, 3)
-        self.operation = nn.Linear(4 * width, len(OPERATIONS))
+        self.operation = nn.Linear(4 * width, len(self.operations))
 
     def encode(self, sentences, *, dropout=0.):
         lexical = [tokenize(sentence) for sentence in sentences]
@@ -68,8 +69,8 @@ class NarrativeReader(nn.Module):
                 operands.append(lexical[selected[0]].lower() if len(selected) == 1 else None)
                 if len(selected) == 1:
                     confidences.append(float(role_probability[selected[0], role]))
-            selected_operation = OPERATIONS[int(operation_probability.argmax())]
-            valid = operands[0] is not None and (selected_operation == "query" or operands[1] is not None)
+            selected_operation = self.operations[int(operation_probability.argmax())]
+            valid = selected_operation == "ignore" or (operands[0] is not None and (selected_operation == "query" or operands[1] is not None))
             instructions.append(Instruction(selected_operation, *operands, min(confidences)) if valid else None)
         return instructions
 
@@ -78,6 +79,7 @@ def load_narrative_reader(path, device="cpu"):
     payload = torch.load(path, weights_only=True, map_location="cpu")
     if payload["format"] != FORMAT:
         raise ValueError("unsupported narrative reader checkpoint")
-    model = NarrativeReader(payload["vocabulary"], width=payload["width"]).to(device).eval()
+    operations = payload.get("operations", OPERATIONS[:payload["model"]["operation.weight"].size(0)])
+    model = NarrativeReader(payload["vocabulary"], width=payload["width"], operations=operations).to(device).eval()
     model.load_state_dict(payload["model"])
     return model, payload

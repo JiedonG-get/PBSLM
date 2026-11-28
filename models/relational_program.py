@@ -49,6 +49,8 @@ class RelationalProgram:
                     prior, evidence = visits[index - 1]
                     return prior, tuple(dict.fromkeys((*evidence, *visits[index][1])))
             return None, ()
+        elif operation == "ignore":
+            return None, ()
         else:
             raise ValueError("unsupported relational instruction")
         self.version += 1

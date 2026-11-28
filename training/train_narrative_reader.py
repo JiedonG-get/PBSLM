@@ -3,6 +3,8 @@
 import argparse
 from hashlib import sha256
 import json
+from dataclasses import asdict
+import gzip
 from pathlib import Path
 from time import perf_counter
 
@@ -43,6 +45,7 @@ def main():
     parser.add_argument("--width", type=int, default=48)
     parser.add_argument("--seed", type=int, default=49091)
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
+    parser.add_argument("--augmented", action="store_true")
     args = parser.parse_args()
     if min(args.steps, args.batch, args.width) < 1:
         parser.error("positive training dimensions are required")
@@ -63,13 +66,27 @@ def main():
             for row in story:
                 buckets[bucket][row["text"]] = annotate(row["text"])
     train, validation = list(buckets["train"].values()), list(buckets["validation"].values())
-    vocabulary = {word: index + 2 for index, word in enumerate(sorted({word.lower() for item in train for word in tokenize(item.text)}))}
-    model = NarrativeReader(vocabulary, width=args.width).to(args.device)
+    operations = (*OPERATIONS, "ignore") if args.augmented else OPERATIONS
+    if args.augmented:
+        from evaluation.narrative_surfaces import generate
+
+        generated = generate(args.seed + 7, "train", 16384)
+        validation += generate(args.seed + 11, "validation", 2048)
+        train += generated
+        with gzip.open(args.output / "generated-training.jsonl.gz", "wt", encoding="utf-8") as stream:
+            for example in generated:
+                stream.write(json.dumps(asdict(example)) + "\n")
+        lexical = {word.lower() for item in train for word, role in zip(tokenize(item.text), item.roles, strict=True) if role == 0}
+    else:
+        lexical = {word.lower() for item in train for word in tokenize(item.text)}
+    vocabulary = {word: index + 2 for index, word in enumerate(sorted(lexical))}
+    model = NarrativeReader(vocabulary, width=args.width, operations=operations).to(args.device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=.001)
     settings = {"source_sha256": dataset_sha256(args.data), "seed": args.seed, "steps": args.steps,
                 "batch": args.batch, "width": args.width, "train_unique_sentences": len(train),
                 "validation_unique_sentences": len(validation), "operand_unknown_probability": .35,
                 "story_partitions": split_counts, "partition_rule": "sha256(task:story) % 10; train 0..3, validation 4..5, calibration 6..9",
+                "augmented_surfaces": args.augmented,
                 "parameters": sum(parameter.numel() for parameter in model.parameters()), "provenance": capture(SOURCES)}
     write_json(args.output / "run.json", settings)
     started = perf_counter()
@@ -83,7 +100,7 @@ def main():
             roles[index, :len(example.roles)] = torch.tensor(example.roles, device=args.device)
         dropped = torch.rand(ids.shape, device=args.device) < .35
         ids = torch.where(dropped & (roles > 0), 1, ids)
-        operation_targets = torch.tensor([OPERATIONS.index(item.operation) for item in examples], device=args.device)
+        operation_targets = torch.tensor([operations.index(item.operation) for item in examples], device=args.device)
         role_logits, operation_logits = model(ids, lengths)
         loss = F.cross_entropy(role_logits.flatten(0, 1), roles.flatten()) + F.cross_entropy(operation_logits, operation_targets)
         optimizer.zero_grad(set_to_none=True)
@@ -97,6 +114,7 @@ def main():
             if score > best:
                 best = score
                 torch.save({"format": FORMAT, "model": model.state_dict(), "vocabulary": vocabulary,
+                            "operations": operations,
                             "width": args.width, "step": step, "validation": measured,
                             "settings": settings}, args.output / "best.tmp")
                 (args.output / "best.tmp").replace(args.output / "best.pt")
