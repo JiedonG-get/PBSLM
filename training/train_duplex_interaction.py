@@ -19,7 +19,7 @@ from evaluation.duplex_triple import triple_scenes
 from evaluation.duplex_watch import watch_scene
 from evaluation.provenance import capture
 from models.duplex_acoustic import DuplexAcousticEncoder
-from models.duplex_lm import CopyHead, file_sha256, load_checkpoint, save_checkpoint
+from models.duplex_lm import CopyHead, DuplexLM, file_sha256, load_checkpoint, save_checkpoint
 from runtime.duplex import ACTIONS, LANGUAGES, START_SPEECH, THINK_EVERY, Pulse
 from runtime.duplex_tokens import END, INPUT, INTERRUPT, PAD, REVISE, START, THINK, DuplexTokenizer
 from training.train_duplex_acoustic import CLASSES as ACOUSTIC_CLASSES, FORMAT as ACOUSTIC_FORMAT
@@ -46,17 +46,25 @@ class Example:
     alignment: dict
 
 
-def encode_scene(item, tokenizer, *, learned_thoughts=False, sensory_only=False, acoustic_context=False):
+def encode_scene(item, tokenizer, *, learned_thoughts=False, sensory_only=False,
+                 acoustic_context=False, visual_transition=False):
     tokens = [START, LANGUAGES[item.language]]
     words, routes, frames, audio, voice = {}, {}, {}, {}, {}
     near_field = []
+    recent_frame = None
     observed = [0, 0]
     alignment = {}
     committed_since_thought = 0
     for step in item.steps:
         if isinstance(step.event, Pulse):
             ids, frame_inputs, audio_inputs = step.event.wire(tokenizer)
-            frames.update({len(tokens) + index: value for index, value in frame_inputs.items()})
+            for index, frame in frame_inputs.items():
+                if visual_transition:
+                    previous = recent_frame if recent_frame is not None else torch.zeros_like(frame)
+                    frames[len(tokens) + index] = torch.stack((frame, previous))
+                    recent_frame = frame
+                else:
+                    frames[len(tokens) + index] = frame
             audio.update({len(tokens) + index: value for index, value in audio_inputs.items()})
             if acoustic_context and step.event.voice is not None:
                 near_field = [*near_field[-3:], step.event.voice]
@@ -241,6 +249,7 @@ def main():
     parser.add_argument("--sensory-policy", action="store_true")
     parser.add_argument("--split-stop", action="store_true")
     parser.add_argument("--native-acoustic", type=Path)
+    parser.add_argument("--visual-transition", action="store_true")
     parser.add_argument("--learned-thoughts", action="store_true")
     parser.add_argument("--speech-train-per-command", type=int, default=360)
     parser.add_argument("--speech-validation-per-command", type=int, default=24)
@@ -262,6 +271,13 @@ def main():
     torch.manual_seed(args.seed)
     generator = torch.Generator().manual_seed(args.seed + 1)
     model, source = load_checkpoint(args.base, args.tokenizer)
+    if args.visual_transition:
+        config = replace(model.config, visual_transition=True)
+        extended = DuplexLM(config)
+        unloaded = extended.load_state_dict(model.state_dict(), strict=False)
+        if unloaded.unexpected_keys or any(not name.startswith("visual_transition.") for name in unloaded.missing_keys):
+            raise ValueError("native vision checkpoint has incompatible base tensors")
+        model = extended
     if args.native_acoustic is not None:
         acoustic = torch.load(args.native_acoustic, map_location="cpu", weights_only=True)
         if acoustic["format"] != ACOUSTIC_FORMAT or acoustic["classes"] != ACOUSTIC_CLASSES:
@@ -325,7 +341,8 @@ def main():
         train.extend(timed)
     def encode_all(scenes, *, sensory_only=False):
         return [encode_scene(item, tokenizer, learned_thoughts=args.learned_thoughts,
-                             sensory_only=sensory_only, acoustic_context=model.config.acoustic_context)
+                             sensory_only=sensory_only, acoustic_context=model.config.acoustic_context,
+                             visual_transition=model.config.visual_transition)
                 for item in scenes]
 
     train_examples = encode_all(train)
@@ -346,6 +363,7 @@ def main():
         "human_video_sha256": file_sha256(args.human_video / "manifest.json") if args.human_video else None,
         "motion_train": args.motion_train, "motion_validation": args.motion_validation,
         "watch_train": args.watch_train, "watch_validation": args.watch_validation,
+        "visual_transition": args.visual_transition,
         "native_acoustic_sha256": file_sha256(args.native_acoustic) if args.native_acoustic else None,
         "sensory_policy": args.sensory_policy, "split_stop": args.split_stop, "jitter_output": args.jitter_output, "varied_briefs": args.varied_briefs, "triple_train": args.triple_train, "triple_validation": args.triple_validation,
         "spoken_interruptions": args.spoken_interruptions, "learned_thoughts": args.learned_thoughts,

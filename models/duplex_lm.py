@@ -32,6 +32,7 @@ class DuplexConfig:
     sensory_policy: bool = False
     acoustic_context: bool = False
     split_stop: bool = False
+    visual_transition: bool = False
 
     def __post_init__(self):
         if min(self.vocab, self.width, self.depth, self.heads, self.window) < 1:
@@ -176,6 +177,12 @@ class DuplexLM(nn.Module):
             nn.Conv2d(3, 24, kernel_size=4, stride=4), nn.GELU(), nn.Flatten(start_dim=1),
             nn.Linear(24 * 6 * 6, config.width), nn.RMSNorm(config.width),
         )
+        self.visual_transition = None
+        if config.visual_transition:
+            self.visual_transition = nn.Sequential(
+                nn.Linear(3 * config.width, config.width), nn.SiLU(),
+                nn.Linear(config.width, config.width), nn.RMSNorm(config.width),
+            )
         self.register_buffer("audio_window", torch.hann_window(256))
         self.audio = nn.Sequential(nn.Linear(16 * 48, config.width), nn.GELU(), nn.RMSNorm(config.width))
         self.near_field = DuplexAcousticEncoder(classes=9) if config.acoustic_context else None
@@ -191,6 +198,13 @@ class DuplexLM(nn.Module):
         features, evidence = self.near_field(waveform)
         return self.voice_projection(torch.cat((features, evidence.log_softmax(-1)), dim=-1))
 
+    def visual_features(self, pixels):
+        if pixels.ndim == 4:
+            return self.frames(pixels)
+        current, previous = self.frames(pixels.flatten(0, 1)).reshape(len(pixels), 2, -1).unbind(dim=1)
+        features = torch.cat((current, previous, current - previous), dim=-1)
+        return current + self.visual_transition(features)
+
     def encode(self, ids, *, state=None, keep_state=False, frames=None, audio=None, voice=None):
         if ids.ndim != 2 or not 1 <= ids.shape[1] <= self.config.window:
             raise ValueError("expected (batch, tokens) fitting one attention window")
@@ -199,7 +213,7 @@ class DuplexLM(nn.Module):
             flat = hidden.flatten(0, 1)
             if frames is not None:
                 positions, pixels = frames
-                flat = flat.index_add(0, positions, self.frames(pixels).to(flat.dtype))
+                flat = flat.index_add(0, positions, self.visual_features(pixels).to(flat.dtype))
             if audio is not None:
                 positions, waveform = audio
                 flat = flat.index_add(0, positions, self.audio(self._audio_features(waveform)).to(flat.dtype))

@@ -86,6 +86,7 @@ class Cursor:
     copy_ids: torch.Tensor | None = None
     sensor: "Cursor | None" = None
     near_field: tuple[torch.Tensor, ...] = ()
+    recent_frame: torch.Tensor | None = None
 
 
 @dataclass(frozen=True)
@@ -156,7 +157,8 @@ class DuplexEngine:
                     copy_ids = source[-keep:].clone()
         return Cursor(state, hidden[:, -1, :].clone(), copy_keys, copy_ids,
                       cursor.sensor if cursor is not None else None,
-                      cursor.near_field if cursor is not None else ())
+                      cursor.near_field if cursor is not None else (),
+                      cursor.recent_frame if cursor is not None else None)
 
     def initial(self, language):
         ids = [START, LANGUAGES[language]]
@@ -176,6 +178,10 @@ class DuplexEngine:
         ids, frames, audio = pulse.wire(self.tokenizer)
         text_start = next((index for index in range(len(ids) - 1, -1, -1) if ids[index] == INPUT), None)
         positions = range(text_start + 1, len(ids) - 1) if pulse.text else ()
+        if pulse.frame is not None and self.model.visual_transition is not None:
+            previous = cursor.recent_frame if cursor.recent_frame is not None else torch.zeros_like(pulse.frame)
+            frames[0] = torch.stack((pulse.frame, previous))
+            cursor = replace(cursor, recent_frame=pulse.frame)
         near = {}
         if pulse.voice is not None and self.model.near_field is not None:
             windows = (*cursor.near_field[-3:], pulse.voice)
