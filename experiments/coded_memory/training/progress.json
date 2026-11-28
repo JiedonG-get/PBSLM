@@ -1,0 +1,44 @@
+{
+  "published_utc": "2026-11-28T11:53:28.392741+00:00",
+  "training": {
+    "step": 12500,
+    "effective_seconds": 331.8662116649748,
+    "session_wall_seconds": 364.67227384599937,
+    "utc": "2026-11-28T11:53:22.107120+00:00",
+    "train_loss": 3.470581850706367e-07,
+    "session_bytes": 55015381,
+    "best_score": [
+      1821,
+      0
+    ],
+    "peak_cuda_bytes": 61869056,
+    "phase": "running"
+  },
+  "minimum_seconds": 36000.0,
+  "parameters": 41542,
+  "metrics_sha256": "77594883edcad10a653c02f5b1bef8805451483575fdc57bccd826982af69d78",
+  "provenance": {
+    "git_commit": "c73ddba65ee5be0e19b664b87876d86d79438db4",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "models/address_reader.py": "448534506cdd4f266f5752ca37dba8985df55c3a38e195eaa84d0a9f4a97ffee",
+      "training/train_address_reader.py": "30ade25a03c3e6af2d46426209ef4744501fd52b17178a6dde4e11f095d1d376",
+      "evaluation/coded_queries.py": "7eacede07c1b76ae815bdc3117971e210c7fc1a7eae5536d76d1138b38ce60b2"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  },
+  "storage": {
+    "disk_total_bytes": 84423806976,
+    "disk_free_bytes": 20738560000,
+    "run_file_bytes": 709040
+  }
+}
