@@ -12,7 +12,7 @@ from torch.nn import functional as F
 
 from evaluation.provenance import capture
 from models.duplex_lm import file_sha256, load_checkpoint
-from models.online_language_memory import FORMAT, OnlineLanguageMemory
+from models.online_language_memory import FORMAT, LanguageMemoryState, OnlineLanguageMemory
 from training.train_duplex_text import TextBatches, write_json
 
 
@@ -31,20 +31,28 @@ def summarize(values):
 
 @torch.inference_mode()
 def evaluate(model, corpus, language, args):
-    values = {mode: [] for mode in ("off", "normal", "shuffled", "int8", "reset_each_chunk")}
+    values = {mode: [] for mode in ("off", "normal", "shuffled", "int8", "reset_fast", "reset_each_chunk")}
     bins = {mode: [] for mode in values}
     generator = torch.Generator().manual_seed(882191)
+    partition = corpus.partitions[(language, "test")]
+    spans = len(partition) // (args.length + 1)
+    if args.streams > spans:
+        raise ValueError("requested stream count exceeds the available nonoverlapping test spans")
+    starts = torch.randperm(spans, generator=generator)[:args.streams].numpy() * (args.length + 1)
     for batch_index in range(args.streams // args.batch):
-        tokens = corpus.draws(language, "test", length=args.length, count=args.batch,
-                              generator=generator).to(args.device)
+        positions = starts[batch_index * args.batch:(batch_index + 1) * args.batch]
+        selected = partition[positions[:, None] + np.arange(args.length + 1)]
+        tokens = torch.from_numpy(selected.astype(np.int64)).to(args.device)
         for mode in values:
             state = None
             per_token = []
             for start in range(0, args.length, args.chunk):
                 segment = tokens[:, start:min(start + args.chunk, args.length)]
                 target = tokens[:, start + 1:min(start + args.chunk, args.length) + 1]
+                if mode == "reset_fast" and state is not None:
+                    state = LanguageMemoryState(state.trunk, torch.zeros_like(state.weights), None)
                 prediction, state = model(segment, None if mode == "reset_each_chunk" else state,
-                                          mode="normal" if mode in ("int8", "reset_each_chunk") else mode,
+                                          mode="normal" if mode in ("int8", "reset_each_chunk", "reset_fast") else mode,
                                           quantized=mode == "int8")
                 loss = F.cross_entropy(prediction.flatten(0, 1), target.reshape(-1), reduction="none")
                 per_token.append(loss.reshape(args.batch, -1).cpu())
@@ -53,6 +61,7 @@ def evaluate(model, corpus, language, args):
             bins[mode].append([float(part.mean()) for part in losses.chunk(4, dim=1)])
         print({"language": language, "completed_streams": (batch_index + 1) * args.batch}, flush=True)
     return {"streams": args.streams, "tokens_per_stream": args.length, "metrics": summarize(values),
+            "source_spans_nonoverlapping": True, "source_offsets": starts.tolist(),
             "position_quartile_nll": {mode: np.mean(parts, axis=0).tolist() for mode, parts in bins.items()},
             "paired_document_losses": values}
 
@@ -63,7 +72,7 @@ def main():
     parser.add_argument("--base", type=Path, required=True)
     parser.add_argument("--corpus", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--streams", type=int, default=128)
+    parser.add_argument("--streams", type=int, default=120)
     parser.add_argument("--length", type=int, default=2048)
     parser.add_argument("--batch", type=int, default=8)
     parser.add_argument("--chunk", type=int, default=128)
