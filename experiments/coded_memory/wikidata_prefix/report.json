@@ -1,0 +1,73 @@
+{
+  "phase": "finished",
+  "manifest": {
+    "format": "pbslm.graph_codes.v1",
+    "triples": 1000000,
+    "source_rows": 1000000,
+    "addresses": 976456,
+    "source_sha256": "383160990b41c0905fc03f4a8afbb9b12be1ca3591e026bde6cdc94a59542597",
+    "source_member": "wikidata5m_transductive_train.txt",
+    "source_url": "https://huggingface.co/datasets/intfloat/wikidata5m/resolve/main/wikidata5m_transductive.tar.gz",
+    "official_project": "https://deepgraphlearning.github.io/project/wikidata5m",
+    "license": "Wikidata structured data CC0",
+    "construction": {
+      "entries": 976456,
+      "cells": 1269426,
+      "fingerprint_bits": 12,
+      "value_bits": 20,
+      "file_bytes": 5077772,
+      "construction_attempts": 1,
+      "seed": 8080284625480197073
+    },
+    "files": {
+      "keys.u64": {
+        "bytes": 7811648,
+        "sha256": "a9ac43100ce8aa230b0459f3218da52f4bc9bf57be94f88600636fb013a44739"
+      },
+      "offsets.u32": {
+        "bytes": 3905828,
+        "sha256": "b22ad0a9598dc4dd4b7bde1edbeb05476e17aaf343bc0a555aeea522b3d9230d"
+      },
+      "index.xor": {
+        "bytes": 5077772,
+        "sha256": "4820625d6ffb540b63b4ed9fbca989002821681134f5552e1a2ced6baf365a30"
+      },
+      "tails.u32": {
+        "bytes": 4000000,
+        "sha256": "b2d764ff2dd9c32efd45a5884c14a2f96e6161d137a9b4a2c142d571a6232cea"
+      },
+      "triples.tsv.gz": {
+        "bytes": 6082909,
+        "sha256": "6fe7d5b0431485725c96076d86248bf71be46cf53ce9c19f2e5fa0bab00150c3"
+      }
+    }
+  },
+  "compile_seconds": 145.18272950999926,
+  "known_queries": 100000,
+  "known_errors": 0,
+  "unknown_queries": 99867,
+  "unknown_false_answers": 27,
+  "exact_deployment_bytes": 15717476,
+  "algebraic_deployment_bytes": 12983600,
+  "all_source_and_code_files_bytes": 26878157,
+  "process_peak_rss_bytes": 475549696,
+  "provenance": {
+    "git_commit": "42783ca9c1df434b05e75fb3a50b8bd51fedfa9f",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/compile_graph_codes.py": "0dc3e63d8a38487ba4a3fc2c17e76de88b27fbb78ccaba79bf6bf0bcda41dafb",
+      "models/graph_codes.py": "1dd857ce4f0adc51bb010697b4a98627b8b482a455024470533dc747fbc645a1",
+      "models/xor_memory.py": "11b1b444d4c09966a5d6d30e7151438845237080a392fbd80e5ee45b9042c57c"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
