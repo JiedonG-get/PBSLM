@@ -1,0 +1,323 @@
+"""Incremental native PBSLM decoding and an input-priority asynchronous session."""
+
+import asyncio
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+from time import perf_counter
+
+import torch
+
+from models.duplex_lm import AUDIO_SAMPLES, FRAME_SHAPE
+from runtime.duplex_tokens import (
+    AUDIO, CHINESE, END, ENGLISH, FRAME, INPUT, INTERRUPT, LISTEN, RESUME, REVISE,
+    SPECIAL, SPEAK, START, THINK, TICK,
+)
+
+
+ACTIONS = (LISTEN, SPEAK, REVISE)
+ACTION_NAMES = {LISTEN: "listen", SPEAK: "speak", REVISE: "revise", RESUME: "resume", INTERRUPT: "interrupt"}
+LANGUAGES = {"en": ENGLISH, "zh": CHINESE}
+THINK_EVERY = 6
+MAX_INPUT_CHARS = 4096
+
+
+@dataclass(frozen=True)
+class Pulse:
+    """One timestamped arrival, possibly containing several simultaneous modalities."""
+
+    text: str | None = None
+    frame: torch.Tensor | None = None
+    audio: torch.Tensor | None = None
+
+    def snapshot(self):
+        if self.text is not None and (not isinstance(self.text, str) or len(self.text) > MAX_INPUT_CHARS):
+            raise ValueError(f"text fragment must contain at most {MAX_INPUT_CHARS} characters")
+        frame = self.frame
+        audio = self.audio
+        if frame is not None:
+            if frame.shape != FRAME_SHAPE or frame.device.type != "cpu" or frame.dtype != torch.uint8:
+                raise ValueError(f"RGB frame must be a CPU uint8 tensor of shape {FRAME_SHAPE}")
+            frame = frame.clone()
+        if audio is not None:
+            if audio.shape != (AUDIO_SAMPLES,) or audio.device.type != "cpu" or audio.dtype != torch.float32:
+                raise ValueError(f"audio must be a CPU float32 vector of {AUDIO_SAMPLES} samples")
+            if not torch.isfinite(audio).all() or audio.abs().max() > 1:
+                raise ValueError("audio samples must be finite and in [-1, 1]")
+            audio = audio.clone()
+        return Pulse(self.text, frame, audio)
+
+    def wire(self, tokenizer):
+        ids = []
+        frames, audio = {}, {}
+        if self.frame is not None:
+            frames[len(ids)] = self.frame
+            ids.append(FRAME)
+        if self.audio is not None:
+            audio[len(ids)] = self.audio
+            ids.append(AUDIO)
+        if self.text:
+            ids.extend((INPUT, *tokenizer.encode(self.text)))
+        if not ids:
+            ids.append(THINK)
+        ids.append(TICK)
+        return ids, frames, audio
+
+
+@dataclass(frozen=True)
+class Cursor:
+    state: object
+    hidden: torch.Tensor
+
+
+@dataclass(frozen=True)
+class Candidate:
+    cursor: Cursor
+    text: str
+    tokens: int
+    ended: bool
+    thought: bool = False
+
+
+class DuplexEngine:
+    """Run committed events in order and return immutable candidate states for speculative speech."""
+
+    def __init__(self, model, tokenizer, *, precision="float32", auxiliary_memory=None):
+        self.model = model.eval()
+        self.tokenizer = tokenizer
+        self.device = next(model.parameters()).device
+        if model.config.vocab != tokenizer.vocab_size:
+            raise ValueError("checkpoint and tokenizer vocabularies differ")
+        if precision not in ("float32", "float16"):
+            raise ValueError("precision must be float32 or float16")
+        self.mixed = precision == "float16" and self.device.type == "cuda"
+        self.auxiliary_memory = auxiliary_memory
+
+    @torch.inference_mode()
+    def advance(self, cursor, ids, *, frames=None, audio=None):
+        frames = frames or {}
+        audio = audio or {}
+        window = self.model.config.window
+        state = cursor.state if cursor is not None else None
+
+        def media(items, start, stop, *, pixels):
+            subset = [(index - start, value) for index, value in items.items() if start <= index < stop]
+            if not subset:
+                return None
+            positions, values = zip(*subset, strict=True)
+            positions = torch.tensor(positions, device=self.device)
+            values = torch.stack(values).to(self.device)
+            values = values.float() / 255.0 if pixels else values
+            return positions, values
+
+        with torch.autocast(self.device.type, enabled=self.mixed, dtype=torch.float16):
+            for start in range(0, len(ids), window):
+                stop = min(start + window, len(ids))
+                batch = torch.tensor([ids[start:stop]], device=self.device)
+                hidden, state = self.model.encode(
+                    batch, state=state, keep_state=True,
+                    frames=media(frames, start, stop, pixels=True),
+                    audio=media(audio, start, stop, pixels=False),
+                )
+        return Cursor(state, hidden[:, -1, :].clone())
+
+    def initial(self, language):
+        return self.advance(None, [START, LANGUAGES[language]])
+
+    @torch.inference_mode()
+    def ingest(self, cursor, pulse):
+        ids, frames, audio = pulse.wire(self.tokenizer)
+        cursor = self.advance(cursor, ids, frames=frames, audio=audio)
+        selected = int(self.model.action_head(cursor.hidden.float()).argmax(dim=-1))
+        action = ACTIONS[selected]
+        return self.advance(cursor, [action]), action
+
+    @torch.inference_mode()
+    def candidate(self, cursor, *, thought=False, token_budget):
+        if thought:
+            return Candidate(self.advance(cursor, [THINK]), "", 0, False, thought=True)
+        committed = cursor
+        decoder = self.tokenizer.stream()
+        # Speculate until a complete UTF-8 fragment is visible. Discard the entire
+        # proposal if input arrives in that interval.
+        for count in range(1, min(token_budget, 8) + 1):
+            scores = self.model.logits(cursor.hidden.float())[0]
+            if self.auxiliary_memory is not None:
+                scores = self.auxiliary_memory.adjust(cursor.hidden, scores)
+            end_score = scores[END].clone()
+            scores[:len(SPECIAL)] = -torch.inf
+            scores[END] = end_score
+            token = int(scores.argmax())
+            cursor = self.advance(cursor, [token])
+            if token == END:
+                if count != 1:
+                    cursor = self.advance(committed, [END])
+                return Candidate(cursor, "", 0, True)
+            text = decoder.step(self.tokenizer.tokenizer, token)
+            if text and "\ufffd" not in text:
+                return Candidate(cursor, text, count, False)
+        return Candidate(self.advance(committed, [END]), "", 0, True)
+
+
+@dataclass(frozen=True)
+class Arrival:
+    value: Pulse | int
+    sequence: int
+    at: float
+    future: asyncio.Future
+
+
+class DuplexSession:
+    """Prioritize arrivals and publish candidates only when their input revision is current."""
+
+    def __init__(self, engine, *, language="en", max_tokens=64, queue_limit=64, think_every=THINK_EVERY,
+                 journal_limit=2048, on_output=None):
+        if language not in LANGUAGES or min(max_tokens, queue_limit, journal_limit) < 1 or think_every < 0:
+            raise ValueError("invalid native duplex session configuration")
+        self.engine = engine
+        self.language = language
+        self.max_tokens = max_tokens
+        self.think_every = think_every
+        self.on_output = on_output
+        self.queue = asyncio.Queue(maxsize=queue_limit)
+        self.journal = deque(maxlen=journal_limit)
+        self._next = 0
+        self._revision = 0
+        self._cursor = None
+        self._speaking = False
+        self._thought_due = False
+        self._tokens = 0
+        self._thought_interval_tokens = 0
+        self._idle = asyncio.Event()
+        self._closing = False
+        self._worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix="pbs-duplex")
+        self._task = asyncio.create_task(self._serve())
+
+    @property
+    def busy(self):
+        return not self._idle.is_set()
+
+    def _enqueue(self, value):
+        if self._closing or self._task.done():
+            raise RuntimeError("duplex session is closed")
+        future = asyncio.get_running_loop().create_future()
+        arrival = Arrival(value, self._next, perf_counter(), future)
+        self.queue.put_nowait(arrival)
+        self._next += 1
+        self._idle.clear()
+        return future
+
+    def submit(self, pulse):
+        return self._enqueue(pulse.snapshot())
+
+    def interrupt(self):
+        return self._enqueue(INTERRUPT)
+
+    def resume(self):
+        return self._enqueue(RESUME)
+
+    def _record(self, kind, **details):
+        item = {"kind": kind, "at": perf_counter(), "revision": self._revision, **details}
+        self.journal.append(item)
+        return item
+
+    async def _call(self, operation):
+        return await asyncio.get_running_loop().run_in_executor(self._worker, operation)
+
+    async def _arrive(self, arrival):
+        try:
+            if isinstance(arrival.value, Pulse):
+                self._cursor, action = await self._call(lambda: self.engine.ingest(self._cursor, arrival.value))
+            else:
+                action = arrival.value
+                self._cursor = await self._call(lambda: self.engine.advance(self._cursor, [action]))
+            self._revision += 1
+            was_speaking = self._speaking
+            if action in (SPEAK, REVISE, RESUME):
+                self._speaking = True
+                self._tokens = 0
+                self._thought_interval_tokens = 0
+                self._thought_due = False
+            elif action == INTERRUPT:
+                self._speaking = False
+                self._thought_due = False
+            item = self._record("input_processed", sequence=arrival.sequence, received_at=arrival.at,
+                                action=ACTION_NAMES[action], during_speech=was_speaking,
+                                position=self._cursor.state.position)
+            if not arrival.future.done():
+                arrival.future.set_result(item)
+        except Exception as exc:
+            self._speaking = False
+            self._thought_due = False
+            self._record("input_failed", sequence=arrival.sequence, error=f"{type(exc).__name__}: {exc}")
+            if not arrival.future.done():
+                arrival.future.set_exception(exc)
+        finally:
+            self.queue.task_done()
+
+    async def _emit(self):
+        sequence = self._next
+        started_at = perf_counter()
+        candidate = await self._call(lambda: self.engine.candidate(
+            self._cursor, thought=self._thought_due, token_budget=self.max_tokens - self._tokens,
+        ))
+        if self._closing or sequence != self._next:
+            self._record("candidate_discarded", started_at=started_at, blocked_by_sequence=sequence)
+            return
+        self._cursor = candidate.cursor
+        if candidate.thought:
+            self._thought_due = False
+            self._thought_interval_tokens = 0
+            self._record("thought_step", started_at=started_at, position=self._cursor.state.position)
+        if candidate.text:
+            self._tokens += candidate.tokens
+            self._thought_interval_tokens += candidate.tokens
+            self._thought_due = 0 < self.think_every <= self._thought_interval_tokens
+            item = self._record("output_committed", text=candidate.text, started_at=started_at,
+                                position=self._cursor.state.position)
+            if self.on_output is not None:
+                self.on_output(item)
+        if candidate.ended or self._tokens >= self.max_tokens:
+            self._speaking = False
+            self._record("speech_ended", reason="end_token" if candidate.ended else "token_limit")
+
+    async def _serve(self):
+        try:
+            self._cursor = await self._call(lambda: self.engine.initial(self.language))
+            while True:
+                if not self.queue.empty():
+                    arrival = self.queue.get_nowait()
+                elif self._closing:
+                    break
+                elif self._speaking:
+                    await self._emit()
+                    continue
+                else:
+                    self._idle.set()
+                    arrival = await self.queue.get()
+                if arrival is None:
+                    self.queue.task_done()
+                else:
+                    await self._arrive(arrival)
+        finally:
+            self._idle.set()
+            while not self.queue.empty():
+                item = self.queue.get_nowait()
+                self.queue.task_done()
+                if item is not None and not item.future.done():
+                    item.future.set_exception(RuntimeError("duplex worker stopped"))
+
+    async def flush(self, *, timeout=60):
+        await asyncio.wait_for(self._idle.wait(), timeout)
+        if self._task.done():
+            await self._task
+
+    async def close(self):
+        if not self._closing:
+            self._closing = True
+            if self._idle.is_set() and not self._task.done():
+                self.queue.put_nowait(None)
+        try:
+            await self._task
+        finally:
+            await asyncio.to_thread(self._worker.shutdown, cancel_futures=True)

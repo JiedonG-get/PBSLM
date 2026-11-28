@@ -1,0 +1,224 @@
+"""Train native action, audiovisual, and interleaved language prediction."""
+
+import argparse
+from dataclasses import dataclass
+from pathlib import Path
+from time import perf_counter
+import json
+
+import torch
+from torch.nn import functional as F
+
+from evaluation.duplex_scenarios import scene, scene_digest
+from evaluation.provenance import capture
+from models.duplex_lm import file_sha256, load_checkpoint, save_checkpoint
+from runtime.duplex import ACTIONS, LANGUAGES, THINK_EVERY, Pulse
+from runtime.duplex_tokens import END, PAD, START, THINK, DuplexTokenizer
+from training.train_duplex_text import TextBatches, loss, write_json
+
+
+SOURCES = (
+    "models/duplex_lm.py", "runtime/duplex.py", "runtime/duplex_tokens.py",
+    "training/train_duplex_interaction.py", "training/train_duplex_text.py", "evaluation/duplex_scenarios.py",
+)
+IGNORE = -100
+
+
+@dataclass(frozen=True)
+class Example:
+    tokens: list
+    words: dict
+    routes: dict
+    frames: dict
+    audio: dict
+
+
+def encode_scene(item, tokenizer):
+    tokens = [START, LANGUAGES[item.language]]
+    words, routes, frames, audio = {}, {}, {}, {}
+    committed_since_thought = 0
+    for step in item.steps:
+        if isinstance(step.event, Pulse):
+            ids, frame_inputs, audio_inputs = step.event.wire(tokenizer)
+            frames.update({len(tokens) + index: value for index, value in frame_inputs.items()})
+            audio.update({len(tokens) + index: value for index, value in audio_inputs.items()})
+            tokens.extend(ids)
+            routes[len(tokens) - 1] = ACTIONS.index(step.action)
+        tokens.append(step.action)
+        if step.action in ACTIONS[1:] or not isinstance(step.event, Pulse):
+            committed_since_thought = 0
+        answer_ids = tokenizer.encode(step.words)
+        for token in answer_ids:
+            if committed_since_thought >= THINK_EVERY:
+                tokens.append(THINK)
+                committed_since_thought = 0
+            words[len(tokens) - 1] = token
+            tokens.append(token)
+            committed_since_thought += 1
+        if step.complete:
+            if committed_since_thought >= THINK_EVERY:
+                tokens.append(THINK)
+            words[len(tokens) - 1] = END
+            tokens.append(END)
+            committed_since_thought = 0
+    return Example(tokens, words, routes, frames, audio)
+
+
+def batchify(examples, device, window):
+    width = max(len(example.tokens) for example in examples)
+    if width > window:
+        raise ValueError(f"scene has {width} tokens and exceeds the {window}-token training window")
+    tokens = torch.full((len(examples), width), PAD, dtype=torch.long)
+    words = torch.full_like(tokens, IGNORE)
+    routes = torch.full_like(tokens, IGNORE)
+    frames, audio = {}, {}
+    for index, item in enumerate(examples):
+        tokens[index, :len(item.tokens)] = torch.tensor(item.tokens)
+        for offset, label in item.words.items():
+            words[index, offset] = label
+        for offset, label in item.routes.items():
+            routes[index, offset] = label
+        frames.update({index * width + offset: tensor for offset, tensor in item.frames.items()})
+        audio.update({index * width + offset: tensor for offset, tensor in item.audio.items()})
+
+    def media(items, *, pixels):
+        if not items:
+            return None
+        positions = torch.tensor(tuple(items), device=device)
+        raw = torch.stack(tuple(items.values())).to(device)
+        return positions, raw.float() / 255.0 if pixels else raw
+
+    return (tokens.to(device), words.to(device), routes.to(device),
+            media(frames, pixels=True), media(audio, pixels=False))
+
+
+def objective(model, examples, device, *, action_weight):
+    tokens, words, routes, frames, audio = batchify(examples, device, model.config.window)
+    with torch.autocast(device, dtype=torch.float16, enabled=device == "cuda"):
+        hidden, _ = model.encode(tokens, frames=frames, audio=audio)
+        spoken = words != IGNORE
+        scored = routes != IGNORE
+        logits = model.logits(hidden[spoken])
+        actions = model.action_head(hidden[scored])
+        # Low-frequency batches can contain only silence scenarios.
+        lm_loss = F.cross_entropy(logits, words[spoken], reduction="sum") / spoken.sum().clamp(min=1)
+        route_loss = F.cross_entropy(actions, routes[scored])
+    with torch.no_grad():
+        correct = int((actions.argmax(-1) == routes[scored]).sum())
+        count = int(scored.sum())
+    return lm_loss + action_weight * route_loss, (float(lm_loss), float(route_loss), correct, count)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--base", type=Path, required=True)
+    parser.add_argument("--tokenizer", type=Path, required=True)
+    parser.add_argument("--corpus", type=Path)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
+    parser.add_argument("--steps", type=int, default=2400)
+    parser.add_argument("--batch", type=int, default=20)
+    parser.add_argument("--train-scenes", type=int, default=5200)
+    parser.add_argument("--validation-scenes", type=int, default=260)
+    parser.add_argument("--lr", type=float, default=0.00015)
+    parser.add_argument("--action-weight", type=float, default=0.9)
+    parser.add_argument("--text-replay-weight", type=float, default=0.30)
+    parser.add_argument("--eval-every", type=int, default=200)
+    parser.add_argument("--seed", type=int, default=773)
+    args = parser.parse_args()
+    if min(args.steps, args.train_scenes, args.validation_scenes, args.batch, args.eval_every) < 1:
+        parser.error("positive training and validation dimensions required")
+    if args.lr <= 0 or args.action_weight <= 0 or args.text_replay_weight < 0:
+        parser.error("invalid loss or optimizer settings")
+    torch.manual_seed(args.seed)
+    generator = torch.Generator().manual_seed(args.seed + 1)
+    model, source = load_checkpoint(args.base, args.tokenizer)
+    if source["stage"] != "text":
+        raise ValueError("expected a native text pretraining checkpoint")
+    if args.corpus is not None:
+        corpus = TextBatches(args.corpus)
+        if corpus.digest != source["settings"]["text_manifest_sha256"]:
+            raise ValueError("text replay corpus differs from the pretraining corpus")
+    else:
+        corpus = None
+    tokenizer = DuplexTokenizer.load(args.tokenizer)
+    train = [scene("train", index) for index in range(args.train_scenes)]
+    validation = [scene("validation", index) for index in range(args.validation_scenes)]
+    train_examples = [encode_scene(item, tokenizer) for item in train]
+    validation_examples = [encode_scene(item, tokenizer) for item in validation]
+    if max(len(example.tokens) for example in train_examples + validation_examples) > model.config.window:
+        raise ValueError("interleaved scene exceeds the native context window")
+
+    args.output.mkdir(parents=True)
+    model.to(args.device).train()
+    optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, fused=args.device == "cuda")
+    scaler = torch.amp.GradScaler(args.device, enabled=args.device == "cuda")
+    settings = {
+        "base_sha256": file_sha256(args.base), "base_progress": source["progress"]["step"],
+        "train_scenes": args.train_scenes, "validation_scenes": args.validation_scenes,
+        "train_scenes_sha256": scene_digest(train), "validation_scenes_sha256": scene_digest(validation),
+        "batch": args.batch, "steps": args.steps, "seed": args.seed, "lr": args.lr,
+        "action_weight": args.action_weight, "text_replay_weight": args.text_replay_weight if corpus else 0.0,
+        "provenance": capture(SOURCES),
+    }
+    del source
+    write_json(args.output / "run.json", settings)
+    args.output.joinpath("tokenizer.json").write_bytes(args.tokenizer.read_bytes())
+    start = perf_counter()
+    best = None
+    losses = []
+    latest = args.output / "checkpoint.pt"
+
+    with (args.output / "metrics.jsonl").open("x", encoding="utf-8", buffering=1) as records:
+        for step in range(1, args.steps + 1):
+            indices = torch.randint(len(train_examples), (args.batch,), generator=generator)
+            examples = [train_examples[i] for i in indices.tolist()]
+            optimizer.zero_grad(set_to_none=True)
+            total, report = objective(model, examples, args.device, action_weight=args.action_weight)
+            if corpus is not None and step % 4 == 0:
+                raw = torch.cat([corpus.draws(lang, "train", length=model.config.window, count=2, generator=generator)
+                                 for lang in ("en", "zh")])
+                total = total + args.text_replay_weight * loss(model, raw, args.device, mixed=args.device == "cuda")
+            if not torch.isfinite(total):
+                raise FloatingPointError("nonfinite native interaction loss")
+            scaler.scale(total).backward()
+            scaler.unscale_(optimizer)
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            scaler.step(optimizer)
+            scaler.update()
+            losses.append(report)
+            if step == 1 or step % args.eval_every == 0 or step == args.steps:
+                model.eval()
+                with torch.inference_mode():
+                    checked = [objective(model, validation_examples[i:i + args.batch], args.device,
+                                         action_weight=args.action_weight)[1]
+                               for i in range(0, len(validation_examples), args.batch)]
+                model.train()
+
+                def summary(rows):
+                    return {
+                        "word_loss": sum(row[0] for row in rows) / len(rows),
+                        "action_loss": sum(row[1] for row in rows) / len(rows),
+                        "action_correct": sum(row[2] for row in rows),
+                        "action_total": sum(row[3] for row in rows),
+                    }
+
+                progress = {"step": step, "training_seconds": perf_counter() - start, "train": summary(losses),
+                            "validation": summary(checked)}
+                loss_value = progress["validation"]["word_loss"] + args.action_weight * progress["validation"]["action_loss"]
+                if best is None or loss_value < best:
+                    best = loss_value
+                    save_checkpoint(latest, model, tokenizer_sha256=file_sha256(args.tokenizer), stage="interaction",
+                                    progress=progress, optimizer=optimizer, rng=generator, settings=settings)
+                records.write(json.dumps(progress, allow_nan=False) + "\n")
+                write_json(args.output / "status.json", {**progress, "phase": "running"})
+                print(json.dumps(progress, allow_nan=False), flush=True)
+                losses.clear()
+    write_json(args.output / "status.json", {
+        **progress, "phase": "finished", "checkpoint_sha256": file_sha256(latest),
+        "peak_cuda_bytes": torch.cuda.max_memory_allocated() if args.device == "cuda" else None,
+    })
+
+
+if __name__ == "__main__":
+    main()
