@@ -11,3 +11,5 @@
 增加跨度提高了候选集合的命中率。现有来源排序在 NQ 上反而减少了最终正确答案，TriviaQA 有小幅改善。前十个候选的 NQ 命中从 98 降至 89。要利用扩大的候选集合，排序需区分同一证据中的竞争答案。
 
 [NQ](nq_open.json) · [TriviaQA](trivia_qa.json) · [复现](../../../evaluation/open_qa_span_budget.py)
+
+按证据段归一化票重时，单段的候选共享固定票重。NQ 从每段一个跨度的 48 / 226 增至五个跨度的 56 / 226，仍低于原来源排序只留一个跨度时的 60 / 226。TriviaQA 对应为 105 / 237 和 102 / 237。这里同样使用开发题。[NQ 归一化票重](nq-normalized-vote.json) · [TriviaQA 归一化票重](trivia-normalized-vote.json)
