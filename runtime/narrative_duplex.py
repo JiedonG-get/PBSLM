@@ -13,10 +13,12 @@ class NarrativeDuplexEngine(CodedDuplexEngine):
         known = answer != "不确定"
         if cursor.language == "zh":
             text = f"记录中的位置是 {answer}。" if known else "这项位置记录目前不确定。"
-            text = f"根据新记录更正，{text}" if correction else text
+            if correction:
+                text = f"更正为 {answer}。" if known else "更正，这项位置不确定。"
         else:
             text = f"The recorded location is {answer}." if known else "The requested location is currently unknown."
-            text = f"The location record has changed. {text}" if correction else text
+            if correction:
+                text = f"Correction, {answer}." if known else "Correction, the location is unknown."
         planned = replace(cursor, state=Position(cursor.state.position + 1), question=question,
                           value=answer if known else None, address=None,
                           words=tuple(re.findall(r"\s*\S+", text)), offset=0,

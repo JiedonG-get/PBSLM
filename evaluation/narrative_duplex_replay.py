@@ -85,6 +85,13 @@ async def trial(args, reader, acoustic, threshold, scene, index):
                    "audible_final_location": any("kitchen" in phrase.lower() for phrase in heard),
                    "audible_updated_location": any("office" in phrase.lower() for phrase in heard),
                    "feedback_failures": len(failures), "delivered_samples": engine.delivered_samples})
+    completed_words = [item for item in engine.trace if item["kind"] == "heard_phrase" and "office" in item["phrase"].lower()]
+    updates = [item for item in session.journal if item["kind"] == "feedback_committed" and item["receipt"]["slot"] == "observation:move"]
+    counts["correction_to_audible_seconds"] = (
+        next(item["at"] for item in renderer.events if item["kind"] == "audio_finished"
+             and not item["interrupted"] and "office" in item["phrase"].lower()) - updates[0]["at"]
+        if completed_words and updates else None
+    )
     memory.close()
     raw = json.dumps(timeline, ensure_ascii=False, allow_nan=False).encode()
     (folder / "timeline.json.gz").write_bytes(gzip.compress(raw, mtime=0))
