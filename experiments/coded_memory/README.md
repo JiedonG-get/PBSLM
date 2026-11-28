@@ -35,6 +35,7 @@
 - [自然问句映射到图谱的范围与失败](named_graph_qa/README.md)
 - [同参数下的双向编码及证据蒸馏](open_qa_weight_reuse/README.md)
 - [公开阅读器匹配训练证据的域适配](open_qa_public_adapted/README.md)
+- [来源合并和双阅读器的实测](open_qa_answer_fusion/README.md)
 - [7.29 MB 稀疏邻接部署预览](sparse_preview/README.md)
 - [Natural Questions 与 TriviaQA 的 100M 参数验收](OPEN_QA_PROTOCOL.md) · [持续发布的留出汇总](open_qa_progress/README.md)
 

@@ -1,0 +1,88 @@
+{
+  "phase": "finished",
+  "stage": "development",
+  "dataset": "nq_open",
+  "question_sha256": "1036355c29554ca1b3b457aee9caa935a3bf70cfc70a5f39db44307f69277d74",
+  "knowledge_sha256": "f342fa4f69d7096e99c11ffa36fa584c8db69d950db7f7f0e01cc477e08d4d5e",
+  "readers": {
+    "public": 81529346,
+    "native": 17645243
+  },
+  "results": {
+    "public": {
+      "full": {
+        "questions": 226,
+        "reader_seconds": 10.602898189961707,
+        "passage_bytes": 1796188,
+        "retrieved_alias": 124,
+        "correct": 49,
+        "correct_span_retained": 69
+      },
+      "96_words": {
+        "questions": 226,
+        "reader_seconds": 8.660589882023487,
+        "passage_bytes": 1235717,
+        "retrieved_alias": 111,
+        "correct": 43,
+        "correct_span_retained": 62
+      },
+      "48_words": {
+        "questions": 226,
+        "reader_seconds": 7.464082656999381,
+        "passage_bytes": 627462,
+        "retrieved_alias": 87,
+        "correct": 41,
+        "correct_span_retained": 50
+      }
+    },
+    "native": {
+      "full": {
+        "questions": 226,
+        "reader_seconds": 18.94997441203668,
+        "passage_bytes": 1796188,
+        "retrieved_alias": 124,
+        "correct": 17,
+        "correct_span_retained": 29
+      },
+      "96_words": {
+        "questions": 226,
+        "reader_seconds": 15.816938104992005,
+        "passage_bytes": 1235717,
+        "retrieved_alias": 111,
+        "correct": 15,
+        "correct_span_retained": 25
+      },
+      "48_words": {
+        "questions": 226,
+        "reader_seconds": 12.736512586026947,
+        "passage_bytes": 627462,
+        "retrieved_alias": 87,
+        "correct": 20,
+        "correct_span_retained": 32
+      }
+    }
+  },
+  "public_reader_sha256": "0f05cd0376241db5db624945d204fd489fedaa939c267d60ec0f5258717a0a38",
+  "native_reader_sha256": "017d9993509cb76633a427ba52f6eefe44be425ccbedf2084830d881dcf5f0aa",
+  "seconds": 75.61047587299981,
+  "joint_peak_cuda_allocated_bytes": 405015040,
+  "selection": "first ten BM25 passages; weighted coverage of question terms locates one verbatim window per passage",
+  "provenance": {
+    "git_commit": "d7cbf3bcf78c8926ef1cb51ad61170c2a95634c0",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/open_qa_evidence_windows.py": "5e178fe4e4ecefc89ff6921c1fc1d53eb362a2bced57c4b8a0badb48bfeca76b",
+      "runtime/open_qa.py": "f773e16c9bba3f7e04d35546dc9e1fbf8c15b23cdf42f59bce8c9fb541350774"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
