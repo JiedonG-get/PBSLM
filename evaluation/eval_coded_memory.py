@@ -97,6 +97,7 @@ def main():
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--development", action="store_true")
     parser.add_argument("--training-report", type=Path)
+    parser.add_argument("--checkpoint-selection", choices=("best", "latest"), default="best")
     args = parser.parse_args()
     if min(*args.sizes, args.batch, args.calibration, args.questions) < 1:
         parser.error("positive memory sizes and evaluation counts are required")
@@ -109,8 +110,8 @@ def main():
         report = json.loads(training_report.read_bytes())
         if report["phase"] != "finished" or report["effective_seconds"] < 36000:
             raise ValueError("formal evaluation requires the completed ten-hour run")
-        if report["best_sha256"] != file_sha256(args.checkpoint):
-            raise ValueError("formal reader differs from the selected training checkpoint")
+        if report[f"{args.checkpoint_selection}_sha256"] != file_sha256(args.checkpoint):
+            raise ValueError("formal reader differs from the declared training checkpoint")
     largest = max(args.sizes)
     values, regions, valid = stable_world(args.seed, largest)
     reports = []
@@ -158,6 +159,7 @@ def main():
             write_json(args.output / "progress.json", {"stage": stage, "results": reports})
             print(json.dumps(result, allow_nan=False), flush=True)
     report = {"phase": "finished", "stage": stage, "checkpoint_sha256": file_sha256(args.checkpoint),
+              "checkpoint_selection": args.checkpoint_selection,
               "reader_bytes": args.checkpoint.stat().st_size, "reader_parameters": sum(p.numel() for p in reader.parameters()),
               "reader_step": checkpoint["step"], "reader_selected_at_seconds": checkpoint["effective_seconds"],
               "seed": args.seed, "results": reports,
