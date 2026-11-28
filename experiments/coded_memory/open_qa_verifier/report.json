@@ -1,0 +1,42 @@
+{
+  "phase": "finished",
+  "settings": {
+    "seed": 93580,
+    "steps": 1500,
+    "parameters": 4386049,
+    "training_sha256": "b6fb313e6eaaafc4aed673092e259bc0e9a530d651194a88fef7b59feba07c46",
+    "validation_sha256": "b8cb8830e2c19aa372a9499828b2d28f795af6a6485d0ceb1b7c0cba5228aa5e",
+    "base_sha256": "a0e7364ddf91ff7028f1102e1b91ac7a72e3db4061241bd84efe45c72c9af03a",
+    "teacher_sha256": "0f05cd0376241db5db624945d204fd489fedaa939c267d60ec0f5258717a0a38",
+    "training": {
+      "positive": 5424,
+      "wrong_span_in_positive": 5424,
+      "span_in_hard_negative": 5424
+    },
+    "validation": {
+      "positive": 576,
+      "wrong_span_in_positive": 576,
+      "span_in_hard_negative": 576
+    },
+    "provenance": {
+      "git_commit": "6f9f6fc2822b63d374b94edac7684eaaa6968353",
+      "git_status": "",
+      "source_sha256_at_capture": {
+        "training/train_open_qa_verifier.py": "3bc87d5170ec08a15a571c9bba97fece9d0d6b17350c80fd795820b6430328b8",
+        "runtime/open_qa_reranker.py": "e24bb2d82bb34c36ddfed21e3b850bc28c2590b9c1625fd9aa62c760ca2b6540"
+      },
+      "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+      "torch": "2.7.1+cu118",
+      "cuda_build": "11.8",
+      "cudnn": 90100,
+      "gpu": "Tesla T4",
+      "deterministic_algorithms": false,
+      "cudnn_deterministic": false,
+      "cudnn_benchmark": false,
+      "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+    }
+  },
+  "seconds": 132.8587011280033,
+  "best_sha256": "094d52510b9101fff15b67c0f7a844ac3685b2799c43fa06f6e7f8df6c8061bf"
+}
