@@ -66,27 +66,36 @@ def scores(model, batch, *, inference=False, deliberation=True, close_port=None)
 
 
 def memory_episode(model, words, generator, batch, device):
-    """Different context words for training and recall of a randomly assigned label."""
+    """Write several independent facts and answer seen and unseen entity questions."""
     names = torch.tensor([words[name] for name in ("garden", "desert", "forest", "mountain", "river", "island",
                                                   "bridge", "cloud")])
     values = torch.tensor([words[name] for name in ("copper", "silver", "gold", "stone")])
-    entity = torch.randint(len(names), (batch,), generator=generator)
-    labels = values[torch.randint(len(values), (batch,), generator=generator)].to(device)
-    names = names[entity].to(device)
-    anchor = torch.full((batch,), words["map"], device=device)
-    paraphrase = torch.full((batch,), words["key"], device=device)
-    learned = model.ingest(model.start(batch), text=anchor)
-    learned = model.ingest(learned, text=names)
-    queried = model.ingest(model.start(batch), text=paraphrase)
-    queried = model.ingest(queried, text=names)
-    left = model.query(learned)
-    right = model.query(queried)
-    value = model.memory_value(model.tokens(labels)).float().tanh()
+    associations = 3
+    per_session = associations + 1
+    order = torch.rand((batch, len(names)), generator=generator).argsort(dim=-1)[:, :per_session]
+    entities = names[order].flatten().to(device)
+    labels = values[torch.randint(len(values), (batch, associations), generator=generator)].to(device)
+    abstain = labels.new_full((batch, 1), words["unknown"])
+    expectations = torch.cat((labels, abstain), dim=-1)
+    markers = torch.full((len(entities),), words["map"], device=device)
+    paraphrase = torch.full((len(entities),), words["key"], device=device)
+    learned = model.ingest(model.start(len(entities)), text=markers)
+    learned = model.ingest(learned, text=entities)
+    queried = model.ingest(model.start(len(entities)), text=paraphrase)
+    queried = model.ingest(queried, text=entities)
     width = model.config.memory_width
-    weights = delta_write(value.new_zeros((batch, width, width)), left, value, 1.)
-    logits = model.read_ports(model.project(queried, weights))["text"]
-    similarity = F.cosine_similarity(left, right).mean()
-    return F.cross_entropy(logits, labels) + .15 * (1 - similarity)
+    keys = model.query(learned).reshape(batch, per_session, width)
+    queries = model.query(queried).reshape(batch, per_session, width)
+    value = model.memory_value(model.tokens(labels)).float().tanh()
+    weights = value.new_zeros((batch, width, width))
+    for index in range(associations):
+        weights = delta_write(weights, keys[:, index], value[:, index], 1.)
+    memories = weights.repeat_interleave(per_session, dim=0)
+    logits = model.read_ports(model.project(queried, memories))["text"]
+    alignment = keys @ queries.transpose(-1, -2)
+    target = torch.eye(per_session, device=device)
+    separation = F.mse_loss(alignment, target.expand_as(alignment))
+    return F.cross_entropy(logits, expectations.flatten()) + .8 * separation
 
 
 def objective(model, batch, words, rng, device):

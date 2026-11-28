@@ -116,6 +116,13 @@ class StreamRuntime:
         return self._state
 
     @torch.inference_mode()
+    def reset_context(self):
+        """Clear transient state without removing learned experiences."""
+        with self._lock:
+            self._state = self.model.start()
+            self._revision += 1
+
+    @torch.inference_mode()
     def receive(self, ports):
         if not isfinite(ports.elapsed) or ports.elapsed < 0:
             raise ValueError("elapsed time must be finite and nonnegative")

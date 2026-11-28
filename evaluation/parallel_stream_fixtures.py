@@ -34,7 +34,7 @@ def vocabulary(tokenizer):
         "garden": "A", "desert": "B", "forest": "C", "mountain": "D",
         "river": "E", "island": "F", "bridge": "G", "cloud": "H",
         "copper": "1", "silver": "2", "gold": "3", "stone": "4",
-        "map": "?", "key": "=", "bell": "!", "lamp": "+",
+        "map": "?", "key": "=", "unknown": "0",
     }
     table = {}
     for word, surface in surfaces.items():
@@ -101,7 +101,8 @@ def episodes(config, words, batch, generator, *, held_out=False, counterfactual=
         action[t] = torch.where(permitted, decision, LISTEN)
         output_present[t] = permitted[:, None]
         output_text[t] = color_ids[objects]
-        output_audio[t, rows, 2 + objects + field * 4 + noise_code * 8] = .65
+        tone = objects if t == 2 else objects + field * 4 + noise_code * 8
+        output_audio[t, rows, 2 + tone] = .65
         patch(output_vision, objects, t, shift=0)
 
     # Noise, frames and voice arrive at the same transaction boundary.
