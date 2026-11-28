@@ -189,6 +189,7 @@ class DuplexSession:
         self._tokens = 0
         self._thought_interval_tokens = 0
         self._idle = asyncio.Event()
+        self._changed = asyncio.Event()
         self._closing = False
         self._worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix="pbs-duplex")
         self._task = asyncio.create_task(self._serve())
@@ -219,6 +220,7 @@ class DuplexSession:
     def _record(self, kind, **details):
         item = {"kind": kind, "at": perf_counter(), "revision": self._revision, **details}
         self.journal.append(item)
+        self._changed.set()
         return item
 
     async def _call(self, operation):
@@ -301,11 +303,26 @@ class DuplexSession:
                     await self._arrive(arrival)
         finally:
             self._idle.set()
+            self._changed.set()
             while not self.queue.empty():
                 item = self.queue.get_nowait()
                 self.queue.task_done()
                 if item is not None and not item.future.done():
                     item.future.set_exception(RuntimeError("duplex worker stopped"))
+
+    async def wait_event(self, predicate, *, timeout=60):
+        async def wait():
+            while True:
+                for item in self.journal:
+                    if predicate(item):
+                        return item
+                if self._task.done():
+                    await self._task
+                    raise RuntimeError("duplex worker stopped")
+                self._changed.clear()
+                await self._changed.wait()
+
+        return await asyncio.wait_for(wait(), timeout)
 
     async def flush(self, *, timeout=60):
         await asyncio.wait_for(self._idle.wait(), timeout)
