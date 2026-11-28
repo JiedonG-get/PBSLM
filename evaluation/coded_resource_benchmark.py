@@ -11,7 +11,6 @@ from time import perf_counter
 import torch
 
 from evaluation.coded_queries import make_query
-from evaluation.eval_coded_memory import stable_world
 from evaluation.provenance import capture
 from models.address_reader import load_reader
 from models.duplex_lm import file_sha256
@@ -42,7 +41,6 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--queries", type=int, default=2048)
-    parser.add_argument("--seed", type=int, default=56189)
     parser.add_argument("--threshold", type=float, default=0.)
     args = parser.parse_args()
     if args.queries < 1 or args.output.exists() or not 0 <= args.threshold <= 2:
@@ -58,10 +56,12 @@ def main():
     timings = []
     correct = accepted = 0
     with ProgramMemory(args.knowledge) as memory:
-        _, regions, _ = stable_world(args.seed, memory.sites)
-        queries = [make_query(rng, "validation", site=site, region=int(regions[site]), attribute=index % 2)
-                   for index, site in enumerate(rng.randrange(memory.sites) for _ in range(args.queries))]
-        del regions
+        queries = []
+        for index in range(args.queries):
+            site = rng.randrange(memory.sites)
+            _, regions, _ = memory.page(site // memory.page_size)
+            query = make_query(rng, "validation", site=site, region=int(regions[site % memory.page_size]), attribute=index % 2)
+            queries.append(query)
         for query in queries[:16]:
             reader.read([query.text])
         if args.device == "cuda":
