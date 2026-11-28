@@ -13,6 +13,7 @@ import torch
 from evaluation.duplex_motion import motion_scene
 from evaluation.duplex_scenarios import scene, scene_digest
 from evaluation.duplex_speech import DATASET_SHA256, speech_scenes
+from evaluation.duplex_watch import watch_scene
 from evaluation.provenance import capture
 from models.duplex_lm import file_sha256, load_checkpoint
 from runtime.duplex import ACTION_NAMES, THINK_EVERY, DuplexEngine, DuplexSession, Pulse
@@ -24,7 +25,7 @@ ARMS = ("native", "no_thought", "mask_frames", "mask_audio", "serial")
 MEDIA_KINDS = {"vision", "audio", "fusion", "media_correction", "media_silent"}
 SOURCES = (
     "models/duplex_lm.py", "runtime/duplex.py", "runtime/duplex_tokens.py",
-    "evaluation/duplex_scenarios.py", "evaluation/duplex_replay.py", "evaluation/duplex_speech.py", "evaluation/duplex_motion.py",
+    "evaluation/duplex_scenarios.py", "evaluation/duplex_replay.py", "evaluation/duplex_speech.py", "evaluation/duplex_motion.py", "evaluation/duplex_watch.py",
 )
 
 
@@ -136,7 +137,7 @@ async def run(engine, examples, arms):
     outputs = {}
     for arm in arms:
         start = perf_counter()
-        selected = [item for item in examples if item.kind in MEDIA_KINDS or item.kind.startswith(("speech_", "motion_"))
+        selected = [item for item in examples if item.kind in MEDIA_KINDS or item.kind.startswith(("speech_", "motion_", "watch_"))
                     or arm not in ("mask_frames", "mask_audio")]
         records = []
         for example in selected:
@@ -164,13 +165,14 @@ def main():
     parser.add_argument("--scenes", type=int, default=104)
     parser.add_argument("--diversified", action="store_true")
     parser.add_argument("--motion-scenes", type=int, default=0)
+    parser.add_argument("--watch-scenes", type=int, default=0)
     parser.add_argument("--speech", type=Path)
     parser.add_argument("--speech-per-command", type=int, default=16)
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     parser.add_argument("--arms", choices=ARMS, nargs="+", default=("native", "no_thought", "mask_frames", "mask_audio"))
     args = parser.parse_args()
-    if min(args.scenes, args.motion_scenes) < 0 or args.output.exists() or (
-        args.scenes + args.motion_scenes == 0 and args.speech is None
+    if min(args.scenes, args.motion_scenes, args.watch_scenes) < 0 or args.output.exists() or (
+        args.scenes + args.motion_scenes + args.watch_scenes == 0 and args.speech is None
     ):
         parser.error("provide a positive scene count and a new output path")
     engine_model, saved = load_checkpoint(args.checkpoint, args.tokenizer)
@@ -183,6 +185,7 @@ def main():
     engine = DuplexEngine(engine_model.to(args.device), DuplexTokenizer.load(args.tokenizer), precision=precision)
     examples = [scene(args.split, index, diversified=args.diversified) for index in range(args.scenes)]
     examples.extend(motion_scene(args.split, index) for index in range(args.motion_scenes))
+    examples.extend(watch_scene(args.split, index) for index in range(args.watch_scenes))
     if args.speech is not None:
         if file_sha256(args.speech) != DATASET_SHA256:
             parser.error("speech command archive checksum mismatch")
@@ -191,7 +194,7 @@ def main():
     args.output.parent.mkdir(parents=True, exist_ok=True)
     write_json(args.output, {
         "format": "pbslm.duplex.replay.v1", "split": args.split, "scenes": len(examples),
-        "diversified": args.diversified, "motion_scenes": args.motion_scenes, "speech_source_sha256": DATASET_SHA256 if args.speech else None,
+        "diversified": args.diversified, "motion_scenes": args.motion_scenes, "watch_scenes": args.watch_scenes, "speech_source_sha256": DATASET_SHA256 if args.speech else None,
         "scenes_sha256": scene_digest(examples), "checkpoint": checkpoint_info,
         "tokenizer_sha256": file_sha256(args.tokenizer), "device": args.device, "precision": precision,
         "arms": results, "provenance": capture(SOURCES),

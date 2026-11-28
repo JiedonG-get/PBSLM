@@ -10,3 +10,26 @@
 [语料清单](text_corpus_v1.json)顶层的 `sources` 可直接交给语料准备脚本。先按各行的 `url` 下载到同目录的 `file`，脚本会验证 `sha256`。仓库同时提供训练使用的 [BPE 分词器](../../tokenizer/duplex_bpe8k.json)。
 
 后续训练使用按时序交错的输入、内部状态更新、说听动作和已交付文本，分别评估主动开口、静默、相关输入到达时的打断和纠正，以及已有前缀的续接。使用自行编码的 RGB 帧和音频波形作为额外输入。第一轮交互验收采用受控中英语料和合成音画流。
+
+## 运行与留出回放
+
+PyTorch、numpy 和 tokenizers 即可运行文本。读本地视频或音频需要 PyAV。模型终端接收逐行文本，可在播放媒体同时输入。每个事件进入同一模型状态。播放读取 RGB 像素和单声道波形。终端实时打印模型的文本片段。
+
+    python -m runtime.duplex_cli --checkpoint /path/to/interaction/checkpoint.pt \
+      --language zh --media /path/to/clip.mp4 --trace /path/to/clip-events.json
+
+在解码之间模型会更新一次内部状态，训练和回放均使用每六个已交付词元的节奏。测试留出同一模型取消这些步骤的对照。终端的 `/interrupt` 和 `/resume` 分别显式暂停和续接，`/tick` 让模型在没有新内容时作一次决策。可用 `--idle-seconds` 定时送入该事件。
+
+读取声音命令时直接将真人录音分成四个 4,096 样本窗口。训练、验证和测试按说话人 ID 切分。样本来自 [TensorFlow Mini Speech Commands](https://www.tensorflow.org/tutorials/audio/simple_audio)，原始数据说明和许可见 [Google Speech Commands](https://research.google/blog/launching-the-speech-commands-dataset/)。
+
+    curl -fL https://storage.googleapis.com/download.tensorflow.org/data/mini_speech_commands.zip \
+      -o /path/to/mini_speech_commands.zip
+    python -m training.train_duplex_interaction --base /path/to/text-run/checkpoint.pt \
+      --tokenizer /path/to/text-run/tokenizer.json --corpus /path/to/tokens \
+      --output /path/to/interaction --diversified --copy --speech /path/to/mini_speech_commands.zip
+    python -m evaluation.duplex_replay --checkpoint /path/to/interaction/checkpoint.pt \
+      --tokenizer /path/to/text-run/tokenizer.json --output /path/to/replay.json
+
+命令行可打开 `--memory /path/to/session.sqlite3`，用 `/feedback {"event_id":"event-1","slot":"location","question":"Where is pickup?","answer":"Birch Arcade","source":"verified"}` 更新。用 `/revoke {"event_id":"event-2","target_id":"event-1","source":"verified"}` 撤销。该辅助读出只在回答期间使用，原模型仍处理说听和打断。
+
+六小时运行从持续预训练开始，达到 21,600 秒后，后续流程从终态权重训练交互、运行留出及消融、校验报告归属。可用 `python -m evaluation.duplex_campaign --help` 查看入口。受测交互包括中英分片、相关通知、无关片段、显式打断、续接、画面变化、合成声音和真人短命令。

@@ -12,6 +12,7 @@ from torch.nn import functional as F
 from evaluation.duplex_motion import motion_scene
 from evaluation.duplex_scenarios import scene, scene_digest
 from evaluation.duplex_speech import DATASET_SHA256, speech_scenes
+from evaluation.duplex_watch import watch_scene
 from evaluation.provenance import capture
 from models.duplex_lm import CopyHead, file_sha256, load_checkpoint, save_checkpoint
 from runtime.duplex import ACTIONS, LANGUAGES, THINK_EVERY, Pulse
@@ -22,7 +23,7 @@ from training.train_duplex_text import TextBatches, loss, write_json
 SOURCES = (
     "models/duplex_lm.py", "runtime/duplex.py", "runtime/duplex_tokens.py",
     "training/train_duplex_interaction.py", "training/train_duplex_text.py", "evaluation/duplex_scenarios.py",
-    "evaluation/duplex_speech.py", "evaluation/duplex_motion.py",
+    "evaluation/duplex_speech.py", "evaluation/duplex_motion.py", "evaluation/duplex_watch.py",
 )
 IGNORE = -100
 
@@ -148,6 +149,8 @@ def main():
     parser.add_argument("--diversified", action="store_true")
     parser.add_argument("--motion-train", type=int, default=0)
     parser.add_argument("--motion-validation", type=int, default=0)
+    parser.add_argument("--watch-train", type=int, default=0)
+    parser.add_argument("--watch-validation", type=int, default=0)
     parser.add_argument("--speech", type=Path)
     parser.add_argument("--speech-train-per-command", type=int, default=360)
     parser.add_argument("--speech-validation-per-command", type=int, default=24)
@@ -175,6 +178,8 @@ def main():
     validation = [scene("validation", index, diversified=args.diversified) for index in range(args.validation_scenes)]
     train.extend(motion_scene("train", index) for index in range(args.motion_train))
     validation.extend(motion_scene("validation", index) for index in range(args.motion_validation))
+    train.extend(watch_scene("train", index) for index in range(args.watch_train))
+    validation.extend(watch_scene("validation", index) for index in range(args.watch_validation))
     if args.speech is not None:
         if file_sha256(args.speech) != DATASET_SHA256:
             raise ValueError("speech command archive checksum mismatch")
@@ -194,6 +199,7 @@ def main():
         "train_scenes": len(train), "validation_scenes": len(validation),
         "copy": args.copy, "diversified": args.diversified,
         "motion_train": args.motion_train, "motion_validation": args.motion_validation,
+        "watch_train": args.watch_train, "watch_validation": args.watch_validation,
         "speech_source_sha256": DATASET_SHA256 if args.speech is not None else None,
         "speech_train_per_command": args.speech_train_per_command if args.speech is not None else 0,
         "speech_validation_per_command": args.speech_validation_per_command if args.speech is not None else 0,
