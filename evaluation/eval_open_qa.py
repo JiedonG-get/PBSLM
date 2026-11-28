@@ -3,6 +3,7 @@
 import argparse
 import gzip
 import json
+from math import exp
 from pathlib import Path
 import resource
 import shutil
@@ -19,6 +20,7 @@ from evaluation.provenance import capture
 from models.duplex_lm import file_sha256
 from runtime.open_qa import (ExtractiveReader, LexicalKnowledge, NativeExtractiveReader,
                              benchmark_normalizer, normalized)
+from runtime.open_qa_titles import TitleLookup, merge_passages
 from training.train_duplex_text import write_json
 
 
@@ -86,6 +88,21 @@ def frozen_files(paths):
     return {path.name: {"bytes": path.stat().st_size, "sha256": file_sha256(path)} for path in paths}
 
 
+def answer_with_fusion(reader, question, passages):
+    from evaluation.open_qa_candidate_fusion import fuse
+
+    prediction = reader.answer(question, passages, evidence_limit=len(passages))
+    ranks = {item["id"]: position for position, item in enumerate(passages, 1)}
+    answer, agreement = fuse(question, {"reader": prediction}, ranks)
+    if answer is None:
+        return prediction
+    evidence = sorted(prediction["evidence"], key=lambda entry: entry["answer"] != answer)[:3]
+    margin = evidence[0]["margin"]
+    confidence = 1 / (1 + exp(-max(-60., min(60., margin))))
+    return {**prediction, "answer": answer, "margin": margin, "confidence": confidence,
+            "agreement": agreement, "evidence": evidence}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--questions", type=Path, required=True)
@@ -107,6 +124,8 @@ def main():
     parser.add_argument("--calibration-limit", type=int, default=CALIBRATION_QUESTIONS)
     parser.add_argument("--retrieval-cache", type=Path)
     parser.add_argument("--passage-reranker", type=Path)
+    parser.add_argument("--title-index", type=Path)
+    parser.add_argument("--answer-fusion", action="store_true")
     parser.add_argument("--retrieval-pool", type=int, default=40)
     parser.add_argument("--retrieval-workers", type=int, default=1)
     parser.add_argument("--resume", action="store_true")
@@ -119,6 +138,8 @@ def main():
         parser.error("choose a question pool or a preselected calibration file")
     if args.passage_reranker and args.retrieval_pool < args.top_k:
         parser.error("the reranker pool must cover the reader's top-k")
+    if args.title_index and (args.passage_reranker or args.rerank or args.focused_retrieval):
+        parser.error("title merging expects an unmodified BM25 passage pool")
     args.output.mkdir(parents=True, exist_ok=args.resume)
     if (args.output / "report.json").exists():
         raise ValueError("the frozen evaluation already finished")
@@ -171,8 +192,9 @@ def main():
                              else "independent_training_questions"
                              if args.calibration_questions is not None
                              else "sha256(dataset:id) modulo 10, 0..3 calibration, 4..9 test")
+    knowledge_sha256 = file_sha256(args.knowledge)
     manifest = {"dataset": args.dataset, "stage": "development" if args.development else "held_out",
-                "question_sha256": file_sha256(args.questions), "knowledge_sha256": file_sha256(args.knowledge),
+                "question_sha256": file_sha256(args.questions), "knowledge_sha256": knowledge_sha256,
                 "reader_files": frozen_files(reader_files), "reranker_files": reranker_files,
                 "neural_parameters": total_params, "reader_parameters": reader.parameters,
                 "top_k": args.top_k, "retrieval_pool": initial_limit,
@@ -187,12 +209,16 @@ def main():
                 "test_exclusion_hashes": test_exclusion_hashes,
                 "rerank": args.rerank,
                 "focused_retrieval": args.focused_retrieval,
+                "answer_fusion": args.answer_fusion,
+                "title_index": {"sha256": file_sha256(args.title_index), "bytes": args.title_index.stat().st_size}
+                               if args.title_index else None,
                 "reader_kind": args.reader_kind,
                 "answer_normalization": "dataset_standard",
                 "scope": "offline retrieval on the declared knowledge file; source lineage distinguishes native and external readers",
                 "device": args.device,
                 "provenance": capture(("evaluation/eval_open_qa.py", "evaluation/open_qa_data.py", "evaluation/open_qa_cache.py",
-                                       "evaluation/open_qa_metrics.py", "runtime/open_qa.py", "runtime/open_qa_reranker.py"))}
+                                       "evaluation/open_qa_metrics.py", "runtime/open_qa.py", "runtime/open_qa_reranker.py",
+                                       "evaluation/open_qa_candidate_fusion.py", "runtime/open_qa_titles.py"))}
     manifest = frozen_run(args.output, manifest, data)
     parts = args.output / "batches"
     parts.mkdir(exist_ok=True)
@@ -203,8 +229,11 @@ def main():
     normalize = benchmark_normalizer(args.dataset)
     began = perf_counter()
     cache = None
+    titles = None
     workers = RetrievalWorkers(knowledge, args.retrieval_workers)
     try:
+        if args.title_index:
+            titles = TitleLookup(args.title_index, knowledge_sha256)
         if args.retrieval_cache is not None:
             signature = {key: manifest[key] for key in ("knowledge_sha256", "retrieval_pool", "rerank", "focused_retrieval")}
             signature["runtime_sha256"] = file_sha256(Path(__file__).resolve().parents[1] / "runtime/open_qa.py")
@@ -217,9 +246,13 @@ def main():
                 start = perf_counter()
                 if passage_reranker is not None:
                     passages = passage_reranker.rank(item["question"], passages, args.top_k)
+                if titles is not None:
+                    title_matches = titles.passages(knowledge, item["question"], limit=12)
+                    passages = merge_passages(passages, title_matches, args.top_k)
                 retrieval_seconds += perf_counter() - start
                 read_started = perf_counter()
-                prediction = reader.answer(item["question"], passages)
+                prediction = (answer_with_fusion(reader, item["question"], passages) if args.answer_fusion
+                              else reader.answer(item["question"], passages))
                 # Evaluation labels are used only after retrieval and reader prediction.
                 aliases = [f" {text} " for alias in item["aliases"] if (text := normalize(alias))]
                 retrieval_hit = any(any(alias in f" {text} " for alias in aliases)
@@ -240,6 +273,8 @@ def main():
         workers.close()
         if cache is not None:
             cache.close()
+        if titles is not None:
+            titles.close()
         knowledge.close()
     pending = args.output / "predictions.partial"
     with pending.open("wb") as stream:

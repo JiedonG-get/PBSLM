@@ -15,18 +15,8 @@ from evaluation.open_qa_data import questions
 from evaluation.provenance import capture
 from models.file_hash import file_sha256
 from runtime.open_qa import ExtractiveReader, LexicalKnowledge, benchmark_normalizer, exact_match
-from runtime.open_qa_titles import TitleLookup, compile_titles
+from runtime.open_qa_titles import TitleLookup, compile_titles, merge_passages
 from training.train_duplex_text import write_json
-
-
-def merge(first, second, limit):
-    scores = {}
-    for family in (first, second):
-        for rank, passage in enumerate(family, 1):
-            identity = passage["id"]
-            score, _ = scores.get(identity, (0., passage))
-            scores[identity] = score + 1 / (8 + rank), passage
-    return [item for _, item in sorted(scores.values(), key=lambda pair: (-pair[0], pair[1]["id"]))[:limit]]
 
 
 def study(args):
@@ -55,7 +45,7 @@ def study(args):
             start = perf_counter()
             title = titles.passages(corpus, question, limit=12)
             title_time = perf_counter() - start
-            pools = (bm25[:10], title[:10], merge(bm25, title, 10), bm25, merge(bm25, title, 40))
+            pools = (bm25[:10], title[:10], merge_passages(bm25, title, 10), bm25, merge_passages(bm25, title, 40))
             # Labels are used only after title lookup and candidate selection.
             aliases = [f" {text} " for alias in row["aliases"] if (text := normalize(alias))]
             for name, passages in zip(totals, pools, strict=True):

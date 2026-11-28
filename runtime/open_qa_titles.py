@@ -15,6 +15,16 @@ def title_key(text):
     return " ".join(WORD.findall(text.casefold()))
 
 
+def merge_passages(first, second, limit):
+    scores = {}
+    for family in (first, second):
+        for rank, passage in enumerate(family, 1):
+            identity = passage["id"]
+            score, _ = scores.get(identity, (0., passage))
+            scores[identity] = score + 1 / (8 + rank), passage
+    return [item for _, item in sorted(scores.values(), key=lambda pair: (-pair[0], pair[1]["id"]))[:limit]]
+
+
 def compile_titles(knowledge, connection, corpus_sha256):
     connection.executescript(
         "CREATE TABLE titles(name TEXT, first INTEGER, last INTEGER, PRIMARY KEY(name,first)) WITHOUT ROWID;"

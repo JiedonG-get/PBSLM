@@ -229,18 +229,20 @@ class ExtractiveReader:
             valid = torch.tensor([sequence == 1 for sequence in sequences[index]]) & (offsets[index, :, 1] > offsets[index, :, 0])
             start = starts[index].masked_fill(~valid, -torch.inf)
             end = ends[index].masked_fill(~valid, -torch.inf)
-            top_start = start.topk(min(16, int(valid.sum()))).indices.tolist()
-            top_end = end.topk(min(16, int(valid.sum()))).indices.tolist()
-            best = None
-            for left in top_start:
-                for right in top_end:
-                    if left <= right < left + maximum_answer:
-                        span_score = float(start[left] + end[right])
-                        if best is None or span_score > best[0]:
-                            best = span_score, left, right
-            if best is None:
+            count = min(16, int(valid.sum()))
+            if count == 0:
                 continue
-            span, left, right = best
+            top_start = start.topk(count)
+            top_end = end.topk(count)
+            width = top_end.indices[None, :] - top_start.indices[:, None]
+            legal = (width >= 0) & (width < maximum_answer)
+            if not legal.any():
+                continue
+            pairs = top_start.values[:, None] + top_end.values[None, :]
+            scores = pairs.masked_fill(~legal, -torch.inf)
+            left_index, right_index = divmod(int(scores.argmax()), count)
+            span = float(scores[left_index, right_index])
+            left, right = int(top_start.indices[left_index]), int(top_end.indices[right_index])
             begin, finish = int(offsets[index, left, 0]), int(offsets[index, right, 1])
             answer = passage["text"][begin:finish]
             null = float(starts[index, 0] + ends[index, 0])
