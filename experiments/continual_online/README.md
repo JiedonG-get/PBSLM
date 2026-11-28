@@ -69,4 +69,6 @@
 
 [配对难例的路由对照](DIALOGUE_CONTRAST_RESULTS.md)记录新留出集上的开口、静默和误更正。
 
+[路由训练样本量对照](DIALOGUE_CONTRAST_SCALE_RESULTS.md)报告五档训练规模的验证与测试结果，以及仍未达标的静默召回。
+
 [Qwen3 底座规模对照](QWEN_SCALE_RESULTS.md)保存已核验的 4B 结果及同协议的 1.7B 对照。
