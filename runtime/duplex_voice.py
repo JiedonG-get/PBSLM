@@ -44,7 +44,7 @@ async def microphone(session, device):
 class SpeechRenderer:
     """Render short text spans via eSpeak and fence future PCM at a speech revision."""
 
-    def __init__(self, language, *, wav=None, speaker=False, device=None, executable="espeak-ng"):
+    def __init__(self, language, *, wav=None, speaker=False, device=None, executable="espeak-ng", on_audio=None):
         self.voice = "cmn" if language == "zh" else "en"
         self.wav = wav
         self.speaker = speaker
@@ -62,6 +62,7 @@ class SpeechRenderer:
         self.overflows = 0
         self.wav_origin = None
         self.on_capacity_change = None
+        self.on_audio = on_audio
         self.task = asyncio.create_task(self._run())
         self.task.add_done_callback(self._notify_capacity)
 
@@ -188,9 +189,15 @@ class SpeechRenderer:
                             recorded_samples += gap + len(part) // 2
                         emitted += len(part)
                         blocks.append([start, end])
-                    self.events.append({"kind": "audio_finished", "at": perf_counter(), "epoch": epoch,
-                                        "phrase": phrase, "blocks": blocks, "emitted_bytes": emitted,
-                                        "interrupted": emitted != len(pcm)})
+                        if self.on_audio is not None:
+                            self.on_audio({"kind": "audio_block_completed", "at": perf_counter(),
+                                           "epoch": epoch, "samples": len(part) // 2})
+                    finished = {"kind": "audio_finished", "at": perf_counter(), "epoch": epoch,
+                                "phrase": phrase, "blocks": blocks, "emitted_bytes": emitted,
+                                "interrupted": emitted != len(pcm)}
+                    self.events.append(finished)
+                    if self.on_audio is not None:
+                        self.on_audio(finished)
 
     async def close(self, *, drain=True):
         self.closed = True

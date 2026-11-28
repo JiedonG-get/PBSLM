@@ -100,9 +100,17 @@ async def serve(engine, args, ledger):
 
     spoken = args.speak or args.voice_wav is not None
     renderer = SpeechRenderer(args.language, wav=args.voice_wav, speaker=args.speak,
-                              executable=args.espeak) if spoken else None
+                              executable=args.espeak,
+                              on_audio=getattr(engine, "acknowledge_audio", None)) if spoken else None
+
+    def observe(event):
+        if hasattr(engine, "observe_event"):
+            engine.observe_event(event)
+        if renderer is not None:
+            renderer.observe(event)
+
     session = DuplexSession(engine, language=args.language, on_output=display, ledger=ledger,
-                            on_event=renderer.observe if renderer else None,
+                            on_event=observe,
                             output_interval=args.output_interval,
                             output_ready=renderer.can_accept if renderer else None)
     if renderer is not None:
@@ -191,6 +199,7 @@ async def serve(engine, args, ledger):
                     "voice_wav_origin": renderer.wav_origin if renderer else None,
                     "speech_buffer_overflows": renderer.overflows if renderer else 0,
                     "media_input_overruns": tracks.overruns if mix else 0,
+                    "engine_trace": list(getattr(engine, "trace", ())),
                 },
                           stream, indent=2, ensure_ascii=False, allow_nan=False)
                 stream.write("\n")

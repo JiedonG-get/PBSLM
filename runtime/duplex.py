@@ -354,6 +354,22 @@ class DuplexSession:
     async def _call(self, operation):
         return await asyncio.get_running_loop().run_in_executor(self._worker, operation)
 
+    def _apply_action(self, action):
+        was_speaking = self._speaking
+        if action in (*START_SPEECH, INTERRUPT):
+            self._speech_epoch += 1
+            self._output_at = 0.0
+        if action in START_SPEECH:
+            self._speaking = True
+            self._tokens = 0
+            self._thought_interval_tokens = 0
+            self._consecutive_thoughts = 0
+            self._thought_due = False
+        elif action == INTERRUPT:
+            self._speaking = False
+            self._thought_due = False
+        return was_speaking
+
     async def _arrive(self, arrival):
         try:
             if isinstance(arrival.value, (Feedback, Revocation)):
@@ -365,8 +381,16 @@ class DuplexSession:
                         value.event_id, target_id=value.target_id, source=value.source,
                     ))
                 self._revision += 1
+                was_speaking = self._speaking
+                action = None
+                update = getattr(self.engine, "feedback_committed", None)
+                if update is not None:
+                    self._cursor, action = await self._call(lambda: update(self._cursor, receipt))
+                    self._apply_action(action)
                 item = self._record("feedback_committed", sequence=arrival.sequence, received_at=arrival.at,
-                                    receipt=receipt, during_speech=self._speaking)
+                                    receipt=receipt, during_speech=was_speaking,
+                                    speech_epoch=self._speech_epoch,
+                                    **({"action": ACTION_NAMES[action]} if action is not None else {}))
                 if not arrival.future.done():
                     arrival.future.set_result(item)
                 return
@@ -376,19 +400,7 @@ class DuplexSession:
                 action = arrival.value
                 self._cursor = await self._call(lambda: self.engine.control(self._cursor, action))
             self._revision += 1
-            was_speaking = self._speaking
-            if action in (*START_SPEECH, INTERRUPT):
-                self._speech_epoch += 1
-                self._output_at = 0.0
-            if action in START_SPEECH:
-                self._speaking = True
-                self._tokens = 0
-                self._thought_interval_tokens = 0
-                self._consecutive_thoughts = 0
-                self._thought_due = False
-            elif action == INTERRUPT:
-                self._speaking = False
-                self._thought_due = False
+            was_speaking = self._apply_action(action)
             item = self._record("input_processed", sequence=arrival.sequence, received_at=arrival.at,
                                 action=ACTION_NAMES[action], during_speech=was_speaking,
                                 speech_epoch=self._speech_epoch,
@@ -399,7 +411,9 @@ class DuplexSession:
         except Exception as exc:
             self._speaking = False
             self._thought_due = False
-            self._record("input_failed", sequence=arrival.sequence, error=f"{type(exc).__name__}: {exc}")
+            self._speech_epoch += 1
+            self._record("input_failed", sequence=arrival.sequence, error=f"{type(exc).__name__}: {exc}",
+                         speech_epoch=self._speech_epoch)
             if not arrival.future.done():
                 arrival.future.set_exception(exc)
         finally:
