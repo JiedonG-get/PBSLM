@@ -21,6 +21,7 @@
 - [有声更正的进展对照](short_correction/README.md)
 - [“压缩即智能”的码率与迁移定义](DESIGN.md#压缩即智能)
 - [Wikidata 关系抽象与实体改名验证](relation_abstraction_wikidata/README.md)
+- [Wikidata 在线归纳、撤销与 PCM 双工验证](relation_online_wikidata/README.md)
 - [Natural Questions 与 TriviaQA 的 100M 参数验收](OPEN_QA_PROTOCOL.md) · [持续发布的留出汇总](open_qa_progress/README.md)
 
 组合架构使用小型字节读出器解释地址，由离散知识代码恢复答案。语言接口当前覆盖显式标识和两个十六值属性。代码、来源记录、更新日志与神经参数共同计入部署成本。
