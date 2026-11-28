@@ -14,7 +14,7 @@ import torch
 from evaluation.open_qa_metrics import calibrate, measure
 from evaluation.provenance import capture
 from models.duplex_lm import file_sha256
-from runtime.open_qa import ExtractiveReader, LexicalKnowledge, normalized
+from runtime.open_qa import ExtractiveReader, LexicalKnowledge, NativeExtractiveReader, normalized
 from training.train_duplex_text import write_json
 
 
@@ -43,6 +43,8 @@ def main():
     parser.add_argument("--top-k", type=int, default=10)
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--development", action="store_true")
+    parser.add_argument("--reader-kind", choices=("external", "native"), default="external")
+    parser.add_argument("--tokenizer", type=Path)
     args = parser.parse_args()
     if args.top_k < 1 or args.limit < 0 or args.limit and not args.development:
         parser.error("top-k must be positive; limiting questions is a development option")
@@ -52,14 +54,22 @@ def main():
     if args.limit:
         data = sorted(data, key=lambda item: str(item["id"]))[:args.limit]
     knowledge = LexicalKnowledge(args.knowledge)
-    reader = ExtractiveReader(args.reader, device=args.device)
+    if args.reader_kind == "native":
+        if args.tokenizer is None:
+            parser.error("native reading requires the matching tokenizer")
+        reader = NativeExtractiveReader(args.reader, args.tokenizer, device=args.device)
+        reader_files = (args.reader, args.tokenizer)
+    else:
+        reader = ExtractiveReader(args.reader, device=args.device)
+        reader_files = tuple(path for path in args.reader.iterdir() if path.is_file())
     manifest = {"dataset": args.dataset, "stage": "development" if args.development else "held_out",
                 "question_sha256": file_sha256(args.questions), "knowledge_sha256": file_sha256(args.knowledge),
                 "reader_files": {path.name: {"bytes": path.stat().st_size, "sha256": file_sha256(path)}
-                                 for path in args.reader.iterdir() if path.is_file()},
+                                 for path in reader_files},
                 "neural_parameters": reader.parameters, "top_k": args.top_k,
                 "question_partition": "sha256(dataset:id) modulo 10, 0..3 calibration, 4..9 test",
-                "scope": "frozen external pretrained extractive-reader baseline, complete offline retrieval on the declared knowledge file",
+                "reader_kind": args.reader_kind,
+                "scope": "offline retrieval on the declared knowledge file; source lineage distinguishes native and external readers",
                 "provenance": capture(("evaluation/eval_open_qa.py", "evaluation/open_qa_metrics.py", "runtime/open_qa.py"))}
     write_json(args.output / "manifest.json", manifest)
     rows = []

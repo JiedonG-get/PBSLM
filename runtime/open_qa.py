@@ -1,6 +1,7 @@
 """Offline lexical retrieval and auditable sub-100M extractive open-domain QA."""
 
 from collections import Counter
+from hashlib import sha256
 from math import exp
 from pathlib import Path
 import re
@@ -79,9 +80,7 @@ class ExtractiveReader:
             raise ValueError("open-QA reader exceeds the specified parameter budget")
 
     @torch.inference_mode()
-    def answer(self, question, passages, *, maximum_tokens=384, maximum_answer=30):
-        if not passages:
-            return {"answer": None, "confidence": 0., "margin": None, "evidence": [], "agreement": 0}
+    def _scores(self, question, passages, maximum_tokens):
         encoded = self.tokenizer([question] * len(passages), [item["text"] for item in passages],
                                  padding=True, truncation="only_second", max_length=maximum_tokens,
                                  return_offsets_mapping=True, return_tensors="pt")
@@ -89,6 +88,13 @@ class ExtractiveReader:
         sequences = [encoded.sequence_ids(index) for index in range(len(passages))]
         output = self.model(**{name: value.to(self.device) for name, value in encoded.items()})
         starts, ends = output.start_logits.float().cpu(), output.end_logits.float().cpu()
+        return starts, ends, offsets, sequences
+
+    @torch.inference_mode()
+    def answer(self, question, passages, *, maximum_tokens=384, maximum_answer=30):
+        if not passages:
+            return {"answer": None, "confidence": 0., "margin": None, "evidence": [], "agreement": 0}
+        starts, ends, offsets, sequences = self._scores(question, passages, maximum_tokens)
         candidates = []
         for index, passage in enumerate(passages):
             valid = torch.tensor([sequence == 1 for sequence in sequences[index]]) & (offsets[index, :, 1] > offsets[index, :, 0])
@@ -121,3 +127,44 @@ class ExtractiveReader:
         confidence = 1 / (1 + exp(-max(-60., min(60., best["margin"]))))
         return {"answer": best["answer"], "confidence": confidence, "margin": best["margin"],
                 "evidence": sorted(candidates, key=lambda item: item["margin"], reverse=True)[:3], "agreement": agreement}
+
+
+class NativeExtractiveReader(ExtractiveReader):
+    def __init__(self, checkpoint, tokenizer, *, device="cpu"):
+        from models.native_qa_reader import load_native_reader
+        from runtime.duplex_tokens import DuplexTokenizer
+
+        self.model, self.checkpoint = load_native_reader(checkpoint, device)
+        if self.checkpoint["settings"]["tokenizer_sha256"] != sha256(Path(tokenizer).read_bytes()).hexdigest():
+            raise ValueError("native reader tokenizer differs from its training source")
+        self.tokenizer = DuplexTokenizer.load(tokenizer)
+        self.device = device
+        self.parameters = sum(parameter.numel() for parameter in self.model.parameters())
+        if self.parameters >= 100000000:
+            raise ValueError("native reader exceeds the specified parameter budget")
+
+    @torch.inference_mode()
+    def _scores(self, question, passages, maximum_tokens):
+        from runtime.duplex_tokens import START
+
+        sequences, offsets, ids = [], [], []
+        for passage in passages:
+            text = f"Question: {question}\nContext: {passage['text']}"
+            begin = len(text) - len(passage["text"])
+            encoded = self.tokenizer.encode_with_offsets(text)
+            tokens = [START, *encoded.ids[:maximum_tokens - 1]]
+            source_offsets = [(0, 0), *encoded.offsets[:maximum_tokens - 1]]
+            offsets.append([(max(0, first - begin), max(0, last - begin)) if first >= begin else (0, 0)
+                            for first, last in source_offsets])
+            sequences.append([1 if first >= begin and last > first else None for first, last in source_offsets])
+            ids.append(tokens)
+        lengths = torch.tensor([len(tokens) for tokens in ids])
+        inputs = torch.zeros(len(ids), int(lengths.max()), dtype=torch.long, device=self.device)
+        coordinates = torch.zeros(len(ids), inputs.size(1), 2, dtype=torch.long)
+        for index, tokens in enumerate(ids):
+            inputs[index, :len(tokens)] = torch.tensor(tokens, device=self.device)
+            coordinates[index, :len(tokens)] = torch.tensor(offsets[index])
+            sequences[index].extend([None] * (inputs.size(1) - len(tokens)))
+        with torch.autocast(self.device, dtype=torch.float16, enabled=self.device == "cuda"):
+            logits = self.model(inputs, lengths).float().cpu()
+        return logits[..., 0], logits[..., 1], coordinates, sequences
