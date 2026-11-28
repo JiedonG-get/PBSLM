@@ -9,6 +9,7 @@ import json
 import torch
 from torch.nn import functional as F
 
+from evaluation.duplex_motion import motion_scene
 from evaluation.duplex_scenarios import scene, scene_digest
 from evaluation.duplex_speech import DATASET_SHA256, speech_scenes
 from evaluation.provenance import capture
@@ -21,7 +22,7 @@ from training.train_duplex_text import TextBatches, loss, write_json
 SOURCES = (
     "models/duplex_lm.py", "runtime/duplex.py", "runtime/duplex_tokens.py",
     "training/train_duplex_interaction.py", "training/train_duplex_text.py", "evaluation/duplex_scenarios.py",
-    "evaluation/duplex_speech.py",
+    "evaluation/duplex_speech.py", "evaluation/duplex_motion.py",
 )
 IGNORE = -100
 
@@ -145,6 +146,8 @@ def main():
     parser.add_argument("--seed", type=int, default=773)
     parser.add_argument("--copy", action="store_true")
     parser.add_argument("--diversified", action="store_true")
+    parser.add_argument("--motion-train", type=int, default=0)
+    parser.add_argument("--motion-validation", type=int, default=0)
     parser.add_argument("--speech", type=Path)
     parser.add_argument("--speech-train-per-command", type=int, default=360)
     parser.add_argument("--speech-validation-per-command", type=int, default=24)
@@ -170,6 +173,8 @@ def main():
     tokenizer = DuplexTokenizer.load(args.tokenizer)
     train = [scene("train", index, diversified=args.diversified) for index in range(args.train_scenes)]
     validation = [scene("validation", index, diversified=args.diversified) for index in range(args.validation_scenes)]
+    train.extend(motion_scene("train", index) for index in range(args.motion_train))
+    validation.extend(motion_scene("validation", index) for index in range(args.motion_validation))
     if args.speech is not None:
         if file_sha256(args.speech) != DATASET_SHA256:
             raise ValueError("speech command archive checksum mismatch")
@@ -188,6 +193,7 @@ def main():
         "base_sha256": file_sha256(args.base), "base_progress": source["progress"]["step"],
         "train_scenes": len(train), "validation_scenes": len(validation),
         "copy": args.copy, "diversified": args.diversified,
+        "motion_train": args.motion_train, "motion_validation": args.motion_validation,
         "speech_source_sha256": DATASET_SHA256 if args.speech is not None else None,
         "speech_train_per_command": args.speech_train_per_command if args.speech is not None else 0,
         "speech_validation_per_command": args.speech_validation_per_command if args.speech is not None else 0,
