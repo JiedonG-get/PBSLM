@@ -120,7 +120,8 @@ def main():
             split = "validation" if args.development else "evaluation"
             calibration = pool(503211, size, regions, split=split, count=args.calibration)
             test = pool(947681, size, regions, split=split, count=args.questions)
-            challenged = pool(837221, size, regions, split="challenge", count=args.questions)
+            challenge_split = "challenge" if args.development else "challenge_holdout"
+            challenged = pool(837221, size, regions, split=challenge_split, count=args.questions)
             save_queries(args.output / f"calibration-{size}.jsonl", calibration)
             save_queries(args.output / f"test-{size}.jsonl", test)
             calibration_rows, calibration_seconds = predict(reader, memory, calibration, batch=args.batch)

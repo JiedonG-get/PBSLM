@@ -40,6 +40,12 @@ FORMS = {
         "Ignore the number 123. For {site} in {region}, fetch {attribute}.",
         "版本号42与问题无关。{region}的{site}，查询{attribute}。",
     ),
+    "challenge_holdout": (
+        "The identifier is {site}. Its jurisdiction is {region}. Which saved code refers to {attribute}?",
+        "帮我核对一个条目，属于{region}，编号为{site}，需要核对的字段是{attribute}。",
+        "Question 92: {attribute}. Context: {region}, item {site}. Give the recorded value.",
+        "先记下区域{region}和编号{site}。我问的是该条目的{attribute}值。",
+    ),
 }
 IDENTITY = re.compile(r"S[0-9]{3,8}")
 REGION = re.compile(r"R[0-9]{2}")
