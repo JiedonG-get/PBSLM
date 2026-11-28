@@ -38,6 +38,7 @@
 - [来源合并和双阅读器的实测](open_qa_answer_fusion/README.md)
 - [学习型候选验证器](open_qa_verifier/README.md)
 - [7.29 MB 稀疏邻接部署预览](sparse_preview/README.md)
+- [续跑模型的麦克风停止与双工回放](native_microphone_stop/README.md)
 - [Natural Questions 与 TriviaQA 的 100M 参数验收](OPEN_QA_PROTOCOL.md) · [持续发布的留出汇总](open_qa_progress/README.md)
 
 组合架构使用小型字节读出器解释地址，由离散知识代码恢复答案。语言接口当前覆盖显式标识和两个十六值属性。代码、来源记录、更新日志与神经参数共同计入部署成本。
