@@ -1,6 +1,6 @@
 # 独立 PBSLM 的持续交互实验
 
-研究预览提供可运行的权重、一次实际语音录制及其三路交互记录。 [下载 PBSLM Duplex v0.1](https://github.com/JiedonG-get/PBSLM/releases/tag/pbs-duplex-preview-v0.1)
+研究预览 v0.2 提供可运行权重、实际文件回放的语音和记录。 [下载 PBSLM Duplex v0.2](https://github.com/JiedonG-get/PBSLM/releases/tag/pbs-duplex-preview-v0.2)
 
 第一阶段从随机初始化训练词元嵌入、因果注意力和并行递归状态。每层在固定窗口内看细节，并在窗口之外保留固定大小、具有多种衰减尺度的状态。编码器、输出词表、说听动作头都属于 PBSLM。语言训练使用自行训练的 8,192 项中英字节 BPE。
 
@@ -60,3 +60,5 @@ PyTorch、numpy 和 tokenizers 即可运行文本。读本地视频或音频需�
 [独立声学与视觉留出结果](NATIVE_SENSOR_RESULTS.md)记录固定音频时钟、真人视频以及单会话一小时的实验。
 
 [语音询问画面留出结果](SPOKEN_VIEW_RESULTS.md)比较遮蔽语音或画面时的回答，并报告固定时钟下实际说出的结果。
+
+[配对视听与多帧视觉留出结果](PAIRED_AND_VIDEO_RESULTS.md)考察同一画面换语音、同一语音换画面，以及真人动作视频。
