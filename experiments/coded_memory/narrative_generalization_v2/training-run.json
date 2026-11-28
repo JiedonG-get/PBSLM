@@ -1,0 +1,38 @@
+{
+  "source_sha256": "84f5296ab9a1ad0dc9464e08c491d65cd08830fca3acae9ab86f75e0fb81573c",
+  "seed": 49091,
+  "steps": 6000,
+  "batch": 96,
+  "width": 48,
+  "train_unique_sentences": 16721,
+  "validation_unique_sentences": 2385,
+  "operand_unknown_probability": 0.35,
+  "story_partitions": {
+    "train": 2388,
+    "validation": 1195,
+    "calibration": 2417
+  },
+  "partition_rule": "sha256(task:story) % 10; train 0..3, validation 4..5, calibration 6..9",
+  "augmented_surfaces": true,
+  "parameters": 32025,
+  "provenance": {
+    "git_commit": "c1b4a9a600bfb3f9729adca60055591b0a4936ee",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "training/train_narrative_reader.py": "09e4b4680527bd2f6d7db09bfbaba9b04653b26d3065e02a0bc5f9a4f388cad3",
+      "evaluation/narrative_data.py": "ec8acf9c056285ef356e6c941b989251503a8acf63411d9f1934f316217a79cb",
+      "models/narrative_reader.py": "2a00074afb752819bf50ea0664daff6572d56fc0f3c9172768d2008a0367b652",
+      "evaluation/narrative_surfaces.py": "61997b896fa63adb8127a574feb061c62ebac3ed15eca36e80c6c1ef3b7e086a"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

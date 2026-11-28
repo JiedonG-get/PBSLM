@@ -1,0 +1,111 @@
+{
+  "phase": "finished",
+  "checkpoint_sha256": "d7c837ec76b9f2d97996502361498076dd80b29001bce3a67a637c76187e0b50",
+  "world_seed": 581671,
+  "unresolved_observation_abstention": true,
+  "results": [
+    {
+      "variant": "known_syntax_new_names",
+      "worlds": 512,
+      "should_update": true,
+      "parsed_updates": 512,
+      "refused_updates": 0,
+      "answered": 512,
+      "correct": 512,
+      "errors": 0,
+      "coverage": 1.0,
+      "answered_error_rate": 0.0
+    },
+    {
+      "variant": "new_verb",
+      "worlds": 512,
+      "should_update": true,
+      "parsed_updates": 512,
+      "refused_updates": 0,
+      "answered": 512,
+      "correct": 512,
+      "errors": 0,
+      "coverage": 1.0,
+      "answered_error_rate": 0.0
+    },
+    {
+      "variant": "reordered",
+      "worlds": 512,
+      "should_update": true,
+      "parsed_updates": 512,
+      "refused_updates": 0,
+      "answered": 512,
+      "correct": 512,
+      "errors": 0,
+      "coverage": 1.0,
+      "answered_error_rate": 0.0
+    },
+    {
+      "variant": "negated",
+      "worlds": 512,
+      "should_update": false,
+      "parsed_updates": 512,
+      "refused_updates": 0,
+      "answered": 512,
+      "correct": 512,
+      "errors": 0,
+      "coverage": 1.0,
+      "answered_error_rate": 0.0
+    },
+    {
+      "variant": "uncertain",
+      "worlds": 512,
+      "should_update": false,
+      "parsed_updates": 512,
+      "refused_updates": 0,
+      "answered": 512,
+      "correct": 512,
+      "errors": 0,
+      "coverage": 1.0,
+      "answered_error_rate": 0.0
+    },
+    {
+      "variant": "quotation",
+      "worlds": 512,
+      "should_update": false,
+      "parsed_updates": 512,
+      "refused_updates": 0,
+      "answered": 512,
+      "correct": 512,
+      "errors": 0,
+      "coverage": 1.0,
+      "answered_error_rate": 0.0
+    },
+    {
+      "variant": "unsupported_relation",
+      "worlds": 512,
+      "should_update": false,
+      "parsed_updates": 512,
+      "refused_updates": 0,
+      "answered": 512,
+      "correct": 512,
+      "errors": 0,
+      "coverage": 1.0,
+      "answered_error_rate": 0.0
+    }
+  ],
+  "provenance": {
+    "git_commit": "70e4a58f3408855f7475fb13c8ea9f7ce707d79e",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/narrative_generalization.py": "283af5d8918d473cdcb0ac7d0ba9882109dcb612b11ad65bea91dfaf102de03e",
+      "models/narrative_reader.py": "2a00074afb752819bf50ea0664daff6572d56fc0f3c9172768d2008a0367b652",
+      "models/relational_program.py": "63793f8f4dfcc272b4da8bbc7ad1c90f4fe22fbd6a96f29b8618ceae26b2fb9e"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

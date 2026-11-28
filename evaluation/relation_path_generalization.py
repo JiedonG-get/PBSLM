@@ -1,7 +1,7 @@
 """Test induced relational programs on unseen random entities and longer paths."""
 
 import argparse
-from itertools import product
+import gzip
 import json
 from pathlib import Path
 import random
@@ -69,8 +69,6 @@ def main():
                          "errors": answered - correct, "unknown_abstained": unknown_abstained,
                          "maximum_program_file_bytes": max(code_bytes),
                          "median_program_file_bytes": sorted(code_bytes)[len(code_bytes) // 2]})
-    import gzip
-
     with gzip.open(args.output / "predictions.jsonl.gz", "wt", encoding="utf-8") as stream:
         for row in all_predictions:
             stream.write(json.dumps(row) + "\n")

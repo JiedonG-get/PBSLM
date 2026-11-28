@@ -12,7 +12,6 @@ from evaluation.narrative_surfaces import generate
 from evaluation.provenance import capture
 from models.duplex_lm import file_sha256
 from models.narrative_reader import load_narrative_reader
-from models.relational_program import RelationalProgram
 from training.train_duplex_text import write_json
 
 
