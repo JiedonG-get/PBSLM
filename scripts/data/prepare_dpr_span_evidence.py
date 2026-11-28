@@ -111,8 +111,11 @@ def main():
                     split = "validation" if int(identity, 16) % 10 == 0 else "train"
                     for context, answers in ((positive, {"text": [span.group()], "answer_start": [span.start()]}),
                                              (negative, {"text": [], "answer_start": []})):
+                        passage_id = context.get("passage_id", context.get("psg_id"))
+                        if passage_id is None:
+                            raise ValueError(f"DPR training passage has no identifier for {dataset}")
                         rows[split].append({"id": identity, "question": question, "context": context["text"],
-                                            "answers": answers, "source": f"dpr:{dataset}:train:{context['passage_id']}"})
+                                            "answers": answers, "source": f"dpr:{dataset}:train:{passage_id}"})
                     seen.add(wording)
                     counts[split] += 1
                     if (counts["train"] + counts["validation"]) % 250 == 0:
