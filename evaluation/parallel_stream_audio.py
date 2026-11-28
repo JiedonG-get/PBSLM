@@ -9,9 +9,9 @@ class CosineBasis:
     def __init__(self, samples=256, bins=32, sample_rate=16_000):
         if not 1 <= bins <= samples:
             raise ValueError("expected a nonempty subset of cosine basis vectors")
-        time = (torch.arange(samples, dtype=torch.float32) + .5) / samples
-        frequency = torch.arange(bins, dtype=torch.float32)
-        self.vectors = torch.cos(pi * frequency[:, None] * time)
+        time = (torch.arange(samples, dtype=torch.float64) + .5) / samples
+        frequency = torch.arange(bins, dtype=torch.float64)
+        self.vectors = torch.cos(pi * frequency[:, None] * time).float()
         self.samples = samples
         self.sample_rate = sample_rate
 
