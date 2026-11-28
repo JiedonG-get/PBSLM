@@ -35,7 +35,7 @@ def cases(args):
     return path, fitting, testing, report["source_sha256"]
 
 
-def check_queries(graph, path, fitting, testing, unknown):
+def check_queries(graph, path, fitting, testing, unknown, incomplete):
     learner = RelationPaths(tuple(map(identifier, RELATIONS)), maximum_length=2)
     for subject, answer in fitting:
         learner.observe(graph, subject, answer)
@@ -48,6 +48,8 @@ def check_queries(graph, path, fitting, testing, unknown):
         counts.update(known=1, correct=answer == expected, answered=answer is not None)
     for subject in unknown:
         counts.update(unknown=1, unknown_answered=learner.answer(graph, subject) is not None)
+    for subject in incomplete:
+        counts.update(incomplete_path=1, incomplete_path_answered=learner.answer(graph, subject) is not None)
     timings.sort()
     return {**counts, "program": learner.candidates, "target_program": path,
             "serialized_program_bytes": len(learner.checkpoint()),
@@ -71,8 +73,12 @@ def main():
         # absent from the sorted exact keys before either membership mode scores.
         with GraphCodes(args.knowledge, exact_membership=True) as oracle:
             maximum_subject = int(oracle.keys[-1]) >> 20
-            unknown = range(maximum_subject + 1, maximum_subject + 1 + 100000)
-            result = check_queries(graph, path, fitting, testing, unknown)
+            unknown = range(maximum_subject + 1, min(maximum_subject + 1 + 100000, 1 << 32))
+            mask = (1 << 20) - 1
+            candidates = oracle.keys[(oracle.keys & mask) == path[0]] >> 20
+            incomplete = [int(subject) for subject in candidates
+                          if not RelationPaths.execute(oracle, int(subject), path)]
+            result = check_queries(graph, path, fitting, testing, unknown, incomplete)
         files = ["offsets.u32", "tails.u32", "keys.u64" if exact else "index.xor", "manifest.json"]
         deployed_bytes = sum((args.knowledge / name).stat().st_size for name in files)
     write_json(args.output, {

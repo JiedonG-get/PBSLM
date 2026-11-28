@@ -41,7 +41,7 @@ class GraphCodes:
             return None
         key = (subject << 20) | relation
         if self.exact_membership:
-            group = int(np.searchsorted(self.keys, key))
+            group = int(np.searchsorted(self.keys, np.uint64(key)))
             if group >= len(self.keys) or int(self.keys[group]) != key:
                 return None
         else:
