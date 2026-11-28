@@ -26,7 +26,7 @@ def tokenize(text):
 class Annotation:
     text: str
     operation: str
-    subject: str
+    subject: str | None
     value: str | None
     roles: tuple[int, ...]
 

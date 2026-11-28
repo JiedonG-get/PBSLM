@@ -3,6 +3,7 @@
 import argparse
 from hashlib import sha256
 import json
+import re
 from dataclasses import asdict
 import gzip
 from pathlib import Path
@@ -31,7 +32,7 @@ def evaluate(model, examples, *, batch):
         for actual, expected in zip(predictions, part, strict=True):
             accepted += actual is not None
             correct += actual is not None and (actual.operation, actual.subject, actual.value) == (
-                expected.operation, expected.subject.lower(), expected.value.lower() if expected.value else None,
+                expected.operation, expected.subject.lower() if expected.subject else None, expected.value.lower() if expected.value else None,
             )
     return {"sentences": len(examples), "correct": correct, "accepted": accepted}
 
@@ -76,7 +77,8 @@ def main():
         with gzip.open(args.output / "generated-training.jsonl.gz", "wt", encoding="utf-8") as stream:
             for example in generated:
                 stream.write(json.dumps(asdict(example)) + "\n")
-        lexical = {word.lower() for item in train for word, role in zip(tokenize(item.text), item.roles, strict=True) if role == 0}
+        lexical = {word.lower() for item in train for word, role in zip(tokenize(item.text), item.roles, strict=True)
+                   if role == 0 and re.fullmatch(r"z[a-z]{11}", word) is None}
     else:
         lexical = {word.lower() for item in train for word in tokenize(item.text)}
     vocabulary = {word: index + 2 for index, word in enumerate(sorted(lexical))}
@@ -87,7 +89,8 @@ def main():
                 "validation_unique_sentences": len(validation), "operand_unknown_probability": .35,
                 "story_partitions": split_counts, "partition_rule": "sha256(task:story) % 10; train 0..3, validation 4..5, calibration 6..9",
                 "augmented_surfaces": args.augmented,
-                "parameters": sum(parameter.numel() for parameter in model.parameters()), "provenance": capture(SOURCES)}
+                "parameters": sum(parameter.numel() for parameter in model.parameters()),
+                "provenance": capture((*SOURCES, "evaluation/narrative_surfaces.py") if args.augmented else SOURCES)}
     write_json(args.output / "run.json", settings)
     started = perf_counter()
     best = (-1, -1)

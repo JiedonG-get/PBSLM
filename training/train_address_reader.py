@@ -102,7 +102,8 @@ def main():
     run = {"format": FORMAT, "started_utc": now(), "settings": settings,
            "minimum_seconds": args.minimum_seconds, "minimum_steps": args.steps,
            "parameters": sum(item.numel() for item in model.parameters()),
-           "initial_effective_seconds": prior_seconds, "provenance": capture(SOURCES)}
+           "initial_effective_seconds": prior_seconds,
+           "provenance": capture((*SOURCES, "evaluation/graph_queries.py") if args.address_kind == "graph" else SOURCES)}
     write_json(args.output / ("resume.json" if args.resume else "run.json"), run)
     start = perf_counter()
     effective_seconds = prior_seconds
