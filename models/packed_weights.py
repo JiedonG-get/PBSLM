@@ -1,0 +1,92 @@
+"""Row-group weight compression with bounded tile reconstruction at inference."""
+
+import torch
+from torch import nn
+from torch.nn import functional as F
+
+
+class PackedMatrix(nn.Module):
+    def __init__(self, rows, columns, *, bits, group_size, tile_rows):
+        super().__init__()
+        if bits not in (4, 8) or group_size < 2 or group_size % 2 or tile_rows < 1:
+            raise ValueError("use int4 or int8, a positive even group size, and positive tile rows")
+        self.rows = rows
+        self.columns = columns
+        self.bits = bits
+        self.group_size = group_size
+        self.tile_rows = tile_rows
+        groups = (columns + group_size - 1) // group_size
+        self.register_buffer("codes", torch.empty(rows, groups * group_size * bits // 8, dtype=torch.uint8))
+        self.register_buffer("scales", torch.empty(rows, groups, dtype=torch.float16))
+
+    @torch.no_grad()
+    def pack(self, weight):
+        ceiling = (1 << (self.bits - 1)) - 1
+        padded = F.pad(weight.float(), (0, self.scales.size(1) * self.group_size - self.columns))
+        values = padded.reshape(*self.scales.shape, self.group_size)
+        scales = (values.abs().amax(dim=-1) / ceiling).clamp_min(2 ** -24).half()
+        codes = (values / scales.float().unsqueeze(-1)).round().clamp(-ceiling, ceiling)
+        codes = (codes.reshape(self.rows, -1) + ceiling).to(torch.uint8)
+        if self.bits == 4:
+            codes = codes[:, 0::2] | (codes[:, 1::2] << 4)
+        self.codes.copy_(codes)
+        self.scales.copy_(scales)
+
+    def _unpack(self, codes, scales, dtype):
+        leading = codes.shape[:-1]
+        if self.bits == 4:
+            codes = torch.stack((codes & 15, codes >> 4), dim=-1).flatten(-2)
+        ceiling = (1 << (self.bits - 1)) - 1
+        values = codes.to(dtype).reshape(*leading, scales.size(-1), self.group_size) - ceiling
+        return (values * scales.to(dtype).unsqueeze(-1)).flatten(-2)[..., :self.columns]
+
+    def forward(self, x, bias=None):
+        tiles = []
+        for start in range(0, self.rows, self.tile_rows):
+            end = min(start + self.tile_rows, self.rows)
+            weight = self._unpack(self.codes[start:end], self.scales[start:end], x.dtype)
+            tiles.append(F.linear(x, weight, None if bias is None else bias[start:end]))
+        return tiles[0] if len(tiles) == 1 else torch.cat(tiles, dim=-1)
+
+    def lookup(self, ids, dtype):
+        return self._unpack(self.codes[ids], self.scales[ids], dtype)
+
+
+class PackedLinear(nn.Module):
+    def __init__(self, original, options, *, pack):
+        super().__init__()
+        self.matrix = PackedMatrix(original.out_features, original.in_features, **options)
+        self.register_buffer("bias", None if original.bias is None else original.bias.detach().clone())
+        if pack:
+            self.matrix.pack(original.weight)
+
+    def forward(self, x):
+        return self.matrix(x, self.bias)
+
+
+class PackedEmbedding(nn.Module):
+    def __init__(self, original, options, *, pack):
+        super().__init__()
+        self.matrix = PackedMatrix(original.num_embeddings, original.embedding_dim, **options)
+        self.register_buffer("output_type", torch.empty(0, dtype=original.weight.dtype))
+        if pack:
+            self.matrix.pack(original.weight)
+
+    def forward(self, ids):
+        return self.matrix.lookup(ids, self.output_type.dtype)
+
+    def project(self, x):
+        return self.matrix(x)
+
+
+def pack_modules(model, *, bits, group_size, tile_rows, pack=True):
+    """Replace linear layers and the tied embedding without keeping dense copies."""
+    options = dict(bits=bits, group_size=group_size, tile_rows=tile_rows)
+    for name, child in model.named_children():
+        if isinstance(child, nn.Linear):
+            model.add_module(name, PackedLinear(child, options, pack=pack))
+        elif isinstance(child, nn.Embedding):
+            model.add_module(name, PackedEmbedding(child, options, pack=pack))
+        else:
+            pack_modules(child, **options, pack=pack)
+    return model

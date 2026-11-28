@@ -129,9 +129,15 @@ class StreamModel(nn.Module):
             results.append(carry)
         return self.norm(x), tuple(results)
 
+    def token_logits(self, hidden):
+        packed_projection = getattr(self.tokens, "project", None)
+        if packed_projection is not None:
+            return packed_projection(hidden)
+        return F.linear(hidden, self.tokens.weight)
+
     def language(self, tokens, state=()):
         hidden, state = self.encode(self.tokens(tokens), state)
-        return F.linear(hidden, self.tokens.weight), state
+        return self.token_logits(hidden), state
 
     def start(self, batch=1):
         zeros = self.empty.new_zeros((batch, self.config.width))
@@ -186,7 +192,7 @@ class StreamModel(nn.Module):
 
     def read_ports(self, features):
         return {
-            "text": F.linear(features, self.tokens.weight),
+            "text": self.token_logits(features),
             "audio": self.audio_out(features).tanh(),
             "vision": self.image_out(features).sigmoid(),
             "action": self.action(features),

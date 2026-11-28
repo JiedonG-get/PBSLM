@@ -1,0 +1,173 @@
+"""Store verifiable fact worlds in a small recurrent model and score refusal."""
+
+import argparse
+from dataclasses import asdict
+import json
+from pathlib import Path
+from time import perf_counter
+
+import torch
+from torch import nn
+from torch.nn import functional as F
+
+from evaluation.intrinsic_facts import CORPUS_FORMAT, VALUES, encode, world
+from evaluation.intrinsic_metrics import calibrate, measure
+from evaluation.provenance import capture
+from models.duplex_lm import file_sha256, load_checkpoint
+from models.packed_weights import pack_modules
+from models.parallel_stream import StreamConfig, StreamModel
+from runtime.duplex_tokens import DuplexTokenizer
+from training.train_duplex_text import write_json
+
+
+SOURCES = (
+    "training/train_intrinsic_facts.py", "models/parallel_stream.py", "models/packed_weights.py",
+    "evaluation/intrinsic_facts.py", "evaluation/intrinsic_metrics.py",
+)
+
+
+class ClosedBook(nn.Module):
+    def __init__(self, backbone):
+        super().__init__()
+        self.backbone = backbone
+        self.answer = nn.Linear(backbone.config.width, VALUES + 1)
+
+    def forward(self, tokens, last):
+        hidden, _ = self.backbone.encode(self.backbone.tokens(tokens))
+        features = hidden[torch.arange(len(tokens), device=tokens.device), last]
+        return self.answer(features)
+
+
+@torch.inference_mode()
+def predict(model, examples, batch):
+    return torch.cat([model(seq, last) for seq, last in zip(examples.tokens.split(batch), examples.last.split(batch),
+                                                           strict=True)])
+
+
+def export(path, model, args, bits, source_hash):
+    torch.save({
+        "format": CORPUS_FORMAT, "config": asdict(model.backbone.config),
+        "bits": bits, "group_size": args.group_size, "tile_rows": args.tile_rows,
+        "tokenizer_sha256": file_sha256(args.tokenizer), "source_checkpoint_sha256": source_hash,
+        "model": model.state_dict(),
+    }, path)
+    return path.stat().st_size
+
+
+def open_export(path, tokenizer):
+    payload = torch.load(path, weights_only=True, map_location="cpu")
+    if payload["format"] != CORPUS_FORMAT or payload["tokenizer_sha256"] != file_sha256(tokenizer):
+        raise ValueError("checkpoint format or tokenizer mismatch")
+    model = ClosedBook(StreamModel(StreamConfig(**payload["config"])))
+    if payload["bits"] < 16:
+        pack_modules(model, bits=payload["bits"], group_size=payload["group_size"],
+                     tile_rows=payload["tile_rows"], pack=False)
+    model.load_state_dict(payload["model"])
+    return model
+
+
+def evaluate(model, validation, test, args):
+    model.eval()
+    device = args.device
+    if device == "cuda":
+        torch.cuda.synchronize()
+        torch.cuda.reset_peak_memory_stats()
+    started = perf_counter()
+    val = predict(model, validation, args.eval_batch)
+    output = predict(model, test, args.eval_batch)
+    if device == "cuda":
+        torch.cuda.synchronize()
+    seconds = perf_counter() - started
+    peak = torch.cuda.max_memory_allocated() if device == "cuda" else None
+    threshold = calibrate(val, validation.answers, args.max_error)
+    return {"validation": measure(val, validation, threshold, args.sites * 2),
+            "test": measure(output, test, threshold, args.sites * 2),
+            "peak_cuda_allocated_bytes": peak,
+            "peak_scope": "includes resident model and input tensors in this process",
+            "resident_tensor_bytes": sum(value.nbytes for value in model.state_dict().values()),
+            "time_seconds": seconds}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--tokenizer", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--base", type=Path)
+    parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
+    parser.add_argument("--seed", type=int, default=2817)
+    parser.add_argument("--world-seed", type=int, default=1933)
+    parser.add_argument("--sites", type=int, default=512)
+    parser.add_argument("--steps", type=int, default=2500)
+    parser.add_argument("--batch", type=int, default=64)
+    parser.add_argument("--eval-batch", type=int, default=128)
+    parser.add_argument("--width", type=int, default=128)
+    parser.add_argument("--depth", type=int, default=4)
+    parser.add_argument("--group-size", type=int, default=32)
+    parser.add_argument("--tile-rows", type=int, default=512)
+    parser.add_argument("--max-error", type=float, default=.05)
+    args = parser.parse_args()
+    if min(args.steps, args.batch, args.eval_batch) < 1 or args.sites < 32 or not 0 <= args.max_error < 1:
+        parser.error("use positive training sizes, at least 32 sites, and an error bound in [0, 1)")
+    torch.manual_seed(args.seed)
+    generator = torch.Generator().manual_seed(args.seed + 1)
+    tokenizer = DuplexTokenizer.load(args.tokenizer)
+    source_hash = None
+    if args.base is not None:
+        backbone, _ = load_checkpoint(args.base, args.tokenizer)
+        if not isinstance(backbone, StreamModel):
+            parser.error("expected an original PBSLM stream checkpoint")
+        source_hash = file_sha256(args.base)
+    else:
+        backbone = StreamModel(StreamConfig(tokenizer.vocab_size, width=args.width, depth=args.depth))
+    datasets = {split: encode(tokenizer, facts, split).to(args.device)
+                for split, facts in world(args.world_seed, args.sites).items()}
+    train = datasets["train"]
+    model = ClosedBook(backbone).to(args.device)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=.001, fused=args.device == "cuda")
+    args.output.mkdir(parents=True)
+    started = perf_counter()
+    with (args.output / "training.jsonl").open("x", buffering=1) as log:
+        for step in range(1, args.steps + 1):
+            index = torch.randint(len(train.answers), (args.batch,), generator=generator).to(args.device)
+            logits = model(train.tokens[index], train.last[index])
+            loss = F.cross_entropy(logits, train.answers[index])
+            optimizer.zero_grad(set_to_none=True)
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.)
+            optimizer.step()
+            if step == 1 or step % 250 == 0 or step == args.steps:
+                data = {"step": step, "loss": float(loss.detach()), "elapsed": perf_counter() - started}
+                print(json.dumps(data), flush=True)
+                log.write(json.dumps(data) + "\n")
+                write_json(args.output / "status.json", {"phase": "running", **data})
+    model.cpu().eval()
+    del optimizer, logits, loss
+    torch.cuda.empty_cache() if args.device == "cuda" else None
+    scores = {}
+    path = args.output / "model-fp32.pt"
+    export(path, model, args, 32, source_hash)
+    for bits in (32, 8, 4):
+        if bits != 32:
+            arm = open_export(path, args.tokenizer)
+            pack_modules(arm, bits=bits, group_size=args.group_size, tile_rows=args.tile_rows)
+            dest = args.output / f"model-int{bits}.pt"
+            export(dest, arm, args, bits, source_hash)
+            del arm
+        else:
+            dest = path
+        arm = open_export(dest, args.tokenizer).to(args.device)
+        scores[str(bits)] = evaluate(arm, datasets["validate"], datasets["test"], args)
+        scores[str(bits)]["file_bytes"] = dest.stat().st_size
+        scores[str(bits)]["checkpoint_sha256"] = file_sha256(dest)
+        bits_estimate = scores[str(bits)]["test"]["fano_bits_estimate"]
+        scores[str(bits)]["estimated_fact_bits_per_file_byte"] = bits_estimate / dest.stat().st_size
+        del arm
+    report = {"phase": "finished", "world_seed": args.world_seed, "seed": args.seed, "sites": args.sites,
+              "steps": args.steps, "base_sha256": source_hash, "scores": scores,
+              "provenance": capture(SOURCES)}
+    write_json(args.output / "status.json", report)
+    print(json.dumps(report, allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()
