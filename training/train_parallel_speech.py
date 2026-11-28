@@ -4,6 +4,7 @@ import argparse
 from dataclasses import replace
 from hashlib import sha256
 import json
+import math
 from pathlib import Path
 from time import perf_counter
 import wave
@@ -36,9 +37,9 @@ SOURCES = (
 )
 
 
-def objective(model, batch, feedback):
+def objective(model, batch, feedback, *, action_weights=None):
     predictions = scores(model, batch, feedback=feedback)
-    action = F.cross_entropy(predictions["action"].flatten(0, 1), batch.action.flatten())
+    action = F.cross_entropy(predictions["action"].flatten(0, 1), batch.action.flatten(), weight=action_weights)
     emit = F.binary_cross_entropy_with_logits(predictions["emit"], batch.output_present.float())
     think = F.binary_cross_entropy_with_logits(predictions["think"], batch.think.float())
     text, audio, vision = batch.output_present.unbind(dim=-1)
@@ -135,9 +136,12 @@ def main():
     parser.add_argument("--width", type=int, default=96)
     parser.add_argument("--batch", type=int, default=32)
     parser.add_argument("--seed", type=int, default=4290)
+    parser.add_argument("--stop-weight", type=float, default=1.0)
     args = parser.parse_args()
     if min(args.steps, args.width, args.batch) < 1 or file_sha256(args.speech) != DATASET_SHA256:
         parser.error("positive training dimensions and the verified speech archive are required")
+    if not math.isfinite(args.stop_weight) or args.stop_weight < 1:
+        parser.error("stop weight must be finite and at least one")
     device = args.device
     torch.manual_seed(args.seed)
     rng = torch.Generator().manual_seed(args.seed + 1)
@@ -160,11 +164,14 @@ def main():
     narrator = canonical_outputs(available["train"])
     model = speech_model(args.base, args.tokenizer, tok.vocab_size, args.width, codec.width).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=.001, fused=device == "cuda")
+    action_weights = torch.ones(model.action.out_features, device=device)
+    action_weights[STOP] = args.stop_weight
     args.output.mkdir(parents=True)
     tokenizer_sha = file_sha256(args.tokenizer)
     settings = {
         "initialization": file_sha256(args.base) if args.base is not None else "random",
         "seed": args.seed, "steps": args.steps,
+        "stop_weight": args.stop_weight,
         "codec_sha256": file_sha256(args.codec), "scorer_sha256": file_sha256(args.scorer),
         "corpus_sha256": DATASET_SHA256, "speaker_disjoint_split_sha256": split_identities,
         "tokenizer_sha256": tokenizer_sha, "provenance": capture(SOURCES),
@@ -179,7 +186,7 @@ def main():
             batch, *_ = episodes(available["train"], narrator, rng, args.batch, model.config.image_side, symbols)
             batch = batch.to(device)
             feedback = (torch.rand(args.batch, generator=feedback_rng).to(device) < .8 * min(1., step / 350.))
-            loss = objective(model, batch, feedback)
+            loss = objective(model, batch, feedback, action_weights=action_weights)
             optimizer.zero_grad(set_to_none=True)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.)
@@ -190,7 +197,13 @@ def main():
                        "validation": valid}
                 log.write(json.dumps(row, allow_nan=False) + "\n")
                 print(json.dumps(row, allow_nan=False), flush=True)
-                score = (valid["actions"] + valid["stop_hits"] * 2, valid["heard_word_correct"])
+                if args.stop_weight == 1:
+                    score = (valid["actions"] + valid["stop_hits"] * 2, valid["heard_word_correct"])
+                else:
+                    stop_f1 = 2 * valid["stop_hits"] / max(
+                        1, valid["requested_stops"] + valid["stop_hits"] + valid["false_stops"],
+                    )
+                    score = (stop_f1, valid["actions"], valid["heard_word_correct"])
                 if best_score is None or score > best_score:
                     best_score = score
                     save_checkpoint(place, model, tokenizer_sha256=tokenizer_sha, stage="parallel-speech",
