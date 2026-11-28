@@ -5,17 +5,68 @@ import gzip
 import json
 from pathlib import Path
 import resource
+import shutil
 from time import perf_counter
 
 import torch
 
 from evaluation.coded_risk import risk_upper
+from evaluation.open_qa_cache import RetrievalCache
 from evaluation.open_qa_data import CALIBRATION_QUESTIONS, questions, reserve_questions
 from evaluation.open_qa_metrics import calibrate, measure
 from evaluation.provenance import capture
 from models.duplex_lm import file_sha256
 from runtime.open_qa import ExtractiveReader, LexicalKnowledge, NativeExtractiveReader, benchmark_normalizer
 from training.train_duplex_text import write_json
+
+
+def frozen_run(directory, manifest, data):
+    metadata = directory / "manifest.json"
+    frozen = directory / "frozen-questions.jsonl.gz"
+    comparable = dict(manifest)
+    comparable["provenance"] = manifest["provenance"]["source_sha256_at_capture"]
+    if metadata.exists():
+        previous = json.loads(metadata.read_bytes())
+        provenance = previous.get("provenance", {}).get("source_sha256_at_capture")
+        if any(previous.get(key) != value for key, value in comparable.items() if key != "provenance") or provenance != comparable["provenance"]:
+            raise ValueError("existing evaluation uses different model, questions, knowledge or retrieval")
+        if file_sha256(frozen) != previous["frozen_question_sha256"]:
+            raise ValueError("existing frozen question data differs from its registered hash")
+        with gzip.open(frozen, "rt", encoding="utf-8") as stream:
+            if [json.loads(line) for line in stream] != data:
+                raise ValueError("the question order or split differs from the frozen run")
+        return previous
+    with gzip.open(frozen, "wt", encoding="utf-8") as stream:
+        for item in data:
+            stream.write(json.dumps(item, ensure_ascii=False) + "\n")
+    manifest["frozen_question_sha256"] = file_sha256(frozen)
+    write_json(metadata, manifest)
+    return manifest
+
+
+def completed_batches(directory, data):
+    rows = []
+    parts = sorted(directory.glob("*.jsonl.gz"))
+    for part in parts:
+        if part.name != f"{len(rows):06d}.jsonl.gz":
+            raise ValueError("saved assessment batches do not form a prefix")
+        with gzip.open(part, "rt", encoding="utf-8") as stream:
+            subset = [json.loads(line) for line in stream]
+        expected = data[len(rows):len(rows) + len(subset)]
+        observed = [{key: row[key] for key in ("id", "question", "aliases", "split")} for row in subset]
+        if not subset or observed != expected:
+            raise ValueError("saved predictions do not match the frozen questions")
+        rows.extend(subset)
+    return rows
+
+
+def save_batch(directory, first, rows):
+    path = directory / f"{first:06d}.jsonl.gz"
+    pending = path.with_suffix(".partial")
+    with gzip.open(pending, "wt", encoding="utf-8") as stream:
+        for row in rows:
+            stream.write(json.dumps(row, ensure_ascii=False, allow_nan=False) + "\n")
+    pending.replace(path)
 
 
 def main():
@@ -35,12 +86,16 @@ def main():
     parser.add_argument("--focused-retrieval", action="store_true")
     parser.add_argument("--calibration-questions", type=Path)
     parser.add_argument("--calibration-limit", type=int, default=CALIBRATION_QUESTIONS)
+    parser.add_argument("--retrieval-cache", type=Path)
+    parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
     if args.top_k < 1 or args.calibration_limit < 1 or args.limit < 0 or args.limit and not args.development:
         parser.error("top-k must be positive; limiting questions is a development option")
     if args.rerank and args.focused_retrieval:
         parser.error("choose one retrieval policy")
-    args.output.mkdir(parents=True, exist_ok=False)
+    args.output.mkdir(parents=True, exist_ok=args.resume)
+    if (args.output / "report.json").exists():
+        raise ValueError("the frozen evaluation already finished")
     torch.set_num_threads(2)
     data = questions(args.questions, args.dataset)
     if args.calibration_questions is not None:
@@ -56,7 +111,9 @@ def main():
         reader_files = (args.reader, args.tokenizer)
     else:
         reader = ExtractiveReader(args.reader, device=args.device)
-        reader_files = tuple(path for path in args.reader.iterdir() if path.is_file())
+        reader_files = tuple(path for path in args.reader.iterdir()
+                             if path.is_file() and path.suffix in (".json", ".txt", ".safetensors", ".bin")
+                             and not path.name.endswith(".transfer.json"))
     manifest = {"dataset": args.dataset, "stage": "development" if args.development else "held_out",
                 "question_sha256": file_sha256(args.questions), "knowledge_sha256": file_sha256(args.knowledge),
                 "reader_files": {path.name: {"bytes": path.stat().st_size, "sha256": file_sha256(path)}
@@ -71,56 +128,79 @@ def main():
                 "reader_kind": args.reader_kind,
                 "answer_normalization": "dataset_standard",
                 "scope": "offline retrieval on the declared knowledge file; source lineage distinguishes native and external readers",
-                "provenance": capture(("evaluation/eval_open_qa.py", "evaluation/open_qa_data.py",
+                "device": args.device,
+                "provenance": capture(("evaluation/eval_open_qa.py", "evaluation/open_qa_data.py", "evaluation/open_qa_cache.py",
                                        "evaluation/open_qa_metrics.py", "runtime/open_qa.py"))}
-    write_json(args.output / "manifest.json", manifest)
-    with gzip.open(args.output / "frozen-questions.jsonl.gz", "wt", encoding="utf-8") as stream:
-        for item in data:
-            stream.write(json.dumps(item, ensure_ascii=False) + "\n")
-    manifest["frozen_question_sha256"] = file_sha256(args.output / "frozen-questions.jsonl.gz")
-    write_json(args.output / "manifest.json", manifest)
-    rows = []
+    manifest = frozen_run(args.output, manifest, data)
+    parts = args.output / "batches"
+    parts.mkdir(exist_ok=True)
+    rows = completed_batches(parts, data)
+    previous_seconds = sum(row["seconds"] for row in rows)
     normalize = benchmark_normalizer(args.dataset)
     began = perf_counter()
+    cache = None
     try:
-        with gzip.open(args.output / "predictions.jsonl.gz", "wt", encoding="utf-8") as records:
-            for index, item in enumerate(data):
+        if args.retrieval_cache is not None:
+            signature = {key: manifest[key] for key in ("knowledge_sha256", "top_k", "rerank", "focused_retrieval")}
+            signature["runtime_sha256"] = file_sha256(Path(__file__).resolve().parents[1] / "runtime/open_qa.py")
+            cache = RetrievalCache(args.retrieval_cache, signature)
+        for first in range(len(rows), len(data), 100):
+            current = []
+            for item in data[first:first + 100]:
                 start = perf_counter()
-                passages = knowledge.retrieve(item["question"], args.top_k, rerank=args.rerank,
-                                              focused=args.focused_retrieval)
+                if cache is None:
+                    passages = knowledge.retrieve(item["question"], args.top_k, rerank=args.rerank, focused=args.focused_retrieval)
+                    reused = False
+                else:
+                    passages, reused = cache.retrieve(knowledge, item["question"], args.top_k, rerank=args.rerank,
+                                                      focused=args.focused_retrieval)
+                retrieved = perf_counter()
                 prediction = reader.answer(item["question"], passages)
                 # Evaluation labels are used only after retrieval and reader prediction.
                 aliases = [f" {text} " for alias in item["aliases"] if (text := normalize(alias))]
                 retrieval_hit = any(any(alias in f" {text} " for alias in aliases)
                                     for text in (normalize(passage["text"]) for passage in passages))
                 row = {**item, "prediction": prediction, "retrieval_answer_present": retrieval_hit,
-                       "seconds": perf_counter() - start}
-                rows.append(row)
-                records.write(json.dumps(row, ensure_ascii=False, allow_nan=False) + "\n")
-                if index % 100 == 0:
-                    records.flush()
-                    write_json(args.output / "status.json", {"phase": "running", "completed": index + 1,
-                               "questions": len(data), "seconds": perf_counter() - began})
-                    print({"completed": index + 1, "questions": len(data), "seconds": perf_counter() - began}, flush=True)
+                       "seconds": perf_counter() - start, "retrieval_seconds": retrieved - start, "retrieval_reused": reused}
+                current.append(row)
+            save_batch(parts, first, current)
+            if cache is not None:
+                cache.commit()
+            rows.extend(current)
+            progress = {"completed": len(rows), "questions": len(data), "seconds": previous_seconds + perf_counter() - began}
+            write_json(args.output / "status.json", {"phase": "running", **progress})
+            print(progress, flush=True)
     finally:
+        if cache is not None:
+            cache.close()
         knowledge.close()
+    pending = args.output / "predictions.partial"
+    with pending.open("wb") as stream:
+        for path in sorted(parts.glob("*.jsonl.gz")):
+            with path.open("rb") as section:
+                shutil.copyfileobj(section, stream)
+    pending.replace(args.output / "predictions.jsonl.gz")
     calibration = [row for row in rows if row["split"] == "calibration"]
     testing = [row for row in rows if row["split"] == "test"]
     selected = calibrate(calibration, dataset=args.dataset)
     raw = measure(testing, dataset=args.dataset)
     selective = measure(testing, selected["threshold"], minimum_agreement=selected["minimum_agreement"], dataset=args.dataset)
-    report = {"phase": "finished", **manifest, "seconds": perf_counter() - began,
+    report = {"phase": "finished", **manifest, "seconds": previous_seconds + perf_counter() - began,
               "calibration": selected, "test": raw, "selective_test": selective,
               "selective_test_error_upper_95": risk_upper(selective["errors"], selective["answered"], .05)
                                                 if selective["answered"] else None,
               "test_retrieval_recall": sum(row["retrieval_answer_present"] for row in testing) / len(testing) if testing else 0.,
               "peak_process_rss_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024,
               "peak_cuda_bytes": torch.cuda.max_memory_allocated() if args.device == "cuda" else 0,
+              "retrieval_cache_hits": sum(row["retrieval_reused"] for row in rows),
+              "retrieval_seconds": sum(row["retrieval_seconds"] for row in rows),
               "knowledge_bytes": args.knowledge.stat().st_size,
               "passes_exact_match": raw["exact_match"] >= .3,
               "passes_selective": selective["coverage"] >= .2 and selective["answered_error_rate"] is not None
                                    and selective["answered_error_rate"] <= .01}
     write_json(args.output / "report.json", report)
+    write_json(args.output / "status.json", {"phase": "finished", "completed": len(rows), "questions": len(data)})
+    shutil.rmtree(parts)
     print(report, flush=True)
 
 

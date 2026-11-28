@@ -107,6 +107,10 @@ class LexicalKnowledge:
         return {"id": identity, "score": score, "text": zlib.decompress(text).decode(),
                 "title": title, "source": source}
 
+    def passages_by_id(self, positions):
+        with self._lock:
+            return [self._passage(identity, score) for identity, score in positions]
+
     def _frequencies(self, terms):
         if not self._term_lookup:
             self.database.execute("CREATE VIRTUAL TABLE temp.query_tokens USING fts5(text, tokenize='porter unicode61')")

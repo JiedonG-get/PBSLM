@@ -58,13 +58,12 @@ def main():
                 run = args.output / f"{kind}-{dataset}"
                 write_json(status, {**report, "phase": f"{kind}-{dataset}"})
                 if not (run / "report.json").exists():
-                    if run.exists():
-                        raise RuntimeError("an interrupted QA run requires evidence inspection before retry")
                     invoke("evaluation.eval_open_qa", "--dataset", dataset, "--questions",
                            args.root / dataset / "validation-00000-of-00001.parquet",
                            "--calibration-questions", args.root / dataset / "train-00000-of-00001.parquet",
                            "--knowledge", knowledge_file, "--reader", reader, "--reader-kind", kind,
-                           "--tokenizer", args.tokenizer, "--output", run, "--top-k", 10)
+                           "--tokenizer", args.tokenizer, "--output", run, "--top-k", 10, "--resume",
+                           "--retrieval-cache", args.output / f"retrieval-{dataset}.sqlite3")
                 record = json.loads((run / "report.json").read_bytes())
                 if record["stage"] != "held_out" or record["knowledge_sha256"] != report["knowledge_sha256"]:
                     raise RuntimeError("formal QA evidence has a different task or knowledge file")

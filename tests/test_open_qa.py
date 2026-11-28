@@ -4,7 +4,7 @@ import tempfile
 import unittest
 import zlib
 
-from runtime.open_qa import LexicalKnowledge, exact_match, token_f1
+from runtime.open_qa import LexicalKnowledge, benchmark_normalizer, exact_match, token_f1
 
 
 class OpenQATests(unittest.TestCase):
@@ -12,6 +12,8 @@ class OpenQATests(unittest.TestCase):
         self.assertTrue(exact_match("The New_York!", ["new york"]))
         self.assertFalse(exact_match(None, ["new york"]))
         self.assertAlmostEqual(token_f1("York City", ["New York City"]), .8)
+        self.assertTrue(exact_match("Jean-Luc Picard", ["Jean Luc Picard"], normalize=benchmark_normalizer("trivia_qa")))
+        self.assertTrue(exact_match("7,000", ["7000"], normalize=benchmark_normalizer("nq_open")))
 
     def test_contentless_retrieval_restores_only_selected_evidence(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -50,6 +52,31 @@ class OpenQATests(unittest.TestCase):
                 self.assertEqual(knowledge.retrieve("What is the capital of France?", 2, focused=True)[0]["title"], "France capital")
                 self.assertEqual(knowledge.retrieve("zqqmissing", 2, focused=True), [])
             finally:
+                knowledge.close()
+
+    def test_retrieval_cache_preserves_order_and_rejects_other_corpus(self):
+        from evaluation.open_qa_cache import RetrievalCache
+        from scripts.data.prepare_open_qa_knowledge import KnowledgeWriter
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "knowledge.sqlite3"
+            cache_path = Path(directory) / "cache.sqlite3"
+            writer = KnowledgeWriter(path)
+            writer.add("France\nParis is the capital of France. It is also the largest city in France.", "test")
+            writer.close()
+            knowledge = LexicalKnowledge(path)
+            cache = RetrievalCache(cache_path, {"corpus": "a", "limit": 2})
+            try:
+                before, reused = cache.retrieve(knowledge, "What is the capital of France?", 2)
+                self.assertFalse(reused)
+                after, reused = cache.retrieve(knowledge, "What is the capital of France?", 2)
+                self.assertTrue(reused)
+                self.assertTrue(before)
+                self.assertEqual(after, before)
+                with self.assertRaises(ValueError):
+                    RetrievalCache(cache_path, {"corpus": "b", "limit": 2})
+            finally:
+                cache.close()
                 knowledge.close()
 
 
