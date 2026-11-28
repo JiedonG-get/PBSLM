@@ -96,11 +96,17 @@ class IndexedCodeSession:
 
     def generate(self, messages, *, max_new_tokens=96, expected_version=None, question=None):
         with self._lock:
-            self.require_current(expected_version)
-            if question is None:
-                raise ValueError("a question is required for discrete knowledge generation")
-            answer, metrics = self.adapter.generate_for(question, messages, max_new_tokens=max_new_tokens)
-            return answer, {**metrics, "adapter_version": self._version}
+            self._db.execute("BEGIN")
+            try:
+                self.require_current(expected_version)
+                if question is None:
+                    raise ValueError("a question is required for discrete knowledge generation")
+                answer, metrics = self.adapter.generate_for(question, messages, max_new_tokens=max_new_tokens)
+                self._db.commit()
+                return answer, {**metrics, "adapter_version": self._version}
+            except BaseException:
+                self._db.rollback()
+                raise
 
     def audit(self):
         with self._lock:

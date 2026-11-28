@@ -24,7 +24,7 @@ class CodeCursor:
     language: str = "en"
     question: str | None = None
     address: tuple | None = None
-    value: int | None = None
+    value: int | str | None = None
     words: tuple[str, ...] = ()
     offset: int = 0
     knowledge_version: int = 0
