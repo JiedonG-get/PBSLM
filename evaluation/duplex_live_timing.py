@@ -2,6 +2,7 @@
 
 import argparse
 import asyncio
+import math
 from pathlib import Path
 from time import perf_counter
 from tempfile import TemporaryDirectory
@@ -33,9 +34,9 @@ async def wait_for_audio(renderer, timeout):
         await asyncio.sleep(.01)
 
 
-async def measured_scene(engine, scene, wav, executable, *, fixed_ingress=False):
+async def measured_scene(engine, scene, wav, executable, *, fixed_ingress=False, output_interval=.1):
     renderer = SpeechRenderer(scene.language, wav=wav, executable=executable)
-    session = DuplexSession(engine, language=scene.language, on_event=renderer.observe, output_interval=.1)
+    session = DuplexSession(engine, language=scene.language, on_event=renderer.observe, output_interval=output_interval)
     actual = []
     frame_seconds = AUDIO_SAMPLES / SAMPLE_RATE
     try:
@@ -120,11 +121,11 @@ async def measured_scene(engine, scene, wav, executable, *, fixed_ingress=False)
     }
 
 
-async def run(engine, scenes, output_dir, executable, *, fixed_ingress=False):
+async def run(engine, scenes, output_dir, executable, *, fixed_ingress=False, output_interval=.1):
     results = []
     for index, scene in enumerate(scenes):
         result = await measured_scene(engine, scene, output_dir / f"voice-{index:03d}.wav", executable,
-                                      fixed_ingress=fixed_ingress)
+                                      fixed_ingress=fixed_ingress, output_interval=output_interval)
         results.append(result)
         print(scene.identity, result["arrivals_during_pcm"], result["matched_stops"], result["pcm_bytes"], flush=True)
     return results
@@ -142,10 +143,13 @@ def main():
     parser.add_argument("--clips-per-command", type=int, default=4)
     parser.add_argument("--supported-brief", action="store_true")
     parser.add_argument("--fixed-ingress", action="store_true")
+    parser.add_argument("--output-interval", type=float, default=.1)
     parser.add_argument("--spoken-view", action="store_true")
     parser.add_argument("--paired-spoken-view", action="store_true")
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     args = parser.parse_args()
+    if not math.isfinite(args.output_interval) or args.output_interval < 0:
+        parser.error("output interval must be finite and nonnegative")
     if args.output.exists() or args.clips_per_command < 1:
         parser.error("provide a new output and a positive number of clips")
     if file_sha256(args.speech) != DATASET_SHA256:
@@ -159,10 +163,12 @@ def main():
         scenarios = triple_scenes(args.speech, args.split, args.clips_per_command, supported_brief=args.supported_brief)
     if args.wav_directory is None:
         with TemporaryDirectory() as root:
-            rows = asyncio.run(run(engine, scenarios, Path(root), args.espeak, fixed_ingress=args.fixed_ingress))
+            rows = asyncio.run(run(engine, scenarios, Path(root), args.espeak, fixed_ingress=args.fixed_ingress,
+                                   output_interval=args.output_interval))
     else:
         args.wav_directory.mkdir(parents=True)
-        rows = asyncio.run(run(engine, scenarios, args.wav_directory, args.espeak, fixed_ingress=args.fixed_ingress))
+        rows = asyncio.run(run(engine, scenarios, args.wav_directory, args.espeak, fixed_ingress=args.fixed_ingress,
+                                   output_interval=args.output_interval))
     columns = ("full_output_match", "expected_full_output", "visual_and_voice_arrivals", "arrivals_during_pcm", "matched_stops",
                "matched_stop_during_decode", "expected_stops", "expected_revisions", "matched_revisions",
                "stale_pcm_starts_after_stop", "stale_pcm_blocks_after_ingress", "speech_buffer_overflows", "pcm_bytes")
@@ -170,6 +176,7 @@ def main():
         "format": "pbslm.duplex_live_timing.v1", "split": args.split, "scenes": len(rows),
         "checkpoint_sha256": file_sha256(args.checkpoint), "speech_source_sha256": DATASET_SHA256,
         "paired_spoken_view": args.paired_spoken_view, "supported_brief": args.supported_brief, "fixed_ingress": args.fixed_ingress, "spoken_view": args.spoken_view,
+        "output_interval_seconds": args.output_interval,
         "timing": "Actual eSpeak PCM paced at the audio sample clock and written to WAV. Human voice and images enter in real time.",
         "counts": {name: sum(item[name] for item in rows) for name in columns}, "trials": rows,
         "provenance": capture(SOURCES),

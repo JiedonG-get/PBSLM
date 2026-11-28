@@ -7,6 +7,7 @@ import subprocess
 import sys
 from time import sleep
 
+from evaluation.audit_duplex_audio import audit
 from models.duplex_lm import file_sha256
 from training.train_duplex_text import write_json
 
@@ -79,12 +80,12 @@ def select_interaction(runs, tokenizer, args):
             data = json.loads(path.read_bytes())
             if data["checkpoint_sha256"] != file_sha256(checkpoint):
                 raise ValueError(f"validation recording refers to another checkpoint for {identity}")
-            counts = data["counts"]
+            counts = {**data["counts"], **audit(data)["counts"]}
             stop = counts["matched_stops"] / counts["expected_stops"]
-            revise = counts["matched_revisions"] / counts["expected_revisions"]
-            balance = min(stop, revise)
-            key = (counts["stale_pcm_blocks_after_ingress"] == 0, balance,
-                   stop + revise, counts["arrivals_during_pcm"], counts["full_output_match"])
+            audible = counts["matched_audible_revisions_with_correct_fact"] / counts["expected_revisions"]
+            key = (counts["stale_pcm_blocks_after_ingress"] == 0,
+                   min(stop, audible), stop + audible, -counts["false_stop_actions"],
+                   counts["arrivals_during_pcm"], counts["full_output_match"])
             candidates.append((key, checkpoint, counts))
     return max(candidates, key=lambda item: item[0]), candidates
 
@@ -165,6 +166,8 @@ def main():
             if recorded != summary["interaction_checkpoint_sha256"]:
                 raise ValueError(f"checkpoint doesn't match {path.name}")
             summary[f"{path.stem}_sha256"] = file_sha256(path)
+            if path.name == "duplex_live_timing.json":
+                summary["audible_test"] = audit(data)
         write_json(status_path, {"phase": "finished", **summary})
     except BaseException as error:
         write_json(status_path, {"phase": "failed", "error": f"{type(error).__name__}: {error}", **summary})
