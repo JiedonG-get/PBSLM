@@ -32,18 +32,21 @@ async def wait_for_audio(renderer, timeout):
         await asyncio.sleep(.01)
 
 
-async def measured_scene(engine, scene, wav, executable):
+async def measured_scene(engine, scene, wav, executable, *, fixed_ingress=False):
     renderer = SpeechRenderer(scene.language, wav=wav, executable=executable)
     session = DuplexSession(engine, language=scene.language, on_event=renderer.observe, output_interval=.1)
     actual = []
     frame_seconds = AUDIO_SAMPLES / SAMPLE_RATE
     try:
         for index, step in enumerate(scene.steps):
-            if index == 2:
+            if index == 1 and fixed_ingress:
+                origin = perf_counter()
+            elif index == 2 and not fixed_ingress:
                 await wait_for_audio(renderer, 2.0)
                 origin = perf_counter()
-            if 2 < index < 7:
-                await asyncio.sleep(max(0, origin + (index - 2) * frame_seconds - perf_counter()))
+            if 2 <= index < 7:
+                offset = index - (1 if fixed_ingress else 2)
+                await asyncio.sleep(max(0, origin + offset * frame_seconds - perf_counter()))
             if isinstance(step.event, Pulse):
                 ticket = session.submit(step.event)
             elif step.event == RESUME:
@@ -52,13 +55,24 @@ async def measured_scene(engine, scene, wav, executable):
                 ticket = session.interrupt()
             receipt = await ticket
             actual.append({"input": receipt, "expected_action": ACTION_NAMES[step.action],
-                           "expected_fact": step.fact})
+                           "expected_fact": step.fact, "target": step.words if step.complete else None})
         await session.flush()
         timeline = list(session.journal)
     finally:
         await session.close()
         await renderer.close()
     speech = list(renderer.events)
+    utterances = {}
+    for event in timeline:
+        if event["kind"] == "output_committed":
+            epoch = event["speech_epoch"]
+            utterances[epoch] = utterances.get(epoch, "") + event["text"]
+    finished = [row for row in actual if row["target"]]
+    full_responses = sum(
+        row["target"].strip().casefold() == utterances.get(row["input"]["speech_epoch"], "").strip().casefold()
+        for row in finished if row["expected_action"] in ("speak", "resume", "revise")
+    )
+    expected_full_responses = sum(row["expected_action"] in ("speak", "resume", "revise") for row in finished)
     spans = [item for item in speech if item["kind"] == "audio_finished" and item["emitted_bytes"]]
     mixed = [row for row in actual if {"frame", "voice"} <= set(row["input"]["channels"])]
     blocks = [(start, end) for span in spans for start, end in span["blocks"]]
@@ -78,6 +92,7 @@ async def measured_scene(engine, scene, wav, executable):
     return {
         "id": scene.identity, "kind": scene.kind, "input": actual, "model_events": timeline,
         "playback": speech, "output": "".join(row["text"] for row in timeline if row["kind"] == "output_committed"),
+        "full_output_match": full_responses, "expected_full_output": expected_full_responses,
         "visual_and_voice_arrivals": len(mixed), "arrivals_during_pcm": overlap,
         "matched_stop_during_decode": sum(row["during_speech"] for row in cut),
         "expected_stops": len(stop), "matched_stops": len(cut),
@@ -88,10 +103,11 @@ async def measured_scene(engine, scene, wav, executable):
     }
 
 
-async def run(engine, scenes, output_dir, executable):
+async def run(engine, scenes, output_dir, executable, *, fixed_ingress=False):
     results = []
     for index, scene in enumerate(scenes):
-        result = await measured_scene(engine, scene, output_dir / f"voice-{index:03d}.wav", executable)
+        result = await measured_scene(engine, scene, output_dir / f"voice-{index:03d}.wav", executable,
+                                      fixed_ingress=fixed_ingress)
         results.append(result)
         print(scene.identity, result["arrivals_during_pcm"], result["matched_stops"], result["pcm_bytes"], flush=True)
     return results
@@ -108,6 +124,7 @@ def main():
     parser.add_argument("--split", choices=("validation", "test"), default="test")
     parser.add_argument("--clips-per-command", type=int, default=4)
     parser.add_argument("--supported-brief", action="store_true")
+    parser.add_argument("--fixed-ingress", action="store_true")
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     args = parser.parse_args()
     if args.output.exists() or args.clips_per_command < 1:
@@ -120,17 +137,17 @@ def main():
     scenarios = triple_scenes(args.speech, args.split, args.clips_per_command, supported_brief=args.supported_brief)
     if args.wav_directory is None:
         with TemporaryDirectory() as root:
-            rows = asyncio.run(run(engine, scenarios, Path(root), args.espeak))
+            rows = asyncio.run(run(engine, scenarios, Path(root), args.espeak, fixed_ingress=args.fixed_ingress))
     else:
         args.wav_directory.mkdir(parents=True)
-        rows = asyncio.run(run(engine, scenarios, args.wav_directory, args.espeak))
-    columns = ("visual_and_voice_arrivals", "arrivals_during_pcm", "matched_stops",
+        rows = asyncio.run(run(engine, scenarios, args.wav_directory, args.espeak, fixed_ingress=args.fixed_ingress))
+    columns = ("full_output_match", "expected_full_output", "visual_and_voice_arrivals", "arrivals_during_pcm", "matched_stops",
                "matched_stop_during_decode", "expected_stops", "expected_revisions", "matched_revisions",
                "stale_pcm_starts_after_stop", "stale_pcm_blocks_after_ingress", "speech_buffer_overflows", "pcm_bytes")
     write_json(args.output, {
         "format": "pbslm.duplex_live_timing.v1", "split": args.split, "scenes": len(rows),
         "checkpoint_sha256": file_sha256(args.checkpoint), "speech_source_sha256": DATASET_SHA256,
-        "supported_brief": args.supported_brief,
+        "supported_brief": args.supported_brief, "fixed_ingress": args.fixed_ingress,
         "timing": "Actual eSpeak PCM paced at the audio sample clock and written to WAV. Human voice and images enter in real time.",
         "counts": {name: sum(item[name] for item in rows) for name in columns}, "trials": rows,
         "provenance": capture(SOURCES),
