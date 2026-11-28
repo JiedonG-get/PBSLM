@@ -60,6 +60,11 @@ class GraphCodes:
         if self.index is not None:
             self.index.close()
 
+    def get(self, key, default=()):
+        """Read adjacency by the integer entity and predicate used by RelationPaths."""
+        answer = self.answer(*key)
+        return answer if answer is not None else default
+
     def __enter__(self):
         return self
 
