@@ -11,7 +11,7 @@ import re
 import torch
 
 from evaluation.coded_risk import risk_upper, score
-from evaluation.narrative_data import annotate, stories
+from evaluation.narrative_data import annotate, dataset_sha256, stories
 from evaluation.provenance import capture
 from models.duplex_lm import file_sha256
 from models.narrative_reader import Instruction, load_narrative_reader
@@ -89,7 +89,7 @@ def main():
     for task in (1, 2, 3):
         training = stories(args.data, "train", task=task)
         validation = [story for index, story in enumerate(training)
-                      if int.from_bytes(sha256(f"{task}:{index}".encode()).digest()[:4], "little") % 10 == 0]
+                      if int.from_bytes(sha256(f"{task}:{index}".encode()).digest()[:4], "little") % 10 >= 6]
         validation_instructions = interpreted(reader, validation)
         candidates = []
         for threshold in (0., .5, .8, .9, .95, .99, .995, .999):
@@ -153,9 +153,10 @@ def main():
             write_json(args.output / "progress.json", {"phase": "running", "results": formal})
             print(json.dumps(result), flush=True)
     report = {"phase": "finished", "checkpoint_sha256": file_sha256(args.checkpoint),
-              "checkpoint_bytes": args.checkpoint.stat().st_size, "source_sha256": file_sha256(args.data),
+              "checkpoint_bytes": args.checkpoint.stat().st_size, "source_sha256": dataset_sha256(args.data),
               "selected_training_step": checkpoint["step"], "results": formal, "provenance": provenance,
               "calibration_unit": args.calibration_unit,
+              "calibration_stories_independent_of_model_selection": bool(checkpoint["settings"].get("partition_rule")),
               "risk_target": "any erroneous answer in an accepted independent story" if args.calibration_unit == "story"
                              else "answer-level error, within-story independence is unverified"}
     write_json(args.output / "report.json", report)

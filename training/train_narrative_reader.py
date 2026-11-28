@@ -9,7 +9,7 @@ from time import perf_counter
 import torch
 from torch.nn import functional as F
 
-from evaluation.narrative_data import OPERATIONS, annotate, stories, tokenize
+from evaluation.narrative_data import OPERATIONS, annotate, dataset_sha256, stories, tokenize
 from evaluation.provenance import capture
 from models.duplex_lm import file_sha256
 from models.narrative_reader import FORMAT, NarrativeReader
@@ -51,19 +51,25 @@ def main():
     torch.manual_seed(args.seed)
     generator = torch.Generator().manual_seed(args.seed + 1)
     buckets = {"train": {}, "validation": {}}
+    split_counts = {"train": 0, "validation": 0, "calibration": 0}
     for task in (1, 2, 3):
         for index, story in enumerate(stories(args.data, "train", task=task)):
             key = f"{task}:{index}".encode()
-            bucket = "validation" if int.from_bytes(sha256(key).digest()[:4], "little") % 10 == 0 else "train"
+            digit = int.from_bytes(sha256(key).digest()[:4], "little") % 10
+            bucket = "train" if digit < 4 else "validation" if digit < 6 else "calibration"
+            split_counts[bucket] += 1
+            if bucket == "calibration":
+                continue
             for row in story:
                 buckets[bucket][row["text"]] = annotate(row["text"])
     train, validation = list(buckets["train"].values()), list(buckets["validation"].values())
     vocabulary = {word: index + 2 for index, word in enumerate(sorted({word.lower() for item in train for word in tokenize(item.text)}))}
     model = NarrativeReader(vocabulary, width=args.width).to(args.device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=.001)
-    settings = {"source_sha256": file_sha256(args.data), "seed": args.seed, "steps": args.steps,
+    settings = {"source_sha256": dataset_sha256(args.data), "seed": args.seed, "steps": args.steps,
                 "batch": args.batch, "width": args.width, "train_unique_sentences": len(train),
                 "validation_unique_sentences": len(validation), "operand_unknown_probability": .35,
+                "story_partitions": split_counts, "partition_rule": "sha256(task:story) % 10; train 0..3, validation 4..5, calibration 6..9",
                 "parameters": sum(parameter.numel() for parameter in model.parameters()), "provenance": capture(SOURCES)}
     write_json(args.output / "run.json", settings)
     started = perf_counter()
