@@ -51,18 +51,24 @@ class CodedMemory:
         addresses = self.reader.read([record.question for record in records])
         updated = {}
         for record, address in zip(records, addresses, strict=True):
-            if address is None or address.confidence < self.threshold or address.site >= 1 << 32:
-                raise ValueError("feedback address was rejected by the learned reader")
-            if record.slot != slot_for(*address.key):
-                raise ValueError("feedback slot differs from its learned address")
-            if not record.answer.isdecimal() or not 0 <= int(record.answer) < 16:
-                raise ValueError("feedback answer must be a four-bit integer")
-            if address.key in updated:
+            key, value = self.checked_code(record, address)
+            if key in updated:
                 raise ValueError("multiple active slots resolve to the same address")
-            updated[address.key] = int(record.answer)
+            updated[key] = value
         self._overlay = updated
         return {"local_codes": len(updated), "snapshot_bytes": COUNT.size + ENTRY.size * len(updated),
                 "gradient_steps": 0}
+
+    def checked_code(self, record, address):
+        if address is None or address.confidence < self.threshold or not 0 <= address.site < 1 << 32:
+            raise ValueError("feedback address was rejected by the learned reader")
+        if not 0 <= address.region < 16 or address.attribute not in (0, 1):
+            raise ValueError("invalid discrete feedback coordinates")
+        if record.slot != slot_for(*address.key):
+            raise ValueError("feedback slot differs from its learned address")
+        if not record.answer.isdecimal() or not 0 <= int(record.answer) < 16:
+            raise ValueError("feedback answer must be a four-bit integer")
+        return address.key, int(record.answer)
 
     def resolve(self, question):
         address = self.reader.read([question])[0]
@@ -80,5 +86,9 @@ class CodedMemory:
         return str(value) if value is not None else "不确定", metrics
 
 
-def open_session(adapter, database, *, capacity=256):
+def open_session(adapter, database, *, capacity=256, indexed=False):
+    if indexed:
+        from runtime.indexed_codes import IndexedCodeSession
+
+        return IndexedCodeSession(adapter, database)
     return OnlineLearningSession(adapter, database, capacity=capacity)

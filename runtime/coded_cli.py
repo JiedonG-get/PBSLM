@@ -6,6 +6,7 @@ import json
 import math
 from pathlib import Path
 import shutil
+import sqlite3
 
 import torch
 
@@ -25,6 +26,7 @@ def main():
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--knowledge", type=Path, required=True)
     parser.add_argument("--memory", type=Path, required=True)
+    parser.add_argument("--journal", choices=("auto", "indexed", "snapshot"), default="auto")
     parser.add_argument("--calibration", type=Path)
     parser.add_argument("--acoustic", type=Path)
     parser.add_argument("--stop-calibration", type=Path)
@@ -79,7 +81,11 @@ def main():
     args.memory.parent.mkdir(parents=True, exist_ok=True)
     with ProgramMemory(args.knowledge) as memory:
         adapter = CodedMemory(reader, memory, file_sha256(args.checkpoint), threshold=threshold)
-        ledger = open_session(adapter, args.memory)
+        indexed = args.journal != "snapshot"
+        if args.journal == "auto" and args.memory.exists():
+            with sqlite3.connect(args.memory) as existing:
+                indexed = existing.execute("SELECT 1 FROM sqlite_master WHERE name = 'adapter_state'").fetchone() is None
+        ledger = open_session(adapter, args.memory, indexed=indexed)
         try:
             engine = CodedDuplexEngine(ledger, acoustic=acoustic, stop_threshold=stop_threshold)
             asyncio.run(serve(engine, args, ledger))

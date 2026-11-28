@@ -57,7 +57,7 @@ def main():
                     began = perf_counter()
                     mistaken = [int(key) for key in negatives if memory.answer(int(key)) is not None]
                     unknown_seconds = perf_counter() - began
-                result = {"seed": seed, **metadata, "compile_seconds": compile_seconds,
+                result = {"world_seed": seed, **metadata, "compile_seconds": compile_seconds,
                           "known_questions": len(selected), "known_errors": errors,
                           "known_microseconds_per_query": known_seconds * 1e6 / len(selected),
                           "unknown_questions": len(negatives), "unknown_false_answers": len(mistaken),
