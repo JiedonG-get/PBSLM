@@ -37,7 +37,7 @@ SOURCES = (
 )
 
 
-def objective(model, batch, feedback, *, action_weights=None):
+def objective(model, batch, feedback, *, action_weights=None, commands=None):
     predictions = scores(model, batch, feedback=feedback)
     action = F.cross_entropy(predictions["action"].flatten(0, 1), batch.action.flatten(), weight=action_weights)
     emit = F.binary_cross_entropy_with_logits(predictions["emit"], batch.output_present.float())
@@ -48,7 +48,13 @@ def objective(model, batch, feedback, *, action_weights=None):
     ) / text.sum().clamp_min(1)
     sound_loss = (predictions["audio"] - batch.output_audio).square().mean(-1)[audio].sum() / audio.sum().clamp_min(1)
     vision_loss = (predictions["vision"] - batch.output_vision.flatten(2)).square().mean(-1)[vision].sum() / vision.sum().clamp_min(1)
-    return action + emit + .3 * think + token_loss + 20 * sound_loss + 4 * vision_loss
+    loss = action + emit + .3 * think + token_loss + 20 * sound_loss + 4 * vision_loss
+    if "interruption" in predictions and commands is not None:
+        acoustic = predictions["interruption"]
+        target = torch.zeros_like(acoustic)
+        target[STOP_EVENT] = commands == CLASSES.index("stop")
+        loss = loss + F.binary_cross_entropy_with_logits(acoustic, target, pos_weight=acoustic.new_tensor(4.))
+    return loss
 
 
 @torch.inference_mode()
@@ -100,18 +106,22 @@ def tensor_dataset(voices, narrator, model, symbols, batch, seed, device, *, hel
     return tuple(value.to(device) for value in data)
 
 
-def speech_model(base, tokenizer_path, vocab, width, audio_bins):
+def speech_model(base, tokenizer_path, vocab, width, audio_bins, microphone_context=0):
     if base is None:
-        return StreamModel(StreamConfig(vocab, width=width, depth=3, audio_bins=audio_bins, port_version=2))
+        return StreamModel(StreamConfig(vocab, width=width, depth=3, audio_bins=audio_bins, port_version=2,
+                                        microphone_context=microphone_context))
     original, metadata = load_checkpoint(base, tokenizer_path)
     if not isinstance(original, StreamModel) or metadata["stage"] != "text" or original.config.port_version != 1:
         raise ValueError("expected a native text pretraining checkpoint")
-    model = StreamModel(replace(original.config, audio_bins=audio_bins, port_version=2))
+    model = StreamModel(replace(original.config, audio_bins=audio_bins, port_version=2,
+                                microphone_context=microphone_context))
     state = original.state_dict()
     gains = model.port_gain.detach().clone()
     gains[:3] = state["port_gain"]
     state["port_gain"] = gains
     expected = {"voice.weight", "emit.weight", "emit.bias", "memory_value.weight"}
+    if microphone_context:
+        expected |= {name for name in model.state_dict() if name.startswith("interruption.")}
     if original.config.audio_bins != audio_bins:
         expanded = {"audio.weight", "audio_out.weight", "audio_out.bias"}
         for key in expanded:
@@ -137,6 +147,7 @@ def main():
     parser.add_argument("--batch", type=int, default=32)
     parser.add_argument("--seed", type=int, default=4290)
     parser.add_argument("--stop-weight", type=float, default=1.0)
+    parser.add_argument("--microphone-context", type=int, default=0)
     args = parser.parse_args()
     if min(args.steps, args.width, args.batch) < 1 or file_sha256(args.speech) != DATASET_SHA256:
         parser.error("positive training dimensions and the verified speech archive are required")
@@ -162,7 +173,8 @@ def main():
         available[split], identities = voice_examples(args.speech, codec, split, limit)
         split_identities[split] = sha256(json.dumps(identities, sort_keys=True).encode()).hexdigest()
     narrator = canonical_outputs(available["train"])
-    model = speech_model(args.base, args.tokenizer, tok.vocab_size, args.width, codec.width).to(device)
+    model = speech_model(args.base, args.tokenizer, tok.vocab_size, args.width, codec.width,
+                         args.microphone_context).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=.001, fused=device == "cuda")
     action_weights = torch.ones(model.action.out_features, device=device)
     action_weights[STOP] = args.stop_weight
@@ -172,6 +184,7 @@ def main():
         "initialization": file_sha256(args.base) if args.base is not None else "random",
         "seed": args.seed, "steps": args.steps,
         "stop_weight": args.stop_weight,
+        "microphone_context": args.microphone_context,
         "codec_sha256": file_sha256(args.codec), "scorer_sha256": file_sha256(args.scorer),
         "corpus_sha256": DATASET_SHA256, "speaker_disjoint_split_sha256": split_identities,
         "tokenizer_sha256": tokenizer_sha, "provenance": capture(SOURCES),
@@ -183,10 +196,11 @@ def main():
     best_score = None
     with (args.output / "steps.jsonl").open("x", buffering=1) as log:
         for step in range(1, args.steps + 1):
-            batch, *_ = episodes(available["train"], narrator, rng, args.batch, model.config.image_side, symbols)
+            batch, _, commands, _ = episodes(available["train"], narrator, rng, args.batch,
+                                              model.config.image_side, symbols)
             batch = batch.to(device)
             feedback = (torch.rand(args.batch, generator=feedback_rng).to(device) < .8 * min(1., step / 350.))
-            loss = objective(model, batch, feedback, action_weights=action_weights)
+            loss = objective(model, batch, feedback, action_weights=action_weights, commands=commands.to(device))
             optimizer.zero_grad(set_to_none=True)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.)

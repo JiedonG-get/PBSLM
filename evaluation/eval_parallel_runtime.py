@@ -27,7 +27,7 @@ SOURCES = (
 
 def state_size(state):
     tensors = (*state.layers, state.perception, state.reasoning, state.delivered)
-    return sum(item.nbytes for item in tensors)
+    return sum(item.nbytes for item in tensors) + (state.microphone.nbytes if state.microphone is not None else 0)
 
 
 def port_inputs(batch, tick, index):

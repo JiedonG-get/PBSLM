@@ -184,7 +184,7 @@ class StreamRuntime:
         thought = deliberation and bool(self.model.do_think(initial)[0, 0] >= 0)
         if thought:
             state = self.model.deliberate(state, memory)
-        prediction = self.model.read_ports(self.model.project(state, memory))
+        prediction = self.model.read_state(state, memory)
         action = int(prediction["action"].argmax(dim=-1)[0])
         texts = prediction["text"].argmax(dim=-1)
         images = prediction["vision"].reshape(1, 3, self.model.config.image_side, self.model.config.image_side)

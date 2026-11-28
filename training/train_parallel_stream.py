@@ -42,7 +42,9 @@ def scores(model, batch, *, inference=False, deliberation=True, close_port=None,
             state = replace(state,
                             layers=tuple(torch.where(visible, new, old)
                                          for new, old in zip(looked.layers, state.layers, strict=True)),
-                            perception=torch.where(visible, looked.perception, state.perception))
+                            perception=torch.where(visible, looked.perception, state.perception),
+                            microphone=(torch.where(visible[:, None], looked.microphone, state.microphone)
+                                        if looked.microphone is not None else None))
         initial = model.project(state)
         thought = model.do_think(initial).squeeze(-1)
         thought_logits.append(thought)
@@ -52,7 +54,7 @@ def scores(model, batch, *, inference=False, deliberation=True, close_port=None,
             if feedback is not None:
                 chosen = torch.where(feedback, thought >= 0, chosen)
             state = replace(state, reasoning=torch.where(chosen[:, None], moved.reasoning, state.reasoning))
-        values = model.read_ports(model.project(state))
+        values = model.read_state(state)
         outputs.append(values)
         present = batch.output_present[index]
         text, audio, vision = batch.output_text[index], batch.output_audio[index], batch.output_vision[index]

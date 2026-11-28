@@ -69,7 +69,7 @@ class PlaybackTests(unittest.TestCase):
         self.assertFalse(output.acknowledge(in_flight.sequence))
         boundary = codec.width // 8
         features = torch.cat((fresh.output.audio[:, :boundary], output._silence[:, boundary:]), dim=1)
-        state = SimpleNamespace(delivered=before, layers=(), perception=None, reasoning=None)
+        state = SimpleNamespace(delivered=before, layers=(), perception=None, reasoning=None, microphone=None)
         expected = model.commit_output(state, audio=features).delivered
         torch.testing.assert_close(stream.state.delivered, expected)
         with torch.no_grad():

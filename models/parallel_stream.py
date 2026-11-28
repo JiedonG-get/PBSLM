@@ -22,6 +22,7 @@ class StreamConfig:
     memory_width: int = 96
     port_version: int = 1
     idle_dynamics: bool = False
+    microphone_context: int = 0
 
     def __post_init__(self):
         if min(self.vocab, self.width, self.depth, self.window, self.audio_bins, self.memory_width) < 1:
@@ -30,6 +31,8 @@ class StreamConfig:
             raise ValueError("image side must be a positive multiple of four")
         if self.port_version not in (1, 2):
             raise ValueError("unsupported stream port version")
+        if not 0 <= self.microphone_context <= 32 or (self.microphone_context and self.port_version != 2):
+            raise ValueError("microphone context requires a speech input port and at most 32 events")
 
 
 class StateBlock(nn.Module):
@@ -88,6 +91,7 @@ class StreamState:
     perception: torch.Tensor
     reasoning: torch.Tensor
     delivered: torch.Tensor
+    microphone: torch.Tensor | None = None
 
 
 class StreamModel(nn.Module):
@@ -115,6 +119,12 @@ class StreamModel(nn.Module):
         self.commit = nn.GRUCell(d, d)
         self.context = nn.Linear(3 * d, d, bias=False)
         self.action = nn.Linear(d, 5)
+        self.interruption = None
+        if config.microphone_context:
+            microphone_size = config.microphone_context * config.audio_bins
+            self.interruption = nn.Sequential(
+                nn.Linear(microphone_size, 64), nn.RMSNorm(64), nn.SiLU(), nn.Linear(64, 1),
+            )
         self.emit = nn.Linear(d, 3) if config.port_version == 2 else None
         self.do_think = nn.Linear(d, 1)
         self.audio_out = nn.Linear(d, config.audio_bins)
@@ -143,7 +153,10 @@ class StreamModel(nn.Module):
 
     def start(self, batch=1):
         zeros = self.empty.new_zeros((batch, self.config.width))
-        return StreamState(tuple(zeros.float().clone() for _ in self.blocks), zeros, zeros, zeros)
+        microphone = None
+        if self.config.microphone_context:
+            microphone = zeros.new_zeros((batch, self.config.microphone_context, self.config.audio_bins))
+        return StreamState(tuple(zeros.float().clone() for _ in self.blocks), zeros, zeros, zeros, microphone)
 
     def ingest(self, state, *, text=None, audio=None, vision=None, voice=None, present=None, elapsed=1.0):
         batch = len(state.perception)
@@ -157,7 +170,13 @@ class StreamModel(nn.Module):
                 value = scales[index] * port(source if index == 0 else source.to(encoded.dtype))
                 encoded = encoded + (value if present is None else value * present[:, index:index + 1])
         hidden, carry = self.encode(encoded[:, None], state.layers, elapsed=elapsed)
-        return StreamState(carry, hidden[:, 0], state.reasoning, state.delivered)
+        microphone = state.microphone
+        if microphone is not None:
+            event = torch.zeros_like(microphone[:, -1]) if voice is None else voice.to(microphone.dtype)
+            if present is not None:
+                event = event * present[:, 3:4]
+            microphone = torch.cat((microphone[:, 1:], event[:, None]), dim=1)
+        return StreamState(carry, hidden[:, 0], state.reasoning, state.delivered, microphone)
 
     def query(self, state):
         return F.normalize(self.memory_key(state.perception + state.reasoning).float(), dim=-1)
@@ -173,7 +192,7 @@ class StreamModel(nn.Module):
         evidence = self.retrieve(state, memory)
         features = torch.cat((state.perception, state.delivered, evidence), dim=-1)
         reasoning = self.think(features, state.reasoning)
-        return StreamState(state.layers, state.perception, reasoning, state.delivered)
+        return StreamState(state.layers, state.perception, reasoning, state.delivered, state.microphone)
 
     def project(self, state, memory=None):
         evidence = self.retrieve(state, memory)
@@ -190,7 +209,16 @@ class StreamModel(nn.Module):
         delivered = self.commit(change, state.delivered)
         if present is not None:
             delivered = torch.where(present.any(dim=-1, keepdim=True), delivered, state.delivered)
-        return StreamState(state.layers, state.perception, state.reasoning, delivered)
+        return StreamState(state.layers, state.perception, state.reasoning, delivered, state.microphone)
+
+    def read_state(self, state, memory=None):
+        results = self.read_ports(self.project(state, memory))
+        if self.interruption is not None:
+            evidence = self.interruption(state.microphone.flatten(1))
+            normal, stop = results["action"][..., :-1], results["action"][..., -1:]
+            results["action"] = torch.cat((normal, stop + evidence), dim=-1)
+            results["interruption"] = evidence.squeeze(-1)
+        return results
 
     def read_ports(self, features):
         return {

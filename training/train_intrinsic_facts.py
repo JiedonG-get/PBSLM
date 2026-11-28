@@ -159,9 +159,10 @@ class SpeechReplay:
         from evaluation.parallel_speech import episodes
         from training.train_parallel_speech import objective
 
-        batch, *_ = episodes(self.train, self.narrator, self.generator, count, model.config.image_side, self.symbols)
+        batch, _, commands, _ = episodes(self.train, self.narrator, self.generator, count,
+                                          model.config.image_side, self.symbols)
         feedback = (torch.rand(count, generator=self.generator) < .8).to(self.device)
-        return objective(model, batch.to(self.device), feedback)
+        return objective(model, batch.to(self.device), feedback, commands=commands.to(self.device))
 
     def score(self, model):
         from training.train_parallel_speech import measure
