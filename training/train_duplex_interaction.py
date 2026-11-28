@@ -12,6 +12,7 @@ from torch.nn import functional as F
 from evaluation.duplex_motion import motion_scene
 from evaluation.duplex_scenarios import scene, scene_digest
 from evaluation.duplex_speech import DATASET_SHA256, speech_scenes
+from evaluation.duplex_timing_training import jitter_scene
 from evaluation.duplex_triple import triple_scenes
 from evaluation.duplex_watch import watch_scene
 from evaluation.provenance import capture
@@ -24,7 +25,7 @@ from training.train_duplex_text import TextBatches, loss, write_json
 SOURCES = (
     "models/duplex_lm.py", "runtime/duplex.py", "runtime/duplex_tokens.py",
     "training/train_duplex_interaction.py", "training/train_duplex_text.py", "evaluation/duplex_scenarios.py",
-    "evaluation/duplex_speech.py", "evaluation/duplex_motion.py", "evaluation/duplex_watch.py", "evaluation/duplex_triple.py",
+    "evaluation/duplex_speech.py", "evaluation/duplex_motion.py", "evaluation/duplex_watch.py", "evaluation/duplex_triple.py", "evaluation/duplex_timing_training.py",
 )
 IGNORE = -100
 
@@ -192,6 +193,7 @@ def main():
     parser.add_argument("--triple-train", type=int, default=0)
     parser.add_argument("--triple-validation", type=int, default=0)
     parser.add_argument("--varied-briefs", action="store_true")
+    parser.add_argument("--jitter-output", action="store_true")
     parser.add_argument("--learned-thoughts", action="store_true")
     parser.add_argument("--speech-train-per-command", type=int, default=360)
     parser.add_argument("--speech-validation-per-command", type=int, default=24)
@@ -246,6 +248,9 @@ def main():
         train.extend(triple_scenes(args.speech, "train", args.triple_train, varied_briefs=args.varied_briefs))
     if args.triple_validation:
         validation.extend(triple_scenes(args.speech, "validation", args.triple_validation))
+    if args.jitter_output:
+        timed = [jitter_scene(item) for item in train if item.kind.startswith(("triple_", "watch_", "correction", "unrelated"))]
+        train.extend(timed)
     train_examples = [encode_scene(item, tokenizer, learned_thoughts=args.learned_thoughts) for item in train]
     validation_examples = [encode_scene(item, tokenizer, learned_thoughts=args.learned_thoughts) for item in validation]
     if max(len(example.tokens) for example in train_examples + validation_examples) > model.config.window:
@@ -261,7 +266,7 @@ def main():
         "copy": args.copy, "copy_weight": args.copy_weight, "diversified": args.diversified,
         "motion_train": args.motion_train, "motion_validation": args.motion_validation,
         "watch_train": args.watch_train, "watch_validation": args.watch_validation,
-        "varied_briefs": args.varied_briefs, "triple_train": args.triple_train, "triple_validation": args.triple_validation,
+        "jitter_output": args.jitter_output, "varied_briefs": args.varied_briefs, "triple_train": args.triple_train, "triple_validation": args.triple_validation,
         "spoken_interruptions": args.spoken_interruptions, "learned_thoughts": args.learned_thoughts,
         "speech_source_sha256": DATASET_SHA256 if args.speech is not None else None,
         "speech_train_per_command": args.speech_train_per_command if args.speech is not None else 0,
