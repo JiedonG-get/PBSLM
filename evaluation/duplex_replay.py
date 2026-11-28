@@ -180,6 +180,7 @@ def main():
     parser.add_argument("--speech", type=Path)
     parser.add_argument("--spoken-interruptions", action="store_true")
     parser.add_argument("--triple-per-command", type=int, default=0)
+    parser.add_argument("--supported-brief", action="store_true")
     parser.add_argument("--speech-per-command", type=int, default=16)
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     parser.add_argument("--arms", choices=ARMS, nargs="+", default=("native", "no_thought", "mask_frames", "mask_audio"))
@@ -210,7 +211,8 @@ def main():
             examples.extend(speech_scenes(args.speech, args.split, args.speech_per_command,
                                          interruption=args.spoken_interruptions))
         if args.triple_per_command:
-            examples.extend(triple_scenes(args.speech, args.split, args.triple_per_command))
+            examples.extend(triple_scenes(args.speech, args.split, args.triple_per_command,
+                                          supported_brief=args.supported_brief))
     if args.correction_holdout:
         examples.extend(correction_cases())
     if not examples:
@@ -219,7 +221,7 @@ def main():
     args.output.parent.mkdir(parents=True, exist_ok=True)
     write_json(args.output, {
         "format": "pbslm.duplex.replay.v1", "split": args.split, "scenes": len(examples),
-        "triple_per_command": args.triple_per_command, "correction_holdout": args.correction_holdout, "spoken_interruptions": args.spoken_interruptions,
+        "supported_brief": args.supported_brief, "triple_per_command": args.triple_per_command, "correction_holdout": args.correction_holdout, "spoken_interruptions": args.spoken_interruptions,
         "diversified": args.diversified, "motion_scenes": args.motion_scenes, "watch_scenes": args.watch_scenes, "speech_source_sha256": DATASET_SHA256 if args.speech else None,
         "scenes_sha256": scene_digest(examples), "checkpoint": checkpoint_info,
         "tokenizer_sha256": file_sha256(args.tokenizer), "device": args.device, "precision": precision,

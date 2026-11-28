@@ -23,6 +23,7 @@ ACTION_NAMES = {LISTEN: "listen", SPEAK: "speak", REVISE: "revise", RESUME: "res
 LANGUAGES = {"en": ENGLISH, "zh": CHINESE}
 THINK_EVERY = 6
 MAX_INPUT_CHARS = 4096
+WATCH_BRIEF = "Watch the screen and keep describing the shape while it moves. If I say stop, pause."
 
 
 @dataclass(frozen=True)

@@ -13,7 +13,7 @@ import sys
 from time import perf_counter
 
 from models.duplex_lm import AUDIO_SAMPLES, SAMPLE_RATE, file_sha256, load_checkpoint
-from runtime.duplex import DuplexEngine, DuplexSession, Pulse, Revocation
+from runtime.duplex import WATCH_BRIEF, DuplexEngine, DuplexSession, Pulse, Revocation
 from runtime.duplex_media import media_pulses
 from runtime.duplex_memory import NativeMemory
 from runtime.duplex_tokens import DuplexTokenizer
@@ -205,7 +205,9 @@ def main():
     parser.add_argument("--language", choices=("en", "zh"), default="en")
     parser.add_argument("--media", type=Path)
     parser.add_argument("--media-only", action="store_true")
-    parser.add_argument("--initial")
+    topic = parser.add_mutually_exclusive_group()
+    topic.add_argument("--initial")
+    topic.add_argument("--watch-together", action="store_true")
     parser.add_argument("--speed", type=float, default=1.0)
     parser.add_argument("--idle-seconds", type=float, default=0.0)
     parser.add_argument("--voice-file", type=Path)
@@ -218,6 +220,10 @@ def main():
     parser.add_argument("--trace", type=Path)
     parser.add_argument("--memory", type=Path)
     args = parser.parse_args()
+    if args.watch_together:
+        if args.language != "en":
+            parser.error("the learned watch-together mode currently uses English")
+        args.initial = WATCH_BRIEF
     if args.media_only and args.media is None and args.voice_file is None:
         parser.error("--media-only requires a media or voice file")
     if any(path is not None and path.exists() for path in (args.trace, args.voice_wav)):

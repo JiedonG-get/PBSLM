@@ -101,6 +101,7 @@ def main():
     parser.add_argument("--espeak", default="espeak-ng")
     parser.add_argument("--split", choices=("validation", "test"), default="test")
     parser.add_argument("--clips-per-command", type=int, default=4)
+    parser.add_argument("--supported-brief", action="store_true")
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     args = parser.parse_args()
     if args.output.exists() or args.clips_per_command < 1:
@@ -110,7 +111,7 @@ def main():
     model, _ = load_checkpoint(args.checkpoint, args.tokenizer)
     engine = DuplexEngine(model.to(args.device), DuplexTokenizer.load(args.tokenizer),
                           precision="float16" if args.device == "cuda" else "float32")
-    scenarios = triple_scenes(args.speech, args.split, args.clips_per_command)
+    scenarios = triple_scenes(args.speech, args.split, args.clips_per_command, supported_brief=args.supported_brief)
     with TemporaryDirectory() as root:
         rows = asyncio.run(run(engine, scenarios, Path(root), args.espeak))
     columns = ("visual_and_voice_arrivals", "arrivals_during_pcm", "matched_stops",
@@ -119,6 +120,7 @@ def main():
     write_json(args.output, {
         "format": "pbslm.duplex_live_timing.v1", "split": args.split, "scenes": len(rows),
         "checkpoint_sha256": file_sha256(args.checkpoint), "speech_source_sha256": DATASET_SHA256,
+        "supported_brief": args.supported_brief,
         "timing": "Actual eSpeak PCM paced at the audio sample clock and written to WAV. Human voice and images enter in real time.",
         "counts": {name: sum(item[name] for item in rows) for name in columns}, "trials": rows,
         "provenance": capture(SOURCES),

@@ -191,6 +191,7 @@ def main():
     parser.add_argument("--spoken-interruptions", action="store_true")
     parser.add_argument("--triple-train", type=int, default=0)
     parser.add_argument("--triple-validation", type=int, default=0)
+    parser.add_argument("--varied-briefs", action="store_true")
     parser.add_argument("--learned-thoughts", action="store_true")
     parser.add_argument("--speech-train-per-command", type=int, default=360)
     parser.add_argument("--speech-validation-per-command", type=int, default=24)
@@ -242,7 +243,7 @@ def main():
         validation.extend(speech_scenes(args.speech, "validation", args.speech_validation_per_command,
                                         interruption=args.spoken_interruptions))
     if args.triple_train:
-        train.extend(triple_scenes(args.speech, "train", args.triple_train))
+        train.extend(triple_scenes(args.speech, "train", args.triple_train, varied_briefs=args.varied_briefs))
     if args.triple_validation:
         validation.extend(triple_scenes(args.speech, "validation", args.triple_validation))
     train_examples = [encode_scene(item, tokenizer, learned_thoughts=args.learned_thoughts) for item in train]
@@ -260,7 +261,7 @@ def main():
         "copy": args.copy, "copy_weight": args.copy_weight, "diversified": args.diversified,
         "motion_train": args.motion_train, "motion_validation": args.motion_validation,
         "watch_train": args.watch_train, "watch_validation": args.watch_validation,
-        "triple_train": args.triple_train, "triple_validation": args.triple_validation,
+        "varied_briefs": args.varied_briefs, "triple_train": args.triple_train, "triple_validation": args.triple_validation,
         "spoken_interruptions": args.spoken_interruptions, "learned_thoughts": args.learned_thoughts,
         "speech_source_sha256": DATASET_SHA256 if args.speech is not None else None,
         "speech_train_per_command": args.speech_train_per_command if args.speech is not None else 0,
