@@ -10,6 +10,7 @@ import math
 import torch
 
 from models.duplex_lm import AUDIO_SAMPLES, FRAME_SHAPE
+from models.duplex_video import DuplexVideoEncoder
 from runtime.online_learning import Feedback
 from runtime.duplex_tokens import (
     AUDIO, CHINESE, END, ENGLISH, FRAME, INPUT, INTERRUPT, LISTEN, RESUME, REVISE,
@@ -24,6 +25,13 @@ LANGUAGES = {"en": ENGLISH, "zh": CHINESE}
 THINK_EVERY = 6
 MAX_INPUT_CHARS = 4096
 WATCH_BRIEF = "Watch the screen and keep describing the shape while it moves. If I say stop, pause."
+
+
+def frame_history(history, frame, width):
+    recent = (*history[-(width - 1):], frame)
+    first = recent[0] if width > 2 else torch.zeros_like(frame)
+    padded = (first,) * (width - len(recent)) + recent
+    return recent, torch.stack(padded)
 
 
 @dataclass(frozen=True)
@@ -86,7 +94,7 @@ class Cursor:
     copy_ids: torch.Tensor | None = None
     sensor: "Cursor | None" = None
     near_field: tuple[torch.Tensor, ...] = ()
-    recent_frame: torch.Tensor | None = None
+    recent_frames: tuple[torch.Tensor, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -158,7 +166,7 @@ class DuplexEngine:
         return Cursor(state, hidden[:, -1, :].clone(), copy_keys, copy_ids,
                       cursor.sensor if cursor is not None else None,
                       cursor.near_field if cursor is not None else (),
-                      cursor.recent_frame if cursor is not None else None)
+                      cursor.recent_frames if cursor is not None else ())
 
     def initial(self, language):
         ids = [START, LANGUAGES[language]]
@@ -178,10 +186,11 @@ class DuplexEngine:
         ids, frames, audio = pulse.wire(self.tokenizer)
         text_start = next((index for index in range(len(ids) - 1, -1, -1) if ids[index] == INPUT), None)
         positions = range(text_start + 1, len(ids) - 1) if pulse.text else ()
-        if pulse.frame is not None and self.model.visual_transition is not None:
-            previous = cursor.recent_frame if cursor.recent_frame is not None else torch.zeros_like(pulse.frame)
-            frames[0] = torch.stack((pulse.frame, previous))
-            cursor = replace(cursor, recent_frame=pulse.frame)
+        if pulse.frame is not None and (self.model.visual_transition is not None or self.model.temporal_video is not None):
+            width = DuplexVideoEncoder.frame_count if self.model.temporal_video is not None else 2
+            history, pixels = frame_history(cursor.recent_frames, pulse.frame, width)
+            frames[0] = pixels
+            cursor = replace(cursor, recent_frames=history)
         near = {}
         if pulse.voice is not None and self.model.near_field is not None:
             windows = (*cursor.near_field[-3:], pulse.voice)

@@ -20,14 +20,16 @@ from evaluation.duplex_watch import watch_scene
 from evaluation.provenance import capture
 from models.duplex_acoustic import DuplexAcousticEncoder
 from models.duplex_lm import CopyHead, DuplexLM, file_sha256, load_checkpoint, save_checkpoint
-from runtime.duplex import ACTIONS, LANGUAGES, START_SPEECH, THINK_EVERY, Pulse
+from models.duplex_video import DuplexVideoEncoder
+from runtime.duplex import ACTIONS, LANGUAGES, START_SPEECH, THINK_EVERY, Pulse, frame_history
 from runtime.duplex_tokens import END, INPUT, INTERRUPT, PAD, REVISE, START, THINK, DuplexTokenizer
 from training.train_duplex_acoustic import CLASSES as ACOUSTIC_CLASSES, FORMAT as ACOUSTIC_FORMAT
 from training.train_duplex_text import TextBatches, loss, write_json
+from training.train_duplex_video import CLASSES as VIDEO_CLASSES, FORMAT as VIDEO_FORMAT
 
 
 SOURCES = (
-    "models/duplex_acoustic.py", "models/duplex_lm.py", "runtime/duplex.py", "runtime/duplex_tokens.py",
+    "models/duplex_acoustic.py", "models/duplex_lm.py", "models/duplex_video.py", "runtime/duplex.py", "runtime/duplex_tokens.py",
     "training/train_duplex_acoustic.py", "training/train_duplex_interaction.py", "training/train_duplex_text.py", "evaluation/duplex_scenarios.py",
     "evaluation/duplex_human_video.py", "evaluation/duplex_speech.py", "evaluation/duplex_spoken_view.py", "evaluation/duplex_motion.py", "evaluation/duplex_watch.py", "evaluation/duplex_triple.py", "evaluation/duplex_timing_training.py",
 )
@@ -47,11 +49,12 @@ class Example:
 
 
 def encode_scene(item, tokenizer, *, learned_thoughts=False, sensory_only=False,
-                 acoustic_context=False, visual_transition=False):
+                 acoustic_context=False, visual_transition=False, temporal_video=False):
     tokens = [START, LANGUAGES[item.language]]
     words, routes, frames, audio, voice = {}, {}, {}, {}, {}
     near_field = []
-    recent_frame = None
+    recent_frames = ()
+    video_width = DuplexVideoEncoder.frame_count if temporal_video else 2 if visual_transition else 0
     observed = [0, 0]
     alignment = {}
     committed_since_thought = 0
@@ -59,12 +62,9 @@ def encode_scene(item, tokenizer, *, learned_thoughts=False, sensory_only=False,
         if isinstance(step.event, Pulse):
             ids, frame_inputs, audio_inputs = step.event.wire(tokenizer)
             for index, frame in frame_inputs.items():
-                if visual_transition:
-                    previous = recent_frame if recent_frame is not None else torch.zeros_like(frame)
-                    frames[len(tokens) + index] = torch.stack((frame, previous))
-                    recent_frame = frame
-                else:
-                    frames[len(tokens) + index] = frame
+                if video_width:
+                    recent_frames, frame = frame_history(recent_frames, frame, video_width)
+                frames[len(tokens) + index] = frame
             audio.update({len(tokens) + index: value for index, value in audio_inputs.items()})
             if acoustic_context and step.event.voice is not None:
                 near_field = [*near_field[-3:], step.event.voice]
@@ -250,11 +250,13 @@ def main():
     parser.add_argument("--split-stop", action="store_true")
     parser.add_argument("--native-acoustic", type=Path)
     parser.add_argument("--visual-transition", action="store_true")
+    parser.add_argument("--native-video", type=Path)
+    parser.add_argument("--human-video-repeat", type=int, default=1)
     parser.add_argument("--learned-thoughts", action="store_true")
     parser.add_argument("--speech-train-per-command", type=int, default=360)
     parser.add_argument("--speech-validation-per-command", type=int, default=24)
     args = parser.parse_args()
-    if min(args.steps, args.train_scenes, args.validation_scenes, args.batch, args.eval_every) < 1:
+    if min(args.steps, args.train_scenes, args.validation_scenes, args.batch, args.eval_every, args.human_video_repeat) < 1:
         parser.error("positive training and validation dimensions required")
     if any(not 1 <= at <= args.steps for at in args.snapshots):
         parser.error("snapshot steps must lie within training")
@@ -271,13 +273,21 @@ def main():
     torch.manual_seed(args.seed)
     generator = torch.Generator().manual_seed(args.seed + 1)
     model, source = load_checkpoint(args.base, args.tokenizer)
-    if args.visual_transition:
-        config = replace(model.config, visual_transition=True)
+    if args.visual_transition or args.native_video is not None:
+        config = replace(model.config, visual_transition=args.visual_transition,
+                         temporal_video=args.native_video is not None)
         extended = DuplexLM(config)
         unloaded = extended.load_state_dict(model.state_dict(), strict=False)
-        if unloaded.unexpected_keys or any(not name.startswith("visual_transition.") for name in unloaded.missing_keys):
+        added = ("visual_transition.", "temporal_video.", "temporal_projection.")
+        if unloaded.unexpected_keys or any(not name.startswith(added) for name in unloaded.missing_keys):
             raise ValueError("native vision checkpoint has incompatible base tensors")
         model = extended
+        if args.native_video is not None:
+            visual = torch.load(args.native_video, map_location="cpu", weights_only=True)
+            if visual["format"] != VIDEO_FORMAT or visual["labels"] != VIDEO_CLASSES:
+                raise ValueError("native video checkpoint uses a different action inventory")
+            model.temporal_video.load_state_dict(visual["model"])
+            model.temporal_video.requires_grad_(False)
     if args.native_acoustic is not None:
         acoustic = torch.load(args.native_acoustic, map_location="cpu", weights_only=True)
         if acoustic["format"] != ACOUSTIC_FORMAT or acoustic["classes"] != ACOUSTIC_CLASSES:
@@ -334,7 +344,7 @@ def main():
     if args.spoken_view_validation:
         validation.extend(spoken_view_scenes(args.speech, "validation", args.spoken_view_validation))
     if args.human_video is not None:
-        train.extend(human_video_scenes(args.human_video, "train"))
+        train.extend(human_video_scenes(args.human_video, "train") * args.human_video_repeat)
         validation.extend(human_video_scenes(args.human_video, "validation", limit=28))
     if args.jitter_output:
         timed = [jitter_scene(item) for item in train if item.kind.startswith(("triple_", "watch_", "correction", "unrelated", "spoken_view_"))]
@@ -342,7 +352,7 @@ def main():
     def encode_all(scenes, *, sensory_only=False):
         return [encode_scene(item, tokenizer, learned_thoughts=args.learned_thoughts,
                              sensory_only=sensory_only, acoustic_context=model.config.acoustic_context,
-                             visual_transition=model.config.visual_transition)
+                             visual_transition=model.config.visual_transition, temporal_video=model.config.temporal_video)
                 for item in scenes]
 
     train_examples = encode_all(train)
@@ -363,7 +373,8 @@ def main():
         "human_video_sha256": file_sha256(args.human_video / "manifest.json") if args.human_video else None,
         "motion_train": args.motion_train, "motion_validation": args.motion_validation,
         "watch_train": args.watch_train, "watch_validation": args.watch_validation,
-        "visual_transition": args.visual_transition,
+        "visual_transition": args.visual_transition, "human_video_repeat": args.human_video_repeat,
+        "native_video_sha256": file_sha256(args.native_video) if args.native_video else None,
         "native_acoustic_sha256": file_sha256(args.native_acoustic) if args.native_acoustic else None,
         "sensory_policy": args.sensory_policy, "split_stop": args.split_stop, "jitter_output": args.jitter_output, "varied_briefs": args.varied_briefs, "triple_train": args.triple_train, "triple_validation": args.triple_validation,
         "spoken_interruptions": args.spoken_interruptions, "learned_thoughts": args.learned_thoughts,

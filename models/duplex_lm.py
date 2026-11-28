@@ -11,6 +11,7 @@ from torch import nn
 from torch.nn import functional as F
 
 from models.duplex_acoustic import DuplexAcousticEncoder
+from models.duplex_video import DuplexVideoEncoder
 
 
 CHECKPOINT_FORMAT = "pbslm.duplex.checkpoint.v1"
@@ -33,6 +34,7 @@ class DuplexConfig:
     acoustic_context: bool = False
     split_stop: bool = False
     visual_transition: bool = False
+    temporal_video: bool = False
 
     def __post_init__(self):
         if min(self.vocab, self.width, self.depth, self.heads, self.window) < 1:
@@ -183,6 +185,8 @@ class DuplexLM(nn.Module):
                 nn.Linear(3 * config.width, config.width), nn.SiLU(),
                 nn.Linear(config.width, config.width), nn.RMSNorm(config.width),
             )
+        self.temporal_video = DuplexVideoEncoder() if config.temporal_video else None
+        self.temporal_projection = nn.Linear(128 + 4, config.width, bias=False) if config.temporal_video else None
         self.register_buffer("audio_window", torch.hann_window(256))
         self.audio = nn.Sequential(nn.Linear(16 * 48, config.width), nn.GELU(), nn.RMSNorm(config.width))
         self.near_field = DuplexAcousticEncoder(classes=9) if config.acoustic_context else None
@@ -201,9 +205,15 @@ class DuplexLM(nn.Module):
     def visual_features(self, pixels):
         if pixels.ndim == 4:
             return self.frames(pixels)
-        current, previous = self.frames(pixels.flatten(0, 1)).reshape(len(pixels), 2, -1).unbind(dim=1)
-        features = torch.cat((current, previous, current - previous), dim=-1)
-        return current + self.visual_transition(features)
+        current = self.frames(pixels[:, -1])
+        if self.visual_transition is not None:
+            previous = self.frames(pixels[:, -2])
+            features = torch.cat((current, previous, current - previous), dim=-1)
+            current = current + self.visual_transition(features)
+        if self.temporal_video is not None:
+            features, actions = self.temporal_video(pixels)
+            current = current + self.temporal_projection(torch.cat((features, actions.log_softmax(-1)), dim=-1))
+        return current
 
     def encode(self, ids, *, state=None, keep_state=False, frames=None, audio=None, voice=None):
         if ids.ndim != 2 or not 1 <= ids.shape[1] <= self.config.window:
