@@ -34,13 +34,15 @@ def scores(model, batch, *, inference=False, deliberation=True, close_port=None,
             ports[:, close_port] = False
         inputs = dict(text=batch.text[index], audio=batch.background[index], vision=batch.vision[index],
                       voice=batch.voice[index], present=ports, elapsed=batch.elapsed[index])
-        # Idle steps preserve observation state while the controller can continue computing.
         looked = model.ingest(state, **inputs)
-        visible = ports.any(dim=1, keepdim=True)
-        state = replace(state,
-                        layers=tuple(torch.where(visible, new, old)
-                                     for new, old in zip(looked.layers, state.layers, strict=True)),
-                        perception=torch.where(visible, looked.perception, state.perception))
+        if model.config.idle_dynamics:
+            state = looked
+        else:
+            visible = ports.any(dim=1, keepdim=True)
+            state = replace(state,
+                            layers=tuple(torch.where(visible, new, old)
+                                         for new, old in zip(looked.layers, state.layers, strict=True)),
+                            perception=torch.where(visible, looked.perception, state.perception))
         initial = model.project(state)
         thought = model.do_think(initial).squeeze(-1)
         thought_logits.append(thought)
@@ -159,6 +161,7 @@ def main():
     parser.add_argument("--seed", type=int, default=277)
     parser.add_argument("--report-every", type=int, default=250)
     parser.add_argument("--feedback-fraction", type=float, default=0.)
+    parser.add_argument("--idle-dynamics", action="store_true")
     args = parser.parse_args()
     if not 0 <= args.feedback_fraction <= 1:
         parser.error("feedback fraction must be in [0, 1]")
@@ -171,12 +174,13 @@ def main():
     tok = DuplexTokenizer.load(args.tokenizer)
     words = vocabulary(tok)
     if args.base is None:
-        model = StreamModel(StreamConfig(tok.vocab_size, width=args.width, depth=args.depth, port_version=2))
+        model = StreamModel(StreamConfig(tok.vocab_size, width=args.width, depth=args.depth, port_version=2,
+                                         idle_dynamics=args.idle_dynamics))
     else:
         source, _ = load_checkpoint(args.base, args.tokenizer)
         if not isinstance(source, StreamModel) or source.config.port_version != 1:
             raise ValueError("expected a parallel text-only checkpoint")
-        model = StreamModel(replace(source.config, port_version=2))
+        model = StreamModel(replace(source.config, port_version=2, idle_dynamics=args.idle_dynamics))
         previous = source.state_dict()
         gains = model.port_gain.detach().clone()
         gains[:3] = previous["port_gain"]
@@ -192,6 +196,7 @@ def main():
     train_meta = {
         "seed": args.seed, "batch": args.batch, "device": args.device,
         "feedback_fraction": args.feedback_fraction,
+        "idle_dynamics": args.idle_dynamics,
         "initialization": file_sha256(args.base) if args.base is not None else "random",
         "provenance": capture(SOURCES),
     }

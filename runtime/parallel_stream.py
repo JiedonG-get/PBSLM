@@ -164,7 +164,9 @@ class StreamRuntime:
     def receive(self, ports):
         if not isfinite(ports.elapsed) or ports.elapsed < 0:
             raise ValueError("elapsed time must be finite and nonnegative")
-        if all(getattr(ports, name) is None for name in (*PORTS, "voice")):
+        if all(getattr(ports, name) is None for name in (*PORTS, "voice")) and (
+            not self.model.config.idle_dynamics or ports.elapsed == 0
+        ):
             return
         with self._lock:
             self._state = self.model.ingest(self._state, text=ports.text, audio=ports.audio, vision=ports.vision,

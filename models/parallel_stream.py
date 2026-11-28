@@ -21,6 +21,7 @@ class StreamConfig:
     audio_bins: int = 32
     memory_width: int = 96
     port_version: int = 1
+    idle_dynamics: bool = False
 
     def __post_init__(self):
         if min(self.vocab, self.width, self.depth, self.window, self.audio_bins, self.memory_width) < 1:
