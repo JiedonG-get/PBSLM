@@ -10,8 +10,9 @@ import resource
 
 from evaluation.coded_duplex_replay import audit
 from evaluation.provenance import capture
-from evaluation.relation_abstraction import load_graph
+from evaluation.relation_abstraction import RELATIONS, load_graph
 from models.duplex_lm import file_sha256
+from models.graph_codes import GraphCodes
 from runtime.duplex import DuplexSession, Pulse, Revocation
 from runtime.duplex_voice import SpeechRenderer
 from runtime.narrative_duplex import GroundedDuplexEngine
@@ -143,9 +144,20 @@ async def playback(ledger, output, espeak, question, initial, corrected, fitting
 def run(args):
     graph, bindings, slots = load_graph(args.source)
     examples, expected, unavailable = partition(graph, bindings, slots, args.seed, args.sample)
+    if args.packed_knowledge is None:
+        adapter = RelationPathMemory(graph, bindings, tuple(slots.values()))
+        return execute(args, adapter, bindings, examples, expected, unavailable)
+    del graph
+    with GraphCodes(args.packed_knowledge, packed_exact=True) as mapped:
+        if mapped.manifest["files"]["triples.tsv.gz"]["sha256"] != file_sha256(args.source):
+            raise ValueError("packed graph does not match the source used for the trial")
+        adapter = RelationPathMemory(mapped, None, tuple(int(relation[1:]) for relation in RELATIONS))
+        return execute(args, adapter, bindings, examples, expected, unavailable)
+
+
+def execute(args, adapter, bindings, examples, expected, unavailable):
     question, targets = next((subject, values) for subject, values in expected.items() if len(values) == 1)
     corrected = next(name for name in bindings if name != targets[0])
-    adapter = RelationPathMemory(graph, bindings, tuple(slots.values()))
     args.output.mkdir(parents=True, exist_ok=False)
     database = args.output / "feedback.sqlite3"
     ledger = OnlineLearningSession(adapter, database, capacity=32)
@@ -202,6 +214,7 @@ def run(args):
         "seed": args.seed, "neural_parameters": 0, "gpu_bytes": 0,
         "process_peak_rss_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024,
         "source_sha256": file_sha256(args.source), "shared_graph_source_bytes": args.source.stat().st_size,
+        "graph_membership": "packed_exact" if args.packed_knowledge is not None else "python_adjacency",
         "fitting_examples": examples, "untrained": baseline, "formation": formation,
         "exceptions": {"count": len(changed), "before": before, "after": after, "revoked": rolled_back},
         "reopened": reopened_snapshot, "fully_revoked": without_evidence, "duplex": duplex,
@@ -211,7 +224,7 @@ def run(args):
         "provenance": capture(("evaluation/relation_online.py", "evaluation/relation_abstraction.py",
                                "runtime/relation_path_memory.py", "runtime/narrative_duplex.py",
                                "runtime/coded_duplex.py", "runtime/online_learning.py", "runtime/duplex_voice.py",
-                               "models/relation_paths.py")),
+                               "models/relation_paths.py", "models/graph_codes.py", "models/graph_key_pages.py")),
         "scope": "explicit subject IDs, fixed Wikidata graph and software-clock PCM; supplied evidence and simulated exceptions",
     })
     if not all(checks.values()):
@@ -223,6 +236,7 @@ def main():
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--espeak", default="espeak-ng")
+    parser.add_argument("--packed-knowledge", type=Path)
     parser.add_argument("--sample", type=int, default=512)
     parser.add_argument("--seed", type=int, default=714323)
     args = parser.parse_args()
