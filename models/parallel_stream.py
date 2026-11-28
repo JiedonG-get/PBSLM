@@ -20,12 +20,15 @@ class StreamConfig:
     image_side: int = 16
     audio_bins: int = 32
     memory_width: int = 96
+    port_version: int = 1
 
     def __post_init__(self):
         if min(self.vocab, self.width, self.depth, self.window, self.audio_bins, self.memory_width) < 1:
             raise ValueError("stream dimensions must be positive")
         if self.image_side < 4 or self.image_side % 4:
             raise ValueError("image side must be a positive multiple of four")
+        if self.port_version not in (1, 2):
+            raise ValueError("unsupported stream port version")
 
 
 class StateBlock(nn.Module):
@@ -98,21 +101,24 @@ class StreamModel(nn.Module):
         self.blocks = nn.ModuleList(StateBlock(d) for _ in range(config.depth))
         self.norm = nn.RMSNorm(d)
         self.empty = nn.Parameter(torch.zeros(d))
-        self.port_gain = nn.Parameter(torch.zeros(3))
+        self.port_gain = nn.Parameter(torch.zeros(config.port_version + 2))
         self.vision = nn.Sequential(
             nn.Conv2d(3, 16, 4, stride=4), nn.SiLU(), nn.Flatten(start_dim=1),
             nn.Linear(16 * (config.image_side // 4) ** 2, d),
         )
         self.audio = nn.Linear(config.audio_bins, d, bias=False)
+        self.voice = nn.Linear(config.audio_bins, d, bias=False) if config.port_version == 2 else None
         self.think = nn.GRUCell(3 * d, d)
         self.commit = nn.GRUCell(d, d)
         self.context = nn.Linear(3 * d, d, bias=False)
         self.action = nn.Linear(d, 5)
+        self.emit = nn.Linear(d, 3) if config.port_version == 2 else None
         self.do_think = nn.Linear(d, 1)
         self.audio_out = nn.Linear(d, config.audio_bins)
         self.image_out = nn.Linear(d, 3 * config.image_side ** 2)
         self.memory_key = nn.Linear(d, config.memory_width, bias=False)
         self.memory_out = nn.Linear(config.memory_width, d, bias=False)
+        self.memory_value = nn.Linear(d, config.memory_width, bias=False) if config.port_version == 2 else None
 
     def encode(self, embeddings, state=(), *, elapsed=None):
         x = embeddings
@@ -130,24 +136,29 @@ class StreamModel(nn.Module):
         zeros = self.empty.new_zeros((batch, self.config.width))
         return StreamState(tuple(zeros.clone() for _ in self.blocks), zeros, zeros, zeros)
 
-    def ingest(self, state, *, text=None, audio=None, vision=None, elapsed=1.0):
+    def ingest(self, state, *, text=None, audio=None, vision=None, voice=None, present=None, elapsed=1.0):
         batch = len(state.perception)
         encoded = self.empty.expand(batch, -1)
         scales = 2 * self.port_gain.sigmoid()
-        if text is not None:
-            encoded = encoded + scales[0] * self.tokens(text)
-        if audio is not None:
-            encoded = encoded + scales[1] * self.audio(audio)
-        if vision is not None:
-            encoded = encoded + scales[2] * self.vision(vision)
+        for index, (source, port) in enumerate(zip((text, audio, vision, voice),
+                                                   (self.tokens, self.audio, self.vision, self.voice), strict=True)):
+            if source is not None:
+                if port is None:
+                    raise ValueError("this checkpoint does not provide a microphone port")
+                value = scales[index] * port(source)
+                encoded = encoded + (value if present is None else value * present[:, index:index + 1])
         hidden, carry = self.encode(encoded[:, None], state.layers, elapsed=elapsed)
         return StreamState(carry, hidden[:, 0], state.reasoning, state.delivered)
 
+    def query(self, state):
+        return F.normalize(self.memory_key(state.perception + state.reasoning).float(), dim=-1)
+
     def retrieve(self, state, memory):
-        query = F.normalize(self.memory_key(state.perception + state.reasoning).float(), dim=-1)
         if memory is None:
             return torch.zeros_like(state.perception)
-        return self.memory_out((query @ memory.transpose(-1, -2)).to(state.perception.dtype))
+        query = self.query(state)
+        value = (memory @ query.unsqueeze(-1)).squeeze(-1)
+        return self.memory_out(value.to(state.perception.dtype))
 
     def deliberate(self, state, memory=None):
         evidence = self.retrieve(state, memory)
@@ -160,15 +171,16 @@ class StreamModel(nn.Module):
         related = torch.cat((state.reasoning, state.delivered, evidence), dim=-1)
         return self.norm(state.perception + self.context(related))
 
-    def commit_output(self, state, *, text=None, audio=None, vision=None):
+    def commit_output(self, state, *, text=None, audio=None, vision=None, present=None):
         change = torch.zeros_like(state.delivered)
-        if text is not None:
-            change = change + self.tokens(text)
-        if audio is not None:
-            change = change + self.audio(audio)
-        if vision is not None:
-            change = change + self.vision(vision)
+        for index, (source, port) in enumerate(zip((text, audio, vision),
+                                                   (self.tokens, self.audio, self.vision), strict=True)):
+            if source is not None:
+                value = port(source)
+                change = change + (value if present is None else value * present[:, index:index + 1])
         delivered = self.commit(change, state.delivered)
+        if present is not None:
+            delivered = torch.where(present.any(dim=-1, keepdim=True), delivered, state.delivered)
         return StreamState(state.layers, state.perception, state.reasoning, delivered)
 
     def read_ports(self, features):
@@ -177,5 +189,6 @@ class StreamModel(nn.Module):
             "audio": self.audio_out(features).tanh(),
             "vision": self.image_out(features).sigmoid(),
             "action": self.action(features),
+            "emit": self.emit(features) if self.emit is not None else None,
             "think": self.do_think(features).squeeze(-1),
         }
