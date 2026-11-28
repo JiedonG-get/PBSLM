@@ -2,6 +2,7 @@
 
 from dataclasses import asdict, dataclass
 from hashlib import file_digest
+import json
 import math
 from pathlib import Path
 
@@ -186,13 +187,16 @@ def save_checkpoint(path, model, *, tokenizer_sha256, stage, progress, optimizer
     torch.save({
         "format": CHECKPOINT_FORMAT, "config": asdict(model.config),
         "state_dict": model.state_dict(), "tokenizer_sha256": tokenizer_sha256, "stage": stage,
-        "progress": progress, "optimizer": optimizer.state_dict(), "rng": rng.get_state(), "settings": settings,
+        "progress": progress, "optimizer": optimizer.state_dict(), "rng": rng.get_state(),
+        "settings": json.loads(json.dumps(settings, allow_nan=False)),
     }, pending)
     pending.replace(path)
 
 
 def load_checkpoint(path, tokenizer_path):
-    checkpoint = torch.load(path, map_location="cpu", weights_only=True)
+    # Early native runs stored the TorchVersion string subclass in their provenance.
+    with torch.serialization.safe_globals([type(torch.__version__)]):
+        checkpoint = torch.load(path, map_location="cpu", weights_only=True)
     if checkpoint["format"] != CHECKPOINT_FORMAT:
         raise ValueError("unsupported native PBSLM checkpoint")
     if checkpoint["tokenizer_sha256"] != file_sha256(tokenizer_path):
