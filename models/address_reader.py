@@ -1,0 +1,92 @@
+"""A constant-size learned byte span reader for compositional fact addresses."""
+
+from dataclasses import dataclass
+import re
+
+import torch
+from torch import nn
+from torch.nn import functional as F
+from torch.nn.utils.rnn import pack_padded_sequence, pad_packed_sequence
+
+
+FORMAT = "pbslm.address_reader.v1"
+
+
+@dataclass(frozen=True)
+class Address:
+    site: int
+    region: int
+    attribute: int
+    confidence: float
+
+    @property
+    def key(self):
+        return self.site, self.region, self.attribute
+
+
+class AddressReader(nn.Module):
+    def __init__(self, embedding=32, width=48):
+        super().__init__()
+        self.embedding_width = embedding
+        self.width = width
+        self.embedding = nn.Embedding(257, embedding, padding_idx=0)
+        self.encoder = nn.GRU(embedding, width, batch_first=True, bidirectional=True)
+        self.roles = nn.Linear(2 * width, 3)
+        self.attribute = nn.Sequential(nn.Linear(4 * width, width), nn.SiLU(), nn.Linear(width, 3))
+
+    def forward(self, tokens, lengths):
+        packed = pack_padded_sequence(self.embedding(tokens), lengths.cpu(), batch_first=True, enforce_sorted=False)
+        hidden, _ = self.encoder(packed)
+        hidden, _ = pad_packed_sequence(hidden, batch_first=True, total_length=tokens.size(1))
+        mask = torch.arange(tokens.size(1), device=tokens.device)[None] < lengths.to(tokens.device)[:, None]
+        mean = (hidden * mask[..., None]).sum(1) / lengths.to(hidden.device)[:, None]
+        maximum = hidden.masked_fill(~mask[..., None], -torch.inf).amax(1)
+        return self.roles(hidden), self.attribute(torch.cat((mean, maximum), dim=-1))
+
+    def loss(self, tokens, lengths, roles, attributes):
+        role_logits, attribute_logits = self(tokens, lengths)
+        return F.cross_entropy(role_logits.flatten(0, 1), roles.flatten()) + F.cross_entropy(attribute_logits, attributes)
+
+    @torch.inference_mode()
+    def read(self, texts, *, maximum_bytes=512):
+        device = next(self.parameters()).device
+        encoded = [text.encode("utf-8") for text in texts]
+        if not encoded:
+            return []
+        if any(not item or len(item) > maximum_bytes for item in encoded):
+            raise ValueError("queries must contain between one and maximum_bytes UTF-8 bytes")
+        lengths = torch.tensor([len(item) for item in encoded])
+        tokens = torch.zeros(len(encoded), int(lengths.max()), device=device, dtype=torch.long)
+        for index, raw in enumerate(encoded):
+            tokens[index, :len(raw)] = torch.tensor(list(raw), device=device, dtype=torch.long) + 1
+        role_logits, attribute_logits = self(tokens, lengths)
+        probabilities = role_logits.softmax(-1).cpu()
+        attributes = attribute_logits.softmax(-1).cpu()
+        result = []
+        for raw, probability, attribute in zip(encoded, probabilities, attributes, strict=True):
+            labels = probability[:len(raw)].argmax(-1)
+            fields = []
+            confidences = []
+            for role, pattern in ((1, rb"S[0-9]{3,8}"), (2, rb"R[0-9]{2}")):
+                indices = (labels == role).nonzero().flatten().tolist()
+                selected = bytes(raw[index] for index in indices)
+                contiguous = bool(indices) and indices == list(range(indices[0], indices[-1] + 1))
+                if not contiguous or re.fullmatch(pattern, selected) is None:
+                    break
+                fields.append(int(selected[1:]))
+                confidences.append(float(probability[indices, role].min()))
+            category = int(attribute.argmax())
+            if len(fields) != 2 or fields[1] >= 16 or category == 2:
+                result.append(None)
+            else:
+                result.append(Address(*fields, category, min(*confidences, float(attribute[category]))))
+        return result
+
+
+def load_reader(path, device="cpu"):
+    payload = torch.load(path, map_location="cpu", weights_only=True)
+    if payload["format"] != FORMAT:
+        raise ValueError("unsupported address-reader checkpoint")
+    model = AddressReader(**payload["config"]).to(device)
+    model.load_state_dict(payload["model"])
+    return model.eval(), payload
