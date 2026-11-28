@@ -13,5 +13,7 @@
 - [知识增长与审计成本](online_growth/README.md)
 - [独立推理资源测量](resources_inference_only/README.md)
 - [自然名称与关系推理协议](NARRATIVE_PROTOCOL.md)
+- [独立校准的关系组合](narrative_independent/README.md)
+- [陌生名称的关系在线学习](narrative_online/README.md)
 
 组合架构使用小型字节读出器解释地址，由离散知识代码恢复答案。语言接口当前覆盖显式标识和两个十六值属性。代码、来源记录、更新日志与神经参数共同计入部署成本。

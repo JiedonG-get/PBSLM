@@ -1,0 +1,347 @@
+{
+  "checkpoint_sha256": "347538c863c89cdca9baa5e2a12d27974ac6cd23b11c7f7cfe5c40a412cf1562",
+  "events": [
+    {
+      "kind": "input_received",
+      "at": 10998.788039075,
+      "revision": 0,
+      "sequence": 0,
+      "received_at": 10998.788028826
+    },
+    {
+      "kind": "feedback_committed",
+      "at": 10998.799785416,
+      "revision": 1,
+      "sequence": 0,
+      "received_at": 10998.788028826,
+      "receipt": {
+        "version": 1,
+        "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "adapter_sha256": "4037a4ecc60f02ad0c4999e7b7a081c1f2dbeffbdaec41da1c8269441ac43fc6",
+        "slot": "observation:first",
+        "active_feedback_ids": [
+          "first"
+        ],
+        "confirmed_answer": "observed",
+        "training": {
+          "instructions": 1,
+          "compiled_snapshot_bytes": 124,
+          "gradient_steps": 0
+        },
+        "replayed": false
+      },
+      "during_speech": false,
+      "speech_epoch": 0,
+      "action": "listen"
+    },
+    {
+      "kind": "input_received",
+      "at": 10998.799995853,
+      "revision": 1,
+      "sequence": 1,
+      "received_at": 10998.799986554
+    },
+    {
+      "kind": "feedback_committed",
+      "at": 10998.808365027,
+      "revision": 2,
+      "sequence": 1,
+      "received_at": 10998.799986554,
+      "receipt": {
+        "version": 2,
+        "before_sha256": "4037a4ecc60f02ad0c4999e7b7a081c1f2dbeffbdaec41da1c8269441ac43fc6",
+        "adapter_sha256": "eedaad341d8c3de0a0d2530db11d2f4c3ff7184b5c4bcf5092d49a24e4181609",
+        "slot": "observation:take",
+        "active_feedback_ids": [
+          "first",
+          "take"
+        ],
+        "confirmed_answer": "observed",
+        "training": {
+          "instructions": 2,
+          "compiled_snapshot_bytes": 244,
+          "gradient_steps": 0
+        },
+        "replayed": false
+      },
+      "during_speech": false,
+      "speech_epoch": 0,
+      "action": "listen"
+    },
+    {
+      "kind": "input_received",
+      "at": 10998.808520469,
+      "revision": 2,
+      "sequence": 2,
+      "received_at": 10998.808514879
+    },
+    {
+      "kind": "feedback_committed",
+      "at": 10998.818800159,
+      "revision": 3,
+      "sequence": 2,
+      "received_at": 10998.808514879,
+      "receipt": {
+        "version": 3,
+        "before_sha256": "eedaad341d8c3de0a0d2530db11d2f4c3ff7184b5c4bcf5092d49a24e4181609",
+        "adapter_sha256": "68c96131ea24f67ca90324f3067968358297abeca0718a4a379d4bb621fea654",
+        "slot": "observation:move",
+        "active_feedback_ids": [
+          "first",
+          "take",
+          "move"
+        ],
+        "confirmed_answer": "observed",
+        "training": {
+          "instructions": 3,
+          "compiled_snapshot_bytes": 365,
+          "gradient_steps": 0
+        },
+        "replayed": false
+      },
+      "during_speech": false,
+      "speech_epoch": 0,
+      "action": "listen"
+    },
+    {
+      "kind": "input_received",
+      "at": 10998.818942859,
+      "revision": 3,
+      "sequence": 3,
+      "received_at": 10998.818937789
+    },
+    {
+      "kind": "input_processed",
+      "at": 10998.820409569,
+      "revision": 4,
+      "sequence": 3,
+      "received_at": 10998.818937789,
+      "action": "speak",
+      "during_speech": false,
+      "speech_epoch": 1,
+      "channels": [
+        "text"
+      ],
+      "position": 2
+    },
+    {
+      "kind": "output_committed",
+      "at": 10998.820727548,
+      "revision": 4,
+      "text": "The",
+      "started_at": 10998.820424348,
+      "speech_epoch": 1,
+      "position": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 10998.820884123,
+      "revision": 4,
+      "text": " recorded",
+      "started_at": 10998.820745572,
+      "speech_epoch": 1,
+      "position": 4
+    },
+    {
+      "kind": "output_committed",
+      "at": 10998.821027262,
+      "revision": 4,
+      "text": " location",
+      "started_at": 10998.820897027,
+      "speech_epoch": 1,
+      "position": 5
+    },
+    {
+      "kind": "output_committed",
+      "at": 10998.821161876,
+      "revision": 4,
+      "text": " is",
+      "started_at": 10998.821039064,
+      "speech_epoch": 1,
+      "position": 6
+    },
+    {
+      "kind": "output_committed",
+      "at": 10998.821296088,
+      "revision": 4,
+      "text": " office.",
+      "started_at": 10998.821173447,
+      "speech_epoch": 1,
+      "position": 7
+    },
+    {
+      "kind": "speech_ended",
+      "at": 10998.821306458,
+      "revision": 4,
+      "speech_epoch": 1,
+      "reason": "end_token"
+    },
+    {
+      "kind": "input_received",
+      "at": 10998.82144065,
+      "revision": 4,
+      "sequence": 4,
+      "received_at": 10998.821434779
+    },
+    {
+      "kind": "feedback_committed",
+      "at": 10998.835355234,
+      "revision": 5,
+      "sequence": 4,
+      "received_at": 10998.821434779,
+      "receipt": {
+        "version": 4,
+        "before_sha256": "68c96131ea24f67ca90324f3067968358297abeca0718a4a379d4bb621fea654",
+        "adapter_sha256": "eedaad341d8c3de0a0d2530db11d2f4c3ff7184b5c4bcf5092d49a24e4181609",
+        "slot": "observation:move",
+        "active_feedback_ids": [
+          "first",
+          "take"
+        ],
+        "confirmed_answer": null,
+        "training": {
+          "instructions": 2,
+          "compiled_snapshot_bytes": 244,
+          "gradient_steps": 0
+        },
+        "replayed": false
+      },
+      "during_speech": false,
+      "speech_epoch": 2,
+      "action": "revise"
+    },
+    {
+      "kind": "output_committed",
+      "at": 10998.835651832,
+      "revision": 5,
+      "text": "The",
+      "started_at": 10998.835369861,
+      "speech_epoch": 2,
+      "position": 9
+    },
+    {
+      "kind": "output_committed",
+      "at": 10998.835806824,
+      "revision": 5,
+      "text": " location",
+      "started_at": 10998.835675777,
+      "speech_epoch": 2,
+      "position": 10
+    },
+    {
+      "kind": "output_committed",
+      "at": 10998.835942509,
+      "revision": 5,
+      "text": " record",
+      "started_at": 10998.835818305,
+      "speech_epoch": 2,
+      "position": 11
+    },
+    {
+      "kind": "output_committed",
+      "at": 10998.83608665,
+      "revision": 5,
+      "text": " has",
+      "started_at": 10998.83595368,
+      "speech_epoch": 2,
+      "position": 12
+    },
+    {
+      "kind": "output_committed",
+      "at": 10998.836220983,
+      "revision": 5,
+      "text": " changed.",
+      "started_at": 10998.836098483,
+      "speech_epoch": 2,
+      "position": 13
+    },
+    {
+      "kind": "output_committed",
+      "at": 10998.836353262,
+      "revision": 5,
+      "text": " The",
+      "started_at": 10998.836232184,
+      "speech_epoch": 2,
+      "position": 14
+    },
+    {
+      "kind": "thought_step",
+      "at": 10998.836489769,
+      "revision": 5,
+      "started_at": 10998.836364533,
+      "position": 15
+    },
+    {
+      "kind": "output_committed",
+      "at": 10998.836614033,
+      "revision": 5,
+      "text": " recorded",
+      "started_at": 10998.836493486,
+      "speech_epoch": 2,
+      "position": 16
+    },
+    {
+      "kind": "output_committed",
+      "at": 10998.83675596,
+      "revision": 5,
+      "text": " location",
+      "started_at": 10998.836625575,
+      "speech_epoch": 2,
+      "position": 17
+    },
+    {
+      "kind": "output_committed",
+      "at": 10998.836887458,
+      "revision": 5,
+      "text": " is",
+      "started_at": 10998.836767021,
+      "speech_epoch": 2,
+      "position": 18
+    },
+    {
+      "kind": "output_committed",
+      "at": 10998.837021751,
+      "revision": 5,
+      "text": " kitchen.",
+      "started_at": 10998.83689906,
+      "speech_epoch": 2,
+      "position": 19
+    },
+    {
+      "kind": "speech_ended",
+      "at": 10998.837034625,
+      "revision": 5,
+      "speech_epoch": 2,
+      "reason": "end_token"
+    }
+  ],
+  "audio_playback": [],
+  "voice_wav_origin": null,
+  "speech_buffer_overflows": 0,
+  "media_input_overruns": 0,
+  "engine_trace": [
+    {
+      "kind": "grounded_plan",
+      "answer": "office",
+      "evidence": [
+        "take",
+        "move"
+      ],
+      "knowledge_version": 3
+    },
+    {
+      "kind": "grounded_plan",
+      "answer": "kitchen",
+      "evidence": [
+        "take",
+        "first"
+      ],
+      "knowledge_version": 4
+    },
+    {
+      "kind": "checked_reasoning",
+      "knowledge_version": 4,
+      "delivered_samples": 0
+    }
+  ]
+}

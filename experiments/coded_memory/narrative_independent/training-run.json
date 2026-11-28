@@ -1,0 +1,36 @@
+{
+  "source_sha256": "84f5296ab9a1ad0dc9464e08c491d65cd08830fca3acae9ab86f75e0fb81573c",
+  "seed": 49091,
+  "steps": 4000,
+  "batch": 96,
+  "width": 48,
+  "train_unique_sentences": 337,
+  "validation_unique_sentences": 337,
+  "operand_unknown_probability": 0.35,
+  "story_partitions": {
+    "train": 2388,
+    "validation": 1195,
+    "calibration": 2417
+  },
+  "partition_rule": "sha256(task:story) % 10; train 0..3, validation 4..5, calibration 6..9",
+  "parameters": 31352,
+  "provenance": {
+    "git_commit": "24c9f2e422d6ddb0db9baf121de45bc9cf0e074f",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "training/train_narrative_reader.py": "4d81cd66f0c43876ceccd67a5494731d0063c0d16b265c0784fdcd2384f72f11",
+      "evaluation/narrative_data.py": "37b6a15cb23f368ee9650e49bf38d64093e2c08e2fc69d4540a792608a858063",
+      "models/narrative_reader.py": "a1790cab69f5306c86800782bac3bae1b3f47917e84329dd893b221c61da1ae2"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

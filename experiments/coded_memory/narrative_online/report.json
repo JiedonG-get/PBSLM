@@ -1,0 +1,37 @@
+{
+  "phase": "finished",
+  "worlds": 64,
+  "counts": {
+    "inference_correct": 64,
+    "history_correct": 64,
+    "other_retained": 64,
+    "duplicate_replayed": 64,
+    "revocation_correct": 64,
+    "unknown_abstained": 64,
+    "invalid_update_atomic": 64,
+    "reopened_correct": 64
+  },
+  "seconds": 3.0106505589992594,
+  "checkpoint_sha256": "347538c863c89cdca9baa5e2a12d27974ac6cd23b11c7f7cfe5c40a412cf1562",
+  "database_bytes": 1572864,
+  "provenance": {
+    "git_commit": "1c80a06467a75e5302c5ae66e89889b15ff6c112",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/narrative_online_control.py": "a2220d9796887bed97abe77bfbf36ab712734d31b2e31cea0b78bf800149d933",
+      "runtime/narrative_memory.py": "e774793eb0e2fa3bbe35702b0a2eab25477be03961b25523953b4c43ea1bd696",
+      "models/relational_program.py": "b93bc68166d066b2ffc0fc34ce6b772c5aefc74af8e5a2721be2b0493e9ee2e2",
+      "models/narrative_reader.py": "a1790cab69f5306c86800782bac3bae1b3f47917e84329dd893b221c61da1ae2"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
