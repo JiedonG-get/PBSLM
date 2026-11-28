@@ -67,9 +67,10 @@ def audit_trial(trial):
         epoch = answer["speech_epoch"]
         text = "".join(event["text"] for event in trial["model_events"]
                        if event["kind"] == "output_committed" and event["speech_epoch"] == epoch)
-        revision_content += expected.casefold() in text.casefold()
+        facts = expected.casefold().split("|")
+        revision_content += all(fact in text.casefold() for fact in facts)
         spoken = " ".join(span["phrase"] for span in spans if span["epoch"] == epoch and not span["interrupted"])
-        audible_revisions += expected.casefold() in spoken.casefold()
+        audible_revisions += all(fact in spoken.casefold() for fact in facts)
 
     counts = {
         "visual_and_voice_arrivals": len(mixed),

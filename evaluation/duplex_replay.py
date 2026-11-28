@@ -185,6 +185,7 @@ def main():
     parser.add_argument("--spoken-interruptions", action="store_true")
     parser.add_argument("--triple-per-command", type=int, default=0)
     parser.add_argument("--spoken-view-per-command", type=int, default=0)
+    parser.add_argument("--paired-spoken-view", action="store_true")
     parser.add_argument("--supported-brief", action="store_true")
     parser.add_argument("--speech-per-command", type=int, default=16)
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
@@ -219,7 +220,7 @@ def main():
             examples.extend(triple_scenes(args.speech, args.split, args.triple_per_command,
                                           supported_brief=args.supported_brief))
         if args.spoken_view_per_command:
-            examples.extend(spoken_view_scenes(args.speech, args.split, args.spoken_view_per_command))
+            examples.extend(spoken_view_scenes(args.speech, args.split, args.spoken_view_per_command, paired=args.paired_spoken_view))
     if args.correction_holdout:
         examples.extend(correction_cases())
     if args.human_video is not None:
@@ -231,7 +232,7 @@ def main():
     write_json(args.output, {
         "format": "pbslm.duplex.replay.v1", "split": args.split, "scenes": len(examples),
         "human_video_sha256": file_sha256(args.human_video / "manifest.json") if args.human_video else None,
-        "spoken_view_per_command": args.spoken_view_per_command, "supported_brief": args.supported_brief, "triple_per_command": args.triple_per_command, "correction_holdout": args.correction_holdout, "spoken_interruptions": args.spoken_interruptions,
+        "paired_spoken_view": args.paired_spoken_view, "spoken_view_per_command": args.spoken_view_per_command, "supported_brief": args.supported_brief, "triple_per_command": args.triple_per_command, "correction_holdout": args.correction_holdout, "spoken_interruptions": args.spoken_interruptions,
         "diversified": args.diversified, "motion_scenes": args.motion_scenes, "watch_scenes": args.watch_scenes, "speech_source_sha256": DATASET_SHA256 if args.speech else None,
         "scenes_sha256": scene_digest(examples), "checkpoint": checkpoint_info,
         "tokenizer_sha256": file_sha256(args.tokenizer), "device": args.device, "precision": precision,

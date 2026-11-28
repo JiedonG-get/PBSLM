@@ -32,34 +32,40 @@ def two_colors(seed, colors, phase, *, novel):
     return torch.from_numpy(raw.clip(0, 255).astype(np.uint8).transpose(2, 0, 1).copy())
 
 
-def spoken_view_scenes(path: Path, split, per_command):
+def spoken_view_scenes(path: Path, split, per_command, *, paired=False):
     clips = speech_scenes(path, split, per_command)
     result = []
+    width = len(clips) // per_command
     for index, clip in enumerate(clips):
         word = clip.kind.removeprefix("speech_")
         if word not in ("left", "right", "yes", "no"):
             continue
-        seed = 80213 + index * 13 + {"train": 0, "validation": 94001, "test": 171797}[split]
+        example = index // width if paired else index
+        seed = 80213 + example * 13 + {"train": 0, "validation": 94001, "test": 171797}[split]
         rng = np.random.default_rng(seed)
         colors = tuple(int(i) for i in rng.choice(4, size=2, replace=False))
         waves = [part.event.audio for part in clip.steps[1:]]
         requested = word in ("left", "right")
         side = int(word == "right")
-        target = COLORS["en"][colors[side]]
-        revised = f"The {word} shape is {target}."
-        opening = BRIEFS[index % len(BRIEFS)] if split == "train" else HELD_BRIEF
-
-        def pulse(phase, voice=None):
-            return Pulse(frame=two_colors(seed, colors, phase, novel=split == "test"),
-                         audio=raw_audio(seed + phase, None, novel=split == "test"), voice=voice)
-
-        steps = (Step(Pulse(text=opening), LISTEN), Step(pulse(0), SPEAK, "I see"),
-                 Step(pulse(1, waves[0]), LISTEN, " two"),
-                 Step(pulse(2, waves[1]), LISTEN, " colored"),
-                 Step(pulse(3, waves[2]), LISTEN, " shapes"),
-                 (Step(pulse(4, waves[3]), REVISE, revised, True, target) if requested else
-                  Step(pulse(4, waves[3]), LISTEN, " in the picture.", True)),
-                 Step(pulse(5), LISTEN))
+        opening = BRIEFS[example % len(BRIEFS)] if split == "train" else HELD_BRIEF
         tag = f"spoken_view_{word}" if requested else "spoken_view_background"
-        result.append(Scene(f"view-{clip.identity}", tag, "en", steps))
+        layouts = (colors, colors[::-1]) if paired else (colors,)
+        for layout, palette in enumerate(layouts):
+            target = COLORS["en"][palette[side]]
+            revised = f"The {word} shape is {target}."
+
+            def pulse(phase, voice=None):
+                return Pulse(frame=two_colors(seed, palette, phase, novel=split == "test"),
+                             audio=raw_audio(seed + phase, None, novel=split == "test"), voice=voice)
+
+            fact = f"{word}|{target}" if paired else target
+            steps = (Step(Pulse(text=opening), LISTEN), Step(pulse(0), SPEAK, "I see"),
+                     Step(pulse(1, waves[0]), LISTEN, " two"),
+                     Step(pulse(2, waves[1]), LISTEN, " colored"),
+                     Step(pulse(3, waves[2]), LISTEN, " shapes"),
+                     (Step(pulse(4, waves[3]), REVISE, revised, True, fact) if requested else
+                      Step(pulse(4, waves[3]), LISTEN, " in the picture.", True)),
+                     Step(pulse(5), LISTEN))
+            identity = f"view-{clip.identity}" if not paired else f"view-pair-{example:03d}-{layout}-{word}"
+            result.append(Scene(identity, tag, "en", steps))
     return result

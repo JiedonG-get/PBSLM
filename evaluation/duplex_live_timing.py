@@ -143,6 +143,7 @@ def main():
     parser.add_argument("--supported-brief", action="store_true")
     parser.add_argument("--fixed-ingress", action="store_true")
     parser.add_argument("--spoken-view", action="store_true")
+    parser.add_argument("--paired-spoken-view", action="store_true")
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     args = parser.parse_args()
     if args.output.exists() or args.clips_per_command < 1:
@@ -153,7 +154,7 @@ def main():
     engine = DuplexEngine(model.to(args.device), DuplexTokenizer.load(args.tokenizer),
                           precision="float16" if args.device == "cuda" else "float32")
     if args.spoken_view:
-        scenarios = spoken_view_scenes(args.speech, args.split, args.clips_per_command)
+        scenarios = spoken_view_scenes(args.speech, args.split, args.clips_per_command, paired=args.paired_spoken_view)
     else:
         scenarios = triple_scenes(args.speech, args.split, args.clips_per_command, supported_brief=args.supported_brief)
     if args.wav_directory is None:
@@ -168,7 +169,7 @@ def main():
     write_json(args.output, {
         "format": "pbslm.duplex_live_timing.v1", "split": args.split, "scenes": len(rows),
         "checkpoint_sha256": file_sha256(args.checkpoint), "speech_source_sha256": DATASET_SHA256,
-        "supported_brief": args.supported_brief, "fixed_ingress": args.fixed_ingress, "spoken_view": args.spoken_view,
+        "paired_spoken_view": args.paired_spoken_view, "supported_brief": args.supported_brief, "fixed_ingress": args.fixed_ingress, "spoken_view": args.spoken_view,
         "timing": "Actual eSpeak PCM paced at the audio sample clock and written to WAV. Human voice and images enter in real time.",
         "counts": {name: sum(item[name] for item in rows) for name in columns}, "trials": rows,
         "provenance": capture(SOURCES),

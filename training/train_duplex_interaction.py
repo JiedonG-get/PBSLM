@@ -240,6 +240,7 @@ def main():
     parser.add_argument("--watch-validation", type=int, default=0)
     parser.add_argument("--speech", type=Path)
     parser.add_argument("--spoken-interruptions", action="store_true")
+    parser.add_argument("--paired-spoken-view", action="store_true")
     parser.add_argument("--spoken-view-train", type=int, default=0)
     parser.add_argument("--spoken-view-validation", type=int, default=0)
     parser.add_argument("--triple-train", type=int, default=0)
@@ -340,9 +341,9 @@ def main():
     if args.triple_validation:
         validation.extend(triple_scenes(args.speech, "validation", args.triple_validation))
     if args.spoken_view_train:
-        train.extend(spoken_view_scenes(args.speech, "train", args.spoken_view_train))
+        train.extend(spoken_view_scenes(args.speech, "train", args.spoken_view_train, paired=args.paired_spoken_view))
     if args.spoken_view_validation:
-        validation.extend(spoken_view_scenes(args.speech, "validation", args.spoken_view_validation))
+        validation.extend(spoken_view_scenes(args.speech, "validation", args.spoken_view_validation, paired=args.paired_spoken_view))
     if args.human_video is not None:
         train.extend(human_video_scenes(args.human_video, "train") * args.human_video_repeat)
         validation.extend(human_video_scenes(args.human_video, "validation", limit=28))
