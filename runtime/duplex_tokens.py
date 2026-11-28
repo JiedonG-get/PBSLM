@@ -51,8 +51,11 @@ class DuplexTokenizer:
             texts, add_special_tokens=False,
         )]
 
+    def encode_with_offsets(self, text):
+        return self.tokenizer.encode(text, add_special_tokens=False)
+
     def encode(self, text):
-        return self.tokenizer.encode(text, add_special_tokens=False).ids
+        return self.encode_with_offsets(text).ids
 
     def decode(self, ids):
         return self.tokenizer.decode(ids, skip_special_tokens=True)

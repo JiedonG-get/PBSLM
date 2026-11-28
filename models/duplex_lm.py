@@ -135,14 +135,17 @@ class CopyHead(nn.Module):
         self.gate = nn.Linear(width, 1)
         nn.init.constant_(self.gate.bias, -2.0)
 
-    def forward(self, hidden, base_logits, keys, ids, valid):
+    def forward(self, hidden, base_logits, keys, ids, valid, *, return_alignment=False):
         query = self.query(hidden)
         scores = (keys * query[:, None, :]).sum(-1).float() / math.sqrt(query.shape[-1])
         positions = scores.masked_fill(~valid, -1e9).softmax(dim=-1) * valid
         copy = torch.zeros_like(base_logits, dtype=torch.float32).scatter_add(-1, ids, positions)
         gate = self.gate(hidden).float().sigmoid() * valid.any(-1, keepdim=True)
         native = base_logits.float().softmax(dim=-1)
-        return ((1 - gate) * native + gate * copy).clamp_min(1e-30).log()
+        predicted = ((1 - gate) * native + gate * copy).clamp_min(1e-30).log()
+        if return_alignment:
+            return predicted, positions * gate
+        return predicted
 
 
 class DuplexLM(nn.Module):

@@ -36,12 +36,14 @@ class Example:
     frames: dict
     audio: dict
     observed: list
+    alignment: dict
 
 
 def encode_scene(item, tokenizer):
     tokens = [START, LANGUAGES[item.language]]
     words, routes, frames, audio = {}, {}, {}, {}
     observed = [0, 0]
+    alignment = {}
     committed_since_thought = 0
     for step in item.steps:
         if isinstance(step.event, Pulse):
@@ -58,12 +60,27 @@ def encode_scene(item, tokenizer):
         tokens.append(step.action)
         if step.action in ACTIONS[1:] or not isinstance(step.event, Pulse):
             committed_since_thought = 0
-        answer_ids = tokenizer.encode(step.words)
-        for token in answer_ids:
+        encoded = tokenizer.encode_with_offsets(step.words)
+        answer_ids = encoded.ids
+        first_source = None
+        first_output = None
+        if step.fact and "|" not in step.fact and (char_start := step.words.find(step.fact)) >= 0:
+            char_end = char_start + len(step.fact)
+            intersects = [i for i, (start, end) in enumerate(encoded.offsets)
+                          if start < char_end and end > char_start]
+            if intersects:
+                first_output, last_output = intersects[0], intersects[-1]
+                span = answer_ids[first_output:last_output + 1]
+                # The most recent matching ingress span takes precedence over older copies.
+                first_source = next((offset for offset in range(len(observed) - len(span), -1, -1)
+                                     if observed[offset:offset + len(span)] == span), None)
+        for index, token in enumerate(answer_ids):
             if committed_since_thought >= THINK_EVERY:
                 tokens.append(THINK)
                 committed_since_thought = 0
             words[len(tokens) - 1] = token
+            if first_source is not None and first_output <= index <= last_output:
+                alignment[len(tokens) - 1] = first_source + index - first_output
             tokens.append(token)
             committed_since_thought += 1
         if step.complete:
@@ -73,7 +90,7 @@ def encode_scene(item, tokenizer):
             tokens.append(END)
             committed_since_thought = 0
         observed.extend([0] * (len(tokens) - len(observed)))
-    return Example(tokens, words, routes, frames, audio, observed)
+    return Example(tokens, words, routes, frames, audio, observed, alignment)
 
 
 def batchify(examples, device, window):
@@ -83,6 +100,7 @@ def batchify(examples, device, window):
     tokens = torch.full((len(examples), width), PAD, dtype=torch.long)
     words = torch.full_like(tokens, IGNORE)
     observed = torch.zeros_like(tokens)
+    alignment = torch.full_like(tokens, IGNORE)
     routes = torch.full_like(tokens, IGNORE)
     frames, audio = {}, {}
     for index, item in enumerate(examples):
@@ -90,6 +108,8 @@ def batchify(examples, device, window):
         observed[index, :len(item.observed)] = torch.tensor(item.observed)
         for offset, label in item.words.items():
             words[index, offset] = label
+        for offset, position in item.alignment.items():
+            alignment[index, offset] = position
         for offset, label in item.routes.items():
             routes[index, offset] = label
         frames.update({index * width + offset: tensor for offset, tensor in item.frames.items()})
@@ -102,31 +122,41 @@ def batchify(examples, device, window):
         raw = torch.stack(tuple(items.values())).to(device)
         return positions, raw.float() / 255.0 if pixels else raw
 
-    return (tokens.to(device), words.to(device), routes.to(device), observed.to(device),
+    return (tokens.to(device), words.to(device), routes.to(device), observed.to(device), alignment.to(device),
             media(frames, pixels=True), media(audio, pixels=False))
 
 
-def objective(model, examples, device, *, action_weight):
-    tokens, words, routes, observed, frames, audio = batchify(examples, device, model.config.window)
+def objective(model, examples, device, *, action_weight, copy_weight=0.0):
+    tokens, words, routes, observed, alignment, frames, audio = batchify(examples, device, model.config.window)
     with torch.autocast(device, dtype=torch.float16, enabled=device == "cuda"):
         hidden, _ = model.encode(tokens, frames=frames, audio=audio)
         spoken = words != IGNORE
         scored = routes != IGNORE
         logits = model.logits(hidden[spoken])
         actions = model.action_head(hidden[scored])
+        pointer_loss = logits.new_zeros(())
         if model.copy is not None:
             stream, at = spoken.nonzero(as_tuple=True)
             distance = at[:, None] - torch.arange(tokens.shape[1], device=device)
             source = observed[stream]
             valid = (source != 0) & (distance >= 0) & (distance < model.config.copy_window)
-            logits = model.copy(hidden[spoken], logits, model.copy.key(hidden)[stream], source, valid)
+            prediction = model.copy(hidden[spoken], logits, model.copy.key(hidden)[stream], source, valid,
+                                    return_alignment=copy_weight > 0)
+            if copy_weight > 0:
+                logits, attention = prediction
+                target = alignment[spoken]
+                supervised = target >= 0
+                selected = attention[supervised, target[supervised]]
+                pointer_loss = -selected.clamp_min(1e-30).log().sum() / supervised.sum().clamp(min=1)
+            else:
+                logits = prediction
         # Low-frequency batches can contain only silence scenarios.
         lm_loss = F.cross_entropy(logits, words[spoken], reduction="sum") / spoken.sum().clamp(min=1)
         route_loss = F.cross_entropy(actions, routes[scored])
     with torch.no_grad():
         correct = int((actions.argmax(-1) == routes[scored]).sum())
         count = int(scored.sum())
-    return lm_loss + action_weight * route_loss, (float(lm_loss), float(route_loss), correct, count)
+    return lm_loss + action_weight * route_loss + copy_weight * pointer_loss, (float(lm_loss), float(route_loss), correct, count)
 
 
 def main():
@@ -146,6 +176,7 @@ def main():
     parser.add_argument("--eval-every", type=int, default=200)
     parser.add_argument("--seed", type=int, default=773)
     parser.add_argument("--copy", action="store_true")
+    parser.add_argument("--copy-weight", type=float, default=0.0)
     parser.add_argument("--diversified", action="store_true")
     parser.add_argument("--motion-train", type=int, default=0)
     parser.add_argument("--motion-validation", type=int, default=0)
@@ -157,8 +188,10 @@ def main():
     args = parser.parse_args()
     if min(args.steps, args.train_scenes, args.validation_scenes, args.batch, args.eval_every) < 1:
         parser.error("positive training and validation dimensions required")
-    if args.lr <= 0 or args.action_weight <= 0 or args.text_replay_weight < 0:
+    if args.lr <= 0 or args.action_weight <= 0 or min(args.text_replay_weight, args.copy_weight) < 0:
         parser.error("invalid loss or optimizer settings")
+    if args.copy_weight and not args.copy:
+        parser.error("copy alignment loss requires the native copy head")
     torch.manual_seed(args.seed)
     generator = torch.Generator().manual_seed(args.seed + 1)
     model, source = load_checkpoint(args.base, args.tokenizer)
@@ -197,7 +230,7 @@ def main():
     settings = {
         "base_sha256": file_sha256(args.base), "base_progress": source["progress"]["step"],
         "train_scenes": len(train), "validation_scenes": len(validation),
-        "copy": args.copy, "diversified": args.diversified,
+        "copy": args.copy, "copy_weight": args.copy_weight, "diversified": args.diversified,
         "motion_train": args.motion_train, "motion_validation": args.motion_validation,
         "watch_train": args.watch_train, "watch_validation": args.watch_validation,
         "speech_source_sha256": DATASET_SHA256 if args.speech is not None else None,
@@ -221,7 +254,8 @@ def main():
             indices = torch.randint(len(train_examples), (args.batch,), generator=generator)
             examples = [train_examples[i] for i in indices.tolist()]
             optimizer.zero_grad(set_to_none=True)
-            total, report = objective(model, examples, args.device, action_weight=args.action_weight)
+            total, report = objective(model, examples, args.device, action_weight=args.action_weight,
+                                      copy_weight=args.copy_weight)
             if corpus is not None and step % 4 == 0:
                 raw = torch.cat([corpus.draws(lang, "train", length=model.config.window, count=2, generator=generator)
                                  for lang in ("en", "zh")])

@@ -10,6 +10,7 @@ from time import perf_counter
 
 import torch
 
+from evaluation.duplex_correction_cases import correction_cases
 from evaluation.duplex_motion import motion_scene
 from evaluation.duplex_scenarios import scene, scene_digest
 from evaluation.duplex_speech import DATASET_SHA256, speech_scenes
@@ -25,7 +26,7 @@ ARMS = ("native", "no_thought", "mask_frames", "mask_audio", "serial")
 MEDIA_KINDS = {"vision", "audio", "fusion", "media_correction", "media_silent"}
 SOURCES = (
     "models/duplex_lm.py", "runtime/duplex.py", "runtime/duplex_tokens.py",
-    "evaluation/duplex_scenarios.py", "evaluation/duplex_replay.py", "evaluation/duplex_speech.py", "evaluation/duplex_motion.py", "evaluation/duplex_watch.py",
+    "evaluation/duplex_correction_cases.py", "evaluation/duplex_scenarios.py", "evaluation/duplex_replay.py", "evaluation/duplex_speech.py", "evaluation/duplex_motion.py", "evaluation/duplex_watch.py",
 )
 
 
@@ -165,6 +166,7 @@ def main():
     parser.add_argument("--scenes", type=int, default=104)
     parser.add_argument("--diversified", action="store_true")
     parser.add_argument("--motion-scenes", type=int, default=0)
+    parser.add_argument("--correction-holdout", action="store_true")
     parser.add_argument("--watch-scenes", type=int, default=0)
     parser.add_argument("--speech", type=Path)
     parser.add_argument("--speech-per-command", type=int, default=16)
@@ -172,7 +174,7 @@ def main():
     parser.add_argument("--arms", choices=ARMS, nargs="+", default=("native", "no_thought", "mask_frames", "mask_audio"))
     args = parser.parse_args()
     if min(args.scenes, args.motion_scenes, args.watch_scenes) < 0 or args.output.exists() or (
-        args.scenes + args.motion_scenes + args.watch_scenes == 0 and args.speech is None
+        args.scenes + args.motion_scenes + args.watch_scenes == 0 and args.speech is None and not args.correction_holdout
     ):
         parser.error("provide a positive scene count and a new output path")
     engine_model, saved = load_checkpoint(args.checkpoint, args.tokenizer)
@@ -190,10 +192,13 @@ def main():
         if file_sha256(args.speech) != DATASET_SHA256:
             parser.error("speech command archive checksum mismatch")
         examples.extend(speech_scenes(args.speech, args.split, args.speech_per_command))
+    if args.correction_holdout:
+        examples.extend(correction_cases())
     results = asyncio.run(run(engine, examples, args.arms))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     write_json(args.output, {
         "format": "pbslm.duplex.replay.v1", "split": args.split, "scenes": len(examples),
+        "correction_holdout": args.correction_holdout,
         "diversified": args.diversified, "motion_scenes": args.motion_scenes, "watch_scenes": args.watch_scenes, "speech_source_sha256": DATASET_SHA256 if args.speech else None,
         "scenes_sha256": scene_digest(examples), "checkpoint": checkpoint_info,
         "tokenizer_sha256": file_sha256(args.tokenizer), "device": args.device, "precision": precision,
