@@ -1,0 +1,62 @@
+{
+  "phase": "finished",
+  "stage": "development",
+  "dataset": "nq_open",
+  "question_sha256": "1036355c29554ca1b3b457aee9caa935a3bf70cfc70a5f39db44307f69277d74",
+  "knowledge_sha256": "f342fa4f69d7096e99c11ffa36fa584c8db69d950db7f7f0e01cc477e08d4d5e",
+  "title_index_sha256": "0b98f2bdb4db74b9c1366bc6e668f85b091470975c3ec6b37b4c1cb999c8e2e2",
+  "cache_sha256": "68dd8639ff9cf2ba4062dcf5896c43f307bdbb56b05c704467f1ec1f246707c6",
+  "neural_parameters": 81529346,
+  "reader_sha256": "0f05cd0376241db5db624945d204fd489fedaa939c267d60ec0f5258717a0a38",
+  "peak_cuda_bytes": 451501056,
+  "seconds": 24.923702542000683,
+  "results": {
+    "1": {
+      "questions": 226,
+      "answered": 226,
+      "correct": 60,
+      "evidence_spans": 9040,
+      "oracle_correct": 115,
+      "oracle_correct_in_top3": 68,
+      "oracle_correct_in_top10": 98
+    },
+    "3": {
+      "questions": 226,
+      "answered": 226,
+      "correct": 56,
+      "evidence_spans": 27120,
+      "oracle_correct": 132,
+      "oracle_correct_in_top3": 63,
+      "oracle_correct_in_top10": 93
+    },
+    "5": {
+      "questions": 226,
+      "answered": 226,
+      "correct": 55,
+      "evidence_spans": 45200,
+      "oracle_correct": 136,
+      "oracle_correct_in_top3": 63,
+      "oracle_correct_in_top10": 89
+    }
+  },
+  "provenance": {
+    "git_commit": "ac71a33cee8685da44fce3fecccb57148c2cc9bb",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/open_qa_span_budget.py": "ad0c9df5f637827915f01facad83d8992d7024c7b8b7ed6f45c4946eeafeabc8",
+      "runtime/open_qa.py": "6e47541d176dbd0b1ec2f599d8fa51344faa0f2bb762e78bf15ef6073950cea5",
+      "evaluation/open_qa_candidate_fusion.py": "1d26382f9deae4125d727e35d2e5b680721f1895a5e6e5abbc3ae2c3074d6e15",
+      "runtime/open_qa_titles.py": "4c6fc3f39fb1f75b2627b50364f333b31594e04f7ae19aba0cfab5ad9c46cba4"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
