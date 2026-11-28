@@ -219,6 +219,7 @@ def main():
     parser.add_argument("--action-weight", type=float, default=0.9)
     parser.add_argument("--text-replay-weight", type=float, default=0.30)
     parser.add_argument("--eval-every", type=int, default=200)
+    parser.add_argument("--snapshots", type=int, nargs="*", default=())
     parser.add_argument("--seed", type=int, default=773)
     parser.add_argument("--copy", action="store_true")
     parser.add_argument("--copy-weight", type=float, default=0.0)
@@ -243,6 +244,8 @@ def main():
     args = parser.parse_args()
     if min(args.steps, args.train_scenes, args.validation_scenes, args.batch, args.eval_every) < 1:
         parser.error("positive training and validation dimensions required")
+    if any(not 1 <= at <= args.steps for at in args.snapshots):
+        parser.error("snapshot steps must lie within training")
     if args.lr <= 0 or args.action_weight <= 0 or min(args.text_replay_weight, args.copy_weight) < 0:
         parser.error("invalid loss or optimizer settings")
     if (args.triple_train or args.triple_validation) and not args.spoken_interruptions:
@@ -375,7 +378,7 @@ def main():
             scaler.step(optimizer)
             scaler.update()
             losses.append(report)
-            if step == 1 or step % args.eval_every == 0 or step == args.steps:
+            if step == 1 or step % args.eval_every == 0 or step == args.steps or step in args.snapshots:
                 model.eval()
                 with torch.inference_mode():
                     checked = [objective(model, validation_examples[i:i + args.batch], args.device,
@@ -395,10 +398,15 @@ def main():
                 progress = {"step": step, "training_seconds": perf_counter() - start, "train": summary(losses),
                             "validation": summary(checked)}
                 loss_value = progress["validation"]["word_loss"] + args.action_weight * progress["validation"]["action_loss"]
-                if best is None or loss_value < best:
-                    best = loss_value
-                    save_checkpoint(latest, model, tokenizer_sha256=file_sha256(args.tokenizer), stage="interaction",
+                improves = best is None or loss_value < best
+                if improves or step in args.snapshots:
+                    checkpoint = latest if improves else args.output / f"interaction-step-{step}.pt"
+                    save_checkpoint(checkpoint, model, tokenizer_sha256=file_sha256(args.tokenizer), stage="interaction",
                                     progress=progress, optimizer=optimizer, rng=generator, settings=settings)
+                    if improves:
+                        best = loss_value
+                        if step in args.snapshots:
+                            (args.output / f"interaction-step-{step}.pt").hardlink_to(latest)
                 records.write(json.dumps(progress, allow_nan=False) + "\n")
                 write_json(args.output / "status.json", {**progress, "phase": "running"})
                 print(json.dumps(progress, allow_nan=False), flush=True)

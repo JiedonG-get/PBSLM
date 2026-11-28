@@ -42,16 +42,51 @@ def invoke(module, *args):
     subprocess.run([sys.executable, "-u", "-m", module, *map(str, args)], check=True)
 
 
-def interaction(base, tokenizer, corpus, speech, run, device, steps):
+def interaction(base, tokenizer, corpus, speech, run, device, steps, *, acoustic, split_stop):
     status = run / "status.json"
     if status.exists() and json.loads(status.read_bytes())["phase"] == "finished":
         return
+    options = []
+    if acoustic is not None:
+        options += ["--native-acoustic", acoustic]
+    if split_stop:
+        options += ["--sensory-policy", "--split-stop"]
+    snapshots = sorted({max(1, steps // 4), max(1, steps // 2), max(1, 3 * steps // 4)})
     invoke(TRAINER, "--base", base, "--tokenizer", tokenizer, "--corpus", corpus,
            "--speech", speech, "--output", run, "--device", device, "--steps", steps,
            "--diversified", "--copy", "--copy-weight", 0.28, "--learned-thoughts",
            "--spoken-interruptions", "--triple-train", 360, "--triple-validation", 24,
            "--motion-train", 1170, "--motion-validation", 120,
-           "--watch-train", 1560, "--watch-validation", 120, "--eval-every", 250)
+           "--watch-train", 1560, "--watch-validation", 120, "--eval-every", 250,
+           "--varied-briefs", "--jitter-output", "--snapshots", *snapshots, *options)
+
+
+def select_interaction(runs, tokenizer, args):
+    candidates = []
+    for run in runs:
+        terminal = json.loads((run / "status.json").read_bytes())
+        if terminal["phase"] != "finished" or file_sha256(run / "checkpoint.pt") != terminal["checkpoint_sha256"]:
+            raise ValueError(f"interaction checkpoint did not match terminal status for {run.name}")
+        checkpoints = sorted(run.glob("interaction-step-*.pt"))
+        checkpoints.append(run / "checkpoint.pt")
+        for checkpoint in checkpoints:
+            identity = f"{run.name}-{checkpoint.stem}"
+            path = args.output / f"validation-{identity}.json"
+            if not path.exists():
+                invoke(TIMING, "--checkpoint", checkpoint, "--tokenizer", tokenizer, "--output", path,
+                       "--speech", args.speech, "--espeak", args.espeak, "--device", args.device,
+                       "--split", "validation", "--fixed-ingress", "--clips-per-command", 4)
+            data = json.loads(path.read_bytes())
+            if data["checkpoint_sha256"] != file_sha256(checkpoint):
+                raise ValueError(f"validation recording refers to another checkpoint for {identity}")
+            counts = data["counts"]
+            stop = counts["matched_stops"] / counts["expected_stops"]
+            revise = counts["matched_revisions"] / counts["expected_revisions"]
+            balance = min(stop, revise)
+            key = (counts["stale_pcm_blocks_after_ingress"] == 0, balance,
+                   stop + revise, counts["arrivals_during_pcm"], counts["full_output_match"])
+            candidates.append((key, checkpoint, counts))
+    return max(candidates, key=lambda item: item[0]), candidates
 
 
 def main():
@@ -64,7 +99,11 @@ def main():
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     parser.add_argument("--interaction-steps", type=int, default=3600)
     parser.add_argument("--espeak")
+    parser.add_argument("--acoustic", type=Path)
+    parser.add_argument("--compare-stop-projection", action="store_true")
     args = parser.parse_args()
+    if args.compare_stop_projection and args.espeak is None:
+        parser.error("comparing stop projections requires eSpeak to validate actual timing")
     args.output.mkdir(parents=True, exist_ok=True)
     status_path = args.output / "status.json"
     summary = {}
@@ -77,17 +116,33 @@ def main():
         summary["text_test"] = text["test"]
         run = args.output / "interaction"
         write_json(status_path, {"phase": "native_interaction_training", **summary})
-        interaction(args.text_run / "checkpoint.pt", args.text_run / "tokenizer.json",
-                    args.corpus, args.speech, run, args.device, args.interaction_steps)
-        native = run / "checkpoint.pt"
-        metadata = json.loads((run / "status.json").read_bytes())
-        if metadata["phase"] != "finished" or file_sha256(native) != metadata["checkpoint_sha256"]:
-            raise ValueError("interaction checkpoint did not match terminal status")
-        summary["interaction_checkpoint_sha256"] = metadata["checkpoint_sha256"]
+        tokenizer = args.text_run / "tokenizer.json"
+        runs = [run]
+        interaction(args.text_run / "checkpoint.pt", tokenizer, args.corpus, args.speech,
+                    run, args.device, args.interaction_steps, acoustic=args.acoustic, split_stop=False)
+        if args.compare_stop_projection:
+            split = args.output / "interaction-split"
+            interaction(args.text_run / "checkpoint.pt", tokenizer, args.corpus, args.speech,
+                        split, args.device, args.interaction_steps, acoustic=args.acoustic, split_stop=True)
+            runs.append(split)
+        if args.espeak is not None:
+            (_, chosen, _), candidates = select_interaction(runs, tokenizer, args)
+            summary["selected_interaction"] = str(chosen.relative_to(args.output))
+            summary["validation_selection"] = [
+                {"checkpoint": str(candidate.relative_to(args.output)), "counts": counts}
+                for _, candidate, counts in candidates
+            ]
+        else:
+            chosen = run / "checkpoint.pt"
+        native = args.output / "selected_interaction.pt"
+        if not native.exists():
+            native.hardlink_to(chosen)
+        if file_sha256(native) != file_sha256(chosen):
+            raise ValueError("best native validation checkpoint changed")
+        summary["interaction_checkpoint_sha256"] = file_sha256(native)
         write_json(status_path, {"phase": "heldout_replay", **summary})
         replay = args.output / "duplex_replay.json"
         memory = args.output / "duplex_memory.json"
-        tokenizer = run / "tokenizer.json"
         if not replay.exists():
             invoke(REPLAY, "--checkpoint", native, "--tokenizer", tokenizer, "--output", replay,
                    "--diversified", "--scenes", 104, "--motion-scenes", 60, "--watch-scenes", 60,
@@ -101,12 +156,13 @@ def main():
             timing = args.output / "duplex_live_timing.json"
             if not timing.exists():
                 invoke(TIMING, "--checkpoint", native, "--tokenizer", tokenizer, "--output", timing,
-                       "--speech", args.speech, "--espeak", args.espeak, "--device", args.device, "--clips-per-command", 8)
+                       "--speech", args.speech, "--espeak", args.espeak, "--device", args.device,
+                       "--clips-per-command", 8, "--fixed-ingress")
             outputs.append(timing)
         for path in outputs:
             data = json.loads(path.read_bytes())
             recorded = data["checkpoint"]["sha256"] if path == replay else data["checkpoint_sha256"]
-            if recorded != metadata["checkpoint_sha256"]:
+            if recorded != summary["interaction_checkpoint_sha256"]:
                 raise ValueError(f"checkpoint doesn't match {path.name}")
             summary[f"{path.stem}_sha256"] = file_sha256(path)
         write_json(status_path, {"phase": "finished", **summary})
