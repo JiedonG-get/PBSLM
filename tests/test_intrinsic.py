@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import torch
 from torch import nn
 
-from evaluation.intrinsic_metrics import calibrate
+from evaluation.intrinsic_metrics import ABSTAIN_ALL, calibrate, fixed_threshold_curve
 from evaluation.parallel_speech import AcousticEvents
 from models.packed_weights import PackedMatrix, pack_modules
 from models.parallel_audio_codec import AudioConfig, SpeechBlockCodec
@@ -37,7 +37,9 @@ class PackedWeightsTests(unittest.TestCase):
         logits = torch.zeros(2, 17)
         logits[:, 0] = 4.
         answers = torch.tensor([0, 1])
-        self.assertEqual(calibrate(logits, answers, .25), 1.)
+        self.assertEqual(calibrate(logits, answers, .25), ABSTAIN_ALL)
+        logits[:, 0] = 1000.
+        self.assertEqual(fixed_threshold_curve(logits, answers)[-1]["answered"], 0)
 
 
 class PlaybackTests(unittest.TestCase):

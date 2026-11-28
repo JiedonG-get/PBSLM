@@ -11,7 +11,7 @@ from torch import nn
 from torch.nn import functional as F
 
 from evaluation.intrinsic_facts import ATTRIBUTES, CORPUS_FORMAT, UNKNOWN, VALUES, encode, world
-from evaluation.intrinsic_metrics import calibrate, measure
+from evaluation.intrinsic_metrics import calibrate, fixed_threshold_curve, measure
 from evaluation.provenance import capture
 from models.duplex_lm import file_sha256, load_checkpoint
 from models.packed_weights import pack_modules
@@ -226,6 +226,7 @@ def evaluate(model, validation, test, args):
     threshold = calibrate(val, validation.answers, args.max_error)
     return {"validation": measure(val, validation, threshold, args.sites * 2),
             "test": measure(output, test, threshold, args.sites * 2),
+            "test_fixed_threshold_curve": fixed_threshold_curve(output, test.answers),
             "peak_cuda_allocated_bytes": peak,
             "peak_scope": "includes resident model and input tensors in this process",
             "resident_tensor_bytes": sum(value.nbytes for value in model.state_dict().values()),

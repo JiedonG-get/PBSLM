@@ -3,6 +3,46 @@
 import torch
 from torch import nn
 from torch.nn import functional as F
+from torch.nn.utils import parametrize
+
+
+@torch.no_grad()
+def quantize_groups(weight, bits, group_size):
+    limit = (1 << (bits - 1)) - 1
+    padding = (-weight.size(1)) % group_size
+    padded = F.pad(weight.float(), (0, padding))
+    groups = padded.reshape(weight.size(0), -1, group_size)
+    scales = (groups.abs().amax(-1) / limit).clamp_min(2 ** -24).half()
+    codes = (groups / scales.float().unsqueeze(-1)).round().clamp(-limit, limit)
+    return codes, scales
+
+
+class QuantizedWeight(nn.Module):
+    """Use packed forward values and straight-through gradients to master weights."""
+
+    def __init__(self, bits, group_size):
+        super().__init__()
+        self.bits = bits
+        self.group_size = group_size
+
+    def forward(self, weight):
+        codes, scales = quantize_groups(weight, self.bits, self.group_size)
+        quantized = (codes * scales.float().unsqueeze(-1)).half().float().flatten(1)[:, :weight.size(1)]
+        return weight + (quantized.to(weight.dtype) - weight).detach()
+
+
+def quantize_for_training(model, *, bits=4, group_size=32):
+    if bits not in (4, 8) or group_size < 2 or group_size % 2:
+        raise ValueError("use int4 or int8 with an even group size")
+    for module in tuple(model.modules()):
+        if isinstance(module, (nn.Linear, nn.Embedding)):
+            parametrize.register_parametrization(module, "weight", QuantizedWeight(bits, group_size))
+
+
+def restore_master_weights(model):
+    for module in tuple(model.modules()):
+        if parametrize.is_parametrized(module, "weight"):
+            parametrize.remove_parametrizations(module, "weight", leave_parametrized=False)
 
 
 class PackedMatrix(nn.Module):
@@ -23,10 +63,7 @@ class PackedMatrix(nn.Module):
     @torch.no_grad()
     def pack(self, weight):
         ceiling = (1 << (self.bits - 1)) - 1
-        padded = F.pad(weight.float(), (0, self.scales.size(1) * self.group_size - self.columns))
-        values = padded.reshape(*self.scales.shape, self.group_size)
-        scales = (values.abs().amax(dim=-1) / ceiling).clamp_min(2 ** -24).half()
-        codes = (values / scales.float().unsqueeze(-1)).round().clamp(-ceiling, ceiling)
+        codes, scales = quantize_groups(weight, self.bits, self.group_size)
         codes = (codes.reshape(self.rows, -1) + ceiling).to(torch.uint8)
         if self.bits == 4:
             codes = codes[:, 0::2] | (codes[:, 1::2] << 4)
