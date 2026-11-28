@@ -3,6 +3,9 @@
 import argparse
 import asyncio
 import math
+from contextlib import closing
+from dataclasses import replace
+from hashlib import sha256
 from pathlib import Path
 from time import perf_counter
 from tempfile import TemporaryDirectory
@@ -15,6 +18,7 @@ from evaluation.duplex_triple import triple_scenes
 from evaluation.provenance import capture
 from models.duplex_lm import AUDIO_SAMPLES, SAMPLE_RATE, file_sha256, load_checkpoint
 from runtime.duplex import ACTION_NAMES, DuplexEngine, DuplexSession, Pulse
+from runtime.duplex_media import media_pulses
 from runtime.duplex_tokens import INTERRUPT, RESUME, DuplexTokenizer
 from runtime.duplex_voice import SpeechRenderer
 from training.train_duplex_text import write_json
@@ -22,8 +26,31 @@ from training.train_duplex_text import write_json
 
 SOURCES = (
     "evaluation/duplex_live_timing.py", "evaluation/duplex_triple.py", "evaluation/duplex_spoken_view.py", "evaluation/duplex_speech.py",
-    "runtime/duplex.py", "runtime/duplex_voice.py", "models/duplex_lm.py",
+    "runtime/duplex.py", "runtime/duplex_voice.py", "runtime/duplex_media.py", "models/duplex_lm.py",
 )
+
+
+def mix_playback(scene, playback, relative_db):
+    positions = [index for index, step in enumerate(scene.steps)
+                 if isinstance(step.event, Pulse) and step.event.voice is not None]
+    if not positions:
+        return scene
+    original = torch.cat([scene.steps[index].event.voice for index in positions])
+    offset = int.from_bytes(sha256(scene.identity.encode()).digest()[:4], "little") % len(playback)
+    indices = (torch.arange(len(original)) + offset) % len(playback)
+    echo = playback[indices]
+    echo_rms = echo.square().mean().sqrt()
+    if echo_rms == 0:
+        raise ValueError("selected playback segment is silent")
+    gain = (10 ** (relative_db / 20)) * original.square().mean().sqrt() / echo_rms
+    # Scale the mixture together when necessary to preserve the gain ratio.
+    mixture = original + gain * echo
+    mixture = mixture / mixture.abs().max().clamp_min(1)
+    steps = list(scene.steps)
+    for index, waveform in zip(positions, mixture.split(AUDIO_SAMPLES), strict=True):
+        step = steps[index]
+        steps[index] = replace(step, event=replace(step.event, voice=waveform))
+    return replace(scene, steps=tuple(steps))
 
 
 async def wait_for_audio(renderer, timeout):
@@ -148,12 +175,18 @@ def main():
     parser.add_argument("--fixed-ingress", action="store_true")
     parser.add_argument("--output-interval", type=float, default=.1)
     parser.add_argument("--pace-audio", action="store_true")
+    parser.add_argument("--microphone-playback", type=Path)
+    parser.add_argument("--microphone-playback-db", type=float)
     parser.add_argument("--spoken-view", action="store_true")
     parser.add_argument("--paired-spoken-view", action="store_true")
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     args = parser.parse_args()
     if not math.isfinite(args.output_interval) or args.output_interval < 0:
         parser.error("output interval must be finite and nonnegative")
+    if (args.microphone_playback is None) != (args.microphone_playback_db is None):
+        parser.error("provide a playback recording and its microphone gain together")
+    if args.microphone_playback_db is not None and not -80 <= args.microphone_playback_db <= 20:
+        parser.error("microphone playback gain must be between -80 and 20 dB")
     if args.output.exists() or args.clips_per_command < 1:
         parser.error("provide a new output and a positive number of clips")
     if file_sha256(args.speech) != DATASET_SHA256:
@@ -165,6 +198,13 @@ def main():
         scenarios = spoken_view_scenes(args.speech, args.split, args.clips_per_command, paired=args.paired_spoken_view)
     else:
         scenarios = triple_scenes(args.speech, args.split, args.clips_per_command, supported_brief=args.supported_brief)
+    if args.microphone_playback is not None:
+        with closing(media_pulses(args.microphone_playback)) as packets:
+            audio = [pulse.audio for _, pulse in packets if pulse.audio is not None]
+        if not audio:
+            parser.error("microphone playback recording has no audio")
+        playback = torch.cat(audio)
+        scenarios = [mix_playback(scene, playback, args.microphone_playback_db) for scene in scenarios]
     if args.wav_directory is None:
         with TemporaryDirectory() as root:
             rows = asyncio.run(run(engine, scenarios, Path(root), args.espeak, fixed_ingress=args.fixed_ingress,
@@ -181,6 +221,8 @@ def main():
         "checkpoint_sha256": file_sha256(args.checkpoint), "speech_source_sha256": DATASET_SHA256,
         "paired_spoken_view": args.paired_spoken_view, "supported_brief": args.supported_brief, "fixed_ingress": args.fixed_ingress, "spoken_view": args.spoken_view,
         "output_interval_seconds": args.output_interval, "pace_audio": args.pace_audio,
+        "microphone_playback_db": args.microphone_playback_db,
+        "microphone_playback_sha256": file_sha256(args.microphone_playback) if args.microphone_playback else None,
         "timing": "Actual eSpeak PCM paced at the audio sample clock and written to WAV. Human voice and images enter in real time.",
         "counts": {name: sum(item[name] for item in rows) for name in columns}, "trials": rows,
         "provenance": capture(SOURCES),
