@@ -12,11 +12,13 @@ import torch
 
 from evaluation.coded_risk import risk_upper
 from evaluation.open_qa_cache import RetrievalCache, RetrievalWorkers
-from evaluation.open_qa_data import CALIBRATION_QUESTIONS, questions, reserve_questions
+from evaluation.open_qa_data import (CALIBRATION_QUESTIONS, question_texts, questions,
+                                     reserve_questions)
 from evaluation.open_qa_metrics import calibrate, measure
 from evaluation.provenance import capture
 from models.duplex_lm import file_sha256
-from runtime.open_qa import ExtractiveReader, LexicalKnowledge, NativeExtractiveReader, benchmark_normalizer
+from runtime.open_qa import (ExtractiveReader, LexicalKnowledge, NativeExtractiveReader,
+                             benchmark_normalizer, normalized)
 from training.train_duplex_text import write_json
 
 
@@ -100,6 +102,8 @@ def main():
     parser.add_argument("--rerank", action="store_true")
     parser.add_argument("--focused-retrieval", action="store_true")
     parser.add_argument("--calibration-questions", type=Path)
+    parser.add_argument("--reserved-calibration-questions", type=Path)
+    parser.add_argument("--test-exclusions", type=Path, action="append", default=[])
     parser.add_argument("--calibration-limit", type=int, default=CALIBRATION_QUESTIONS)
     parser.add_argument("--retrieval-cache", type=Path)
     parser.add_argument("--passage-reranker", type=Path)
@@ -111,6 +115,8 @@ def main():
         parser.error("top-k must be positive; limiting questions is a development option")
     if args.rerank and args.focused_retrieval:
         parser.error("choose one retrieval policy")
+    if args.calibration_questions is not None and args.reserved_calibration_questions is not None:
+        parser.error("choose a question pool or a preselected calibration file")
     if args.passage_reranker and args.retrieval_pool < args.top_k:
         parser.error("the reranker pool must cover the reader's top-k")
     args.output.mkdir(parents=True, exist_ok=args.resume)
@@ -118,11 +124,26 @@ def main():
         raise ValueError("the frozen evaluation already finished")
     torch.set_num_threads(2)
     data = questions(args.questions, args.dataset)
-    if args.calibration_questions is not None:
-        calibration_data = reserve_questions(questions(args.calibration_questions, args.dataset), data, args.calibration_limit)
+    if args.reserved_calibration_questions is not None:
+        calibration_data = questions(args.reserved_calibration_questions, args.dataset)
+        if len(calibration_data) != args.calibration_limit:
+            raise ValueError("preselected calibration file does not match the declared question count")
+        test_texts = {normalized(item["question"]) for item in data}
+        calibration_texts = {normalized(item["question"]) for item in calibration_data}
+        if test_texts & calibration_texts:
+            raise ValueError("preselected calibration questions overlap official validation")
+        data = [*({**item, "split": "calibration"} for item in calibration_data),
+                *({**item, "split": "test"} for item in data)]
+    elif args.calibration_questions is not None:
+        calibration_pool = questions(args.calibration_questions, args.dataset)
+        calibration_data = reserve_questions(calibration_pool, data, args.calibration_limit)
         data = [*calibration_data, *({**item, "split": "test"} for item in data)]
     if args.limit:
         data = sorted(data, key=lambda item: str(item["id"]))[:args.limit]
+    test_exclusion_texts = {normalized(text) for path in args.test_exclusions
+                           for text in question_texts(path)}
+    test_exclusion_hashes = [{"file": path.name, "sha256": file_sha256(path)}
+                             for path in args.test_exclusions]
     knowledge = LexicalKnowledge(args.knowledge)
     if args.reader_kind == "native":
         if args.tokenizer is None:
@@ -145,16 +166,25 @@ def main():
         reranker_files = frozen_files(model_files(args.passage_reranker))
     if total_params >= 100_000_000:
         raise ValueError(f"the complete QA stack has {total_params:,} parameters, exceeding the limit")
+    calibration_partition = ("globally_preselected_from_training_questions"
+                             if args.reserved_calibration_questions is not None
+                             else "independent_training_questions"
+                             if args.calibration_questions is not None
+                             else "sha256(dataset:id) modulo 10, 0..3 calibration, 4..9 test")
     manifest = {"dataset": args.dataset, "stage": "development" if args.development else "held_out",
                 "question_sha256": file_sha256(args.questions), "knowledge_sha256": file_sha256(args.knowledge),
                 "reader_files": frozen_files(reader_files), "reranker_files": reranker_files,
                 "neural_parameters": total_params, "reader_parameters": reader.parameters,
                 "top_k": args.top_k, "retrieval_pool": initial_limit,
                 "retrieval_workers": args.retrieval_workers,
-                "question_partition": "independent training questions for calibration, full validation for test"
-                                      if args.calibration_questions is not None else "sha256(dataset:id) modulo 10, 0..3 calibration, 4..9 test",
-                "calibration_question_sha256": file_sha256(args.calibration_questions) if args.calibration_questions is not None else None,
-                "calibration_limit": args.calibration_limit if args.calibration_questions is not None else None,
+                "question_partition": calibration_partition,
+                "calibration_question_sha256": (file_sha256(args.reserved_calibration_questions)
+                                                if args.reserved_calibration_questions is not None else
+                                                file_sha256(args.calibration_questions)
+                                                if args.calibration_questions is not None else None),
+                "calibration_limit": args.calibration_limit if (args.calibration_questions is not None
+                                                                  or args.reserved_calibration_questions is not None) else None,
+                "test_exclusion_hashes": test_exclusion_hashes,
                 "rerank": args.rerank,
                 "focused_retrieval": args.focused_retrieval,
                 "reader_kind": args.reader_kind,
@@ -195,6 +225,7 @@ def main():
                 retrieval_hit = any(any(alias in f" {text} " for alias in aliases)
                                     for text in (normalize(passage["text"]) for passage in passages))
                 row = {**item, "prediction": prediction, "retrieval_answer_present": retrieval_hit,
+                       "overlaps_declared_fit_questions": normalized(item["question"]) in test_exclusion_texts,
                        "seconds": retrieval_seconds + (perf_counter() - read_started),
                        "retrieval_seconds": retrieval_seconds, "retrieval_reused": reused}
                 current.append(row)
@@ -218,23 +249,33 @@ def main():
     pending.replace(args.output / "predictions.jsonl.gz")
     calibration = [row for row in rows if row["split"] == "calibration"]
     testing = [row for row in rows if row["split"] == "test"]
+    unseen_fit = [row for row in testing if not row["overlaps_declared_fit_questions"]]
     selected = calibrate(calibration, dataset=args.dataset)
     raw = measure(testing, dataset=args.dataset)
     selective = measure(testing, selected["threshold"], minimum_agreement=selected["minimum_agreement"], dataset=args.dataset)
+    clean = measure(unseen_fit, dataset=args.dataset)
+    selective_clean = measure(unseen_fit, selected["threshold"],
+                              minimum_agreement=selected["minimum_agreement"], dataset=args.dataset)
     selective_error_upper_95 = (risk_upper(selective["errors"], selective["answered"], .05)
                                 if selective["answered"] else None)
+    selective_clean_error_upper_95 = (risk_upper(selective_clean["errors"], selective_clean["answered"], .05)
+                                      if selective_clean["answered"] else None)
     report = {"phase": "finished", **manifest, "seconds": previous_seconds + perf_counter() - began,
               "timing_scope": "seconds includes wall time of completed batches; per-question retrieval records worker service time",
-              "calibration": selected, "test": raw, "selective_test": selective,
+              "calibration": selected, "test": raw, "test_unseen_fit": clean,
+              "selective_test": selective, "selective_test_unseen_fit": selective_clean,
               "selective_test_error_upper_95": selective_error_upper_95,
+              "selective_test_unseen_fit_error_upper_95": selective_clean_error_upper_95,
+              "test_fit_overlap_questions": len(testing) - len(unseen_fit),
               "test_retrieval_recall": sum(row["retrieval_answer_present"] for row in testing) / len(testing) if testing else 0.,
               "peak_process_rss_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024,
               "peak_cuda_bytes": torch.cuda.max_memory_allocated() if args.device == "cuda" else 0,
               "retrieval_cache_hits": sum(row["retrieval_reused"] for row in rows),
               "retrieval_seconds": sum(row["retrieval_seconds"] for row in rows),
               "knowledge_bytes": args.knowledge.stat().st_size,
-              "passes_exact_match": raw["exact_match"] >= .3,
-              "passes_selective": selective_gate_passes(selective, selective_error_upper_95)}
+              "passes_exact_match": raw["exact_match"] >= .3 and clean["exact_match"] >= .3,
+              "passes_selective": (selective_gate_passes(selective, selective_error_upper_95)
+                                   and selective_gate_passes(selective_clean, selective_clean_error_upper_95))}
     write_json(args.output / "report.json", report)
     write_json(args.output / "status.json", {"phase": "finished", "completed": len(rows), "questions": len(data)})
     shutil.rmtree(parts)

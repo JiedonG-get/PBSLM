@@ -38,6 +38,7 @@ def main():
     parser.add_argument("--knowledge-pid", type=int, required=True)
     parser.add_argument("--reader-pid", type=int, required=True)
     parser.add_argument("--adapted-reader-pid", type=int, required=True)
+    parser.add_argument("--partition-pid", type=int, required=True)
     parser.add_argument("--tokenizer", type=Path, required=True)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -50,9 +51,11 @@ def main():
         write_json(status, {**report, "phase": "waiting_for_native_reader"})
         native = args.root / "native-reader"
         wait_file(native / "report.json", args.reader_pid, "native question-evidence training")
-        write_json(status, {**report, "phase": "waiting_for_open_qa_adaptation"})
+        write_json(status, {**report, "phase": "waiting_for_qa_partitions"})
+        partition_dir = args.root / "adaptation-disjoint"
+        partition = wait_file(partition_dir / "partitions.json", args.partition_pid, "disjoint QA partitions")
         adapted = args.root / "native-adapted"
-        wait_file(adapted / "report.json", args.adapted_reader_pid, "disjoint open-QA domain adaptation")
+        squad_train = args.root / "squad_v2" / "train.parquet"
         knowledge_file = knowledge / "knowledge.sqlite3"
         report["knowledge_sha256"] = file_sha256(knowledge_file)
         report["knowledge_bytes"] = knowledge_file.stat().st_size
@@ -61,22 +64,39 @@ def main():
                    ("native", "native", native / "best.pt"),
                    ("native-adapted", "native", adapted / "best.pt"))
         for name, kind, reader in readers:
+            if name == "native-adapted":
+                write_json(status, {**report, "phase": "waiting_for_open_qa_adaptation", "results": reports})
+                adapted_record = wait_file(adapted / "report.json", args.adapted_reader_pid,
+                                           "disjoint open-QA domain adaptation")
+                fitting = wait_file(partition_dir / "report.json", args.partition_pid, "audited adaptation data")
+                for split, setting in (("train", "training_sha256"), ("validation", "validation_sha256")):
+                    if fitting["artifacts"][split]["sha256"] != adapted_record["settings"][setting]:
+                        raise RuntimeError("adapted weights used a different fitting partition")
+                if any(fitting["partition_audit"]["overlap_counts"].values()):
+                    raise RuntimeError("adaptation fitting partition overlaps protected questions")
             for dataset in ("nq_open", "trivia_qa"):
                 run = args.output / f"{name}-{dataset}"
-                write_json(status, {**report, "phase": f"{name}-{dataset}"})
+                write_json(status, {**report, "phase": f"{name}-{dataset}", "results": reports})
+                calibration_file = partition_dir / f"calibration-{dataset}.parquet"
+                calibration_hash = file_sha256(calibration_file)
+                if calibration_hash != partition["artifacts"]["calibration"][dataset]["sha256"]:
+                    raise RuntimeError("preselected calibration changed after partition preparation")
+                exclusion_args = ("--test-exclusions", squad_train)
                 if not (run / "report.json").exists():
                     invoke("evaluation.eval_open_qa", "--dataset", dataset, "--questions",
                            args.root / dataset / "validation-00000-of-00001.parquet",
-                           "--calibration-questions", args.root / dataset / "train-00000-of-00001.parquet",
+                           "--reserved-calibration-questions", calibration_file, *exclusion_args,
                            "--knowledge", knowledge_file, "--reader", reader, "--reader-kind", kind,
                            "--tokenizer", args.tokenizer, "--output", run, "--top-k", 10, "--resume",
                            "--retrieval-cache", args.output / f"retrieval-{dataset}.sqlite3", "--retrieval-workers", 4)
                 record = json.loads((run / "report.json").read_bytes())
-                if record["stage"] != "held_out" or record["knowledge_sha256"] != report["knowledge_sha256"]:
+                if (record["stage"] != "held_out" or record["knowledge_sha256"] != report["knowledge_sha256"]
+                        or record["calibration_question_sha256"] != calibration_hash):
                     raise RuntimeError("formal QA evidence has a different task or knowledge file")
                 audit_path = run / "independent-audit.json"
                 if not audit_path.exists():
-                    invoke("evaluation.audit_open_qa", "--run", run, "--output", run / "independent-audit.json")
+                    invoke("evaluation.audit_open_qa", "--run", run, "--output", audit_path,
+                           "--reserved-calibration-questions", calibration_file, *exclusion_args)
                 audit = json.loads(audit_path.read_bytes())
                 if (not audit.get("verified") or audit.get("report_sha256") != file_sha256(run / "report.json")
                         or audit.get("reader_neural_parameters") != record["neural_parameters"]
@@ -84,8 +104,12 @@ def main():
                     raise RuntimeError("independent audit did not verify the formal QA report")
                 reports[f"{name}-{dataset}"] = {"report_sha256": file_sha256(run / "report.json"),
                         "neural_parameters": record["neural_parameters"], "test": record["test"],
+                        "test_unseen_fit": record["test_unseen_fit"],
+                        "test_fit_overlap_questions": record["test_fit_overlap_questions"],
                         "selective_test": record["selective_test"], "passes_exact_match": record["passes_exact_match"],
                         "selective_test_error_upper_95": record["selective_test_error_upper_95"],
+                        "selective_test_unseen_fit": record["selective_test_unseen_fit"],
+                        "selective_test_unseen_fit_error_upper_95": record["selective_test_unseen_fit_error_upper_95"],
                         "passes_selective": record["passes_selective"],
                         "independent_audit_verified": audit["verified"],
                         "independent_prediction_sha256": audit["prediction_sha256"]}
