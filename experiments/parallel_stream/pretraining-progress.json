@@ -1,0 +1,70 @@
+{
+  "format": "pbslm.parallel_stream.pretraining_progress.v1",
+  "published_utc": "2026-11-28 06:31:19 UTC",
+  "phase": "running",
+  "architecture": {
+    "vocab": 8192,
+    "width": 384,
+    "depth": 6,
+    "window": 192,
+    "image_side": 16,
+    "audio_bins": 32,
+    "memory_width": 96
+  },
+  "parameters": 17367225,
+  "minimum_training_seconds": 36000,
+  "training_seconds": 3523.769901986998,
+  "train_tokens": 70272000,
+  "step": 15250,
+  "initialization": "random",
+  "latest_validation": {
+    "step": 15000,
+    "train_tokens": 69120000,
+    "training_seconds": 3468.8677771130024,
+    "train_loss": 3.342452868461609,
+    "session_tokens_per_second": 19925.809925671274,
+    "validation": {
+      "en": {
+        "token_loss": 3.5052574078241983,
+        "perplexity": 33.290011859140655,
+        "tokens": 27648
+      },
+      "zh": {
+        "token_loss": 3.0510363578796387,
+        "perplexity": 21.137238819369916,
+        "tokens": 27648
+      }
+    },
+    "peak_cuda_bytes": 1346911232
+  },
+  "metrics_lines": 62,
+  "metrics_sha256": "63848c5b03306ed322ccc58a6aa8636dbd2ce5d277b68bdcef150f194a6b5998",
+  "settings": {
+    "text_manifest_sha256": "fbe9c50a7a92bc3cdc87b4a39d391af3abe2956d51b2e27ee0b046c273f66439",
+    "batch": 24,
+    "seed": 1611,
+    "lr": 0.00045,
+    "precision": "amp-fp16"
+  },
+  "provenance": {
+    "git_commit": "4fc1c277403348fece387e49e252e5939c59db15",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "training/train_duplex_text.py": "46e0fe8d1db3fb219a95d55bb3f2d4dee181c4b9b780e84081d7e29b6bc3f315",
+      "models/duplex_lm.py": "bb37d918bdcd9fbbc500dc94fdca9a40f3e035bbf3cbd71603dda2ab39b685cd",
+      "runtime/duplex_tokens.py": "37d016a565c772dd4cededf5ceb2dc73990cf35bd78c8cb9c5dfd41e02e21511",
+      "scripts/data/prepare_duplex_text.py": "b0436fbd590a720bc11b3f52c267947a64f3cc518d89f7833bd7ee45d18094b4",
+      "models/parallel_stream.py": "243f86643e90213e7401b05824f32cb3c7c8017607659eae559652fb56b31210"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
