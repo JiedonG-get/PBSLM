@@ -1,0 +1,89 @@
+{
+  "format": "pbslm.parallel_stream.runtime.v1",
+  "checkpoint_sha256": "e96f9b6d510c31143c50a2341128e7bd93304ad70cbd9e25921771c862d47beb",
+  "symbolic_controller": {
+    "counts": {
+      "ticks": 1120,
+      "correct_actions": 1110,
+      "deliberation_steps": 526,
+      "deliberation_while_emitting": 200,
+      "perception_while_emitting": 206,
+      "simultaneous_sensor_inputs_while_emitting": 196,
+      "no_output_when_expected_silent": 648,
+      "false_emissions": 10,
+      "expected_emissions": 462,
+      "actual_emissions": 472,
+      "fixed_state_size_steps": 1120,
+      "rejected_stale_proposals": 160,
+      "correct_text": 438,
+      "correct_audio_tone": 440,
+      "vision_emissions": 462,
+      "target_stops": 70,
+      "correct_stops": 70
+    },
+    "one_stream_state_bytes": 2304,
+    "median_seconds_per_tick": 0.0015241290020640008,
+    "p95_seconds_per_tick": 0.0019677829986903816
+  },
+  "controller_without_thought": {
+    "counts": {
+      "ticks": 1120,
+      "correct_actions": 1110,
+      "deliberation_steps": 0,
+      "deliberation_while_emitting": 0,
+      "perception_while_emitting": 206,
+      "simultaneous_sensor_inputs_while_emitting": 196,
+      "no_output_when_expected_silent": 648,
+      "false_emissions": 10,
+      "expected_emissions": 462,
+      "actual_emissions": 472,
+      "fixed_state_size_steps": 1120,
+      "rejected_stale_proposals": 160,
+      "correct_text": 433,
+      "correct_audio_tone": 440,
+      "vision_emissions": 462,
+      "target_stops": 70,
+      "correct_stops": 70
+    },
+    "one_stream_state_bytes": 2304,
+    "median_seconds_per_tick": 0.0014761670026928186,
+    "p95_seconds_per_tick": 0.0019575639962567948
+  },
+  "memory": {
+    "counts": {
+      "known_queries": 384,
+      "correct_exact": 384,
+      "correct_fuzzy": 384,
+      "correct_without_memory": 0,
+      "unknown_queries": 128,
+      "unknown_abstentions": 128,
+      "corrected_recall": 128,
+      "exact_weight_restorations": 128,
+      "restored_recall": 128,
+      "correction_and_undo_trials": 128
+    },
+    "mean_same_entity_cosine": 0.9987532712208728
+  },
+  "device": "cpu",
+  "provenance": {
+    "git_commit": "6bc7e4e0c9a5949e239fd58ce56aefb33c7d935a",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "models/parallel_stream.py": "87fd04de5b37d55c60cbd290758b277d15a1a2627b0dfbf2d25764b450165b3b",
+      "runtime/parallel_stream.py": "86896fdb145eb4f2009f4644d4387c7e9e3350d24fe2d789cdf99b704f3a7173",
+      "evaluation/parallel_stream_audio.py": "e5d8d58f9b71019893019b3ddc902344468ab69cde9f1fa7fb831ce5a202872b",
+      "evaluation/parallel_stream_fixtures.py": "96fec7a890d630131634ccc7d654da7db19d8bcdb4c11e4f3c94d2f102f67b05",
+      "evaluation/eval_parallel_runtime.py": "3ca70cb856f9399b714a5eb9ecefe93e208f34fa8d4a98425c43141a52e9a967"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": null,
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
