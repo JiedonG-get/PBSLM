@@ -1,11 +1,15 @@
 import threading
 import unittest
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import torch
 
 from evaluation.parallel_stream_audio import CosineBasis
 from models.parallel_stream import StreamConfig, StreamModel
+from runtime.online_learning import Feedback
+from runtime.parallel_feedback import StreamFeedback
 from runtime.parallel_stream import InputPorts, OnlineParameters, StreamRuntime, delta_write
 
 
@@ -71,6 +75,73 @@ class ParallelStreamTests(unittest.TestCase):
         self.assertFalse(torch.equal(memory.weights, checkpoint))
         memory.revoke("correction")
         self.assertTrue(torch.equal(memory.weights, checkpoint))
+
+    def test_internal_update_preserves_new_input_arriving_during_computation(self):
+        runtime = StreamRuntime(self.model)
+        started, arrived = threading.Event(), threading.Event()
+        original = self.model.deliberate
+        with torch.no_grad():
+            self.model.do_think.weight.zero_()
+            self.model.do_think.bias.fill_(1.)
+
+        def deliberate(state, memory):
+            started.set()
+            if not arrived.wait(2):
+                raise TimeoutError("did not receive input while computing")
+            return original(state, memory)
+
+        self.model.deliberate = deliberate
+        with ThreadPoolExecutor(max_workers=1) as worker:
+            pending = worker.submit(runtime.compute)
+            self.assertTrue(started.wait(2))
+            try:
+                runtime.receive(InputPorts(text=torch.tensor([11])))
+                after_receive = runtime.state
+            finally:
+                arrived.set()
+            self.assertTrue(pending.result(timeout=2))
+        self.assertIs(runtime.state.perception, after_receive.perception)
+        self.assertIs(runtime.state.delivered, after_receive.delivered)
+        self.assertIsNot(runtime.state.reasoning, after_receive.reasoning)
+
+    def test_output_commit_preserves_new_independent_reasoning(self):
+        runtime = StreamRuntime(self.model)
+        with torch.no_grad():
+            self.model.do_think.weight.zero_()
+            self.model.do_think.bias.fill_(1.)
+        before = runtime.propose()
+        self.assertTrue(runtime.compute())
+        reasoning = runtime.state.reasoning
+        self.assertTrue(runtime.commit(before))
+        self.assertIs(runtime.state.reasoning, reasoning)
+        self.assertEqual(runtime.thoughts, 1)
+
+    def test_certified_memory_survives_reopening_and_revocation(self):
+        class Tokenizer:
+            def encode(self, text):
+                return [int(item) for item in text.split()]
+
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "experiences.db"
+            adapter = StreamFeedback(self.model, Tokenizer(), "1" * 64)
+            with self.subTest("updates"):
+                session = StreamRuntime(self.model, feedback_adapter=adapter, database=path)
+                try:
+                    session.apply_feedback(Feedback("first", "item", "5 12", "9", "test source"))
+                    original = adapter.checkpoint()
+                    session.apply_feedback(Feedback("second", "item", "5 12", "10", "test source"))
+                    self.assertNotEqual(adapter.checkpoint(), original)
+                finally:
+                    session.close()
+            restored = StreamFeedback(self.model, Tokenizer(), "1" * 64)
+            session = StreamRuntime(self.model, feedback_adapter=restored, database=path)
+            try:
+                self.assertEqual(restored.checkpoint(), adapter.checkpoint())
+                self.assertEqual(len(session.audit_feedback()), 2)
+                session.revoke_feedback("undo", target_id="second", source="test source")
+                self.assertEqual(restored.checkpoint(), original)
+            finally:
+                session.close()
 
     def test_port_audio_emits_a_real_waveform(self):
         basis = CosineBasis()

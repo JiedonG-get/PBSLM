@@ -1,6 +1,6 @@
 """Transactions for independent input, internal work, and delivered output."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import isfinite
 from threading import Lock
 
@@ -8,6 +8,7 @@ import torch
 from torch.nn import functional as F
 
 from models.parallel_stream import StreamState
+from runtime.online_learning import OnlineLearningSession
 
 
 LISTEN, SPEAK, CONTINUE, REVISE, STOP = range(5)
@@ -42,6 +43,7 @@ class Proposal:
     thought: bool
     state: StreamState
     output: OutputPorts
+    reasoning_at_start: torch.Tensor
 
 
 def delta_write(weights, key, value, learning_rate):
@@ -99,15 +101,24 @@ class OnlineParameters:
 class StreamRuntime:
     """Prefer newly arrived input over speculative delivery computed on an older revision."""
 
-    def __init__(self, model, *, memory_capacity=256):
+    def __init__(self, model, *, memory_capacity=256, feedback_adapter=None, database=None):
         if model.config.port_version != 2:
             raise ValueError("load a checkpoint with the four input ports")
+        if (feedback_adapter is None) != (database is None):
+            raise ValueError("provide the feedback adapter and database together")
         self.model = model.eval()
-        self.memory = OnlineParameters(model, memory_capacity)
         self._session = object()
         self._lock = Lock()
         self._revision = 0
         self._state = model.start()
+        self._journal = None
+        if feedback_adapter is None:
+            self.memory = OnlineParameters(model, memory_capacity)
+        else:
+            if feedback_adapter.model is not model:
+                raise ValueError("feedback adapter must use the runtime model")
+            self.memory = feedback_adapter
+            self._journal = OnlineLearningSession(feedback_adapter, database, capacity=memory_capacity)
         self.thoughts = 0
         self.commits = 0
 
@@ -115,12 +126,39 @@ class StreamRuntime:
     def state(self):
         return self._state
 
+    def close(self):
+        with self._lock:
+            if self._journal is not None:
+                self._journal.close()
+
     @torch.inference_mode()
     def reset_context(self):
         """Clear transient state without removing learned experiences."""
         with self._lock:
             self._state = self.model.start()
             self._revision += 1
+
+    @torch.inference_mode()
+    def compute(self):
+        """Advance only the reasoning state, using the observations available at its start."""
+        with self._lock:
+            if self._journal is not None:
+                self._journal.require_current()
+            state, memory = self._state, self.memory.weights
+        features = self.model.project(state, memory)
+        if bool(self.model.do_think(features)[0, 0] < 0):
+            return False
+        proposal = self.model.deliberate(state, memory)
+        with self._lock:
+            if self._journal is not None:
+                self._journal.require_current()
+            current = self._state
+            if (current.reasoning is not state.reasoning or current.delivered is not state.delivered
+                    or self.memory.weights is not memory):
+                return False
+            self._state = replace(current, reasoning=proposal.reasoning)
+            self.thoughts += 1
+            return True
 
     @torch.inference_mode()
     def receive(self, ports):
@@ -136,7 +174,10 @@ class StreamRuntime:
     @torch.inference_mode()
     def propose(self, *, deliberation=True):
         with self._lock:
+            if self._journal is not None:
+                self._journal.require_current()
             revision, state, memory = self._revision, self._state, self.memory.weights
+        reasoning_at_start = state.reasoning
         initial = self.model.project(state, memory)
         thought = deliberation and bool(self.model.do_think(initial)[0, 0] >= 0)
         if thought:
@@ -148,7 +189,7 @@ class StreamRuntime:
         enabled = (prediction["emit"][0] >= 0).tolist() if action in OUTPUT_ACTIONS else [False] * len(PORTS)
         output = OutputPorts(*(value if emit else None for emit, value in zip(enabled, (texts, prediction["audio"], images),
                                                                                strict=True)))
-        return Proposal(self._session, revision, action, thought, state, output)
+        return Proposal(self._session, revision, action, thought, state, output, reasoning_at_start)
 
     @torch.inference_mode()
     def commit(self, proposal, *, delivered=PORTS):
@@ -158,20 +199,25 @@ class StreamRuntime:
         with self._lock:
             if proposal.session is not self._session or proposal.revision != self._revision:
                 return False
+            if self._journal is not None:
+                self._journal.require_current()
             payload = proposal.output.delivered(names)
-            state = proposal.state
+            retain_thought = proposal.thought and self._state.reasoning is proposal.reasoning_at_start
+            state = replace(self._state, reasoning=proposal.state.reasoning) if retain_thought else self._state
             if payload:
                 state = self.model.commit_output(state, **payload)
                 self.commits += 1
             self._state = state
             self._revision += 1
-            self.thoughts += int(proposal.thought)
+            self.thoughts += int(retain_thought)
             return True
 
     @torch.inference_mode()
     def learn(self, identity, token, *, learning_rate=1.0):
         """Write a certified target using the current query and trained coordinates."""
         with self._lock:
+            if self._journal is not None:
+                raise RuntimeError("use apply_feedback when the durable journal is configured")
             key = self.model.query(self._state)[0]
             value = self.model.memory_value(self.model.tokens(token))[0].float().tanh()
             self.memory.write(identity, key, value, learning_rate)
@@ -180,5 +226,29 @@ class StreamRuntime:
     @torch.inference_mode()
     def revoke(self, identity):
         with self._lock:
+            if self._journal is not None:
+                raise RuntimeError("use revoke_feedback when the durable journal is configured")
             self.memory.revoke(identity)
             self._revision += 1
+
+    def apply_feedback(self, feedback):
+        with self._lock:
+            if self._journal is None:
+                raise RuntimeError("no durable journal configured")
+            receipt = self._journal.apply(feedback)
+            self._revision += int(not receipt["replayed"])
+            return receipt
+
+    def revoke_feedback(self, event_id, *, target_id, source):
+        with self._lock:
+            if self._journal is None:
+                raise RuntimeError("no durable journal configured")
+            receipt = self._journal.revoke(event_id, target_id=target_id, source=source)
+            self._revision += int(not receipt["replayed"])
+            return receipt
+
+    def audit_feedback(self):
+        with self._lock:
+            if self._journal is None:
+                raise RuntimeError("no durable journal configured")
+            return self._journal.audit()

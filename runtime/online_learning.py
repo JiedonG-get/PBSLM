@@ -216,6 +216,11 @@ class OnlineLearningSession:
         if stored_version != self._version:
             raise RuntimeError("feedback database changed through another session; reopen it")
 
+    def require_current(self):
+        """Verify that a caller's in-process weights match the journal."""
+        with self._lock:
+            self._require_current_version()
+
     def generate(self, messages, *, max_new_tokens=96, expected_version=None, question=None):
         with self._lock:
             self._require_current_version(expected_version)
