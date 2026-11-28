@@ -9,3 +9,7 @@
 该程序使用 0 个神经参数和 0 GPU 字节。公开图输入 6,082,909 字节，加载图的 Python 进程 RSS 峰值约 696 MB。八条观测的活动快照为 1,145 字节，十条例外使其增至 2,469 字节。包含 38 个版本的 SQLite 审计文件为 53,248 字节。本次测量单个关系目标及显式绑定。
 
 [报告](report.json) · [PCM 回放](playback.wav) · [时间轴](timeline.json.gz) · [结构化更新日志](journal.json) · [SQLite 日志](feedback.sqlite3) · [复现代码](../../../evaluation/relation_online.py)
+
+同一批次也通过压缩精确索引直接运行。512 道有路径留出题、512 道缺路径题、十条例外，以及恢复和重开结果与原实验逐项一致。此次软件回放单独记录了 510 个播放块、4 次同期输入和零过期块启动。整项回放的 RSS 包含用原始三元组生成独立标签的开销。纯索引读取的资源数据见两跳读出对照。
+
+[分页回放报告](packed_exact/report.json) · [分页回放音频](packed_exact/playback.wav) · [两跳索引读出](../relation_mapped/README.md)
