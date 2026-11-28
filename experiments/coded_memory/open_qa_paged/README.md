@@ -13,3 +13,9 @@
 相同检索下，17.65M PBSLM 原生候选答对 NQ 3/226、TriviaQA 0/237。问题注意力版分别为 3/226、4/237。用训练分区适配后，分别为 9/226、1/237。各候选均低于阶段目标，拒答校准均为零覆盖。这些分数测量约 0.30 GB 知识前缀上的开发性能，完整冻结留出独立运行。DPR 在另一个较大 Wikipedia 语料和检索设置中测得更高的金答案段落覆盖率，可作为检索研究的外部参考。
 
 [汇总、哈希与分区审计](report.json) · [转换代码](../../../scripts/data/pack_open_qa_passages.py) · [DPR 论文](https://aclanthology.org/2020.emnlp-main.550/)
+
+## 完整语料复测
+
+知识库从 6,444,478,464 字节缩至 6,066,294,784 字节，节约 5.87%。逐项复核 6,003,795 条段落的 ID、文档归属和原始文字。以种子 363611 从两组开发题中各抽取 32 道，前十段的 ID、BM25 分数、元数据和全文逐项相同。1 万次随机段落读取的中位时延从 0.019 ms 增至 0.042 ms。标题和 FTS 倒排表继续使用 SQLite。复测将压缩副本放在内存文件系统，时延只描述这次环境。
+
+复现压缩使用 `python -m scripts.data.pack_open_qa_passages --source knowledge.sqlite3 --output knowledge-paged.sqlite3 --page-windows 8 --random-reads 10000`。输入的哈希与两个正式留出报告一致。[完整段落复核](full-corpus.json) · [检索一致性记录](full-corpus-retrieval-audit.json)
