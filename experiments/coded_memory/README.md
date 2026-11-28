@@ -4,6 +4,7 @@
 
 - [程序编码与全局压缩](capacity_v1/README.md)
 - [完整恢复与匹配页面对照](capacity_v2/README.md)
+- [任意地址的异或检索代码](xor_capacity/README.md)
 - [语言接口首轮失败](interface_development_v1/README.md)
 - [滚动语音停止检测](streaming_stop/README.md)
 - [在线更正、撤销与双全工](duplex_development/README.md)
