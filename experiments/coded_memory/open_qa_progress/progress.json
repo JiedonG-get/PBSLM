@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-11-28T21:16:38.698128+00:00",
+  "generated_utc": "2026-11-28T21:31:42.519629+00:00",
   "acceptance": {
     "minimum_em": 0.3,
     "minimum_selective_coverage": 0.2,
@@ -1472,7 +1472,7 @@
   },
   "formal_campaign": {
     "format": "pbslm.open_qa.campaign.v1",
-    "phase": "native-trivia_qa",
+    "phase": "native-adapted-trivia_qa",
     "knowledge_sha256": "f342fa4f69d7096e99c11ffa36fa584c8db69d950db7f7f0e01cc477e08d4d5e",
     "knowledge_bytes": 6444478464,
     "results": {
@@ -1662,6 +1662,68 @@
         "independent_audit_verified": true,
         "independent_prediction_sha256": "72a096f2f914714ee194a0164ae96337d1866cbb105a9e5c63474c78f651648f"
       },
+      "native-trivia_qa": {
+        "phase": "finished",
+        "dataset": "trivia_qa",
+        "stage": "held_out",
+        "neural_parameters": 17645243,
+        "reader_parameters": 17645243,
+        "reader_kind": "native",
+        "seconds": 955.9822190360064,
+        "test_retrieval_recall": 0.6709979669406877,
+        "peak_process_rss_bytes": 1115435008,
+        "peak_cuda_bytes": 203100160,
+        "knowledge_bytes": 6444478464,
+        "passes_exact_match": false,
+        "passes_selective": false,
+        "selective_test_error_upper_95": null,
+        "retrieval_seconds": 4.516069203935331,
+        "retrieval_cache_hits": 19505,
+        "selective_test_unseen_fit_error_upper_95": null,
+        "test_fit_overlap_questions": 3,
+        "test": {
+          "questions": 11313,
+          "answered": 11313,
+          "correct": 276,
+          "exact_match": 0.02439671174754707,
+          "coverage": 1.0,
+          "errors": 11037,
+          "answered_error_rate": 0.9756032882524529,
+          "token_f1_all_predictions": 0.06703495140996409
+        },
+        "test_unseen_fit": {
+          "questions": 11310,
+          "answered": 11310,
+          "correct": 276,
+          "exact_match": 0.02440318302387268,
+          "coverage": 1.0,
+          "errors": 11034,
+          "answered_error_rate": 0.9755968169761273,
+          "token_f1_all_predictions": 0.06705273256418423
+        },
+        "selective_test": {
+          "questions": 11313,
+          "answered": 0,
+          "correct": 0,
+          "exact_match": 0.0,
+          "coverage": 0.0,
+          "errors": 0,
+          "answered_error_rate": null,
+          "token_f1_all_predictions": 0.06703495140996409
+        },
+        "selective_test_unseen_fit": {
+          "questions": 11310,
+          "answered": 0,
+          "correct": 0,
+          "exact_match": 0.0,
+          "coverage": 0.0,
+          "errors": 0,
+          "answered_error_rate": null,
+          "token_f1_all_predictions": 0.06705273256418423
+        },
+        "independent_audit_verified": true,
+        "independent_prediction_sha256": "aec89fa652eaada1c95251a1cf7e6de200584bffa6d0703e0317069d17532430"
+      },
       "native-adapted-nq_open": {
         "phase": "finished",
         "dataset": "nq_open",
@@ -1742,25 +1804,93 @@
         "questions": 11802
       },
       "native-trivia_qa": {
-        "phase": "running",
-        "completed": 6800,
-        "questions": 19505,
-        "seconds": 330.77735032200144
+        "phase": "finished",
+        "completed": 19505,
+        "questions": 19505
       },
       "native-adapted-nq_open": {
         "phase": "finished",
         "completed": 11802,
         "questions": 11802
+      },
+      "native-adapted-trivia_qa": {
+        "phase": "running",
+        "completed": 5600,
+        "questions": 19505,
+        "seconds": 251.65935445200012
       }
     }
   },
   "followup": {
     "public-dpr-title-fusion-nq_open": {
-      "phase": "running",
-      "completed": 9400,
+      "phase": "finished",
+      "completed": 11802,
       "questions": 11802,
-      "seconds": 2972.957777923002
+      "dataset": "nq_open",
+      "stage": "held_out",
+      "neural_parameters": 81529346,
+      "reader_parameters": 81529346,
+      "reader_kind": "external",
+      "seconds": 3748.2948162050016,
+      "test_retrieval_recall": 0.6850415512465374,
+      "peak_process_rss_bytes": 1332449280,
+      "peak_cuda_bytes": 450880512,
+      "knowledge_bytes": 6444478464,
+      "passes_exact_match": false,
+      "passes_selective": false,
+      "selective_test_error_upper_95": null,
+      "retrieval_seconds": 21138.042445260704,
+      "retrieval_cache_hits": 0,
+      "selective_test_unseen_fit_error_upper_95": null,
+      "test_fit_overlap_questions": 0,
+      "test": {
+        "questions": 3610,
+        "answered": 3610,
+        "correct": 786,
+        "exact_match": 0.21772853185595567,
+        "coverage": 1.0,
+        "errors": 2824,
+        "answered_error_rate": 0.7822714681440444,
+        "token_f1_all_predictions": 0.2747187005431296
+      },
+      "test_unseen_fit": {
+        "questions": 3610,
+        "answered": 3610,
+        "correct": 786,
+        "exact_match": 0.21772853185595567,
+        "coverage": 1.0,
+        "errors": 2824,
+        "answered_error_rate": 0.7822714681440444,
+        "token_f1_all_predictions": 0.2747187005431296
+      },
+      "selective_test": {
+        "questions": 3610,
+        "answered": 0,
+        "correct": 0,
+        "exact_match": 0.0,
+        "coverage": 0.0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "token_f1_all_predictions": 0.2747187005431296
+      },
+      "selective_test_unseen_fit": {
+        "questions": 3610,
+        "answered": 0,
+        "correct": 0,
+        "exact_match": 0.0,
+        "coverage": 0.0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "token_f1_all_predictions": 0.2747187005431296
+      },
+      "independent_audit_verified": true,
+      "independent_prediction_sha256": "b700a6e7b5e1a4d1d7eac3cde65930c47e2bed094c0393dc1feafb4290c53880"
     },
-    "public-dpr-title-fusion-trivia_qa": {}
+    "public-dpr-title-fusion-trivia_qa": {
+      "phase": "running",
+      "completed": 200,
+      "questions": 19505,
+      "seconds": 92.8386556300029
+    }
   }
 }
