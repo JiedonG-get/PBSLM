@@ -20,14 +20,15 @@ def main():
     parser.add_argument("--knowledge", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--limit", type=int, default=20000)
+    parser.add_argument("--top-k", type=int, default=10)
     args = parser.parse_args()
-    if args.limit < 1:
+    if args.limit < 1 or args.top_k < 1:
         parser.error("positive adaptation count is required")
     args.output.mkdir(parents=True, exist_ok=False)
     schema = pa.schema([("id", pa.string()), ("question", pa.string()), ("context", pa.string()),
                         ("answers", pa.struct([("text", pa.list_(pa.string())), ("answer_start", pa.list_(pa.int64()))])),
                         ("source", pa.string())])
-    rows = []
+    rows = {"train": [], "validation": []}
     counts = {}
     sources = {}
     knowledge = LexicalKnowledge(args.knowledge)
@@ -45,8 +46,15 @@ def main():
             adaptation = [row for row in training if normalized(row["question"]) not in excluded and str(row["id"]) not in reserved]
             adaptation.sort(key=lambda row: sha256(("native-adaptation:" + str(row["id"])).encode()).digest())
             positives = negatives = 0
-            for item in adaptation[:args.limit]:
-                passages = knowledge.retrieve(item["question"], 10)
+            used_questions = set()
+            for item in adaptation:
+                wording = normalized(item["question"])
+                if wording in used_questions:
+                    continue
+                used_questions.add(wording)
+                membership = int.from_bytes(sha256(f"adaptation-validation:{wording}".encode()).digest()[:4], "little") % 10
+                split = "validation" if membership == 0 else "train"
+                passages = knowledge.retrieve(item["question"], args.top_k)
                 positive = False
                 negative = None
                 for passage in passages:
@@ -59,7 +67,7 @@ def main():
                             match = found
                             break
                     if match is not None and not positive:
-                        rows.append({"id": str(item["id"]), "question": item["question"], "context": passage["text"],
+                        rows[split].append({"id": str(item["id"]), "question": item["question"], "context": passage["text"],
                                      "answers": {"text": [match.group()], "answer_start": [match.start()]},
                                      "source": f"{dataset}:training:passage-{passage['id']}"})
                         positive = True
@@ -67,22 +75,29 @@ def main():
                     elif match is None and negative is None:
                         negative = passage
                 if negative is not None:
-                    rows.append({"id": str(item["id"]), "question": item["question"], "context": negative["text"],
+                    rows[split].append({"id": str(item["id"]), "question": item["question"], "context": negative["text"],
                                  "answers": {"text": [], "answer_start": []},
                                  "source": f"{dataset}:training:passage-{negative['id']}"})
                     negatives += 1
-            counts[dataset] = {"reserved_calibration_questions": len(reserved), "adaptation_questions": min(len(adaptation), args.limit),
+                if len(used_questions) % 250 == 0:
+                    print({"dataset": dataset, "questions": len(used_questions), "positives": positives, "negatives": negatives}, flush=True)
+                if len(used_questions) == args.limit:
+                    break
+            counts[dataset] = {"reserved_calibration_questions": len(reserved), "adaptation_questions": len(used_questions),
                                "positive_examples": positives, "negative_examples": negatives,
                                "reserved_question_ids_sha256": sha256("\n".join(sorted(reserved)).encode()).hexdigest()}
             write_json(args.output / "status.json", {"phase": "running", "datasets": counts})
             print(counts[dataset], flush=True)
     finally:
         knowledge.close()
-    path = args.output / "training.parquet"
-    pq.write_table(pa.Table.from_pylist(rows, schema=schema), path, compression="zstd")
+    artifacts = {}
+    for split, records in rows.items():
+        path = args.output / f"{split}.parquet"
+        pq.write_table(pa.Table.from_pylist(records, schema=schema), path, compression="zstd")
+        artifacts[split] = {"sha256": file_sha256(path), "examples": len(records)}
     write_json(args.output / "report.json", {"phase": "finished", "datasets": counts, "source_hashes": sources,
-               "knowledge_sha256": file_sha256(args.knowledge), "training_sha256": file_sha256(path),
-               "examples": len(rows), "weak_supervision": "literal training-answer aliases in independently retrieved passages"})
+               "knowledge_sha256": file_sha256(args.knowledge), "artifacts": artifacts,
+               "weak_supervision": "literal training-answer aliases in independently retrieved passages; misses can be false negatives"})
 
 
 if __name__ == "__main__":

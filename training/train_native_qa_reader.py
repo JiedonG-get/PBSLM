@@ -13,7 +13,7 @@ from torch.nn import functional as F
 
 from evaluation.provenance import capture
 from models.duplex_lm import file_sha256, load_checkpoint
-from models.native_qa_reader import FORMAT, NativeQAReader
+from models.native_qa_reader import FORMAT, NativeQAReader, load_native_reader
 from runtime.duplex_tokens import DuplexTokenizer, START
 from training.train_duplex_text import write_json
 
@@ -72,7 +72,9 @@ def evaluate(model, examples, device, batch):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--base", type=Path, required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--base", type=Path)
+    source.add_argument("--initial-reader", type=Path)
     parser.add_argument("--tokenizer", type=Path, required=True)
     parser.add_argument("--training", type=Path, required=True)
     parser.add_argument("--validation", type=Path, required=True)
@@ -92,19 +94,29 @@ def main():
     rng = random.Random(args.seed + 1)
     args.output.mkdir(parents=True, exist_ok=False)
     tokenizer = DuplexTokenizer.load(args.tokenizer)
-    backbone, base = load_checkpoint(args.base, args.tokenizer)
-    model = NativeQAReader(backbone, query_attention=args.query_attention).to(args.device)
-    training_rows = pq.read_table(args.training).to_pylist()
-    validation_rows = pq.read_table(args.validation).to_pylist()
+    tokenizer_hash = file_sha256(args.tokenizer)
+    if args.initial_reader is None:
+        backbone, _ = load_checkpoint(args.base, args.tokenizer)
+        model = NativeQAReader(backbone, query_attention=args.query_attention).to(args.device)
+    else:
+        model, initial = load_native_reader(args.initial_reader, args.device)
+        if initial["settings"]["tokenizer_sha256"] != tokenizer_hash:
+            raise ValueError("the initial reader was trained with a different tokenizer")
+        if args.query_attention and not model.query_attention:
+            raise ValueError("the initial reader does not have question attention")
+        model.train()
+    training_rows = pq.read_table(args.training, columns=["question", "context", "answers"]).to_pylist()
+    validation_rows = pq.read_table(args.validation, columns=["question", "context", "answers"]).to_pylist()
     rng.shuffle(validation_rows)
     training = [encode_example(tokenizer, row, args.length) for row in training_rows]
     validation = [encode_example(tokenizer, row, args.length) for row in validation_rows[:1024]]
     del training_rows, validation_rows
-    settings = {"base_sha256": file_sha256(args.base), "training_sha256": file_sha256(args.training),
-                "validation_sha256": file_sha256(args.validation), "tokenizer_sha256": file_sha256(args.tokenizer),
+    settings = {"base_sha256": file_sha256(args.base or args.initial_reader), "initial_reader": args.initial_reader is not None,
+                "training_sha256": file_sha256(args.training),
+                "validation_sha256": file_sha256(args.validation), "tokenizer_sha256": tokenizer_hash,
                 "seed": args.seed, "steps": args.steps, "batch": args.batch, "maximum_tokens": args.length,
                 "training_examples": len(training), "parameters": sum(p.numel() for p in model.parameters()),
-                "query_attention": args.query_attention,
+                "query_attention": model.query_attention,
                 "provenance": capture(("training/train_native_qa_reader.py", "models/native_qa_reader.py", "models/parallel_stream.py"))}
     write_json(args.output / "run.json", settings)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr)
@@ -130,7 +142,7 @@ def main():
             if measured["loss"] < best:
                 best = measured["loss"]
                 torch.save({"format": FORMAT, "config": asdict(model.backbone.config), "reader_width": model.reader_width,
-                            "query_attention": args.query_attention,
+                            "query_attention": model.query_attention,
                             "model": model.state_dict(), "step": step, "settings": settings,
                             "validation": measured}, args.output / "best.tmp")
                 (args.output / "best.tmp").replace(args.output / "best.pt")
