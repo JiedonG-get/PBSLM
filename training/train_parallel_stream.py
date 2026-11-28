@@ -24,7 +24,7 @@ SOURCES = (
 )
 
 
-def scores(model, batch, *, inference=False, deliberation=True, close_port=None):
+def scores(model, batch, *, inference=False, deliberation=True, close_port=None, feedback=None):
     state = model.start(batch.text.size(1))
     outputs = []
     thought_logits = []
@@ -47,18 +47,27 @@ def scores(model, batch, *, inference=False, deliberation=True, close_port=None)
         if deliberation:
             moved = model.deliberate(state)
             chosen = thought >= 0 if inference else batch.think[index]
+            if feedback is not None:
+                chosen = torch.where(feedback, thought >= 0, chosen)
             state = replace(state, reasoning=torch.where(chosen[:, None], moved.reasoning, state.reasoning))
         values = model.read_ports(model.project(state))
         outputs.append(values)
-        if inference:
-            willing = torch.isin(values["action"].argmax(-1), torch.tensor([1, 2, 3], device=values["action"].device))
-            present = (values["emit"] >= 0) & willing[:, None]
-            text = values["text"].argmax(-1)
-            audio = values["audio"]
-            vision = values["vision"].reshape_as(batch.output_vision[index])
-        else:
-            present = batch.output_present[index]
-            text, audio, vision = batch.output_text[index], batch.output_audio[index], batch.output_vision[index]
+        present = batch.output_present[index]
+        text, audio, vision = batch.output_text[index], batch.output_audio[index], batch.output_vision[index]
+        if inference or feedback is not None:
+            device = values["action"].device
+            willing = torch.isin(values["action"].argmax(-1), torch.tensor([1, 2, 3], device=device))
+            emitted = (values["emit"] >= 0) & willing[:, None]
+            predicted_text = values["text"].argmax(-1)
+            predicted_audio = values["audio"].detach()
+            predicted_vision = values["vision"].reshape_as(vision).detach()
+            if inference:
+                present, text, audio, vision = emitted, predicted_text, predicted_audio, predicted_vision
+            else:
+                present = torch.where(feedback[:, None], emitted, present)
+                text = torch.where(feedback, predicted_text, text)
+                audio = torch.where(feedback[:, None], predicted_audio, audio)
+                vision = torch.where(feedback[:, None, None, None], predicted_vision, vision)
         state = model.commit_output(state, text=text, audio=audio, vision=vision, present=present)
     fields = {name: torch.stack([one[name] for one in outputs]) for name in outputs[0] if name != "think"}
     fields["think"] = torch.stack(thought_logits)
@@ -98,8 +107,10 @@ def memory_episode(model, words, generator, batch, device):
     return F.cross_entropy(logits, expectations.flatten()) + .8 * separation
 
 
-def objective(model, batch, words, rng, device):
-    prediction = scores(model, batch)
+def objective(model, batch, words, rng, device, *, feedback_fraction=0., feedback_rng=None):
+    feedback = (torch.rand(batch.text.size(1), generator=feedback_rng).to(device) < feedback_fraction
+                if feedback_fraction else None)
+    prediction = scores(model, batch, feedback=feedback)
     speaks = batch.output_present[..., 0]
     action = F.cross_entropy(prediction["action"].flatten(0, 1), batch.action.flatten())
     spoken = speaks.sum().clamp_min(1)
@@ -147,12 +158,16 @@ def main():
     parser.add_argument("--steps", type=int, default=3000)
     parser.add_argument("--seed", type=int, default=277)
     parser.add_argument("--report-every", type=int, default=250)
+    parser.add_argument("--feedback-fraction", type=float, default=0.)
     args = parser.parse_args()
+    if not 0 <= args.feedback_fraction <= 1:
+        parser.error("feedback fraction must be in [0, 1]")
     if min(args.batch, args.steps, args.report_every) < 1:
         parser.error("batch, steps and reporting interval must be positive")
 
     torch.manual_seed(args.seed)
     rng = torch.Generator().manual_seed(args.seed + 1)
+    feedback_rng = torch.Generator().manual_seed(args.seed + 2)
     tok = DuplexTokenizer.load(args.tokenizer)
     words = vocabulary(tok)
     if args.base is None:
@@ -176,6 +191,7 @@ def main():
     token_hash = file_sha256(args.tokenizer)
     train_meta = {
         "seed": args.seed, "batch": args.batch, "device": args.device,
+        "feedback_fraction": args.feedback_fraction,
         "initialization": file_sha256(args.base) if args.base is not None else "random",
         "provenance": capture(SOURCES),
     }
@@ -186,7 +202,9 @@ def main():
         for step in range(1, args.steps + 1):
             batch = episodes(model.config, words, args.batch, rng).to(args.device)
             optimizer.zero_grad(set_to_none=True)
-            loss = objective(model, batch, words, rng, args.device)
+            fraction = args.feedback_fraction * min(1., step / 350.)
+            loss = objective(model, batch, words, rng, args.device, feedback_fraction=fraction,
+                             feedback_rng=feedback_rng)
             if not torch.isfinite(loss):
                 raise FloatingPointError("nonfinite stream objective")
             loss.backward()
