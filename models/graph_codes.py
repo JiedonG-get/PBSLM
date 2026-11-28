@@ -8,6 +8,7 @@ import numpy as np
 from models.file_hash import file_sha256
 from models.graph_degree_offsets import GraphDegreeOffsets
 from models.graph_key_pages import GraphKeyPages
+from models.graph_tail_pages import GraphTailPages
 from models.xor_memory import XorMemory
 
 
@@ -25,7 +26,8 @@ class GraphCodes:
         membership_file = "keys.pages" if packed_exact else "keys.u64" if exact_membership else "index.xor"
         sparse_offsets = packed_exact and "offsets.sparse" in self.manifest["files"]
         offset_file = "offsets.sparse" if sparse_offsets else "offsets.u32"
-        required = (offset_file, "tails.u32", membership_file)
+        tail_file = "tails.pages" if packed_exact and "tails.pages" in self.manifest["files"] else "tails.u32"
+        required = (offset_file, tail_file, membership_file)
         for name in required:
             expected = self.manifest["files"][name]
             path = self.directory / name
@@ -33,7 +35,9 @@ class GraphCodes:
                 raise ValueError(f"graph-code file integrity mismatch for {name}")
         self.offsets = (GraphDegreeOffsets(self.directory / offset_file, self.manifest["addresses"]) if sparse_offsets
                         else np.memmap(self.directory / offset_file, mode="r", dtype="<u4"))
-        self.tails = np.memmap(self.directory / "tails.u32", mode="r", dtype="<u4")
+        self.tails = (GraphTailPages(self.directory / tail_file) if tail_file == "tails.pages"
+                      else np.memmap(self.directory / tail_file, mode="r", dtype="<u4"))
+        self.deployment_files = (*required, "manifest.json")
         self.exact_membership = exact_membership or packed_exact
         self.keys = None
         self.index = None
@@ -70,6 +74,8 @@ class GraphCodes:
         first, last = int(self.offsets[group]), int(self.offsets[group + 1])
         if not 0 <= first < last <= len(self.tails):
             raise ValueError("invalid graph adjacency offset")
+        if isinstance(self.tails, GraphTailPages):
+            return self.tails.read(first, last)
         return tuple(int(value) for value in self.tails[first:last])
 
     def close(self):
@@ -77,9 +83,12 @@ class GraphCodes:
             self.offsets.close()
         else:
             self.offsets._mmap.close()
-        for value in (self.tails, self.keys):
-            if value is not None:
-                value._mmap.close()
+        if isinstance(self.tails, GraphTailPages):
+            self.tails.close()
+        else:
+            self.tails._mmap.close()
+        if self.keys is not None:
+            self.keys._mmap.close()
         if self.index is not None:
             self.index.close()
         if self.packed is not None:

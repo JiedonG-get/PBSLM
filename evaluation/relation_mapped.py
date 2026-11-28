@@ -84,10 +84,7 @@ def main():
             incomplete = [int(subject) for subject in candidates
                           if not RelationPaths.execute(oracle, int(subject), path)]
             result = check_queries(graph, path, fitting, testing, unknown, incomplete)
-        membership_file = {"exact": "keys.u64", "fingerprint": "index.xor", "packed-exact": "keys.pages"}
-        offsets = "offsets.sparse" if packed and "offsets.sparse" in graph.manifest["files"] else "offsets.u32"
-        files = [offsets, "tails.u32", membership_file[args.membership], "manifest.json"]
-        deployed_bytes = sum((directory / name).stat().st_size for name in files)
+        deployed_bytes = sum((directory / name).stat().st_size for name in graph.deployment_files)
     write_json(args.output, {
         "membership": args.membership, "graph_source_sha256": graph_hash, "graph_file_bytes": deployed_bytes,
         "observation_report_sha256": file_sha256(args.observations), "prediction_sha256": file_sha256(args.predictions),

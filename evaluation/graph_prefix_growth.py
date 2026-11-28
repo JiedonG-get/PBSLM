@@ -97,8 +97,8 @@ def main():
                 raise ValueError("each packed graph must pair with its exact source")
             stages.append({key: bank.manifest[key] for key in ("triples", "addresses", "source_rows")})
             stages[-1]["manifest_sha256"] = file_sha256(bank.directory / "manifest.json")
-            stages[-1]["compressed_bytes"] = sum((bank.directory / name).stat().st_size for name in (
-                "manifest.json", "keys.pages", "offsets.sparse", "tails.u32"))
+            stages[-1]["compressed_bytes"] = sum((bank.directory / name).stat().st_size
+                                                 for name in bank.deployment_files)
         if any(before["triples"] >= after["triples"] for before, after in zip(stages, stages[1:])):
             raise ValueError("the source graph must grow at every stage")
         groups = {"initial": collect_addresses(exact[0], args.queries, rng),

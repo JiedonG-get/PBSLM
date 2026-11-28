@@ -41,8 +41,10 @@ class RelationPathMemory:
                            else files["keys.u64"]["sha256"])
             offsets_sha256 = (graph.manifest["original_offsets_sha256"] if "offsets.sparse" in files
                               else files["offsets.u32"]["sha256"])
+            tails_sha256 = (graph.manifest["tail_paging"]["original_tail_sha256"] if "tails.pages" in files
+                            else files["tails.u32"]["sha256"])
             identity = sha256(_encode(("pbslm.wikidata_relation_path_memory.v1", self._relations, maximum_length,
-                                       keys_sha256, offsets_sha256, files["tails.u32"]["sha256"])))
+                                       keys_sha256, offsets_sha256, tails_sha256)))
         else:
             self._graph = {key: tuple(sorted(set(values))) for key, values in graph.items()}
             self._bindings = tuple(bindings)

@@ -36,16 +36,7 @@ def main():
                     packed_exact=args.membership == "packed-exact") as graph:
         seconds_to_open = perf_counter() - started
         rss_after_open = peak_rss()
-        sizes = {name: path.stat().st_size for name in graph.manifest["files"]
-                 if (path := args.knowledge / name).is_file() and name != "triples.tsv.gz"}
-        sizes["manifest.json"] = (args.knowledge / "manifest.json").stat().st_size
-        used = {"keys.u64", "tails.u32", "offsets.u32", "manifest.json"}
-        if graph.packed is not None:
-            used.remove("keys.u64")
-            used.add("keys.pages")
-            if "offsets.sparse" in sizes:
-                used.remove("offsets.u32")
-                used.add("offsets.sparse")
+        sizes = {name: (args.knowledge / name).stat().st_size for name in graph.deployment_files}
         latencies = []
         correct = 0
         for subject, expected in reference:
@@ -61,7 +52,7 @@ def main():
     paths = ("evaluation/graph_storage_rss.py", "models/graph_codes.py", "models/graph_key_pages.py",
              "models/graph_degree_offsets.py", "models/file_hash.py", "models/relation_paths.py")
     report = {
-        "membership": args.membership, "deployment_bytes": {name: sizes[name] for name in sorted(used)},
+        "membership": args.membership, "deployment_bytes": sizes,
         "rss_before_open_bytes": rss_before_open, "rss_after_open_bytes": rss_after_open,
         "rss_peak_bytes": rss_peak, "open_and_verify_seconds": seconds_to_open,
         "questions": len(reference), "correct": correct, "neural_parameters": 0, "gpu_bytes": 0,
