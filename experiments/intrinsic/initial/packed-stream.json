@@ -1,0 +1,103 @@
+{
+  "format": "pbslm.packed_stream.v1.benchmark",
+  "base_sha256": "afe974bc16f7803f756e133109f7fe52ea6be69f982ca112ac310db30812c121",
+  "corpus_sha256": "fbe9c50a7a92bc3cdc87b4a39d391af3abe2956d51b2e27ee0b046c273f66439",
+  "batch": 2,
+  "length": 192,
+  "repeats_per_language": 5,
+  "group_size": 32,
+  "tile_rows": 512,
+  "results": {
+    "fp16": {
+      "file_bytes": 34753581,
+      "file_sha256": "7ed1e99ae1324ce013ba83dc309c973a4f4723e5472f9c2cb4c04b26b8d993de",
+      "resident_tensor_bytes": 34734450,
+      "allocated_before_inference_bytes": 43299328,
+      "peak_cuda_allocated_bytes": 43484160,
+      "stream_state_bytes": 18432,
+      "token_nll": 3.365006383260091,
+      "tokens": 3840,
+      "median_batch_seconds": 0.6102760760040837,
+      "seconds_per_token": 0.0015905692953159208,
+      "fused": false,
+      "bits": 16
+    },
+    "int8": {
+      "file_bytes": 20983456,
+      "file_sha256": "a031bffda7f44f92686e0c0bf5af6c9d081f0e91e06dc858cca139f397d6adc9",
+      "resident_tensor_bytes": 20954370,
+      "allocated_before_inference_bytes": 29520896,
+      "peak_cuda_allocated_bytes": 31387136,
+      "stream_state_bytes": 18432,
+      "token_nll": 3.3649354616800946,
+      "tokens": 3840,
+      "median_batch_seconds": 1.7331692115039914,
+      "seconds_per_token": 0.004519084859373379,
+      "fused": false,
+      "bits": 8
+    },
+    "int8_cuda": {
+      "file_bytes": 20983456,
+      "file_sha256": "a031bffda7f44f92686e0c0bf5af6c9d081f0e91e06dc858cca139f397d6adc9",
+      "resident_tensor_bytes": 20954370,
+      "allocated_before_inference_bytes": 29520896,
+      "peak_cuda_allocated_bytes": 29705728,
+      "stream_state_bytes": 18432,
+      "token_nll": 3.3649481773376464,
+      "tokens": 3840,
+      "median_batch_seconds": 0.8543065604972071,
+      "seconds_per_token": 0.0022246875999978027,
+      "fused": true,
+      "bits": 8
+    },
+    "int4": {
+      "file_bytes": 13634016,
+      "file_sha256": "f918df1550daa5c58188ab85c2b55b403c74a020271e360ec8f3ea2c20fde177",
+      "resident_tensor_bytes": 13604994,
+      "allocated_before_inference_bytes": 22171648,
+      "peak_cuda_allocated_bytes": 24480256,
+      "stream_state_bytes": 18432,
+      "token_nll": 3.405491097768148,
+      "tokens": 3840,
+      "median_batch_seconds": 2.382644821998838,
+      "seconds_per_token": 0.006205776704693259,
+      "fused": false,
+      "bits": 4
+    },
+    "int4_cuda": {
+      "file_bytes": 13634016,
+      "file_sha256": "f918df1550daa5c58188ab85c2b55b403c74a020271e360ec8f3ea2c20fde177",
+      "resident_tensor_bytes": 13604994,
+      "allocated_before_inference_bytes": 22171648,
+      "peak_cuda_allocated_bytes": 22356480,
+      "stream_state_bytes": 18432,
+      "token_nll": 3.405465761820475,
+      "tokens": 3840,
+      "median_batch_seconds": 0.8639328674980788,
+      "seconds_per_token": 0.002249615211189848,
+      "fused": true,
+      "bits": 4
+    }
+  },
+  "peak_scope": "peak PyTorch CUDA allocation including the model, streaming activations and fixed test rows",
+  "provenance": {
+    "git_commit": "a514a7e7ea83bb29fd13674399bfa692d7d773d8",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/eval_packed_stream.py": "946751c1a9d52c1f236f8f59989b60e37b3e6fc841cd0cac9324eb4d292017e4",
+      "models/parallel_stream.py": "d7b4f44c3d6cdbfa9886a11058fc812a68ad376b32a18f8a3f5a9b7a5afcf935",
+      "models/packed_weights.py": "31bde9c4ca174a6f029bc19940b5ea155118d4b352789fd917060decd833bc1a",
+      "models/cuda_packed_projection.py": "2ac68796a4202cb8d10be6b1a16fa72b338060abf39d8bc25c8ffd449de04063"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

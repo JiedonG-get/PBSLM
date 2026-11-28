@@ -1,0 +1,422 @@
+{
+  "phase": "finished",
+  "world_seed": 1933,
+  "seed": 2817,
+  "sites": 512,
+  "steps": 6500,
+  "base_sha256": "785a20231e9bb586cb1570779cffe178b2b4ecf7e6826c8743bde3c25b41147c",
+  "diverse_prompts": true,
+  "factorized": true,
+  "span_roles": true,
+  "scores": {
+    "32": {
+      "validation": {
+        "threshold": 1.0,
+        "coverage": 0.0,
+        "answered": 0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "nll": 5.0194783210754395,
+        "random_facts": 1024,
+        "fano_bits_estimate": 7.809528260024308,
+        "by_kind": {
+          "random": {
+            "queries": 1024,
+            "forced_correct": 91,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 1024
+          },
+          "rule": {
+            "queries": 103,
+            "forced_correct": 4,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 103
+          },
+          "unknown": {
+            "queries": 512,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 512
+          }
+        }
+      },
+      "test": {
+        "threshold": 1.0,
+        "coverage": 0.0,
+        "answered": 0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "nll": 5.215664386749268,
+        "random_facts": 1024,
+        "fano_bits_estimate": 367.376869618774,
+        "by_kind": {
+          "random": {
+            "queries": 2048,
+            "forced_correct": 595,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 2048
+          },
+          "rule": {
+            "queries": 206,
+            "forced_correct": 8,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 206
+          },
+          "unknown": {
+            "queries": 1024,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 1024
+          }
+        }
+      },
+      "peak_cuda_allocated_bytes": 71785472,
+      "peak_scope": "includes resident model and input tensors in this process",
+      "resident_tensor_bytes": 6715004,
+      "time_seconds": 0.1280266839894466,
+      "file_bytes": 6738549,
+      "checkpoint_sha256": "a38750425cc7c686e44bb1e8734f3882fb4071a1bc4279b19f50b45a3485bb26",
+      "estimated_fact_bits_per_file_byte": 5.451869083667329e-05,
+      "speech_test": {
+        "actions": 1413,
+        "action_ticks": 1440,
+        "stop_hits": 9,
+        "requested_stops": 34,
+        "false_stops": 2,
+        "false_audio_emissions": 25,
+        "correct_text": 128,
+        "text_opportunities": 128,
+        "heard_word_correct": 92,
+        "reference_word_correct": 94,
+        "uninterrupted_outputs": 94,
+        "mean_waveform_cosine": 0.9938496947288513,
+        "thinking_while_emitting_and_listening": 757,
+        "audio_while_listening": 757
+      }
+    },
+    "16": {
+      "validation": {
+        "threshold": 1.0,
+        "coverage": 0.0,
+        "answered": 0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "nll": 5.019410133361816,
+        "random_facts": 1024,
+        "fano_bits_estimate": 7.809528260024308,
+        "by_kind": {
+          "random": {
+            "queries": 1024,
+            "forced_correct": 91,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 1024
+          },
+          "rule": {
+            "queries": 103,
+            "forced_correct": 4,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 103
+          },
+          "unknown": {
+            "queries": 512,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 512
+          }
+        }
+      },
+      "test": {
+        "threshold": 1.0,
+        "coverage": 0.0,
+        "answered": 0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "nll": 5.216846942901611,
+        "random_facts": 1024,
+        "fano_bits_estimate": 363.4563406878183,
+        "by_kind": {
+          "random": {
+            "queries": 2048,
+            "forced_correct": 592,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 2048
+          },
+          "rule": {
+            "queries": 206,
+            "forced_correct": 8,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 206
+          },
+          "unknown": {
+            "queries": 1024,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 1024
+          }
+        }
+      },
+      "peak_cuda_allocated_bytes": 60177408,
+      "peak_scope": "includes resident model and input tensors in this process",
+      "resident_tensor_bytes": 3357502,
+      "time_seconds": 0.14602718099195044,
+      "file_bytes": 3381045,
+      "checkpoint_sha256": "349c16256cff5597cd9eaff7f7fa61dd74df45fb3e9140bbb0d5aafc9e629c56",
+      "estimated_fact_bits_per_file_byte": 0.0001074982263435767,
+      "speech_test": {
+        "actions": 1413,
+        "action_ticks": 1440,
+        "stop_hits": 9,
+        "requested_stops": 34,
+        "false_stops": 2,
+        "false_audio_emissions": 25,
+        "correct_text": 128,
+        "text_opportunities": 128,
+        "heard_word_correct": 92,
+        "reference_word_correct": 94,
+        "uninterrupted_outputs": 94,
+        "mean_waveform_cosine": 0.9940061569213867,
+        "thinking_while_emitting_and_listening": 757,
+        "audio_while_listening": 757
+      }
+    },
+    "8": {
+      "validation": {
+        "threshold": 1.0,
+        "coverage": 0.0,
+        "answered": 0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "nll": 5.0194573402404785,
+        "random_facts": 1024,
+        "fano_bits_estimate": 7.809528260024308,
+        "by_kind": {
+          "random": {
+            "queries": 1024,
+            "forced_correct": 91,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 1024
+          },
+          "rule": {
+            "queries": 103,
+            "forced_correct": 3,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 103
+          },
+          "unknown": {
+            "queries": 512,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 512
+          }
+        }
+      },
+      "test": {
+        "threshold": 1.0,
+        "coverage": 0.0,
+        "answered": 0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "nll": 5.194870948791504,
+        "random_facts": 1024,
+        "fano_bits_estimate": 364.7614720240249,
+        "by_kind": {
+          "random": {
+            "queries": 2048,
+            "forced_correct": 593,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 2048
+          },
+          "rule": {
+            "queries": 206,
+            "forced_correct": 8,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 206
+          },
+          "unknown": {
+            "queries": 1024,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 1024
+          }
+        }
+      },
+      "peak_cuda_allocated_bytes": 68806656,
+      "peak_scope": "includes resident model and input tensors in this process",
+      "resident_tensor_bytes": 2316638,
+      "time_seconds": 0.17970826200325973,
+      "file_bytes": 2352248,
+      "checkpoint_sha256": "33ae5c8dd2442c8217d409c8691d706edfbf538cec79efc4b1d31a3adbe3960c",
+      "estimated_fact_bits_per_file_byte": 0.0001550693090286504,
+      "speech_test": {
+        "actions": 1413,
+        "action_ticks": 1440,
+        "stop_hits": 9,
+        "requested_stops": 34,
+        "false_stops": 2,
+        "false_audio_emissions": 25,
+        "correct_text": 128,
+        "text_opportunities": 128,
+        "heard_word_correct": 92,
+        "reference_word_correct": 94,
+        "uninterrupted_outputs": 94,
+        "mean_waveform_cosine": 0.9937946796417236,
+        "thinking_while_emitting_and_listening": 757,
+        "audio_while_listening": 757
+      }
+    },
+    "4": {
+      "validation": {
+        "threshold": 1.0,
+        "coverage": 0.0,
+        "answered": 0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "nll": 5.152973175048828,
+        "random_facts": 1024,
+        "fano_bits_estimate": 5.75480374031531,
+        "by_kind": {
+          "random": {
+            "queries": 1024,
+            "forced_correct": 87,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 1024
+          },
+          "rule": {
+            "queries": 103,
+            "forced_correct": 9,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 103
+          },
+          "unknown": {
+            "queries": 512,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 512
+          }
+        }
+      },
+      "test": {
+        "threshold": 1.0,
+        "coverage": 0.0,
+        "answered": 0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "nll": 4.952410697937012,
+        "random_facts": 1024,
+        "fano_bits_estimate": 474.58534577384216,
+        "by_kind": {
+          "random": {
+            "queries": 2048,
+            "forced_correct": 673,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 2048
+          },
+          "rule": {
+            "queries": 206,
+            "forced_correct": 9,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 206
+          },
+          "unknown": {
+            "queries": 1024,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 1024
+          }
+        }
+      },
+      "peak_cuda_allocated_bytes": 68038656,
+      "peak_scope": "includes resident model and input tensors in this process",
+      "resident_tensor_bytes": 1548110,
+      "time_seconds": 0.22899925999809057,
+      "file_bytes": 1583608,
+      "checkpoint_sha256": "0b8d9edc98c22cfc758d1e08b30a2ec1e7a97e2cacab651d0801551e3cca2d61",
+      "estimated_fact_bits_per_file_byte": 0.00029968612546403035,
+      "speech_test": {
+        "actions": 1412,
+        "action_ticks": 1440,
+        "stop_hits": 9,
+        "requested_stops": 34,
+        "false_stops": 3,
+        "false_audio_emissions": 25,
+        "correct_text": 128,
+        "text_opportunities": 128,
+        "heard_word_correct": 81,
+        "reference_word_correct": 94,
+        "uninterrupted_outputs": 94,
+        "mean_waveform_cosine": 0.9260243773460388,
+        "thinking_while_emitting_and_listening": 756,
+        "audio_while_listening": 756
+      }
+    }
+  },
+  "provenance": {
+    "git_commit": "bd80f19cb54e52dda9eecfbaaff8712132773f76",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "training/train_intrinsic_facts.py": "2c5e9346e59110b407bc368cd0f2f101f8e1852dfb06b4e6218e5098f842df58",
+      "models/parallel_stream.py": "d7b4f44c3d6cdbfa9886a11058fc812a68ad376b32a18f8a3f5a9b7a5afcf935",
+      "models/packed_weights.py": "272e7a733855b176e05aad7bd4f80c3b8754002c8f126785fde7d35fb15a20fd",
+      "evaluation/intrinsic_facts.py": "89b4c3c7db0aee9cb1d70a8bab032e4db33f8c038e949c2af5ee1ce3bd890a5a",
+      "evaluation/intrinsic_metrics.py": "cb9606be19fab724b3de193583da6c6ce89df892887ce6f45cf286df7df35365",
+      "evaluation/parallel_speech.py": "6760aa61ac944238a49876ab17d982cae71709770a6ca0cef74a3459db736d01",
+      "training/train_parallel_speech.py": "66441fade5fda30c008f74f28426470caf68e01372879ba4e93ec5e890be3b76",
+      "models/parallel_audio_codec.py": "7b6c2576d9ca51c4d63203863aea69cde0197a9cdda28970bb6eceabe76c2b8b"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  },
+  "speech_before": {
+    "actions": 1408,
+    "action_ticks": 1440,
+    "stop_hits": 12,
+    "requested_stops": 34,
+    "false_stops": 10,
+    "false_audio_emissions": 22,
+    "correct_text": 128,
+    "text_opportunities": 128,
+    "heard_word_correct": 94,
+    "reference_word_correct": 94,
+    "uninterrupted_outputs": 94,
+    "mean_waveform_cosine": 0.9966938495635986,
+    "thinking_while_emitting_and_listening": 746,
+    "audio_while_listening": 746
+  },
+  "speech_sources": {
+    "speech_sha256": "49650f2341b26d886b46b3f4fb8fed59e30300b17550f1ee4a768b3106cf93a0",
+    "codec_sha256": "5db61ed3f07f676c3bf0a01951a68030d1ed0b4c47ffe87cb2533ec6d8b4b8e1",
+    "scorer_sha256": "5a5b42dea2958f226543dfd04de5d7b5402ce0486135f34836c2043baaf07072"
+  }
+}

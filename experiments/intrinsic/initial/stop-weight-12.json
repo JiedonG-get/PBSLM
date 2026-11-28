@@ -1,0 +1,103 @@
+{
+  "phase": "finished",
+  "selected_step": 300,
+  "seconds": 278.5037107459939,
+  "checkpoint_sha256": "2973ac809bb2ccdc07b589e3422795cda55289c43ed2e462cccfca68fc15a61e",
+  "settings": {
+    "initialization": "random",
+    "seed": 4290,
+    "steps": 1800,
+    "stop_weight": 12.0,
+    "codec_sha256": "5db61ed3f07f676c3bf0a01951a68030d1ed0b4c47ffe87cb2533ec6d8b4b8e1",
+    "scorer_sha256": "5a5b42dea2958f226543dfd04de5d7b5402ce0486135f34836c2043baaf07072",
+    "corpus_sha256": "49650f2341b26d886b46b3f4fb8fed59e30300b17550f1ee4a768b3106cf93a0",
+    "speaker_disjoint_split_sha256": {
+      "train": "d51430e7aa79b6dfb17e424adbf15cd773c23ef18d5500721ae2203f320b824d",
+      "validation": "24db1e62a371ed921f611531a92f36962e21cc68d6eb49c26f24bebfe685cf0e",
+      "test": "0f89f800b64e2086020e51aa5e7a84fc11af6a92c5a80cd2d071c9f3c80504df"
+    },
+    "tokenizer_sha256": "45667bf1c30d34455b1757b413e23a106ee5f02f1a2b4333fe258ef76736693d",
+    "provenance": {
+      "git_commit": "eeedf3d993cdcedb0b92a0046bb4f9e711737cc1",
+      "git_status": "",
+      "source_sha256_at_capture": {
+        "models/parallel_stream.py": "d7b4f44c3d6cdbfa9886a11058fc812a68ad376b32a18f8a3f5a9b7a5afcf935",
+        "models/parallel_audio_codec.py": "7b6c2576d9ca51c4d63203863aea69cde0197a9cdda28970bb6eceabe76c2b8b",
+        "models/duplex_acoustic.py": "b96feddeb55011169ebb3a3af621ff4e071c0cd3516c353f683bec44dfd02848",
+        "training/train_parallel_speech.py": "220be59f23bffa96df5285b49e2da964dc04b33938297519606546a37357bf22",
+        "training/train_parallel_stream.py": "1ed0aa004697daf739a2ebb38bfcf47d0a407ed97b7d8236a94de9aba54ed39d",
+        "evaluation/parallel_speech.py": "6760aa61ac944238a49876ab17d982cae71709770a6ca0cef74a3459db736d01",
+        "evaluation/duplex_speech.py": "273f041ec795a21ef4459f0cb1cebef268b4ba282b4c17fc8acffc2a5d7e3b9d",
+        "runtime/parallel_stream.py": "88aa3b3d28c29502485e9b12e6514e7feccca2751dd993ddaf5337ba42887078"
+      },
+      "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+      "torch": "2.7.1+cu118",
+      "cuda_build": "11.8",
+      "cudnn": 90100,
+      "gpu": "Tesla T4",
+      "deterministic_algorithms": false,
+      "cudnn_deterministic": false,
+      "cudnn_benchmark": false,
+      "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+    }
+  },
+  "test": {
+    "full": {
+      "actions": 1390,
+      "action_ticks": 1440,
+      "stop_hits": 16,
+      "requested_stops": 30,
+      "false_stops": 36,
+      "false_audio_emissions": 14,
+      "correct_text": 126,
+      "text_opportunities": 126,
+      "heard_word_correct": 96,
+      "reference_word_correct": 96,
+      "uninterrupted_outputs": 96,
+      "mean_waveform_cosine": 0.9955942630767822,
+      "thinking_while_emitting_and_listening": 704,
+      "audio_while_listening": 704
+    },
+    "without_microphone": {
+      "actions": 1004,
+      "action_ticks": 1440,
+      "stop_hits": 0,
+      "requested_stops": 30,
+      "false_stops": 0,
+      "false_audio_emissions": 21,
+      "correct_text": 126,
+      "text_opportunities": 126,
+      "heard_word_correct": 63,
+      "reference_word_correct": 96,
+      "uninterrupted_outputs": 96,
+      "mean_waveform_cosine": 0.287319540977478,
+      "thinking_while_emitting_and_listening": 341,
+      "audio_while_listening": 341
+    },
+    "without_image": {
+      "actions": 1196,
+      "action_ticks": 1440,
+      "stop_hits": 19,
+      "requested_stops": 30,
+      "false_stops": 215,
+      "false_audio_emissions": 11,
+      "correct_text": 63,
+      "text_opportunities": 126,
+      "heard_word_correct": 52,
+      "reference_word_correct": 96,
+      "uninterrupted_outputs": 96,
+      "mean_waveform_cosine": 0.5610767006874084,
+      "thinking_while_emitting_and_listening": 678,
+      "audio_while_listening": 678
+    }
+  },
+  "recorded_example_indices": [
+    0,
+    1,
+    3,
+    4,
+    6,
+    8
+  ]
+}

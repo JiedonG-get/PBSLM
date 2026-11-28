@@ -1,0 +1,334 @@
+{
+  "phase": "finished",
+  "world_seed": 6109,
+  "seed": 2817,
+  "sites": 512,
+  "steps": 6500,
+  "base_sha256": null,
+  "diverse_prompts": true,
+  "factorized": true,
+  "span_roles": true,
+  "scores": {
+    "32": {
+      "validation": {
+        "threshold": 1.0,
+        "coverage": 0.0,
+        "answered": 0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "nll": 10.651031494140625,
+        "random_facts": 1024,
+        "fano_bits_estimate": 5.75480374031531,
+        "by_kind": {
+          "random": {
+            "queries": 1024,
+            "forced_correct": 87,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 1024
+          },
+          "rule": {
+            "queries": 103,
+            "forced_correct": 4,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 103
+          },
+          "unknown": {
+            "queries": 512,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 512
+          }
+        }
+      },
+      "test": {
+        "threshold": 1.0,
+        "coverage": 0.0,
+        "answered": 0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "nll": 5.320481777191162,
+        "random_facts": 1024,
+        "fano_bits_estimate": 468.8458556163846,
+        "by_kind": {
+          "random": {
+            "queries": 2048,
+            "forced_correct": 669,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 2048
+          },
+          "rule": {
+            "queries": 206,
+            "forced_correct": 10,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 206
+          },
+          "unknown": {
+            "queries": 1024,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 1024
+          }
+        }
+      },
+      "peak_cuda_allocated_bytes": 54757888,
+      "peak_scope": "includes resident model and input tensors in this process",
+      "resident_tensor_bytes": 6248524,
+      "time_seconds": 0.18115756400220562,
+      "file_bytes": 6270709,
+      "checkpoint_sha256": "9dc55039bdecc2db0f9d343679e75e5f1db053b14958d1a5eceb40eea8b5ee0b",
+      "estimated_fact_bits_per_file_byte": 7.476759894557132e-05
+    },
+    "16": {
+      "validation": {
+        "threshold": 1.0,
+        "coverage": 0.0,
+        "answered": 0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "nll": 10.652033805847168,
+        "random_facts": 1024,
+        "fano_bits_estimate": 5.75480374031531,
+        "by_kind": {
+          "random": {
+            "queries": 1024,
+            "forced_correct": 87,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 1024
+          },
+          "rule": {
+            "queries": 103,
+            "forced_correct": 4,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 103
+          },
+          "unknown": {
+            "queries": 512,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 512
+          }
+        }
+      },
+      "test": {
+        "threshold": 1.0,
+        "coverage": 0.0,
+        "answered": 0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "nll": 5.320586681365967,
+        "random_facts": 1024,
+        "fano_bits_estimate": 468.8458556163846,
+        "by_kind": {
+          "random": {
+            "queries": 2048,
+            "forced_correct": 669,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 2048
+          },
+          "rule": {
+            "queries": 206,
+            "forced_correct": 10,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 206
+          },
+          "unknown": {
+            "queries": 1024,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 1024
+          }
+        }
+      },
+      "peak_cuda_allocated_bytes": 41815552,
+      "peak_scope": "includes resident model and input tensors in this process",
+      "resident_tensor_bytes": 3124262,
+      "time_seconds": 0.16885347900097258,
+      "file_bytes": 3146421,
+      "checkpoint_sha256": "8354b31a5a49d478302387dbceb26c8eba07f6ae55f237e89630927835c01ba1",
+      "estimated_fact_bits_per_file_byte": 0.00014900925706267044
+    },
+    "8": {
+      "validation": {
+        "threshold": 1.0,
+        "coverage": 0.0,
+        "answered": 0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "nll": 10.623589515686035,
+        "random_facts": 1024,
+        "fano_bits_estimate": 6.241762480575289,
+        "by_kind": {
+          "random": {
+            "queries": 1024,
+            "forced_correct": 88,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 1024
+          },
+          "rule": {
+            "queries": 103,
+            "forced_correct": 4,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 103
+          },
+          "unknown": {
+            "queries": 512,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 512
+          }
+        }
+      },
+      "test": {
+        "threshold": 1.0,
+        "coverage": 0.0,
+        "answered": 0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "nll": 5.306852340698242,
+        "random_facts": 1024,
+        "fano_bits_estimate": 471.71240291561935,
+        "by_kind": {
+          "random": {
+            "queries": 2048,
+            "forced_correct": 671,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 2048
+          },
+          "rule": {
+            "queries": 206,
+            "forced_correct": 10,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 206
+          },
+          "unknown": {
+            "queries": 1024,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 1024
+          }
+        }
+      },
+      "peak_cuda_allocated_bytes": 51321344,
+      "peak_scope": "includes resident model and input tensors in this process",
+      "resident_tensor_bytes": 2186764,
+      "time_seconds": 0.23805744398850948,
+      "file_bytes": 2220021,
+      "checkpoint_sha256": "938701e2754afbaaa514e2d959a34cddd13f699aebb28213f28d8125ed010363",
+      "estimated_fact_bits_per_file_byte": 0.00021248105442048492
+    },
+    "4": {
+      "validation": {
+        "threshold": 1.0,
+        "coverage": 0.0,
+        "answered": 0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "nll": 10.918092727661133,
+        "random_facts": 1024,
+        "fano_bits_estimate": 7.809528260024308,
+        "by_kind": {
+          "random": {
+            "queries": 1024,
+            "forced_correct": 91,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 1024
+          },
+          "rule": {
+            "queries": 103,
+            "forced_correct": 4,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 103
+          },
+          "unknown": {
+            "queries": 512,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 512
+          }
+        }
+      },
+      "test": {
+        "threshold": 1.0,
+        "coverage": 0.0,
+        "answered": 0,
+        "errors": 0,
+        "answered_error_rate": null,
+        "nll": 5.536421298980713,
+        "random_facts": 1024,
+        "fano_bits_estimate": 368.6871324708545,
+        "by_kind": {
+          "random": {
+            "queries": 2048,
+            "forced_correct": 596,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 2048
+          },
+          "rule": {
+            "queries": 206,
+            "forced_correct": 7,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 206
+          },
+          "unknown": {
+            "queries": 1024,
+            "forced_correct": 0,
+            "answered": 0,
+            "answered_errors": 0,
+            "abstained": 1024
+          }
+        }
+      },
+      "peak_cuda_allocated_bytes": 50613760,
+      "peak_scope": "includes resident model and input tensors in this process",
+      "resident_tensor_bytes": 1478668,
+      "time_seconds": 0.26575621200026944,
+      "file_bytes": 1511797,
+      "checkpoint_sha256": "568c95862fcbb59c78d64c0be20d60a039a9ce0e48fc7510f67e7d07947986e5",
+      "estimated_fact_bits_per_file_byte": 0.0002438734383457928
+    }
+  },
+  "provenance": {
+    "git_commit": "b3c233ba733a7412bde95e4a42c34c5e016f3a94",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "training/train_intrinsic_facts.py": "fc5ec574355ae84fdfe0778a04b9c1ff41a8b7e0056f6c9e6e578ad65ea27f1d",
+      "models/parallel_stream.py": "7f9c19dc7921d29bbc4cd03e7cda02991966166b1cae5a84d2a16f457395b6e6",
+      "models/packed_weights.py": "272e7a733855b176e05aad7bd4f80c3b8754002c8f126785fde7d35fb15a20fd",
+      "evaluation/intrinsic_facts.py": "89b4c3c7db0aee9cb1d70a8bab032e4db33f8c038e949c2af5ee1ce3bd890a5a",
+      "evaluation/intrinsic_metrics.py": "cb9606be19fab724b3de193583da6c6ce89df892887ce6f45cf286df7df35365"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
