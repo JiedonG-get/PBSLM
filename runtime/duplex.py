@@ -65,12 +65,12 @@ class Pulse:
     def channels(self):
         return [name for name in ("text", "frame", "audio", "voice") if getattr(self, name) is not None]
 
-    def wire(self, tokenizer):
+    def wire(self, tokenizer, *, frame_columns=False):
         ids = []
         frames, audio = {}, {}
         if self.frame is not None:
             frames[len(ids)] = self.frame
-            ids.append(FRAME)
+            ids.extend((FRAME, FRAME, FRAME) if frame_columns else (FRAME,))
         if self.audio is not None:
             audio[len(ids)] = self.audio
             ids.append(AUDIO)
@@ -189,7 +189,7 @@ class DuplexEngine:
 
     @torch.inference_mode()
     def ingest(self, cursor, pulse):
-        ids, frames, audio = pulse.wire(self.tokenizer)
+        ids, frames, audio = pulse.wire(self.tokenizer, frame_columns=self.model.config.frame_columns)
         text_start = next((index for index in range(len(ids) - 1, -1, -1) if ids[index] == INPUT), None)
         positions = range(text_start + 1, len(ids) - 1) if pulse.text else ()
         if pulse.frame is not None and (self.model.visual_transition is not None or self.model.temporal_video is not None):

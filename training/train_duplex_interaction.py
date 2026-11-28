@@ -49,7 +49,7 @@ class Example:
 
 
 def encode_scene(item, tokenizer, *, learned_thoughts=False, sensory_only=False,
-                 acoustic_context=False, visual_transition=False, temporal_video=False):
+                 acoustic_context=False, visual_transition=False, temporal_video=False, frame_columns=False):
     tokens = [START, LANGUAGES[item.language]]
     words, routes, frames, audio, voice = {}, {}, {}, {}, {}
     near_field = []
@@ -60,7 +60,7 @@ def encode_scene(item, tokenizer, *, learned_thoughts=False, sensory_only=False,
     committed_since_thought = 0
     for step in item.steps:
         if isinstance(step.event, Pulse):
-            ids, frame_inputs, audio_inputs = step.event.wire(tokenizer)
+            ids, frame_inputs, audio_inputs = step.event.wire(tokenizer, frame_columns=frame_columns)
             for index, frame in frame_inputs.items():
                 if video_width:
                     recent_frames, frame = frame_history(recent_frames, frame, video_width)
@@ -261,6 +261,7 @@ def main():
     parser.add_argument("--native-acoustic", type=Path)
     parser.add_argument("--visual-transition", action="store_true")
     parser.add_argument("--response-context", action="store_true")
+    parser.add_argument("--frame-columns", action="store_true")
     parser.add_argument("--native-video", type=Path)
     parser.add_argument("--human-video-repeat", type=int, default=1)
     parser.add_argument("--learned-thoughts", action="store_true")
@@ -284,12 +285,14 @@ def main():
     torch.manual_seed(args.seed)
     generator = torch.Generator().manual_seed(args.seed + 1)
     model, source = load_checkpoint(args.base, args.tokenizer)
-    if args.visual_transition or args.native_video is not None or args.response_context:
+    if args.visual_transition or args.native_video is not None or args.response_context or args.frame_columns:
         config = replace(model.config, visual_transition=args.visual_transition,
-                         temporal_video=args.native_video is not None, response_context=args.response_context)
+                         temporal_video=args.native_video is not None, response_context=args.response_context,
+                         frame_columns=args.frame_columns)
         extended = DuplexLM(config)
         unloaded = extended.load_state_dict(model.state_dict(), strict=False)
-        added = ("visual_transition.", "temporal_video.", "temporal_projection.", "response_context.")
+        added = ("visual_transition.", "temporal_video.", "temporal_projection.", "response_context.",
+                 "frame_positions")
         if unloaded.unexpected_keys or any(not name.startswith(added) for name in unloaded.missing_keys):
             raise ValueError("native vision checkpoint has incompatible base tensors")
         model = extended
@@ -363,7 +366,8 @@ def main():
     def encode_all(scenes, *, sensory_only=False):
         return [encode_scene(item, tokenizer, learned_thoughts=args.learned_thoughts,
                              sensory_only=sensory_only, acoustic_context=model.config.acoustic_context,
-                             visual_transition=model.config.visual_transition, temporal_video=model.config.temporal_video)
+                             visual_transition=model.config.visual_transition, temporal_video=model.config.temporal_video,
+                             frame_columns=model.config.frame_columns)
                 for item in scenes]
 
     train_examples = encode_all(train)
@@ -385,6 +389,7 @@ def main():
         "motion_train": args.motion_train, "motion_validation": args.motion_validation,
         "watch_train": args.watch_train, "watch_validation": args.watch_validation,
         "visual_transition": args.visual_transition, "response_context": args.response_context,
+        "frame_columns": args.frame_columns,
         "human_video_repeat": args.human_video_repeat,
         "native_video_sha256": file_sha256(args.native_video) if args.native_video else None,
         "native_acoustic_sha256": file_sha256(args.native_acoustic) if args.native_acoustic else None,

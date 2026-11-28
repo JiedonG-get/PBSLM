@@ -36,6 +36,7 @@ class DuplexConfig:
     visual_transition: bool = False
     temporal_video: bool = False
     response_context: bool = False
+    frame_columns: bool = False
 
     def __post_init__(self):
         if min(self.vocab, self.width, self.depth, self.heads, self.window) < 1:
@@ -44,6 +45,8 @@ class DuplexConfig:
             raise ValueError("a separate stop projection requires the four-action sensory policy")
         if self.action_count not in (3, 4):
             raise ValueError("native action head must have three or four classes")
+        if self.frame_columns and self.window < 3:
+            raise ValueError("column tokens require an attention window of at least three tokens")
         if not 0 <= self.copy_window <= self.window:
             raise ValueError("copy window must fit the attention window")
         if self.width % (2 * self.heads) or self.window > 512:
@@ -187,6 +190,9 @@ class DuplexLM(nn.Module):
             nn.Conv2d(3, 24, kernel_size=4, stride=4), nn.GELU(), nn.Flatten(start_dim=1),
             nn.Linear(24 * 6 * 6, config.width), nn.RMSNorm(config.width),
         )
+        self.frame_positions = nn.Parameter(torch.empty(2, config.width)) if config.frame_columns else None
+        if self.frame_positions is not None:
+            nn.init.normal_(self.frame_positions, std=0.02)
         self.visual_transition = None
         if config.visual_transition:
             self.visual_transition = nn.Sequential(
@@ -232,6 +238,13 @@ class DuplexLM(nn.Module):
             if frames is not None:
                 positions, pixels = frames
                 flat = flat.index_add(0, positions, self.visual_features(pixels).to(flat.dtype))
+                if self.frame_positions is not None:
+                    current = pixels if pixels.ndim == 4 else pixels[:, -1]
+                    left, right = current.chunk(2, dim=-1)
+                    columns = torch.stack((left, right), dim=1).flatten(0, 1).repeat_interleave(2, dim=-1)
+                    features = self.frames(columns).reshape(len(current), 2, -1) + self.frame_positions
+                    next_positions = positions[:, None] + torch.arange(1, 3, device=positions.device)
+                    flat = flat.index_add(0, next_positions.flatten(), features.flatten(0, 1).to(flat.dtype))
             if audio is not None:
                 positions, waveform = audio
                 flat = flat.index_add(0, positions, self.audio(self._audio_features(waveform)).to(flat.dtype))
