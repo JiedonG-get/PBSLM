@@ -63,6 +63,7 @@ class SpeechRenderer:
         self.wav_origin = None
         self.on_capacity_change = None
         self.on_audio = on_audio
+        self._active_epoch = None
         self.task = asyncio.create_task(self._run())
         self.task.add_done_callback(self._notify_capacity)
 
@@ -76,6 +77,10 @@ class SpeechRenderer:
             return False
         # Leave room for a completed word, punctuation and the final fragment.
         return len(self.pending) < MAX_BUFFERED_UTTERANCES - 2
+
+    @property
+    def busy(self):
+        return bool(self.pending or self.fragment or self._active_epoch is not None)
 
     def _schedule(self):
         phrase, self.fragment = self.fragment.strip(), ""
@@ -160,6 +165,7 @@ class SpeechRenderer:
                         await self.changed.wait()
                         continue
                     epoch, phrase = self.pending.popleft()
+                    self._active_epoch = epoch
                     self._notify_capacity()
                     pcm = await self._synthesize(phrase)
                     emitted = 0
@@ -198,6 +204,7 @@ class SpeechRenderer:
                     self.events.append(finished)
                     if self.on_audio is not None:
                         self.on_audio(finished)
+                    self._active_epoch = None
 
     async def close(self, *, drain=True):
         self.closed = True
