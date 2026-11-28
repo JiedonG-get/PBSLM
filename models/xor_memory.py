@@ -85,6 +85,8 @@ def write_xor_memory(path, keys, values, *, fingerprint_bits=12, seed=1933):
     if path.exists():
         raise FileExistsError(path)
     block = max(3, (int(len(keys) * 1.30) + 32 + 2) // 3)
+    if block * 3 >= (1 << 32):
+        raise ValueError("retrieval code exceeds the uint32 address range")
     rng = np.random.default_rng(seed)
     for attempt in range(32):
         chosen = int(rng.integers(0, 1 << 63))

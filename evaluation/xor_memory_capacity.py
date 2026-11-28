@@ -32,7 +32,9 @@ def main():
     for seed in args.seeds:
         for size in args.sizes:
             rng = np.random.default_rng(seed + size)
-            keys = np.unique(rng.integers(0, 1 << 63, size * 2, dtype=np.uint64))[:size]
+            candidates = rng.integers(0, 1 << 63, size * 2, dtype=np.uint64)
+            _, first = np.unique(candidates, return_index=True)
+            keys = candidates[np.sort(first)[:size]]
             values = rng.integers(0, 16, size, dtype=np.uint8)
             negatives = rng.integers(0, 1 << 63, args.queries * 2, dtype=np.uint64)
             negatives = negatives[~np.isin(negatives, keys)][:args.queries]
