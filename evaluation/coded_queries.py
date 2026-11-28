@@ -82,7 +82,7 @@ def queries(seed, split, count):
     return result
 
 
-def encode(examples):
+def encode(examples, *, attribute_spans=False):
     sequences = [item.text.encode("utf-8") for item in examples]
     lengths = torch.tensor([len(item) for item in sequences])
     tokens = torch.zeros((len(examples), int(lengths.max())), dtype=torch.long)
@@ -95,6 +95,13 @@ def encode(examples):
                 left = len(example.text[:match.start()].encode("utf-8"))
                 right = len(example.text[:match.end()].encode("utf-8"))
                 roles[index, left:right] = label
+        if attribute_spans:
+            for attribute, words in enumerate(ATTRIBUTES):
+                for word in words:
+                    for match in re.finditer(re.escape(word), example.text):
+                        left = len(example.text[:match.start()].encode("utf-8"))
+                        right = len(example.text[:match.end()].encode("utf-8"))
+                        roles[index, left:right] = attribute + 3
     return tokens, lengths, roles, torch.tensor([item.attribute for item in examples])
 
 

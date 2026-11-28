@@ -25,13 +25,14 @@ class Address:
 
 
 class AddressReader(nn.Module):
-    def __init__(self, embedding=32, width=48):
+    def __init__(self, embedding=32, width=48, attribute_spans=False):
         super().__init__()
         self.embedding_width = embedding
         self.width = width
+        self.attribute_spans = attribute_spans
         self.embedding = nn.Embedding(257, embedding, padding_idx=0)
         self.encoder = nn.GRU(embedding, width, batch_first=True, bidirectional=True)
-        self.roles = nn.Linear(2 * width, 3)
+        self.roles = nn.Linear(2 * width, 5 if attribute_spans else 3)
         self.attribute = nn.Sequential(nn.Linear(4 * width, width), nn.SiLU(), nn.Linear(width, 3))
 
     def forward(self, tokens, lengths):
@@ -76,10 +77,21 @@ class AddressReader(nn.Module):
                 fields.append(int(selected[1:]))
                 confidences.append(float(probability[indices, role].min()))
             category = int(attribute.argmax())
+            if self.attribute_spans:
+                attributes_present = [role for role in (3, 4) if bool((labels == role).any())]
+                category = attributes_present[0] - 3 if len(attributes_present) == 1 else 2
+                if category < 2:
+                    indices = (labels == category + 3).nonzero().flatten().tolist()
+                    contiguous = indices == list(range(indices[0], indices[-1] + 1))
+                    if not contiguous:
+                        category = 2
+                    else:
+                        confidences.append(float(probability[indices, category + 3].min()))
             if len(fields) != 2 or fields[1] >= 16 or category == 2:
                 result.append(None)
             else:
-                result.append(Address(*fields, category, min(*confidences, float(attribute[category]))))
+                semantic_confidence = 1. if self.attribute_spans else float(attribute[category])
+                result.append(Address(*fields, category, min(*confidences, semantic_confidence)))
         return result
 
 
