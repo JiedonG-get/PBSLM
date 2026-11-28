@@ -104,6 +104,7 @@ def main():
     parser.add_argument("--speech", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--espeak", default="espeak-ng")
+    parser.add_argument("--wav-directory", type=Path)
     parser.add_argument("--split", choices=("validation", "test"), default="test")
     parser.add_argument("--clips-per-command", type=int, default=4)
     parser.add_argument("--supported-brief", action="store_true")
@@ -117,8 +118,12 @@ def main():
     engine = DuplexEngine(model.to(args.device), DuplexTokenizer.load(args.tokenizer),
                           precision="float16" if args.device == "cuda" else "float32")
     scenarios = triple_scenes(args.speech, args.split, args.clips_per_command, supported_brief=args.supported_brief)
-    with TemporaryDirectory() as root:
-        rows = asyncio.run(run(engine, scenarios, Path(root), args.espeak))
+    if args.wav_directory is None:
+        with TemporaryDirectory() as root:
+            rows = asyncio.run(run(engine, scenarios, Path(root), args.espeak))
+    else:
+        args.wav_directory.mkdir(parents=True)
+        rows = asyncio.run(run(engine, scenarios, args.wav_directory, args.espeak))
     columns = ("visual_and_voice_arrivals", "arrivals_during_pcm", "matched_stops",
                "matched_stop_during_decode", "expected_stops", "expected_revisions", "matched_revisions",
                "stale_pcm_starts_after_stop", "stale_pcm_blocks_after_ingress", "speech_buffer_overflows", "pcm_bytes")

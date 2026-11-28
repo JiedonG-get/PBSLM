@@ -92,9 +92,12 @@ class SpeechRenderer:
             self.fragment = ""
             self.events.append({"kind": "speech_revision", "at": perf_counter(), "epoch": epoch})
         if kind == "output_committed":
-            self.fragment += event["text"]
+            text = event["text"]
+            if self.voice != "cmn" and text[:1].isspace() and len(self.fragment.strip()) >= 5:
+                self._schedule()
+            self.fragment += text
             if (self.fragment.endswith((".", "!", "?", ",", "。", "！", "？", "，", "\n"))
-                    or (len(self.fragment) >= 10 and (self.voice == "cmn" or self.fragment[-1:].isspace()))
+                    or (len(self.fragment) >= 8 and (self.voice == "cmn" or self.fragment[-1:].isspace()))
                     or len(self.fragment) >= 36):
                 self._schedule()
         elif kind == "speech_ended":
