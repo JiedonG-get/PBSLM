@@ -1,0 +1,39 @@
+{
+  "format": "pbslm.address_reader.v1",
+  "started_utc": "2026-11-28T20:41:38.074545+00:00",
+  "settings": {
+    "seed": 81173,
+    "batch": 96,
+    "lr": 0.001,
+    "config": {
+      "embedding": 32,
+      "width": 48,
+      "address_kind": "graph"
+    },
+    "graph_language_augmentation": true
+  },
+  "minimum_seconds": 0.0,
+  "minimum_steps": 3000,
+  "parameters": 41542,
+  "initial_effective_seconds": 0.0,
+  "provenance": {
+    "git_commit": "4a6315f47370052551301093796cb3c9ca0243fe",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "models/address_reader.py": "6094304134303eb2311386a13f560480f33902b29f7e28b7e1f279eab965c71a",
+      "training/train_address_reader.py": "2417a40d66228ee9dbd4bda15c797397374e219aa52e481979dc94f13d273f55",
+      "evaluation/coded_queries.py": "912c138919c51d936b5b394d77fcf748fba5264bd353266777e2fac81072cf89",
+      "evaluation/graph_queries.py": "4703b355bad8741cc3d072690d414bec8c819817a797fbcffd60c8c7c24c3a08"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
