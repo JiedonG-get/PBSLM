@@ -1,0 +1,204 @@
+{
+  "phase": "finished",
+  "tests": {
+    "nq-614971": {
+      "accuracy_counts": {
+        "span": 825,
+        "span-extended": 827,
+        "source-base": 824,
+        "source": 843
+      },
+      "test_questions": 3610,
+      "pooling_only_same_basic_features": {
+        "gained": 13,
+        "lost": 14,
+        "delta": -1,
+        "mcnemar_p_two_sided": 1.0
+      },
+      "pooling_only_same_extended_features": {
+        "gained": 33,
+        "lost": 17,
+        "delta": 16,
+        "mcnemar_p_two_sided": 0.03283913756426872
+      },
+      "extra_features_within_span": {
+        "gained": 38,
+        "lost": 36,
+        "delta": 2,
+        "mcnemar_p_two_sided": 0.9075606176125273
+      },
+      "extra_features_within_pooling": {
+        "gained": 56,
+        "lost": 37,
+        "delta": 19,
+        "mcnemar_p_two_sided": 0.06138589870445874
+      }
+    },
+    "nq-782151": {
+      "accuracy_counts": {
+        "span": 842,
+        "span-extended": 834,
+        "source-base": 837,
+        "source": 843
+      },
+      "test_questions": 3610,
+      "pooling_only_same_basic_features": {
+        "gained": 4,
+        "lost": 9,
+        "delta": -5,
+        "mcnemar_p_two_sided": 0.2668457031250002
+      },
+      "pooling_only_same_extended_features": {
+        "gained": 16,
+        "lost": 7,
+        "delta": 9,
+        "mcnemar_p_two_sided": 0.09313964843750025
+      },
+      "extra_features_within_span": {
+        "gained": 43,
+        "lost": 51,
+        "delta": -8,
+        "mcnemar_p_two_sided": 0.47049211489039017
+      },
+      "extra_features_within_pooling": {
+        "gained": 49,
+        "lost": 43,
+        "delta": 6,
+        "mcnemar_p_two_sided": 0.602412277696143
+      }
+    },
+    "nq-915389": {
+      "accuracy_counts": {
+        "span": 838,
+        "span-extended": 833,
+        "source-base": 837,
+        "source": 839
+      },
+      "test_questions": 3610,
+      "pooling_only_same_basic_features": {
+        "gained": 3,
+        "lost": 4,
+        "delta": -1,
+        "mcnemar_p_two_sided": 1.0
+      },
+      "pooling_only_same_extended_features": {
+        "gained": 22,
+        "lost": 16,
+        "delta": 6,
+        "mcnemar_p_two_sided": 0.4176921908365321
+      },
+      "extra_features_within_span": {
+        "gained": 39,
+        "lost": 44,
+        "delta": -5,
+        "mcnemar_p_two_sided": 0.6608836477612238
+      },
+      "extra_features_within_pooling": {
+        "gained": 42,
+        "lost": 40,
+        "delta": 2,
+        "mcnemar_p_two_sided": 0.9121566075525701
+      }
+    },
+    "trivia-614971": {
+      "accuracy_counts": {
+        "span": 4721,
+        "span-extended": 4743,
+        "source-base": 4719,
+        "source": 4751
+      },
+      "test_questions": 11310,
+      "pooling_only_same_basic_features": {
+        "gained": 10,
+        "lost": 12,
+        "delta": -2,
+        "mcnemar_p_two_sided": 0.8318119049072266
+      },
+      "pooling_only_same_extended_features": {
+        "gained": 14,
+        "lost": 6,
+        "delta": 8,
+        "mcnemar_p_two_sided": 0.11531829833984333
+      },
+      "extra_features_within_span": {
+        "gained": 56,
+        "lost": 34,
+        "delta": 22,
+        "mcnemar_p_two_sided": 0.02630166513112283
+      },
+      "extra_features_within_pooling": {
+        "gained": 57,
+        "lost": 25,
+        "delta": 32,
+        "mcnemar_p_two_sided": 0.0005347214913281525
+      }
+    },
+    "trivia-782151": {
+      "accuracy_counts": {
+        "span": 4721,
+        "span-extended": 4741,
+        "source-base": 4735,
+        "source": 4757
+      },
+      "test_questions": 11310,
+      "pooling_only_same_basic_features": {
+        "gained": 15,
+        "lost": 1,
+        "delta": 14,
+        "mcnemar_p_two_sided": 0.0005187988281249995
+      },
+      "pooling_only_same_extended_features": {
+        "gained": 27,
+        "lost": 11,
+        "delta": 16,
+        "mcnemar_p_two_sided": 0.013852965261321452
+      },
+      "extra_features_within_span": {
+        "gained": 47,
+        "lost": 27,
+        "delta": 20,
+        "mcnemar_p_two_sided": 0.02651683255068548
+      },
+      "extra_features_within_pooling": {
+        "gained": 52,
+        "lost": 30,
+        "delta": 22,
+        "mcnemar_p_two_sided": 0.019826915845840735
+      }
+    },
+    "trivia-915389": {
+      "accuracy_counts": {
+        "span": 4736,
+        "span-extended": 4743,
+        "source-base": 4725,
+        "source": 4752
+      },
+      "test_questions": 11310,
+      "pooling_only_same_basic_features": {
+        "gained": 16,
+        "lost": 27,
+        "delta": -11,
+        "mcnemar_p_two_sided": 0.12628947438543167
+      },
+      "pooling_only_same_extended_features": {
+        "gained": 14,
+        "lost": 5,
+        "delta": 9,
+        "mcnemar_p_two_sided": 0.06356811523437503
+      },
+      "extra_features_within_span": {
+        "gained": 37,
+        "lost": 30,
+        "delta": 7,
+        "mcnemar_p_two_sided": 0.46381761789684955
+      },
+      "extra_features_within_pooling": {
+        "gained": 58,
+        "lost": 31,
+        "delta": 27,
+        "mcnemar_p_two_sided": 0.005544959035344678
+      }
+    }
+  },
+  "scope": "paired comparisons by question at each training seed; p-values unadjusted across comparisons"
+}
