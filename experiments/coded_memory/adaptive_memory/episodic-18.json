@@ -1,0 +1,233 @@
+{
+  "phase": "finished",
+  "seed": 93271,
+  "steps": 8000,
+  "parameters": 7493,
+  "weights_bytes": 33357,
+  "weights_sha256": "8d379a240e5b7c01731d9b8f35abd89e1b23c7c4f3d7bccac25e8ee8e4ee446a",
+  "test_seed": 471083,
+  "calibration_seed": 735129,
+  "key_bits_per_event": 18,
+  "raw_key_bits_per_event": 24,
+  "learned": {
+    "answered": 9565,
+    "correct": 6405,
+    "wrong": 3160,
+    "unknown_false_answers": 697,
+    "address_errors": 3160,
+    "queries": 16384,
+    "upper_95": 0.33837138914828335,
+    "cases": {
+      "exact": {
+        "queries": 2729,
+        "correct_values": 2148,
+        "returned_wrong": 581,
+        "abstained": 0
+      },
+      "alias": {
+        "queries": 2770,
+        "correct_values": 1662,
+        "returned_wrong": 438,
+        "abstained": 670
+      },
+      "revised": {
+        "queries": 2673,
+        "correct_values": 854,
+        "returned_wrong": 1109,
+        "abstained": 710
+      },
+      "revoked": {
+        "queries": 2729,
+        "correct_values": 1741,
+        "returned_wrong": 335,
+        "abstained": 653
+      },
+      "unknown": {
+        "queries": 2736,
+        "correct_values": 0,
+        "returned_wrong": 25,
+        "abstained": 2711
+      },
+      "near_unknown": {
+        "queries": 2747,
+        "correct_values": 0,
+        "returned_wrong": 672,
+        "abstained": 2075
+      }
+    }
+  },
+  "certified": null,
+  "certification_choice": null,
+  "certification_curve": [
+    {
+      "threshold": 0.0,
+      "answered": 4706,
+      "errors": 1559,
+      "adjusted_upper": 0.3489678855546344
+    },
+    {
+      "threshold": 0.125,
+      "answered": 1528,
+      "errors": 149,
+      "adjusted_upper": 0.11835406657366981
+    },
+    {
+      "threshold": 0.25,
+      "answered": 1528,
+      "errors": 149,
+      "adjusted_upper": 0.11835406657366981
+    },
+    {
+      "threshold": 0.5,
+      "answered": 1528,
+      "errors": 149,
+      "adjusted_upper": 0.11835406657366981
+    },
+    {
+      "threshold": 0.75,
+      "answered": 1528,
+      "errors": 149,
+      "adjusted_upper": 0.11835406657366981
+    },
+    {
+      "threshold": 1.0,
+      "answered": 1528,
+      "errors": 149,
+      "adjusted_upper": 0.11835406657366981
+    },
+    {
+      "threshold": 1.5,
+      "answered": 974,
+      "errors": 45,
+      "adjusted_upper": 0.06607422475964131
+    },
+    {
+      "threshold": 2.0,
+      "answered": 972,
+      "errors": 45,
+      "adjusted_upper": 0.06620875182698135
+    },
+    {
+      "threshold": 3.0,
+      "answered": 972,
+      "errors": 45,
+      "adjusted_upper": 0.06620875182698135
+    }
+  ],
+  "controls": {
+    "exact": {
+      "answered": 2729,
+      "correct": 2729,
+      "wrong": 0,
+      "unknown_false_answers": 0,
+      "address_errors": 0,
+      "queries": 16384,
+      "upper_95": 0.001097137635611034,
+      "cases": {
+        "exact": {
+          "queries": 2729,
+          "correct_values": 2729,
+          "returned_wrong": 0,
+          "abstained": 0
+        },
+        "alias": {
+          "queries": 2770,
+          "correct_values": 0,
+          "returned_wrong": 0,
+          "abstained": 2770
+        },
+        "revised": {
+          "queries": 2673,
+          "correct_values": 0,
+          "returned_wrong": 0,
+          "abstained": 2673
+        },
+        "revoked": {
+          "queries": 2729,
+          "correct_values": 0,
+          "returned_wrong": 0,
+          "abstained": 2729
+        },
+        "unknown": {
+          "queries": 2736,
+          "correct_values": 0,
+          "returned_wrong": 0,
+          "abstained": 2736
+        },
+        "near_unknown": {
+          "queries": 2747,
+          "correct_values": 0,
+          "returned_wrong": 0,
+          "abstained": 2747
+        }
+      }
+    },
+    "distance-1": {
+      "answered": 10901,
+      "correct": 10901,
+      "wrong": 0,
+      "unknown_false_answers": 0,
+      "address_errors": 0,
+      "queries": 16384,
+      "upper_95": 0.0002747748535689709,
+      "cases": {
+        "exact": {
+          "queries": 2729,
+          "correct_values": 2729,
+          "returned_wrong": 0,
+          "abstained": 0
+        },
+        "alias": {
+          "queries": 2770,
+          "correct_values": 2770,
+          "returned_wrong": 0,
+          "abstained": 0
+        },
+        "revised": {
+          "queries": 2673,
+          "correct_values": 2673,
+          "returned_wrong": 0,
+          "abstained": 0
+        },
+        "revoked": {
+          "queries": 2729,
+          "correct_values": 2729,
+          "returned_wrong": 0,
+          "abstained": 0
+        },
+        "unknown": {
+          "queries": 2736,
+          "correct_values": 0,
+          "returned_wrong": 0,
+          "abstained": 2736
+        },
+        "near_unknown": {
+          "queries": 2747,
+          "correct_values": 0,
+          "returned_wrong": 0,
+          "abstained": 2747
+        }
+      }
+    }
+  },
+  "peak_cuda_bytes": 23594496,
+  "seconds": 288.579186889001,
+  "provenance": {
+    "git_commit": "9a1a6a46d5747cb04946e8b642c87d34a9ab78b2",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/episodic_key_study.py": "ea3b69ff1ed756a74fa23c6f7a57e1d5ebd562c1fe9e9d6664842942a1a5dc7d",
+      "models/episodic_key_memory.py": "19d16157101c6dfa9675bd4069b53bed324a4c5246560b1ff63eae9c91bcd9c2"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

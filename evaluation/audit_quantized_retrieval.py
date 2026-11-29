@@ -12,6 +12,7 @@ import torch
 from evaluation.abstract_reader_direct import partitions
 from evaluation.dense_memory_index import DenseEncoder, DenseIndex
 from evaluation.quantize_dense_memory_index import QuantizedDenseIndex
+from evaluation.scalar_dense_memory_index import ScalarDenseIndex
 from models.file_hash import file_sha256
 from runtime.open_qa import LexicalKnowledge, benchmark_normalizer
 from training.train_duplex_text import write_json
@@ -42,6 +43,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for label in ("questions", "knowledge", "encoder", "original", "quantized", "output"):
         parser.add_argument(f"--{label}", type=Path, required=True)
+    parser.add_argument("--scalar", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(2)
     report, audit, groups = partitions(args.questions)
@@ -51,8 +53,9 @@ def main():
     encoder = DenseEncoder(args.encoder, device)
     normalize = benchmark_normalizer(report["dataset"])
     metrics = {}
+    compact = ScalarDenseIndex if args.scalar else QuantizedDenseIndex
     with closing(LexicalKnowledge(args.knowledge)) as knowledge:
-        for label, index_class, path in (("fp16", DenseIndex, args.original), ("quantized", QuantizedDenseIndex, args.quantized)):
+        for label, index_class, path in (("fp16", DenseIndex, args.original), ("quantized", compact, args.quantized)):
             torch.cuda.reset_peak_memory_stats()
             index = index_class(path, knowledge_hash, encoder_hash, device)
             metrics[label] = retrieval(index, encoder, groups["test"], knowledge, normalize)

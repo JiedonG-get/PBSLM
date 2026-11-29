@@ -64,27 +64,45 @@ def create(args):
     size = width // args.groups
     generator = torch.Generator().manual_seed(args.seed + 1)
     centers = torch.stack([train_codebook(training[:, block], generator) for block in range(args.groups)]).half()
-    codes = np.lib.format.open_memmap(args.output / "codes.npy", mode="w+", dtype=np.uint8, shape=(count, args.groups))
+    residuals = None
+    if args.residual:
+        innovations = []
+        for block in range(args.groups):
+            prior = centers[block].float()
+            delta = training[:, block] - prior[assignments(training[:, block], prior)]
+            innovations.append(train_codebook(delta, generator))
+        residuals = torch.stack(innovations).half()
+    fields = args.groups * (2 if args.residual else 1)
+    codes = np.lib.format.open_memmap(args.output / "codes.npy", mode="w+", dtype=np.uint8, shape=(count, fields))
     error = 0.
     for first in range(0, count, 16384):
         values = torch.tensor(vectors[first:first + 16384].copy(), device=args.device, dtype=torch.float32)
         rotated = (values @ rotation.float()).reshape(len(values), args.groups, size)
-        predicted = []
+        predicted, refinements = [], []
         for block in range(args.groups):
             code = assignments(rotated[:, block], centers[block].float())
             predicted.append(code)
-            error += float((rotated[:, block] - centers[block, code].float()).square().sum())
-        codes[first:first + len(values)] = torch.stack(predicted, dim=-1).cpu().numpy().astype(np.uint8)
+            delta = rotated[:, block] - centers[block, code].float()
+            if residuals is not None:
+                refinement = assignments(delta, residuals[block].float())
+                refinements.append(refinement)
+                delta -= residuals[block, refinement].float()
+            error += float(delta.square().sum())
+        codes[first:first + len(values)] = torch.stack([*predicted, *refinements], dim=-1).cpu().numpy().astype(np.uint8)
         print(json.dumps({"passages": first + len(values), "total": count}), flush=True)
     codes.flush()
     np.save(args.output / "ids.npy", ids)
     np.save(args.output / "rotation.npy", rotation.cpu().numpy())
     np.save(args.output / "centers.npy", centers.cpu().numpy())
     paths = {label: args.output / f"{label}.npy" for label in ("ids", "rotation", "centers", "codes")}
+    if residuals is not None:
+        paths["residuals"] = args.output / "residuals.npy"
+        np.save(paths["residuals"], residuals.cpu().numpy())
     write_json(args.output / "report.json", {"phase": "finished", "layout": "product_quantization",
                "knowledge_sha256": receipt["knowledge_sha256"], "encoder_sha256": receipt["encoder_sha256"],
                "source_vectors_sha256": receipt["files"]["vectors"]["sha256"], "passages": count, "width": width,
                "groups": args.groups, "centroids_per_group": CODES, "fit_vectors": len(chosen), "seed": args.seed,
+               "code_bytes_per_passage": fields,
                "mean_squared_vector_error": error / count, "seconds": perf_counter() - started,
                "files": {name: {"sha256": file_sha256(path), "bytes": path.stat().st_size} for name, path in paths.items()},
                "peak_gpu_bytes": torch.cuda.max_memory_allocated() if args.device == "cuda" else 0})
@@ -103,6 +121,8 @@ class QuantizedDenseIndex(DenseIndex):
         self.codes = torch.tensor(source_array(path, "codes", self.meta), device=device)
         self.rotation = torch.tensor(source_array(path, "rotation", self.meta), dtype=self.dtype, device=device)
         self.centers = torch.tensor(source_array(path, "centers", self.meta), dtype=self.dtype, device=device)
+        self.residuals = (torch.tensor(source_array(path, "residuals", self.meta), dtype=self.dtype, device=device)
+                          if "residuals" in self.meta["files"] else None)
 
     @property
     def device(self):
@@ -110,8 +130,12 @@ class QuantizedDenseIndex(DenseIndex):
 
     def block(self, offset):
         indexes = self.codes[offset:offset + 32768].long()
-        groups = torch.arange(self.centers.shape[0], device=self.device)[None]
-        return self.centers[groups, indexes].flatten(1)
+        count = self.centers.shape[0]
+        groups = torch.arange(count, device=self.device)[None]
+        decoded = self.centers[groups, indexes[:, :count]]
+        if self.residuals is not None:
+            decoded = decoded + self.residuals[groups, indexes[:, count:]]
+        return decoded.flatten(1)
 
     @torch.inference_mode()
     def search(self, queries, limit=20):
@@ -123,6 +147,7 @@ def main():
     parser.add_argument("--index", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--groups", type=int, default=24)
+    parser.add_argument("--residual", action="store_true")
     parser.add_argument("--seed", type=int, default=852989)
     parser.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
     args = parser.parse_args()

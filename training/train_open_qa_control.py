@@ -1,6 +1,7 @@
 """Fit the public extractive control to the native reader's disjoint evidence."""
 
 import argparse
+import gzip
 import json
 from pathlib import Path
 import random
@@ -12,7 +13,7 @@ import torch
 
 from evaluation.provenance import capture
 from models.file_hash import file_sha256
-from runtime.open_qa import ExtractiveReader
+from runtime.open_qa import ExtractiveReader, normalized
 from training.train_duplex_text import write_json
 from training.train_native_qa_reader import span_loss
 
@@ -75,6 +76,7 @@ def main():
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--training", type=Path, required=True)
     parser.add_argument("--validation", type=Path, required=True)
+    parser.add_argument("--exclude-questions", type=Path, nargs="*", default=())
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--steps", type=int, default=3000)
     parser.add_argument("--batch", type=int, default=12)
@@ -86,17 +88,30 @@ def main():
     torch.manual_seed(args.seed)
     rng = random.Random(args.seed + 1)
     columns = ("question", "context", "answers")
+    excluded = set()
+    for path in args.exclude_questions:
+        with gzip.open(path, "rt", encoding="utf-8") as stream:
+            excluded.update(normalized(row["question"]) for row in map(json.loads, stream))
     positives, negatives = [], []
+    excluded_counts = {"training": 0, "validation": 0}
     for row in pq.read_table(args.training, columns=list(columns)).to_pylist():
+        if normalized(row["question"]) in excluded:
+            excluded_counts["training"] += 1
+            continue
         (positives if row["answers"]["text"] else negatives).append(row)
-    validation = pq.read_table(args.validation, columns=list(columns)).to_pylist()
+    validation = []
+    for row in pq.read_table(args.validation, columns=list(columns)).to_pylist():
+        if normalized(row["question"]) in excluded:
+            excluded_counts["validation"] += 1
+            continue
+        validation.append(row)
     rng.shuffle(validation)
     validation = validation[:1024]
     if not positives or not negatives or not validation:
         raise ValueError("training requires both kinds of evidence and an independent validation partition")
     reader = ExtractiveReader(args.source, device="cuda")
     reader.model.float()
-    lower = reader.model.roberta
+    lower = reader.model.base_model
     lower.embeddings.requires_grad_(False)
     lower.encoder.layer[:3].requires_grad_(False)
     trainable = [parameter for parameter in reader.model.parameters() if parameter.requires_grad]
@@ -113,6 +128,8 @@ def main():
                 "source_sha256": file_sha256(args.source / "model.safetensors"), "seed": args.seed,
                 "batch": args.batch, "steps": args.steps, "maximum_tokens": length,
                 "learning_rate": 2e-5, "frozen_lower_layers": 3, "span_margin_weight": .35,
+                "excluded_question_sha256": [file_sha256(path) for path in args.exclude_questions],
+                "excluded_rows": excluded_counts,
                 "provenance": capture(("training/train_open_qa_control.py", "training/train_native_qa_reader.py"))}
     write_json(args.output / "run.json", settings)
     started = perf_counter()

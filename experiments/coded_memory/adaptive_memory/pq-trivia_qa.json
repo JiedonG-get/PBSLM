@@ -1,0 +1,31 @@
+{
+  "phase": "finished",
+  "dataset": "trivia_qa",
+  "question_source_sha256": "43ea5f3142f3807a6fbbd98f69916a724f62eb0131d65b1a73b68de3e1540ec5",
+  "knowledge_sha256": "e7a69e44ea9d9ef98387cd403e055f3cfd5a86e31fa5d811de83df4139bdf850",
+  "encoder_sha256": "3c9f31665447c8911517620762200d2245a2518d6e7208acc78cd9db317e21ad",
+  "metrics": {
+    "fp16": {
+      "counts": {
+        "queries": 11310,
+        "top1": 2830,
+        "top5": 4687,
+        "top10": 5493
+      },
+      "seconds": 28.107129243995587,
+      "peak_gpu_bytes": 579748352,
+      "index_bytes": 465894360
+    },
+    "quantized": {
+      "counts": {
+        "queries": 11310,
+        "top1": 1812,
+        "top5": 3603,
+        "top10": 4512
+      },
+      "seconds": 35.613912644002994,
+      "peak_gpu_bytes": 156926464,
+      "index_bytes": 19704160
+    }
+  }
+}
