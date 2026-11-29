@@ -3,7 +3,6 @@
 import argparse
 from datetime import datetime, timezone
 import json
-import os
 from pathlib import Path
 from shutil import copyfile, disk_usage
 import subprocess
@@ -15,6 +14,9 @@ from models.file_hash import file_sha256
 
 DATASETS = ("nq_open", "trivia_qa")
 VARIANTS = ("slot-pointer", "slot-pointer-lexical")
+TRIALS = (("slot-pointer", "slot-pointer", "best"),
+          ("slot-pointer-lexical", "slot-pointer-lexical", "best"),
+          ("slot-pointer-latest", "slot-pointer", "latest"))
 DESTINATION = Path("experiments/coded_memory/abstract_reader")
 
 
@@ -41,22 +43,33 @@ def training_metrics(run):
     return None
 
 
-def evaluate(args, variant, dataset):
+def evaluate(args, name, variant, selection, dataset=None):
     run = args.run / variant
-    output = args.run / f"{variant}-{dataset}.json"
-    checkpoint = run / "best.pt"
+    checkpoint = run / f"{selection}.pt"
     receipt = json.loads((run / "report.json").read_bytes())
-    if receipt["phase"] != "finished" or receipt["best_sha256"] != file_sha256(checkpoint):
-        raise ValueError(f"{variant} best checkpoint does not match its completed training report")
-    command = [sys.executable, "-B", "-u", "-m", "evaluation.eval_slot_pointer",
-               "--questions", str(args.questions / f"external-{dataset}"), "--knowledge", str(args.knowledge),
-               "--cache", str(args.run / f"{dataset}-bm25.sqlite3"), "--reader", str(checkpoint),
+    checkpoint_hash = receipt[f"{selection}_sha256"]
+    if receipt["phase"] != "finished" or checkpoint_hash != file_sha256(checkpoint):
+        raise ValueError(f"{name} checkpoint does not match its completed training report")
+    if dataset is None:
+        name = f"{name}-counterfactual"
+        command = ["evaluation.slot_pointer_counterfactual"]
+    else:
+        name = f"{name}-{dataset}"
+        command = ["evaluation.eval_slot_pointer", "--questions", str(args.questions / f"external-{dataset}"),
+                   "--knowledge", str(args.knowledge), "--cache", str(args.run / f"{dataset}-bm25.sqlite3")]
+    output = args.run / f"{name}.json"
+    command = [sys.executable, "-B", "-u", "-m", *command, "--reader", str(checkpoint),
                "--output", str(output), "--device", "cuda"]
-    with (args.run / f"{variant}-{dataset}.log").open("a", encoding="utf-8") as log:
+    with (args.run / f"{name}.log").open("a", encoding="utf-8") as log:
         subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, check=True)
     result = json.loads(output.read_bytes())
-    if result["stage"] != "heldout" or result["reader_sha256"] != receipt["best_sha256"]:
-        raise ValueError(f"evaluation receipt does not match the {variant} model")
+    stage_matches = result["test_only"] if dataset is None else result["stage"] == "heldout"
+    if not stage_matches or result["reader_sha256"] != checkpoint_hash:
+        raise ValueError(f"evaluation receipt does not match the {name} model")
+
+
+def study_names():
+    return [f"{name}-{dataset}.json" for name, _, _ in TRIALS for dataset in (*DATASETS, "counterfactual")]
 
 
 def collect(run):
@@ -64,8 +77,8 @@ def collect(run):
     for dataset in DATASETS:
         paths = {f"direct-{dataset}.json": run / f"direct-{dataset}" / "report.json",
                  f"preview-{dataset}.json": run / f"preview-{dataset}.json"}
-        paths.update({f"{variant}-{dataset}.json": run / f"{variant}-{dataset}.json" for variant in VARIANTS})
         artifacts.update({name: path for name, path in paths.items() if exists(path)})
+    artifacts.update({name: run / name for name in study_names() if exists(run / name)})
     for variant in VARIANTS:
         path = run / variant
         if exists(path / "report.json"):
@@ -75,7 +88,27 @@ def collect(run):
             artifacts.update({f"{variant}-training.json": path / "report.json",
                               f"{variant}-metrics.jsonl": path / "metrics.jsonl",
                               f"{variant}-best.pt": path / "best.pt"})
+            if variant == "slot-pointer":
+                if receipt["latest_sha256"] != file_sha256(path / "latest.pt"):
+                    raise ValueError("final pointer checkpoint failed verification")
+                artifacts["slot-pointer-latest.pt"] = path / "latest.pt"
     return artifacts
+
+
+def final_results(artifacts):
+    results = {}
+    for trial, _, _ in TRIALS:
+        tables = {}
+        for dataset in DATASETS:
+            report = json.loads(artifacts[f"{trial}-{dataset}.json"].read_bytes())
+            test, certified = report["counts"]["test"], report["risk"]["test"]
+            exact = test["exact"] / test["questions"]
+            risk = certified["error_upper_95"]
+            passed = (report["parameters"] < 100_000_000 and exact >= .30 and certified["coverage"] >= .20
+                      and risk is not None and risk <= .01)
+            tables[dataset] = {"exact_match": exact, "coverage": certified["coverage"], "error_upper_95": risk, "pass": passed}
+        results[trial] = {"reports": tables, "pass_joint": all(entry["pass"] for entry in tables.values())}
+    return results
 
 
 def publish(args, state):
@@ -108,13 +141,15 @@ def run(args):
         if free < 10 * (1 << 30):
             raise RuntimeError("abstract reader campaign reached the disk headroom reserve")
         artifacts = collect(args.run)
-        expected = [f"{variant}-{dataset}.json" for variant in VARIANTS for dataset in DATASETS]
+        expected = study_names()
         expected.extend(f"direct-{dataset}.json" for dataset in DATASETS)
         complete = all(name in artifacts for name in expected) and elapsed >= args.minimum_seconds
         state = {"phase": "complete" if complete else "running", "started_utc": args.started.isoformat(),
                  "updated_utc": now.isoformat(), "minimum_seconds": args.minimum_seconds, "elapsed_seconds": int(elapsed),
                  "disk_free_bytes": free, "trainers": {variant: training_metrics(args.run / variant) for variant in VARIANTS},
                  "completed_evaluations": [name for name in expected if name in artifacts]}
+        if complete:
+            state["joint_acceptance"] = final_results(artifacts)
         write_json(args.run / "campaign.json", state)
         if complete or now.timestamp() - publication >= args.publish_interval:
             try:
@@ -126,15 +161,15 @@ def run(args):
                 continue
         if complete:
             return
-        for variant in VARIANTS:
+        for name, variant, selection in TRIALS:
             if f"{variant}-training.json" not in artifacts:
                 continue
-            for dataset in DATASETS:
-                key = f"{variant}-{dataset}.json"
+            for dataset in (*DATASETS, None):
+                key = f"{name}-{dataset or 'counterfactual'}.json"
                 if key in artifacts or retries.get(key, 0) >= 3:
                     continue
                 try:
-                    evaluate(args, variant, dataset)
+                    evaluate(args, name, variant, selection, dataset)
                 except (subprocess.SubprocessError, ValueError) as error:
                     retries[key] = retries.get(key, 0) + 1
                     print(f"{key}: attempt {retries[key]}: {error}", flush=True)
