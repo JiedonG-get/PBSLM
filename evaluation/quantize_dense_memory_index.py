@@ -48,13 +48,19 @@ def create(args):
     vectors = source_array(args.index, "vectors", receipt)
     ids = source_array(args.index, "ids", receipt)
     count, width = vectors.shape
-    if width % args.groups or count < CODES:
+    eligible = np.arange(count)
+    if args.base_mask is not None:
+        mask = np.load(args.base_mask)
+        if mask.dtype != np.bool_ or mask.shape != (count,):
+            raise ValueError("base mask must include one Boolean entry per source passage")
+        eligible = np.flatnonzero(mask)
+    if width % args.groups or len(eligible) < CODES:
         raise ValueError("equal-width codebooks require evenly divided vectors and at least 256 samples")
     args.output.mkdir(parents=True, exist_ok=False)
     if disk_usage(args.output).free < 10 * (1 << 30):
         raise RuntimeError("quantization reached the disk headroom reserve")
     started = perf_counter()
-    chosen = np.random.default_rng(args.seed).choice(count, min(12288, count), replace=False)
+    chosen = np.random.default_rng(args.seed).choice(eligible, min(12288, len(eligible)), replace=False)
     raw = torch.tensor(vectors[chosen], device=args.device, dtype=torch.float32)
     _, components = torch.linalg.eigh(raw.T @ raw / len(raw))
     # Interleave large and small components to balance the variance of each group.
@@ -73,25 +79,17 @@ def create(args):
             innovations.append(train_codebook(delta, generator))
         residuals = torch.stack(innovations).half()
     fields = args.groups * (2 if args.residual else 1)
-    codes = np.lib.format.open_memmap(args.output / "codes.npy", mode="w+", dtype=np.uint8, shape=(count, fields))
+    codes = np.lib.format.open_memmap(args.output / "codes.npy", mode="w+", dtype=np.uint8, shape=(len(eligible), fields))
     error = 0.
-    for first in range(0, count, 16384):
-        values = torch.tensor(vectors[first:first + 16384].copy(), device=args.device, dtype=torch.float32)
+    for first in range(0, len(eligible), 16384):
+        values = torch.tensor(vectors[eligible[first:first + 16384]], device=args.device, dtype=torch.float32)
         rotated = (values @ rotation.float()).reshape(len(values), args.groups, size)
-        predicted, refinements = [], []
-        for block in range(args.groups):
-            code = assignments(rotated[:, block], centers[block].float())
-            predicted.append(code)
-            delta = rotated[:, block] - centers[block, code].float()
-            if residuals is not None:
-                refinement = assignments(delta, residuals[block].float())
-                refinements.append(refinement)
-                delta -= residuals[block, refinement].float()
-            error += float(delta.square().sum())
-        codes[first:first + len(values)] = torch.stack([*predicted, *refinements], dim=-1).cpu().numpy().astype(np.uint8)
-        print(json.dumps({"passages": first + len(values), "total": count}), flush=True)
+        encoded, squared_error = encode_blocks(rotated, centers, residuals)
+        error += float(squared_error)
+        codes[first:first + len(values)] = encoded.cpu().numpy()
+        print(json.dumps({"passages": first + len(values), "total": len(eligible)}), flush=True)
     codes.flush()
-    np.save(args.output / "ids.npy", ids)
+    np.save(args.output / "ids.npy", ids[eligible])
     np.save(args.output / "rotation.npy", rotation.cpu().numpy())
     np.save(args.output / "centers.npy", centers.cpu().numpy())
     paths = {label: args.output / f"{label}.npy" for label in ("ids", "rotation", "centers", "codes")}
@@ -100,12 +98,29 @@ def create(args):
         np.save(paths["residuals"], residuals.cpu().numpy())
     write_json(args.output / "report.json", {"phase": "finished", "layout": "product_quantization",
                "knowledge_sha256": receipt["knowledge_sha256"], "encoder_sha256": receipt["encoder_sha256"],
-               "source_vectors_sha256": receipt["files"]["vectors"]["sha256"], "passages": count, "width": width,
+               "source_vectors_sha256": receipt["files"]["vectors"]["sha256"], "passages": len(eligible), "width": width,
                "groups": args.groups, "centroids_per_group": CODES, "fit_vectors": len(chosen), "seed": args.seed,
                "code_bytes_per_passage": fields,
-               "mean_squared_vector_error": error / count, "seconds": perf_counter() - started,
+               "base_mask_sha256": file_sha256(args.base_mask) if args.base_mask is not None else None,
+               "mean_squared_vector_error": error / len(eligible), "seconds": perf_counter() - started,
                "files": {name: {"sha256": file_sha256(path), "bytes": path.stat().st_size} for name, path in paths.items()},
                "peak_gpu_bytes": torch.cuda.max_memory_allocated() if args.device == "cuda" else 0})
+
+
+def encode_blocks(rotated, centers, residuals):
+    predicted, refinements = [], []
+    squared_error = rotated.new_zeros(())
+    for block, book in enumerate(centers.float()):
+        code = assignments(rotated[:, block], book)
+        predicted.append(code)
+        delta = rotated[:, block] - book[code]
+        if residuals is not None:
+            residual_book = residuals[block].float()
+            refinement = assignments(delta, residual_book)
+            refinements.append(refinement)
+            delta -= residual_book[refinement]
+        squared_error += delta.square().sum()
+    return torch.stack([*predicted, *refinements], dim=-1).byte(), squared_error
 
 
 class QuantizedDenseIndex(DenseIndex):
@@ -141,6 +156,11 @@ class QuantizedDenseIndex(DenseIndex):
         return decoded.flatten(-2)
 
     @torch.inference_mode()
+    def encode(self, vectors):
+        rotated = vectors.to(self.device, torch.float32) @ self.rotation.float()
+        return encode_blocks(rotated.reshape(len(vectors), self.centers.shape[0], -1), self.centers, self.residuals)[0]
+
+    @torch.inference_mode()
     def search(self, queries, limit=20):
         return super().search(queries.to(self.device, self.dtype) @ self.rotation, limit)
 
@@ -151,6 +171,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--groups", type=int, default=24)
     parser.add_argument("--residual", action="store_true")
+    parser.add_argument("--base-mask", type=Path)
     parser.add_argument("--seed", type=int, default=852989)
     parser.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
     args = parser.parse_args()
