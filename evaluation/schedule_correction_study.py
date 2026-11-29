@@ -35,7 +35,7 @@ INSTRUCTION = (
 
 
 class FrozenModel:
-    def __init__(self, directory, device):
+    def __init__(self, directory, device, *, choices=LABELS):
         from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
         self.tokenizer = AutoTokenizer.from_pretrained(directory, local_files_only=True)
@@ -43,24 +43,31 @@ class FrozenModel:
         self.model = AutoModelForSeq2SeqLM.from_pretrained(
             directory, local_files_only=True, dtype=dtype).eval().to(device)
         self.device = device
-        self.labels = self.tokenizer(list(LABELS), padding=True, return_tensors="pt")["input_ids"].to(device)
+        self.choices = tuple(choices)
+        self.labels = self.tokenizer(list(self.choices), padding=True, return_tensors="pt")["input_ids"].to(device)
         self.parameters = sum(parameter.numel() for parameter in self.model.parameters())
         if self.parameters >= 100_000_000:
             raise ValueError("checkpoint exceeds the parameter budget")
 
     @torch.inference_mode()
-    def answer(self, prompts):
+    def score(self, prompts, *, choices=None):
         encoded = self.tokenizer(prompts, padding=True, return_tensors="pt").to(self.device)
         lengths = encoded["attention_mask"].sum(dim=-1).tolist()
         if max(lengths) > 512:
             raise ValueError("input exceeds the shared token ceiling")
-        inputs = {name: value.repeat_interleave(len(LABELS), dim=0) for name, value in encoded.items()}
-        labels = self.labels.repeat(len(prompts), 1)
+        options = self.labels if choices is None else self.tokenizer(list(choices), padding=True, return_tensors="pt")["input_ids"].to(self.device)
+        option_count = len(options)
+        inputs = {name: value.repeat_interleave(option_count, dim=0) for name, value in encoded.items()}
+        labels = options.repeat(len(prompts), 1)
         valid = labels != self.tokenizer.pad_token_id
         logits = self.model(**inputs, labels=labels.masked_fill(~valid, -100)).logits.float()
         scores = logits.log_softmax(dim=-1).gather(-1, labels.unsqueeze(-1)).squeeze(-1)
-        scores = scores.masked_fill(~valid, 0).sum(dim=-1).reshape(-1, len(LABELS))
-        return [LABELS[index] for index in scores.argmax(dim=-1).tolist()], lengths
+        scores = scores.masked_fill(~valid, 0).sum(dim=-1).reshape(-1, option_count)
+        return scores, lengths
+
+    def answer(self, prompts):
+        scores, lengths = self.score(prompts)
+        return [self.choices[index] for index in scores.argmax(dim=-1).tolist()], lengths
 
 
 def retrieve(records, queries):
