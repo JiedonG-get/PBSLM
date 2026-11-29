@@ -97,7 +97,7 @@ def verify(original, packed, sample_count):
             "random_reads_per_layout": len(sample), "random_read_milliseconds": quantiles}
 
 
-def convert(source, target, *, page_windows, random_reads, reserve=RESERVE):
+def convert(source, target, *, page_windows, random_reads, reserve=RESERVE, payload_only=False):
     if target.exists():
         raise FileExistsError(target)
     if shutil.disk_usage(target.parent).free < reserve + 2 * source.stat().st_size:
@@ -108,6 +108,8 @@ def convert(source, target, *, page_windows, random_reads, reserve=RESERVE):
             output = Path(temporary) / "packed.sqlite3"
             with closing(sqlite3.connect(staging_path)) as staging:
                 source_db.backup(staging)
+                if payload_only:
+                    staging.execute("DROP TABLE search")
                 staging.executescript(
                     "PRAGMA journal_mode=OFF;"
                     "DROP TABLE passages;"
@@ -141,7 +143,7 @@ def convert(source, target, *, page_windows, random_reads, reserve=RESERVE):
                 report["original_tables_bytes"] = footprint(source_db)
                 report["packed_tables_bytes"] = footprint(packed_db)
             report.update(original_bytes=source.stat().st_size, packed_bytes=output.stat().st_size,
-                          page_windows=page_windows, pages=pages)
+                          page_windows=page_windows, pages=pages, payload_only=payload_only)
             # Same-filesystem link publishes the verified output without overwriting a peer.
             target.hardlink_to(output)
             return report
@@ -153,10 +155,12 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--page-windows", type=int, default=8)
     parser.add_argument("--random-reads", type=int, default=10000)
+    parser.add_argument("--payload-only", action="store_true", help="omit the FTS index when another index provides passage IDs")
     args = parser.parse_args()
     if not 1 <= args.page_windows <= 32 or args.random_reads < 1:
         parser.error("one to 32 windows per page and a positive read count are required")
-    report = convert(args.source, args.output, page_windows=args.page_windows, random_reads=args.random_reads)
+    report = convert(args.source, args.output, page_windows=args.page_windows, random_reads=args.random_reads,
+                     payload_only=args.payload_only)
     print(json.dumps(report, indent=2))
 
 
