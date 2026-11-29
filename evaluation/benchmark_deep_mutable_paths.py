@@ -10,30 +10,42 @@ from evaluation.verify_mutable_graph import atomic_json, check
 from runtime.mutable_graph import Edit, MutableGraph, json_bytes
 
 
-def measure(graph, length, targets_only):
+def expand(outcome, target_index):
+    pointer = outcome["proof_roots"][target_index]
+    path = []
+    while pointer != -1:
+        parent, *edge = outcome["proof_nodes"][pointer]
+        check(-1 <= parent < pointer, "invalid shared witness predecessor")
+        path.append(edge)
+        pointer = parent
+    return list(reversed(path))
+
+
+def measure(graph, length, mode):
+    options = {"transitive": True, "max_rows": length + 3, "max_edges": length + 3,
+               "targets_only": mode == "targets_only", "shared_proofs": mode == "shared_proofs"}
     tracemalloc.start()
     try:
         started = perf_counter_ns()
-        outcome = graph.reason(1, (1,), transitive=True, max_rows=length + 3,
-                               max_edges=length + 3, targets_only=targets_only, remember=True)
+        outcome = graph.reason(1, (1,), **options, remember=True)
         elapsed = (perf_counter_ns() - started) / 1e6
         _, peak = tracemalloc.get_traced_memory()
     finally:
         tracemalloc.stop()
     started = perf_counter_ns()
-    hit = graph.reason(1, (1,), transitive=True, max_rows=length + 3,
-                       max_edges=length + 3, targets_only=targets_only)
+    hit = graph.reason(1, (1,), **options)
     hit_ms = (perf_counter_ns() - started) / 1e6
-    check(hit["cache_hit"] and outcome["targets"] == hit["targets"], "cache did not restore its exact targets")
+    check(hit == {**outcome, "cache_hit": True}, "cache did not restore its exact result")
     check(outcome["complete"] and outcome["targets"] == list(range(2, length + 3)), "transitive result is incomplete")
-    if not targets_only:
+    if mode == "all_witnesses":
         check(outcome["proofs"][length - 1] == [[1, 1, length + 2], [length + 2, 1, length + 1]],
               "deep destination did not use the shortest witness")
         check(outcome["proofs"][length - 2] == [[head, 1, head + 1] for head in range(1, length)],
               "long branch witness differs from its source chain")
-    return {"targets": len(outcome["targets"]), "proof_edges_returned": sum(map(len, outcome["proofs"])),
-            "result_bytes": len(json_bytes(outcome)), "peak_python_traced_bytes": peak,
-            "materialization_ms_with_tracing": elapsed, "cached_read_ms": hit_ms}
+    stored_edges = sum(map(len, outcome["proofs"])) + len(outcome.get("proof_nodes", []))
+    return outcome, {"targets": len(outcome["targets"]), "proof_edges_returned": stored_edges,
+                     "result_bytes": len(json_bytes(outcome)), "peak_python_traced_bytes": peak,
+                     "materialization_ms_with_tracing": elapsed, "cached_read_ms": hit_ms}
 
 
 def run(path, length):
@@ -42,14 +54,22 @@ def run(path, length):
         graph.apply("chain", [Edit(head, 1, head + 1, "chain", True) for head in range(1, length + 1)])
         graph.apply("alternate", [Edit(1, 1, relay, "alternate", True),
                                   Edit(relay, 1, length + 1, "alternate", True)])
-        compact = measure(graph, length, True)
-        evidence = measure(graph, length, False)
+        _, compact = measure(graph, length, "targets_only")
+        plain, evidence = measure(graph, length, "all_witnesses")
+        packed, shared = measure(graph, length, "shared_proofs")
+        check(len(packed["proof_roots"]) == len(plain["proofs"]), "shared witness count differs")
+        for index, path in enumerate(plain["proofs"]):
+            check(expand(packed, index) == path, "shared witness differs after expansion")
         # The last destination remains reachable after losing its shortest witness.
         receipt = graph.revoke("remove-shortcut", "alternate")
-        check(receipt["invalidated_queries"] == 2, "one query variant kept a stale witness")
+        check(receipt["invalidated_queries"] == 3, "one query variant kept a stale witness")
         outcome = graph.reason(1, (1,), transitive=True, max_rows=length + 3, max_edges=length + 3, remember=True)
         check(outcome["targets"][-1] == length + 1 and outcome["proofs"][-1][-1] == [length, 1, length + 1],
               "alternate path failed to support the conclusion")
+        updated = graph.reason(1, (1,), transitive=True, max_rows=length + 3, max_edges=length + 3,
+                               shared_proofs=True, remember=True)
+        check(not updated["cache_hit"] and expand(updated, length - 1) == outcome["proofs"][-1],
+              "shared proof did not switch to the surviving path")
         cut = length // 2
         graph.apply("cut", [Edit(cut, 1, cut + 1, "chain", False)])
         stopped = graph.reason(1, (1,), transitive=True, max_rows=length + 3, max_edges=length + 3, targets_only=True)
@@ -58,6 +78,7 @@ def run(path, length):
         typed = graph.reason(1, (1,) * length, max_rows=length + 1, max_edges=length + 1)
         check(typed["targets"] == [length + 1] and len(typed["proofs"][0]) == length, "typed path was not restored")
     return {"chain_edges": length, "targets_only": compact, "all_witnesses": evidence,
+            "shared_proofs": shared, "shared_expansion_exact": True,
             "alternate_proof_verified": True, "cut_and_restore_exact": True}
 
 

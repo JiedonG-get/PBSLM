@@ -123,3 +123,17 @@ class MutableGraphTests(unittest.TestCase):
             self.assertEqual(full["proofs"][-1], [[1, 1, 2], [2, 1, 3]])
             self.assertTrue(graph.reason(1, (1,), transitive=True, targets_only=True)["cache_hit"])
             self.assertEqual(graph.revoke("undo path", "path")["invalidated_queries"], 2)
+
+    def test_shared_proofs_preserve_typed_prefix_and_invalidate_after_edit(self):
+        with MutableGraph(self.path) as graph:
+            graph.apply("cycle", [Edit(1, 1, 2, "a", True), Edit(2, 2, 1, "a", True)])
+            graph.apply("branch", [Edit(1, 3, 3, "a", True), Edit(1, 3, 4, "a", True)])
+            packed = graph.reason(1, (1, 2, 3), shared_proofs=True, remember=True)
+            self.assertEqual(packed["targets"], [3, 4])
+            self.assertEqual(packed["proof_roots"], [2, 3])
+            self.assertEqual(packed["proof_nodes"], [[-1, 1, 1, 2], [0, 2, 2, 1], [1, 1, 3, 3], [1, 1, 3, 4]])
+        with MutableGraph(self.path) as graph:
+            self.assertEqual(graph.reason(1, (1, 2, 3), shared_proofs=True), {**packed, "cache_hit": True})
+            self.assertFalse(graph.reason(1, (1, 2, 3))["cache_hit"])
+            self.assertEqual(graph.revoke("undo cycle", "cycle")["invalidated_queries"], 1)
+            self.assertEqual(graph.reason(1, (1, 2, 3), shared_proofs=True)["proof_roots"], [])

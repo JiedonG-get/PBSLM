@@ -310,7 +310,7 @@ class MutableGraph:
                 "invalidated_queries": invalidated, "replayed": False}
 
     def reason(self, start, relations, *, transitive=False, max_rows=4096, max_edges=65536, remember=False,
-               targets_only=False):
+               targets_only=False, shared_proofs=False):
         """Return one witness per endpoint for a typed path or a transitive relation."""
         checked_id(start)
         relations = tuple(checked_id(value) for value in relations)
@@ -318,15 +318,20 @@ class MutableGraph:
             raise ValueError("transitive traversal requires exactly one declared relation")
         if any(type(value) is not int or value < 1 for value in (max_rows, max_edges)):
             raise ValueError("query budgets must be positive integers")
+        if targets_only and shared_proofs:
+            raise ValueError("shared proofs require witness output")
         signature = [start, relations, transitive, max_rows, max_edges]
         if targets_only:
             signature.append("targets_only")
+        if shared_proofs:
+            signature.append("shared_proofs")
         query = json_bytes(signature)
         with self.snapshot() as snapshot:
             cached = snapshot.db.execute("SELECT outcome FROM graph_results WHERE query=?", (query,)).fetchone()
             if cached:
                 return {**json.loads(cached[0]), "version": snapshot.version, "cache_hit": True}
-            found = traverse(snapshot, start, relations, transitive, max_rows, max_edges, targets_only)
+            found = traverse(snapshot, start, relations, transitive, max_rows, max_edges,
+                             targets_only=targets_only, shared_proofs=shared_proofs)
             version = snapshot.version
         # Publish the result and its dependencies only while the read version is still current.
         if remember and found["complete"]:
@@ -347,7 +352,27 @@ def unpack_proof(proof):
     return edges
 
 
-def traverse(snapshot, start, relations, transitive, max_rows, max_edges, targets_only=False):
+def pack_proofs(proofs):
+    """Encode each retained prefix once, with its parent preceding it."""
+    nodes = []
+    roots = []
+    indices = {id(None): -1}
+    for proof in proofs:
+        pending = []
+        while id(proof) not in indices:
+            pending.append(proof)
+            _, proof = proof
+        parent = indices[id(proof)]
+        for step in reversed(pending):
+            edge, _ = step
+            nodes.append([parent, *edge])
+            parent = len(nodes) - 1
+            indices[id(step)] = parent
+        roots.append(parent)
+    return {"proof_nodes": nodes, "proof_roots": roots}
+
+
+def traverse(snapshot, start, relations, transitive, max_rows, max_edges, *, targets_only=False, shared_proofs=False):
     """Read sparse rows and preserve one ordered evidence path per output."""
     frontier = {start: None}
     read_rows = {}
@@ -357,9 +382,14 @@ def traverse(snapshot, start, relations, transitive, max_rows, max_edges, target
 
     def result(complete, witnesses):
         targets = sorted(witnesses)
-        return {"complete": complete, "targets": targets,
-                "proofs": [] if targets_only else [unpack_proof(witnesses[target]) for target in targets],
-                "read_rows": sorted([list(key) for key in read_rows]), "edges_read": edges_read}
+        found = {"complete": complete, "targets": targets, "proofs": [],
+                 "read_rows": sorted([list(key) for key in read_rows]), "edges_read": edges_read}
+        proofs = (witnesses[target] for target in targets)
+        if shared_proofs:
+            found.update(pack_proofs(proofs))
+        elif not targets_only:
+            found["proofs"] = [unpack_proof(proof) for proof in proofs]
+        return found
 
     while frontier and (transitive or level < len(relations)):
         relation = relations[0] if transitive else relations[level]
