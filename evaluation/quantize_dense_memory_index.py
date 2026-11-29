@@ -129,13 +129,16 @@ class QuantizedDenseIndex(DenseIndex):
         return self._device
 
     def block(self, offset):
-        indexes = self.codes[offset:offset + 32768].long()
+        return self.decode(self.codes[offset:offset + 32768])
+
+    def decode(self, codes):
+        indexes = codes.long()
         count = self.centers.shape[0]
-        groups = torch.arange(count, device=self.device)[None]
-        decoded = self.centers[groups, indexes[:, :count]]
+        groups = torch.arange(count, device=self.device)
+        decoded = self.centers[groups, indexes[..., :count]]
         if self.residuals is not None:
-            decoded = decoded + self.residuals[groups, indexes[:, count:]]
-        return decoded.flatten(1)
+            decoded = decoded + self.residuals[groups, indexes[..., count:]]
+        return decoded.flatten(-2)
 
     @torch.inference_mode()
     def search(self, queries, limit=20):

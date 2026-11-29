@@ -18,6 +18,7 @@ from evaluation.cache_abstract_reader_evidence import signature
 from evaluation.dense_memory_index import DenseEncoder, DenseIndex
 from evaluation.open_qa_cache import RetrievalCache
 from evaluation.provenance import capture
+from evaluation.quantize_dense_memory_index import QuantizedDenseIndex
 from models.file_hash import file_sha256
 from runtime.open_qa import LexicalKnowledge, benchmark_normalizer, normalized
 from training.train_duplex_text import write_json
@@ -78,9 +79,15 @@ def train_batch(adapter, rows, index, optim):
         positions[i, :size] = indices
         allowed[i, :size] = True
         targets[i, :size] = positive
-    vectors = index.vectors[torch.as_tensor(positions, device=index.device)].float()
+    pos = torch.as_tensor(positions, device=index.device)
     adapted = adapter(queries)
-    similarity = torch.bmm(vectors, adapted[..., None]).squeeze(2) * 20
+    if isinstance(index, QuantizedDenseIndex):
+        vectors = index.decode(index.codes[pos]).float()
+        projected = adapted @ index.rotation.float()
+    else:
+        vectors = index.vectors[pos].float()
+        projected = adapted
+    similarity = torch.bmm(vectors, projected[..., None]).squeeze(2) * 20
     spread = similarity.masked_fill(~torch.as_tensor(allowed, device=index.device), -torch.inf).logsumexp(dim=1)
     gold = similarity.masked_fill(~torch.as_tensor(targets, device=index.device), -torch.inf).logsumexp(dim=1)
     loss = (spread - gold).mean() + 4 * (adapted - queries).square().sum(dim=1).mean()
@@ -115,6 +122,7 @@ def main():
     for name in ("questions", "knowledge", "lexical-cache", "encoder", "index", "output"):
         parser.add_argument(f"--{name}", type=Path, required=True)
     parser.add_argument("--steps", type=int, default=1000)
+    parser.add_argument("--quantized", action="store_true")
     args = parser.parse_args()
     if args.steps < 1:
         parser.error("use a positive fit budget")
@@ -128,7 +136,8 @@ def main():
     corpus = signature(args.knowledge)
     encoder_hash = file_sha256(args.encoder / "model.safetensors")
     encoder = DenseEncoder(args.encoder)
-    index = DenseIndex(args.index, corpus["knowledge_sha256"], encoder_hash)
+    index_type = QuantizedDenseIndex if args.quantized else DenseIndex
+    index = index_type(args.index, corpus["knowledge_sha256"], encoder_hash)
     train = [row for row in data["fit"] if not keep_validation(row["question"])]
     validation = [row for row in data["fit"] if keep_validation(row["question"])]
     adapters = {}
@@ -159,6 +168,7 @@ def main():
     write_json(args.output / "report.json", {"phase": "finished", "dataset": report["dataset"],
                "frozen_questions_sha256": audit["prediction_sha256"], "knowledge_sha256": corpus["knowledge_sha256"],
                "encoder_sha256": encoder_hash, "index_sha256": file_sha256(args.index / "report.json"),
+               "index_bytes": sum(item["bytes"] for item in index.meta["files"].values()), "quantized": args.quantized,
                "fit_questions": len(train), "usable_fit_questions": len(training), "validation_questions": len(validation),
                "best_step": state["step"], "parameters": sum(p.numel() for p in model.parameters()),
                "adapter_sha256": file_sha256(model_path), "metrics": result, "fit_history": adapters,

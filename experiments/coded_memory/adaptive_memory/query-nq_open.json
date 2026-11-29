@@ -1,0 +1,135 @@
+{
+  "phase": "finished",
+  "dataset": "nq_open",
+  "frozen_questions_sha256": "1d72346446574cb965e5e4ef00acb0994315b24248221997b8263e67bd8c17ff",
+  "knowledge_sha256": "e7a69e44ea9d9ef98387cd403e055f3cfd5a86e31fa5d811de83df4139bdf850",
+  "encoder_sha256": "3c9f31665447c8911517620762200d2245a2518d6e7208acc78cd9db317e21ad",
+  "index_sha256": "34f0365165427137e76a9465af98e02d7fda66fb0dbb3e7ecbd1f7eda045cf4a",
+  "fit_questions": 3591,
+  "usable_fit_questions": 2107,
+  "validation_questions": 511,
+  "best_step": 500,
+  "parameters": 36912,
+  "adapter_sha256": "a2bbd118a3f9e0d2c9d0422e6f3365e9a5448ec7a687930924b12fa70015bf36",
+  "metrics": {
+    "frozen": {
+      "questions": 3610,
+      "top1": 1118,
+      "top5": 1736,
+      "top10": 1953
+    },
+    "adapted": {
+      "questions": 3610,
+      "top1": 1129,
+      "top5": 1736,
+      "top10": 1951
+    }
+  },
+  "fit_history": {
+    "1": {
+      "validation": {
+        "frozen": {
+          "questions": 511,
+          "top1": 173,
+          "top5": 248,
+          "top10": 268
+        },
+        "adapted": {
+          "questions": 511,
+          "top1": 173,
+          "top5": 248,
+          "top10": 268
+        }
+      },
+      "training_loss": 1.7747005224227905
+    },
+    "250": {
+      "validation": {
+        "frozen": {
+          "questions": 511,
+          "top1": 173,
+          "top5": 248,
+          "top10": 268
+        },
+        "adapted": {
+          "questions": 511,
+          "top1": 174,
+          "top5": 250,
+          "top10": 271
+        }
+      },
+      "training_loss": 1.4342066049575806
+    },
+    "500": {
+      "validation": {
+        "frozen": {
+          "questions": 511,
+          "top1": 173,
+          "top5": 248,
+          "top10": 268
+        },
+        "adapted": {
+          "questions": 511,
+          "top1": 174,
+          "top5": 252,
+          "top10": 277
+        }
+      },
+      "training_loss": 1.5561367273330688
+    },
+    "750": {
+      "validation": {
+        "frozen": {
+          "questions": 511,
+          "top1": 173,
+          "top5": 248,
+          "top10": 268
+        },
+        "adapted": {
+          "questions": 511,
+          "top1": 173,
+          "top5": 250,
+          "top10": 277
+        }
+      },
+      "training_loss": 1.50275719165802
+    },
+    "1000": {
+      "validation": {
+        "frozen": {
+          "questions": 511,
+          "top1": 173,
+          "top5": 248,
+          "top10": 268
+        },
+        "adapted": {
+          "questions": 511,
+          "top1": 170,
+          "top5": 248,
+          "top10": 276
+        }
+      },
+      "training_loss": 1.5070866346359253
+    }
+  },
+  "peak_cuda_bytes": 567409664,
+  "seconds": 80.46910492800089,
+  "provenance": {
+    "git_commit": "577e4095b177c7378f6b41ae1962668c763c3790",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/learn_dense_query_adapter.py": "53c960cf91b39e8181b952737e6ac18ae118c32b3ea4a1e53104e7d673c066f5",
+      "evaluation/dense_memory_index.py": "3107a5f437e41f07ded7dd071d08cc95702914bdfe9797dd4f22dc6e7c6e72c9"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
