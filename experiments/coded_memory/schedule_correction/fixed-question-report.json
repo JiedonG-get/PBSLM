@@ -1,0 +1,657 @@
+{
+  "split": "holdout",
+  "rephrase_each_stage": false,
+  "cases": 48,
+  "cases_sha256": "02489dfd10cf9a40d9a5acec0205ab38f3f48f1ade8fca0d4ee8b3e1183574ad",
+  "model_parameters": 76961152,
+  "model_sha256": "495fa51e204676f1a857a9fc13c4c89f3f5ba9f480b898cebca02add25e6d749",
+  "model_config_sha256": "439aa0fecf5a5546a1def68b1fc45e538e2c94528ce805378daf091e2bf6e4de",
+  "tokenizer_sha256": "fe2ebbbbde2985be723e0ce18217853e4020c5e9d35bd07be2c27ab9d3ead57a",
+  "prompt_sha256": "19284ecab2b676c8a67ce7607b3e9c4d439f3a450c40d916176120e2d0b864b1",
+  "gpu_peak_allocated_bytes": 838373376,
+  "input_tokens": {
+    "bm25_top6": {
+      "mean": 186.5,
+      "maximum": 208
+    },
+    "all_text": {
+      "mean": 242.69027777777777,
+      "maximum": 267
+    },
+    "relevant_text": {
+      "mean": 148.34930555555556,
+      "maximum": 188
+    },
+    "structured_text": {
+      "mean": 145.58263888888888,
+      "maximum": 183
+    },
+    "joined_floors": {
+      "mean": 117.35972222222222,
+      "maximum": 135
+    }
+  },
+  "seconds": 51.81249245299841,
+  "methods": {
+    "bm25_top6": {
+      "correct": 581,
+      "questions": 1440,
+      "by_category": {
+        "changes_equality": {
+          "correct": 96,
+          "questions": 240,
+          "by_stage": {
+            "initial": 24,
+            "corrected": 24,
+            "contested": 0,
+            "conflict_revoked": 24,
+            "restored": 24
+          },
+          "complete_episodes": 0,
+          "correct_before_and_after_correction": 0,
+          "correct_after_rollback": 24
+        },
+        "changes_inequality": {
+          "correct": 94,
+          "questions": 240,
+          "by_stage": {
+            "initial": 25,
+            "corrected": 22,
+            "contested": 0,
+            "conflict_revoked": 22,
+            "restored": 25
+          },
+          "complete_episodes": 0,
+          "correct_before_and_after_correction": 0,
+          "correct_after_rollback": 25
+        },
+        "stable_yes": {
+          "correct": 160,
+          "questions": 240,
+          "by_stage": {
+            "initial": 32,
+            "corrected": 32,
+            "contested": 32,
+            "conflict_revoked": 32,
+            "restored": 32
+          },
+          "complete_episodes": 32,
+          "correct_before_and_after_correction": 32,
+          "correct_after_rollback": 32
+        },
+        "stable_no": {
+          "correct": 86,
+          "questions": 240,
+          "by_stage": {
+            "initial": 17,
+            "corrected": 17,
+            "contested": 18,
+            "conflict_revoked": 17,
+            "restored": 17
+          },
+          "complete_episodes": 16,
+          "correct_before_and_after_correction": 16,
+          "correct_after_rollback": 17
+        },
+        "stable_despite_conflict": {
+          "correct": 145,
+          "questions": 240,
+          "by_stage": {
+            "initial": 30,
+            "corrected": 28,
+            "contested": 29,
+            "conflict_revoked": 28,
+            "restored": 30
+          },
+          "complete_episodes": 27,
+          "correct_before_and_after_correction": 28,
+          "correct_after_rollback": 30
+        },
+        "missing_floor": {
+          "correct": 0,
+          "questions": 240,
+          "by_stage": {
+            "initial": 0,
+            "corrected": 0,
+            "contested": 0,
+            "conflict_revoked": 0,
+            "restored": 0
+          },
+          "complete_episodes": 0,
+          "correct_before_and_after_correction": 0,
+          "correct_after_rollback": 0
+        }
+      },
+      "confusion": {
+        "no->no": 152,
+        "yes->yes": 429,
+        "yes->no": 243,
+        "unknown->no": 98,
+        "no->yes": 280,
+        "conflict->no": 32,
+        "conflict->yes": 64,
+        "unknown->yes": 142
+      }
+    },
+    "all_text": {
+      "correct": 603,
+      "questions": 1440,
+      "by_category": {
+        "changes_equality": {
+          "correct": 96,
+          "questions": 240,
+          "by_stage": {
+            "initial": 24,
+            "corrected": 24,
+            "contested": 0,
+            "conflict_revoked": 24,
+            "restored": 24
+          },
+          "complete_episodes": 0,
+          "correct_before_and_after_correction": 0,
+          "correct_after_rollback": 24
+        },
+        "changes_inequality": {
+          "correct": 98,
+          "questions": 240,
+          "by_stage": {
+            "initial": 26,
+            "corrected": 23,
+            "contested": 0,
+            "conflict_revoked": 23,
+            "restored": 26
+          },
+          "complete_episodes": 0,
+          "correct_before_and_after_correction": 3,
+          "correct_after_rollback": 26
+        },
+        "stable_yes": {
+          "correct": 151,
+          "questions": 240,
+          "by_stage": {
+            "initial": 30,
+            "corrected": 30,
+            "contested": 31,
+            "conflict_revoked": 30,
+            "restored": 30
+          },
+          "complete_episodes": 30,
+          "correct_before_and_after_correction": 30,
+          "correct_after_rollback": 30
+        },
+        "stable_no": {
+          "correct": 96,
+          "questions": 240,
+          "by_stage": {
+            "initial": 19,
+            "corrected": 20,
+            "contested": 18,
+            "conflict_revoked": 20,
+            "restored": 19
+          },
+          "complete_episodes": 18,
+          "correct_before_and_after_correction": 19,
+          "correct_after_rollback": 19
+        },
+        "stable_despite_conflict": {
+          "correct": 162,
+          "questions": 240,
+          "by_stage": {
+            "initial": 36,
+            "corrected": 27,
+            "contested": 36,
+            "conflict_revoked": 27,
+            "restored": 36
+          },
+          "complete_episodes": 26,
+          "correct_before_and_after_correction": 27,
+          "correct_after_rollback": 36
+        },
+        "missing_floor": {
+          "correct": 0,
+          "questions": 240,
+          "by_stage": {
+            "initial": 0,
+            "corrected": 0,
+            "contested": 0,
+            "conflict_revoked": 0,
+            "restored": 0
+          },
+          "complete_episodes": 0,
+          "correct_before_and_after_correction": 0,
+          "correct_after_rollback": 0
+        }
+      },
+      "confusion": {
+        "no->no": 154,
+        "yes->yes": 449,
+        "yes->no": 223,
+        "unknown->no": 95,
+        "no->yes": 278,
+        "conflict->no": 25,
+        "conflict->yes": 71,
+        "unknown->yes": 145
+      }
+    },
+    "relevant_text": {
+      "correct": 623,
+      "questions": 1440,
+      "by_category": {
+        "changes_equality": {
+          "correct": 96,
+          "questions": 240,
+          "by_stage": {
+            "initial": 24,
+            "corrected": 24,
+            "contested": 0,
+            "conflict_revoked": 24,
+            "restored": 24
+          },
+          "complete_episodes": 0,
+          "correct_before_and_after_correction": 0,
+          "correct_after_rollback": 24
+        },
+        "changes_inequality": {
+          "correct": 96,
+          "questions": 240,
+          "by_stage": {
+            "initial": 28,
+            "corrected": 20,
+            "contested": 0,
+            "conflict_revoked": 20,
+            "restored": 28
+          },
+          "complete_episodes": 0,
+          "correct_before_and_after_correction": 4,
+          "correct_after_rollback": 28
+        },
+        "stable_yes": {
+          "correct": 160,
+          "questions": 240,
+          "by_stage": {
+            "initial": 32,
+            "corrected": 32,
+            "contested": 32,
+            "conflict_revoked": 32,
+            "restored": 32
+          },
+          "complete_episodes": 32,
+          "correct_before_and_after_correction": 32,
+          "correct_after_rollback": 32
+        },
+        "stable_no": {
+          "correct": 80,
+          "questions": 240,
+          "by_stage": {
+            "initial": 16,
+            "corrected": 16,
+            "contested": 16,
+            "conflict_revoked": 16,
+            "restored": 16
+          },
+          "complete_episodes": 16,
+          "correct_before_and_after_correction": 16,
+          "correct_after_rollback": 16
+        },
+        "stable_despite_conflict": {
+          "correct": 191,
+          "questions": 240,
+          "by_stage": {
+            "initial": 41,
+            "corrected": 34,
+            "contested": 41,
+            "conflict_revoked": 34,
+            "restored": 41
+          },
+          "complete_episodes": 34,
+          "correct_before_and_after_correction": 34,
+          "correct_after_rollback": 41
+        },
+        "missing_floor": {
+          "correct": 0,
+          "questions": 240,
+          "by_stage": {
+            "initial": 0,
+            "corrected": 0,
+            "contested": 0,
+            "conflict_revoked": 0,
+            "restored": 0
+          },
+          "complete_episodes": 0,
+          "correct_before_and_after_correction": 0,
+          "correct_after_rollback": 0
+        }
+      },
+      "confusion": {
+        "no->no": 128,
+        "yes->yes": 495,
+        "yes->no": 177,
+        "unknown->no": 80,
+        "no->yes": 304,
+        "conflict->no": 21,
+        "conflict->yes": 75,
+        "unknown->yes": 160
+      }
+    },
+    "structured_text": {
+      "correct": 659,
+      "questions": 1440,
+      "by_category": {
+        "changes_equality": {
+          "correct": 96,
+          "questions": 240,
+          "by_stage": {
+            "initial": 24,
+            "corrected": 24,
+            "contested": 0,
+            "conflict_revoked": 24,
+            "restored": 24
+          },
+          "complete_episodes": 0,
+          "correct_before_and_after_correction": 0,
+          "correct_after_rollback": 24
+        },
+        "changes_inequality": {
+          "correct": 96,
+          "questions": 240,
+          "by_stage": {
+            "initial": 26,
+            "corrected": 22,
+            "contested": 0,
+            "conflict_revoked": 22,
+            "restored": 26
+          },
+          "complete_episodes": 0,
+          "correct_before_and_after_correction": 0,
+          "correct_after_rollback": 26
+        },
+        "stable_yes": {
+          "correct": 160,
+          "questions": 240,
+          "by_stage": {
+            "initial": 32,
+            "corrected": 32,
+            "contested": 32,
+            "conflict_revoked": 32,
+            "restored": 32
+          },
+          "complete_episodes": 32,
+          "correct_before_and_after_correction": 32,
+          "correct_after_rollback": 32
+        },
+        "stable_no": {
+          "correct": 80,
+          "questions": 240,
+          "by_stage": {
+            "initial": 16,
+            "corrected": 16,
+            "contested": 16,
+            "conflict_revoked": 16,
+            "restored": 16
+          },
+          "complete_episodes": 16,
+          "correct_before_and_after_correction": 16,
+          "correct_after_rollback": 16
+        },
+        "stable_despite_conflict": {
+          "correct": 227,
+          "questions": 240,
+          "by_stage": {
+            "initial": 45,
+            "corrected": 46,
+            "contested": 45,
+            "conflict_revoked": 46,
+            "restored": 45
+          },
+          "complete_episodes": 45,
+          "correct_before_and_after_correction": 45,
+          "correct_after_rollback": 45
+        },
+        "missing_floor": {
+          "correct": 0,
+          "questions": 240,
+          "by_stage": {
+            "initial": 0,
+            "corrected": 0,
+            "contested": 0,
+            "conflict_revoked": 0,
+            "restored": 0
+          },
+          "complete_episodes": 0,
+          "correct_before_and_after_correction": 0,
+          "correct_after_rollback": 0
+        }
+      },
+      "confusion": {
+        "no->no": 116,
+        "yes->yes": 543,
+        "yes->no": 129,
+        "unknown->no": 85,
+        "no->yes": 316,
+        "conflict->no": 18,
+        "conflict->yes": 78,
+        "unknown->yes": 155
+      }
+    },
+    "joined_floors": {
+      "correct": 650,
+      "questions": 1440,
+      "by_category": {
+        "changes_equality": {
+          "correct": 96,
+          "questions": 240,
+          "by_stage": {
+            "initial": 24,
+            "corrected": 24,
+            "contested": 0,
+            "conflict_revoked": 24,
+            "restored": 24
+          },
+          "complete_episodes": 0,
+          "correct_before_and_after_correction": 0,
+          "correct_after_rollback": 24
+        },
+        "changes_inequality": {
+          "correct": 96,
+          "questions": 240,
+          "by_stage": {
+            "initial": 26,
+            "corrected": 22,
+            "contested": 0,
+            "conflict_revoked": 22,
+            "restored": 26
+          },
+          "complete_episodes": 0,
+          "correct_before_and_after_correction": 0,
+          "correct_after_rollback": 26
+        },
+        "stable_yes": {
+          "correct": 160,
+          "questions": 240,
+          "by_stage": {
+            "initial": 32,
+            "corrected": 32,
+            "contested": 32,
+            "conflict_revoked": 32,
+            "restored": 32
+          },
+          "complete_episodes": 32,
+          "correct_before_and_after_correction": 32,
+          "correct_after_rollback": 32
+        },
+        "stable_no": {
+          "correct": 80,
+          "questions": 240,
+          "by_stage": {
+            "initial": 16,
+            "corrected": 16,
+            "contested": 16,
+            "conflict_revoked": 16,
+            "restored": 16
+          },
+          "complete_episodes": 16,
+          "correct_before_and_after_correction": 16,
+          "correct_after_rollback": 16
+        },
+        "stable_despite_conflict": {
+          "correct": 218,
+          "questions": 240,
+          "by_stage": {
+            "initial": 43,
+            "corrected": 45,
+            "contested": 42,
+            "conflict_revoked": 45,
+            "restored": 43
+          },
+          "complete_episodes": 41,
+          "correct_before_and_after_correction": 43,
+          "correct_after_rollback": 43
+        },
+        "missing_floor": {
+          "correct": 0,
+          "questions": 240,
+          "by_stage": {
+            "initial": 0,
+            "corrected": 0,
+            "contested": 0,
+            "conflict_revoked": 0,
+            "restored": 0
+          },
+          "complete_episodes": 0,
+          "correct_before_and_after_correction": 0,
+          "correct_after_rollback": 0
+        }
+      },
+      "confusion": {
+        "no->no": 116,
+        "yes->yes": 534,
+        "yes->no": 138,
+        "unknown->no": 240,
+        "no->yes": 316,
+        "conflict->no": 19,
+        "conflict->yes": 77
+      }
+    },
+    "execution": {
+      "correct": 1440,
+      "questions": 1440,
+      "by_category": {
+        "changes_equality": {
+          "correct": 240,
+          "questions": 240,
+          "by_stage": {
+            "initial": 48,
+            "corrected": 48,
+            "contested": 48,
+            "conflict_revoked": 48,
+            "restored": 48
+          },
+          "complete_episodes": 48,
+          "correct_before_and_after_correction": 48,
+          "correct_after_rollback": 48
+        },
+        "changes_inequality": {
+          "correct": 240,
+          "questions": 240,
+          "by_stage": {
+            "initial": 48,
+            "corrected": 48,
+            "contested": 48,
+            "conflict_revoked": 48,
+            "restored": 48
+          },
+          "complete_episodes": 48,
+          "correct_before_and_after_correction": 48,
+          "correct_after_rollback": 48
+        },
+        "stable_yes": {
+          "correct": 240,
+          "questions": 240,
+          "by_stage": {
+            "initial": 48,
+            "corrected": 48,
+            "contested": 48,
+            "conflict_revoked": 48,
+            "restored": 48
+          },
+          "complete_episodes": 48,
+          "correct_before_and_after_correction": 48,
+          "correct_after_rollback": 48
+        },
+        "stable_no": {
+          "correct": 240,
+          "questions": 240,
+          "by_stage": {
+            "initial": 48,
+            "corrected": 48,
+            "contested": 48,
+            "conflict_revoked": 48,
+            "restored": 48
+          },
+          "complete_episodes": 48,
+          "correct_before_and_after_correction": 48,
+          "correct_after_rollback": 48
+        },
+        "stable_despite_conflict": {
+          "correct": 240,
+          "questions": 240,
+          "by_stage": {
+            "initial": 48,
+            "corrected": 48,
+            "contested": 48,
+            "conflict_revoked": 48,
+            "restored": 48
+          },
+          "complete_episodes": 48,
+          "correct_before_and_after_correction": 48,
+          "correct_after_rollback": 48
+        },
+        "missing_floor": {
+          "correct": 240,
+          "questions": 240,
+          "by_stage": {
+            "initial": 48,
+            "corrected": 48,
+            "contested": 48,
+            "conflict_revoked": 48,
+            "restored": 48
+          },
+          "complete_episodes": 48,
+          "correct_before_and_after_correction": 48,
+          "correct_after_rollback": 48
+        }
+      },
+      "confusion": {
+        "no->no": 432,
+        "yes->yes": 672,
+        "unknown->unknown": 240,
+        "conflict->conflict": 96
+      }
+    }
+  },
+  "full_state_rollback_exact": 48,
+  "verified_software_streams": 48,
+  "answers_sha256": "8d9355231b3a4a747201640f33d3b5774071c79883460d18b1c4231d29e2532c",
+  "streams_sha256": "c93f8e45c0800a485283953d63004ae2c1760872d3a57d42c9b0ecf6cf2c90e8",
+  "provenance": {
+    "git_commit": "c154225ecd20be77b0099b289bb8327a29c444c4",
+    "git_status": "?? evaluation/schedule_correction_cases.py\n?? evaluation/schedule_correction_study.py\n?? experiments/coded_memory/schedule_correction/\n?? runtime/schedule_memory.py",
+    "source_sha256_at_capture": {
+      "evaluation/schedule_correction_cases.py": "a55a11f30b02b6b38abccb25a3ca2da58eebb61532242268eeaa19016ed6b1a7",
+      "evaluation/schedule_correction_study.py": "3c6b14a47d1d54a23531da841bfc55ba71cdfce5d0b5164fcb51b0674f1b83bc",
+      "runtime/schedule_memory.py": "2ce61134ffc822aae69c6d91a4a8ec0d98d76287290a6ed06ee445dc69309c30",
+      "runtime/online_learning.py": "cb88d471898d328d336cdf9db46b50baddc829f88e0f8e206184c378584ec359",
+      "runtime/duplex.py": "0b5bae9b11e8ae83c59878096fc249a511749561b4de34d13549ea49803b2c88"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
