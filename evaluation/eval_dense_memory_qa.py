@@ -151,6 +151,7 @@ def main():
     parser.add_argument("--calibration-preview", type=int)
     parser.add_argument("--learn-ranking", action="store_true")
     parser.add_argument("--query-adapter", type=Path)
+    parser.add_argument("--distillation-receipt", type=Path)
     args = parser.parse_args()
     if args.calibration_preview is not None and args.calibration_preview < 1:
         parser.error("preview count must be positive")
@@ -160,10 +161,14 @@ def main():
     retrieval = signature(args.knowledge)
     encoder_hash = file_sha256(args.encoder / "model.safetensors")
     reader_hash = file_sha256(args.reader / "model.safetensors")
+    distillation = json.loads(args.distillation_receipt.read_bytes()) if args.distillation_receipt else None
+    if distillation and (distillation["phase"] != "finished" or distillation["student_sha256"] != encoder_hash):
+        raise ValueError("query encoder differs from its distillation receipt")
+    index_encoder_hash = distillation["teacher_sha256"] if distillation else encoder_hash
     encoder = DenseEncoder(args.encoder, args.device)
     index_report = json.loads((args.index / "report.json").read_bytes())
     index_type = QuantizedDenseIndex if index_report.get("layout") == "product_quantization" else DenseIndex
-    index = index_type(args.index, retrieval["knowledge_sha256"], encoder_hash, args.device)
+    index = index_type(args.index, retrieval["knowledge_sha256"], index_encoder_hash, args.device)
     reader = ExtractiveReader(args.reader, device=args.device)
     adapter, adapter_receipt = (load_query_adapter(args.query_adapter, reference, audit, encoder, encoder_hash, index)
                                 if args.query_adapter else (None, None))
@@ -197,6 +202,7 @@ def main():
                "stage": "calibration_preview" if args.calibration_preview else "heldout",
                "question_audit_sha256": audit["prediction_sha256"], "knowledge_sha256": retrieval["knowledge_sha256"],
                "encoder_sha256": encoder_hash, "reader_sha256": reader_hash, "evidence_limit": LIMIT,
+               "index_encoder_sha256": index_encoder_hash, "distillation": distillation,
                "reader_parameters": reader.parameters, "encoder_parameters": encoder.parameters,
                "total_parameters": total_parameters, "query_adapter": adapter_receipt,
                "peak_gpu_bytes": torch.cuda.max_memory_allocated() if args.device == "cuda" else 0,
