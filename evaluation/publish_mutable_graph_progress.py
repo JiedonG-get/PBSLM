@@ -14,14 +14,14 @@ from models.file_hash import file_sha256
 DESTINATION = Path("experiments/coded_memory/mutable_graph")
 FILES = {
     "endurance-progress.json": Path("endurance/progress.json"),
+    "endurance-shared-progress.json": Path("endurance-shared/progress.json"),
+    "endurance-single-store-progress.json": Path("endurance-single-store/progress.json"),
+    "endurance-target-blocks-progress.json": Path("endurance-target-blocks/progress.json"),
     "full-graph-report.json": Path("wikidata-audit/report.json"),
     "growth-report.json": Path("growth/report.json"),
     "association-report.json": Path("association/report.json"),
 }
 FOLLOW_UP = {
-    "endurance-shared-progress.json": Path("endurance-shared/progress.json"),
-    "endurance-single-store-progress.json": Path("endurance-single-store/progress.json"),
-    "endurance-target-blocks-progress.json": Path("endurance-target-blocks/progress.json"),
     "full-graph-row-delta-report.json": Path("wikidata-row-delta/report.json"),
     "growth-row-delta-report.json": Path("growth-row-delta/report.json"),
     "archive-report.json": Path("archive/report.json"),
@@ -90,7 +90,8 @@ def main():
                 return
         except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
             print(f"publication pending: {error}", flush=True)
-        sleep(args.interval)
+        remaining = 43200 - (datetime.now(timezone.utc) - args.started).total_seconds()
+        sleep(min(args.interval, max(60, remaining)))
 
 
 if __name__ == "__main__":
