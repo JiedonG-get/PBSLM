@@ -10,7 +10,7 @@ import numpy as np
 import torch
 
 from evaluation.open_qa_evidence_calibration import fit, study
-from evaluation.prepare_evidence_sets import FEATURES, PARTITIONS
+from evaluation.prepare_evidence_sets import EXTENDED_FEATURES, FEATURES, PARTITIONS
 from evaluation.provenance import capture
 from models.evidence_set_ranker import EvidenceSetRanker, answer_labels, set_loss
 from models.file_hash import file_sha256
@@ -104,12 +104,13 @@ def train(args):
         transfer = {"target_predictions_sha256": alternative["source_prediction_sha256"],
                     "target_feature_receipt_sha256": file_sha256(args.evaluation_data / "report.json"),
                     "protocol": "transfer ranking, recalibrate confidence on the destination evidence"}
-    width = len(FEATURES) if args.mode == "span" else len(receipt["feature_names"])
-    if args.mode != "counterfactual":
-        width = min(width, len(receipt["feature_names"]) - (2 if args.mode == "neural" else 3))
-    uses_verifier = args.mode in ("neural", "counterfactual")
+    width = {"span": len(FEATURES), "source": len(EXTENDED_FEATURES) - 3, "neural": len(EXTENDED_FEATURES) - 2,
+             "counterfactual": len(EXTENDED_FEATURES), "witness": len(receipt["feature_names"])}[args.mode]
+    uses_verifier = args.mode in ("neural", "counterfactual", "witness")
     if uses_verifier and not receipt["verifier_parameters"]:
         raise ValueError("requested mode needs neural verifier scores")
+    if args.mode == "witness" and not receipt.get("witness_features"):
+        raise ValueError("requested mode needs additional witness evidence")
     model = EvidenceSetRanker(width, grouped=args.mode != "span").to(args.device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=.001, weight_decay=.015)
     generator = torch.Generator().manual_seed(args.seed)
@@ -177,7 +178,7 @@ def main():
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--evaluation-data", type=Path)
-    parser.add_argument("--mode", choices=("span", "source", "neural", "counterfactual"), required=True)
+    parser.add_argument("--mode", choices=("span", "source", "neural", "counterfactual", "witness"), required=True)
     parser.add_argument("--epochs", type=int, default=32)
     parser.add_argument("--seed", type=int, default=614971)
     parser.add_argument("--dropout", action="store_true")
