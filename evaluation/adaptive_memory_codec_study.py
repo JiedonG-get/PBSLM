@@ -14,6 +14,7 @@ import numpy as np
 import torch
 
 from evaluation.learned_storage_data import FAMILIES
+from evaluation.learned_storage_study import pack_bits, unpack_bits
 from models.adaptive_memory_codec import BOS, AdaptiveMemoryCodec
 from models.file_hash import file_sha256
 from models.storage_range_codec import Decoder, Encoder, cumulative
@@ -34,11 +35,9 @@ def export(checkpoint, destination, weight_bits):
         if values.ndim > 1:
             steps = np.maximum(np.max(np.abs(values), axis=1), 1e-8) / maximum
             quantized = np.rint(values / steps[:, None]).astype(np.int8)
-            if weight_bits == 4:
-                flat = (quantized.ravel() + 8).astype(np.uint8)
-                if len(flat) % 2:
-                    flat = np.append(flat, np.uint8(0))
-                entries[label] = (flat[::2] << 4) | flat[1::2]
+            if weight_bits < 8:
+                unsigned = (quantized + (1 << (weight_bits - 1))).astype(np.uint8)
+                entries[label] = np.frombuffer(pack_bits(unsigned, weight_bits), dtype=np.uint8)
             else:
                 entries[label] = quantized
             entries[label + ".scale"] = steps.astype("<f2")
@@ -55,9 +54,9 @@ def load(path):
         state = {}
         for label, shape in model.state_dict().items():
             values = entries[label]
-            if weight_bits == 4 and shape.ndim > 1:
-                unpacked = np.column_stack((values >> 4, values & 15)).ravel()[:shape.numel()]
-                values = unpacked.astype(np.int8).reshape(tuple(shape.shape)) - 8
+            if weight_bits < 8 and shape.ndim > 1:
+                unsigned = unpack_bits(values.tobytes(), weight_bits, 1, shape.numel())
+                values = unsigned.astype(np.int8).reshape(tuple(shape.shape)) - (1 << (weight_bits - 1))
             values = values.astype(np.float32)
             if shape.ndim > 1:
                 values *= entries[label + ".scale"].astype(np.float32)[:, None]
@@ -147,7 +146,7 @@ def main():
     parser.add_argument("--checkpoint", type=Path)
     parser.add_argument("--audit", action="store_true")
     parser.add_argument("--limit-per-family", type=int)
-    parser.add_argument("--weight-bits", type=int, choices=(4, 8), default=8)
+    parser.add_argument("--weight-bits", type=int, choices=(4, 5, 6, 7, 8), default=8)
     args = parser.parse_args()
     if not args.audit and args.checkpoint is None:
         parser.error("provide a checkpoint for the initial study")

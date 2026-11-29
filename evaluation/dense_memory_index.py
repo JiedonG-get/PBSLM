@@ -101,12 +101,12 @@ class DenseIndex:
 
     @torch.inference_mode()
     def search(self, queries, limit=20):
-        queries = queries.to(self.vectors.device, self.dtype)
-        ceiling = min(limit, self.vectors.shape[0])
+        queries = queries.to(self.device, self.dtype)
+        ceiling = min(limit, len(self.ids))
         scores = []
         ids = []
-        for offset in range(0, self.vectors.shape[0], 32768):
-            vectors = self.vectors[offset:offset + 32768]
+        for offset in range(0, len(self.ids), 32768):
+            vectors = self.block(offset)
             local = (queries @ vectors.T).topk(min(ceiling, len(vectors)), dim=1)
             scores.append(local.values)
             ids.append(local.indices + offset)
@@ -115,6 +115,13 @@ class DenseIndex:
         strongest = values.topk(ceiling, dim=1)
         positions = identifiers.gather(1, strongest.indices).cpu().numpy()
         return self.ids[positions], strongest.values.float().cpu().numpy()
+
+    @property
+    def device(self):
+        return self.vectors.device
+
+    def block(self, offset):
+        return self.vectors[offset:offset + 32768]
 
 
 def main():
