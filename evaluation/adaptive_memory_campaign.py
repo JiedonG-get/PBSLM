@@ -14,9 +14,11 @@ from training.train_duplex_text import write_json
 
 
 ROOT = Path("experiments/coded_memory/adaptive_memory")
-OPTS = (("memory", "final-memory", 8), ("wiki-memory", "final-wiki", 8),
-        ("wiki-memory", "final-wiki-int4", 4), ("wiki-plain", "wiki-plain-bench", 4),
-        ("wiki-qat", "wiki-qat-bench", 4), ("wiki-long-training", "wiki-long-trained-bench", 6))
+OPTS = (("memory", "final-memory", 8, "best"), ("memory", "final-memory-last", 8, "latest"),
+        ("wiki-memory", "final-wiki", 8, "best"), ("wiki-memory", "final-wiki-int4", 4, "best"),
+        ("wiki-plain", "wiki-plain-bench", 4, "best"), ("wiki-qat", "wiki-qat-bench", 4, "best"),
+        ("wiki-long-training", "wiki-long-trained-bench", 6, "best"),
+        ("wiki-long-training", "wiki-long-trained-wide", 6, "best"))
 TRAINERS = ("memory", "plain", "wiki-memory", "wiki-plain", "wiki-qat", "wiki-long-training")
 DATASETS = ("nq_open", "trivia_qa")
 QA = tuple(f"{pipeline}-{dataset}.json"
@@ -51,18 +53,20 @@ def audited(folder):
             and audit["decoded_values"] == {name: result["values"] for name, result in report["families"].items()})
 
 
-def benchmark(run, training, bench, bits, standard):
+def benchmark(run, training, bench, bits, checkpoint_type, standard):
     output = run / bench
     training_report = json_file(run / training / "report.json")
     if audited(output) or training_report is None:
         return
-    checkpoint = run / training / "best.pt"
-    if training_report["best_sha256"] != file_sha256(checkpoint):
+    checkpoint = run / training / f"{checkpoint_type}.pt"
+    if training_report[f"{checkpoint_type}_sha256"] != file_sha256(checkpoint):
         raise ValueError("completed training receipt differs from the selected checkpoint")
     if output.is_dir() and not (output / "report.json").is_file():
         archived = output.with_name(bench + "-interrupted-" + datetime.now(timezone.utc).strftime("%H%M%S"))
         output.rename(archived)
-    if training == "wiki-long-training":
+    if bench == "wiki-long-trained-wide":
+        data = run / "wiki-volume.npz"
+    elif training == "wiki-long-training":
         data = run / "wiki-long-context.npz"
     elif "wiki" in training:
         data = run / "wiki.npz"
@@ -119,7 +123,7 @@ def publish(args, state, bench_folders):
 
 def run(args):
     publication = 0.
-    bench_folders = ("early-memory-v2", "plain-bench", "early-wiki-bench", "int4-wiki-bench", *(name for _, name, _ in OPTS))
+    bench_folders = ("early-memory-v2", "plain-bench", "early-wiki-bench", "int4-wiki-bench", *(option[1] for option in OPTS))
     while True:
         now = datetime.now(timezone.utc)
         seconds = int((now - args.started).total_seconds())
@@ -166,9 +170,9 @@ def run(args):
                 continue
         if done:
             return
-        for training, name, bits in OPTS:
+        for training, name, bits, checkpoint in OPTS:
             try:
-                benchmark(args.run, training, name, bits, args.standard)
+                benchmark(args.run, training, name, bits, checkpoint, args.standard)
             except (subprocess.SubprocessError, ValueError) as error:
                 print(f"{name}: {error}", flush=True)
         sleep(30)
