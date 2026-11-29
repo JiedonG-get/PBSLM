@@ -37,7 +37,7 @@ def versions(knowledge, ids):
 
 @torch.inference_mode()
 def search(index, queries, buckets):
-    queries = queries.to(index.device, index.dtype) @ index.rotation
+    queries = queries.to(index.device, index.dtype) @ index.query_rotation
     selected = {stage: ([], []) for stage, _ in STAGES}
     for start in range(0, len(index.ids), 32768):
         block = index.block(start)

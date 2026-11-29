@@ -40,6 +40,29 @@ def source_array(path, name, metadata):
     return np.load(target, mmap_mode="r")
 
 
+def transforms(sample, groups, query_metric):
+    width = sample.shape[1]
+    if query_metric is None:
+        weighted = sample
+    else:
+        metric = torch.tensor(np.load(query_metric), device=sample.device, dtype=torch.float32)
+        if metric.shape != (width, width) or not torch.allclose(metric, metric.T):
+            raise ValueError("query second moment must be a symmetric square matrix of the embedding width")
+        eigenvalues, basis = torch.linalg.eigh(metric)
+        average = eigenvalues.mean()
+        scale = (eigenvalues.clamp_min(0.0) / average + .25).sqrt()
+        transform = (basis * scale) @ basis.T
+        dual = (basis / scale) @ basis.T
+        weighted = sample @ transform
+    _, components = torch.linalg.eigh(weighted.T @ weighted / len(weighted))
+    # Interleave large and small components to balance the variance of each group.
+    permutation = torch.arange(width, device=sample.device).reshape(-1, groups).T.reshape(-1)
+    rotation = components.flip(dims=(1,))[:, permutation].contiguous()
+    if query_metric is None:
+        return rotation.half(), None
+    return (transform @ rotation).half(), (dual @ rotation).half()
+
+
 def create(args):
     torch.set_num_threads(2)
     receipt = json.loads((args.index / "report.json").read_bytes())
@@ -62,10 +85,7 @@ def create(args):
     started = perf_counter()
     chosen = np.random.default_rng(args.seed).choice(eligible, min(12288, len(eligible)), replace=False)
     raw = torch.tensor(vectors[chosen], device=args.device, dtype=torch.float32)
-    _, components = torch.linalg.eigh(raw.T @ raw / len(raw))
-    # Interleave large and small components to balance the variance of each group.
-    permutation = torch.arange(width, device=args.device).reshape(-1, args.groups).T.reshape(-1)
-    rotation = components.flip(dims=(1,))[:, permutation].contiguous().half()
+    rotation, query_rotation = transforms(raw, args.groups, args.query_metric)
     training = (raw @ rotation.float()).reshape(len(raw), args.groups, -1)
     size = width // args.groups
     generator = torch.Generator().manual_seed(args.seed + 1)
@@ -96,12 +116,16 @@ def create(args):
     if residuals is not None:
         paths["residuals"] = args.output / "residuals.npy"
         np.save(paths["residuals"], residuals.cpu().numpy())
+    if query_rotation is not None:
+        paths["query_rotation"] = args.output / "query_rotation.npy"
+        np.save(paths["query_rotation"], query_rotation.cpu().numpy())
     write_json(args.output / "report.json", {"phase": "finished", "layout": "product_quantization",
                "knowledge_sha256": receipt["knowledge_sha256"], "encoder_sha256": receipt["encoder_sha256"],
                "source_vectors_sha256": receipt["files"]["vectors"]["sha256"], "passages": len(eligible), "width": width,
                "groups": args.groups, "centroids_per_group": CODES, "fit_vectors": len(chosen), "seed": args.seed,
                "code_bytes_per_passage": fields,
                "base_mask_sha256": file_sha256(args.base_mask) if args.base_mask is not None else None,
+               "query_metric_sha256": file_sha256(args.query_metric) if args.query_metric is not None else None,
                "mean_squared_vector_error": error / len(eligible), "seconds": perf_counter() - started,
                "files": {name: {"sha256": file_sha256(path), "bytes": path.stat().st_size} for name, path in paths.items()},
                "peak_gpu_bytes": torch.cuda.max_memory_allocated() if args.device == "cuda" else 0})
@@ -135,6 +159,8 @@ class QuantizedDenseIndex(DenseIndex):
         self._device = torch.device(device)
         self.codes = torch.tensor(source_array(path, "codes", self.meta), device=device)
         self.rotation = torch.tensor(source_array(path, "rotation", self.meta), dtype=self.dtype, device=device)
+        self.query_rotation = (torch.tensor(source_array(path, "query_rotation", self.meta), dtype=self.dtype, device=device)
+                               if "query_rotation" in self.meta["files"] else self.rotation)
         self.centers = torch.tensor(source_array(path, "centers", self.meta), dtype=self.dtype, device=device)
         self.residuals = (torch.tensor(source_array(path, "residuals", self.meta), dtype=self.dtype, device=device)
                           if "residuals" in self.meta["files"] else None)
@@ -162,7 +188,7 @@ class QuantizedDenseIndex(DenseIndex):
 
     @torch.inference_mode()
     def search(self, queries, limit=20):
-        return super().search(queries.to(self.device, self.dtype) @ self.rotation, limit)
+        return super().search(queries.to(self.device, self.dtype) @ self.query_rotation, limit)
 
 
 def main():
@@ -172,6 +198,7 @@ def main():
     parser.add_argument("--groups", type=int, default=24)
     parser.add_argument("--residual", action="store_true")
     parser.add_argument("--base-mask", type=Path)
+    parser.add_argument("--query-metric", type=Path)
     parser.add_argument("--seed", type=int, default=852989)
     parser.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
     args = parser.parse_args()

@@ -35,7 +35,7 @@ class DirectCodeIndex(QuantizedDenseIndex):
         words = len(self.ids)
         ceiling = min(limit, words)
         groups, _, width = self.centers.shape
-        rotated = (queries.to(self.device, torch.float32) @ self.rotation.float()).reshape(-1, groups, width)
+        rotated = (queries.to(self.device, torch.float32) @ self.query_rotation.float()).reshape(-1, groups, width)
         tables = torch.einsum("bgd,gkd->bgk", rotated, self.books[:groups])
         if self.residuals is not None:
             residual = torch.einsum("bgd,gkd->bgk", rotated, self.books[groups:])

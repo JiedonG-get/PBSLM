@@ -83,7 +83,7 @@ def train_batch(adapter, rows, index, optim):
     adapted = adapter(queries)
     if isinstance(index, QuantizedDenseIndex):
         vectors = index.decode(index.codes[pos]).float()
-        projected = adapted @ index.rotation.float()
+        projected = adapted @ index.query_rotation.float()
     else:
         vectors = index.vectors[pos].float()
         projected = adapted
