@@ -48,7 +48,7 @@ def batch(model, rows, width, drop_source=False):
 
 
 @torch.inference_mode()
-def collect(model, rows, width):
+def collect(model, rows, width, *, stability_gate=False):
     result = []
     for start in range(0, len(rows[0]), 256):
         group = tuple(value[start:start + 256] for value in rows)
@@ -61,8 +61,29 @@ def collect(model, rows, width):
         margin = torch.where(alternative, top[:, 0] - top[:, 1], torch.zeros_like(null))
         scores_for_gate = torch.stack(((top[:, 0] - null).clamp(-30., 30.), margin.clamp(-30., 30.),
                                        chosen_support.float().log1p(), (support > 0).sum(dim=1).float().log1p()), dim=-1)
+        if stability_gate:
+            dropped, dropped_null, remaining, matches = remove_top_source(model, group, width, picked[:, :1])
+            chosen = picked[:, :1]
+            remains = (remaining.gather(1, chosen).flatten() > 0) & matches.any(dim=1)
+            adjusted = dropped.gather(1, chosen).flatten()
+            alternative = dropped.scatter(1, chosen, -10000.).max(dim=1).values
+            extra = torch.stack((remains.float(), (dropped.argmax(dim=1) == chosen.flatten()).float() * remains,
+                                 torch.where(remains, (adjusted - dropped_null).clamp(-30., 30.), 0.),
+                                 torch.where(remains, (adjusted - alternative).clamp(-30., 30.), 0.)), dim=1)
+            scores_for_gate = torch.cat((scores_for_gate, extra), dim=1)
         result.append((scores_for_gate, correct, valid, labels.any(dim=1), picked[:, 0], chosen_support))
     return tuple(torch.cat(items).cpu().numpy() for items in zip(*result, strict=True))
+
+
+@torch.inference_mode()
+def remove_top_source(model, rows, width, chosen):
+    features, _, answers, sources, _, _ = rows
+    supporting = (answers == chosen) & (answers >= 0)
+    best = features[:, :, 0].masked_fill(~supporting, -10000.).argmax(dim=1)
+    removed = sources.gather(1, best[:, None])
+    visible = (answers >= 0) & (sources != removed)
+    scores, null, count = model(features[:, :, :width], answers.long(), sources.long(), visible)
+    return scores, null, count, visible
 
 
 @torch.inference_mode()
@@ -70,14 +91,12 @@ def source_sensitivity(model, rows, width, picks):
     counters = Counter()
     for start in range(0, len(rows[0]), 128):
         part = slice(start, start + 128)
-        features, exact, answers, sources, _, _ = (column[part] for column in rows)
+        group = tuple(column[part] for column in rows)
+        _, exact, answers, _, _, _ = group
         chosen = torch.as_tensor(picks[part], device=answers.device)[:, None]
         supporting = (answers == chosen) & (answers >= 0)
         # Test the highest original reader margin within the chosen answer.
-        best = features[:, :, 0].masked_fill(~supporting, -10000.).argmax(dim=1)
-        removed = sources.gather(1, best[:, None])
-        visible = (answers >= 0) & (sources != removed)
-        result, _, n = model(features[:, :, :width], answers.long(), sources.long(), visible)
+        result, _, n, visible = remove_top_source(model, group, width, chosen)
         picked = result.argmax(dim=1)[:, None]
         eligible = supporting.any(dim=1)
         survives = (n.gather(1, chosen).flatten() > 0) & eligible
@@ -143,7 +162,7 @@ def train(args):
             validation_score = score
             best = {name: value.detach().cpu().clone() for name, value in model.state_dict().items()}
     model.load_state_dict(best)
-    gate, cert, test = (collect(model, data[name], width) for name in ("gate", "cert", "test"))
+    gate, cert, test = (collect(model, data[name], width, stability_gate=args.stability_gate) for name in ("gate", "cert", "test"))
     mean, scale, weights = fit(gate[0][gate[2]], gate[1][gate[2]])
 
     def confidence(rows):
@@ -161,12 +180,14 @@ def train(args):
     args.output.mkdir(parents=True, exist_ok=False)
     weights_file = args.output / "model.pt"
     torch.save({"model": best, "width": width, "grouped": model.grouped, "source_context": model.source_context,
+                "stability_gate": args.stability_gate,
                 "gate": [x.tolist() for x in (mean, scale, weights)],
                 "feature_names": receipt["feature_names"][:width]}, weights_file)
     correctness_file = args.output / "heldout-correctness.npz"
     np.savez_compressed(correctness_file, correct=correct, baseline=baseline)
     write_json(args.output / "report.json", {
         "phase": "finished", "dataset": receipt["dataset"], "mode": args.mode, "source_drop_training": args.dropout,
+        "source_stability_gate": args.stability_gate,
         "source_prediction_sha256": receipt["source_prediction_sha256"], "feature_receipt_sha256": file_sha256(args.data / "report.json"),
         "splits": receipt["splits"], "validation_exact": validation_score[0], "seed": args.seed, "epochs": args.epochs,
         "transfer": transfer,
@@ -195,6 +216,7 @@ def main():
     parser.add_argument("--epochs", type=int, default=32)
     parser.add_argument("--seed", type=int, default=614971)
     parser.add_argument("--dropout", action="store_true")
+    parser.add_argument("--stability-gate", action="store_true")
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     args = parser.parse_args()
     if args.epochs < 1:
