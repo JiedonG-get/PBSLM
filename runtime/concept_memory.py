@@ -5,7 +5,7 @@ import json
 import re
 import unicodedata
 
-from runtime.mutable_graph import Edit, GraphVersionChanged, MAX_ID, checked_text, json_bytes
+from runtime.mutable_graph import Edit, GraphVersionChanged, MAX_ID, MutableGraph, checked_id, checked_text, json_bytes, traverse
 
 
 ACTIVE = MAX_ID
@@ -150,7 +150,11 @@ def concept_path(graph, binding, relations, *, repeat=False):
                   "target": None, "evidence": []}
         if identity is None:
             return result
-        path = view.path(identity, relations, repeat=repeat)
+        relations = tuple(checked_id(relation) for relation in relations)
+        if not relations or type(repeat) is not bool:
+            raise ValueError("concept paths require a nonempty relation sequence and a boolean repeat option")
+        evidence_view = ConceptEvidenceView(view)
+        path = traverse(evidence_view, identity, relations, repeat, max_rows=4096, max_edges=65536)
         if not path["complete"]:
             result["status"] = "budget_exhausted"
         elif len(path["targets"]) > 1:
@@ -159,9 +163,47 @@ def concept_path(graph, binding, relations, *, repeat=False):
             result["status"] = "insufficient_evidence"
         else:
             for edge in path["proofs"][0]:
-                result["evidence"].append({"edge": edge, "sources": view.sources(*edge)})
+                result["evidence"].append({"edge": edge, "sources": evidence_view.sources(*edge)})
             (target,) = path["targets"]
             result.update(status="answered", target=target)
+        return result
+
+
+class ConceptEvidenceView:
+    """Keep facts supported while the cited observations still bind to the same concepts."""
+
+    def __init__(self, view):
+        self.view = view
+        self._evidence = {}
+        self._intake = {}
+
+    def row(self, subject, relation):
+        return tuple(target for target in self.view.row(subject, relation) if self.sources(subject, relation, target))
+
+    def sources(self, subject, relation, target):
+        address = subject, relation, target
+        if address in self._evidence:
+            return self._evidence[address]
+        sources = set(self.view.sources(*address))
+        records = self.view.db.execute(
+            """SELECT source,version FROM graph_sources
+               WHERE subject=? AND relation=? AND target=? AND present=1""", address,
+        )
+        for source, version in records:
+            if version not in self._intake:
+                payload, = self.view.db.execute("SELECT payload FROM graph_events WHERE version=?", (version,)).fetchone()
+                value = json.loads(MutableGraph.event_payload(payload)).get("metadata", {}).get("concept_intake")
+                self._intake[version] = value
+            intake = self._intake[version]
+            if intake is None:
+                continue
+            intent = intake["request"]
+            left = resolve_concept(self.view, Binding(**intent["subject"]))
+            right = resolve_concept(self.view, Binding(**intent["target"]))
+            if (left["concept"], right["concept"]) != (subject, target):
+                sources.discard(source)
+        result = tuple(sorted(sources))
+        self._evidence[address] = result
         return result
 
 

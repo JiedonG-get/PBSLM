@@ -2,7 +2,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from runtime.concept_memory import Binding, ingest_concept_fact, register_concept, resolve_concept
+from runtime.concept_memory import Binding, concept_path, ingest_concept_fact, register_concept, resolve_concept
 from runtime.graph_archive import export_archive, restore_archive
 from runtime.mutable_graph import GraphVersionChanged, Edit, MutableGraph
 
@@ -48,3 +48,25 @@ class ConceptMemoryTests(unittest.TestCase):
             with self.assertRaises(GraphVersionChanged):
                 graph.apply("old", (Edit(1, 1, 3, "source", True),), expected_version=0)
             self.assertEqual(graph.reason(1, (1,))["targets"], [2])
+
+    def test_concept_path_rechecks_fact_after_its_binding_evidence_changes(self):
+        with TemporaryDirectory() as directory, MutableGraph(Path(directory) / "graph.sqlite") as graph:
+            original = register_concept(graph, "registered", "financial institution", [("en", "bank"), ("en", "lender")],
+                                        source="gloss", examples=[("en", "mortgage loan credit")])["concept"]
+            town = register_concept(graph, "target", "town", [("en", "town")], source="gloss",
+                                    examples=[("en", "rural families houses")])["concept"]
+            query = Binding("lender", "mortgage loan credit", "en")
+            intake = ingest_concept_fact(graph, "observed", Binding("bank", query.context, "en"), 1,
+                                         Binding("town", "rural families houses", "en"), source="observation")
+            self.assertEqual(intake["status"], "committed")
+            self.assertEqual(concept_path(graph, query, (1,))["target"], town)
+            register_concept(graph, "collision", "bank building", [("en", "bank")],
+                             source="new usage", examples=[("en", "mortgage loan credit")])
+            result = concept_path(graph, query, (1,))
+            self.assertEqual(result["binding"]["concept"], original)
+            self.assertEqual(result["status"], "insufficient_evidence")
+            graph.apply("corroboration", (Edit(original, 1, town, "confirmed IDs", True),))
+            self.assertEqual(concept_path(graph, query, (1,))["evidence"][0]["sources"], ("confirmed IDs",))
+            graph.revoke("undo collision", "collision")
+            self.assertEqual(concept_path(graph, query, (1,))["evidence"][0]["sources"],
+                             ("confirmed IDs", "observation"))

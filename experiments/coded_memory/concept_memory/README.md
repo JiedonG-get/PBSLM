@@ -31,6 +31,8 @@ MCL-WiC 的中文开发集按词形哈希拆为 714 条训练和 286 条阈值�
 
 在 `python -m runtime.mutable_graph_cli --database /tmp/concepts.sqlite` 发送下列 JSONL 行。语境给出可以消歧的上下文。义项不足时，`ingest_concept_fact` 返回 `deferred`，之后可以补上已核验例句再提交。
 
+概念路径会在当前读快照中复核历史观察的语境绑定。当别名更正令原观察有歧义时，只停用该观察对路径的支持。独立确认的其他证据仍可支持这条边。撤销更正后，原观察可以重新支持路径。
+
 ```jsonl
 {"operation":"register_concept","token":"finance","key":"金融机构","aliases":[["zh","银行"]],"examples":[["zh","贷款存款办理业务"]],"source":"gloss"}
 {"operation":"register_concept","token":"money","key":"金融产品","aliases":[["zh","房贷"]],"examples":[["zh","住房按揭抵押贷款"]],"source":"gloss"}
