@@ -36,6 +36,8 @@
 
 在 1,024 边长链加一条捷径的控制中，1,025 条端点证据从 6,091,019 字节降至 32,445 字节，解开后与原输出逐边一致。中途撤销捷径后，系统重新计算出仍可达的长路径，再切断中间边时移除下游结论。这个大小比较基于返回的 JSON，图谱和索引成本见生长实验。[长链对照](deep-shared-report.json)
 
+递推可重复一串不同类型的关系。给定 \((r_1,r_2)\) 时，接受完成至少一轮的端点。中间状态包含实体 ID 和当前步在关系序列中的位置，因此同一实体在不同位置仍可继续推导。用独立的集合反复求路径组合的闭包，对照核对了 32 个合成图里的 7,680 次查询和 5,100 条证据。期间执行 1,920 次写入、640 次撤销并逐库重开。所执行的类型序列仍由调用方明确提供。[组合递推对照](repeated-paths-report.json)
+
 ## 学习式关系识别
 
 24,576 参数的候选分类器在三组独立种子的未见句式中，分别正确抽取 103、101、104 条有效断言，每组实际有 400 条。每个种子下 24 条可达链都未确认终点。所有对照链均返回空结果。模型输入含实体标记和提问指定的关系，结果只覆盖此合成语料。[关联结果](association-report.json)
@@ -58,5 +60,7 @@ JSON
 合成对照运行 `python -m evaluation.verify_mutable_graph --output /tmp/pbs-verify`。全量 Wikidata 对照运行 `python -m evaluation.benchmark_mutable_graph --exact /path/to/exact --packed /path/to/full-tail-pages --output /tmp/pbs-wikidata`。完整二进制索引由训练分区编译。复测时需要保留同一数据版本的精确与分页文件。[编译和发布方式](../graph_prefix_growth/README.md)
 
 归档可用 `python -m runtime.mutable_graph_cli --database /tmp/pbs-restored.sqlite --restore synthetic-graph.jsonl.gz` 恢复。对有外部底库的档案，恢复时一并提供相同版本的 `--packed-base`。长链对照运行 `python -m evaluation.benchmark_deep_mutable_paths --lengths 32 128 512 1024 --output /tmp/pbs-depth`，JSON 交互请求可添加 `"shared_proofs":true` 取得共享前缀形式。
+
+设置 `"repeat":true` 可重复整个 `relations` 序列。组合递推对照运行 `python -m evaluation.benchmark_repeated_graph_paths --output /tmp/pbs-repeated`。
 
 配对关联对照运行 `python -m evaluation.compare_graph_association_encoders --encoder /path/to/bge-small-en-v1.5 --output /tmp/pbs-association`。脚本核对编码器权重散列，从固定种子重建训练与留出例子，拟合两个分类器并保存对应的逐链输出。共享证据长跑通过给 `evaluation.verify_mutable_graph` 添加 `--shared-proofs` 来启用。
