@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from runtime.mutable_graph import Edit, MutableGraph, json_bytes
+from runtime.mutable_graph import FORMAT, TARGET_BLOCK_FORMAT, Edit, MutableGraph, json_bytes
 
 
 ARCHIVE_FORMAT = "pbslm.mutable_graph.archive.v1"
@@ -52,11 +52,18 @@ def restore_archive(path, database, *, base=None, base_identity=None):
         with closing(gzip.open(path, "rb")) as archive:
             header = archive.readline()
             kind, format_name, config = json.loads(header)
-            _, page_shift, identity = config
+            if len(config) == 3 and config[0] == FORMAT:
+                _, page_shift, identity = config
+                target_block_rows = 0
+            elif len(config) == 4 and config[0] == TARGET_BLOCK_FORMAT:
+                _, page_shift, identity, target_block_rows = config
+            else:
+                raise ValueError("unsupported graph archive storage configuration")
             if (kind, format_name, identity) != ("header", ARCHIVE_FORMAT, base_identity):
                 raise ValueError("graph archive format or immutable base identity differs")
             digest.update(header)
-            with MutableGraph(pending, base=base, base_identity=base_identity, page_shift=page_shift) as graph:
+            with MutableGraph(pending, base=base, base_identity=base_identity, page_shift=page_shift,
+                              target_block_rows=target_block_rows) as graph:
                 receipt = replay_archive(archive, graph, digest)
                 saved, = graph.db.execute("SELECT value FROM graph_meta WHERE key='config'").fetchone()
                 if json.loads(saved) != config:

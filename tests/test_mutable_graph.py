@@ -172,3 +172,32 @@ class MutableGraphTests(unittest.TestCase):
             shorter = graph.reason(1, (1, 2), repeat=True, shared_proofs=True)
             self.assertEqual(shorter["targets"], [3])
             self.assertEqual(shorter["proof_nodes"], [[-1, 1, 1, 2], [0, 2, 2, 3]])
+
+    def test_large_row_blocks_preserve_edits_snapshots_and_archive(self):
+        base = {(1, 9): (5, 10)}
+        options = {"base": base, "base_identity": "hub", "target_block_rows": 4}
+        archive = self.path.with_suffix(".gz")
+        restored = self.path.with_name("restored-hub.sqlite")
+        with MutableGraph(self.path, **options) as graph:
+            original_targets = (5, 10, 20, 30, 40, 50, 60, MAX_ID)
+            graph.apply("grow", [Edit(1, 9, target, "a", True) for target in original_targets[2:]])
+            self.assertEqual(graph.reason(1, (9,), remember=True)["targets"], list(original_targets))
+            with graph.snapshot() as prior:
+                outcome = graph.apply("replace", [
+                    Edit(1, 9, 10, BASE_SOURCE, False), Edit(1, 9, 31, "a", True), Edit(1, 9, 32, "a", True),
+                ])
+                self.assertEqual(outcome["shards_examined"], 0)
+                self.assertEqual(outcome["target_blocks_rewritten"], 2)
+                self.assertEqual(outcome["invalidated_queries"], 1)
+                self.assertEqual(prior.row(1, 9), original_targets)
+            updated = (5, 20, 30, 31, 32, 40, 50, 60, MAX_ID)
+            self.assertEqual(graph.reason(1, (9,), remember=True)["targets"], list(updated))
+            export_archive(graph, archive)
+        restore_archive(archive, restored, base=base, base_identity="hub")
+        with MutableGraph(restored, **options) as graph:
+            self.assertEqual(graph.reason(1, (9,))["targets"], list(updated))
+            graph.revoke("undo replace", "replace")
+            self.assertEqual(graph.reason(1, (9,))["targets"], list(original_targets))
+            graph.revoke("undo growth", "grow")
+            self.assertEqual(graph.reason(1, (9,))["targets"], [5, 10])
+            self.assertEqual(graph.db.execute("SELECT COUNT(*) FROM graph_target_pages").fetchone(), (0,))

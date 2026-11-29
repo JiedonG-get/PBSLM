@@ -48,6 +48,7 @@ def main():
     parser.add_argument("--database", type=Path, required=True)
     parser.add_argument("--packed-base", type=Path)
     parser.add_argument("--page-shift", type=int, default=10)
+    parser.add_argument("--target-block-rows", type=int, default=0)
     archive = parser.add_mutually_exclusive_group()
     archive.add_argument("--export", type=Path)
     archive.add_argument("--restore", type=Path)
@@ -61,7 +62,8 @@ def main():
             print(json.dumps(restore_archive(args.restore, args.database, base=base, base_identity=identity)))
             return
         graph = resources.enter_context(MutableGraph(args.database, base=base, base_identity=identity,
-                                                       page_shift=args.page_shift))
+                                                       page_shift=args.page_shift,
+                                                       target_block_rows=args.target_block_rows))
         if args.export:
             print(json.dumps(export_archive(graph, args.export)))
             return

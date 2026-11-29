@@ -9,12 +9,14 @@ import sqlite3
 import zlib
 
 from runtime.graph_overlay_codec import decode_page, encode_page
+from runtime.graph_target_blocks import GraphTargetBlocks, SCHEMA as TARGET_BLOCK_SCHEMA
 
 
 BASE_SOURCE = "@base"
 MAX_ID = (1 << 63) - 1
 LOCAL_ID_START = 1 << 32
 FORMAT = 1
+TARGET_BLOCK_FORMAT = 2
 
 
 def json_bytes(value):
@@ -85,12 +87,13 @@ CREATE INDEX IF NOT EXISTS dependencies_by_query ON graph_dependencies (query);
 
 
 class GraphSnapshot:
-    def __init__(self, db, base, page_shift, version):
+    def __init__(self, db, base, page_shift, version, target_block_rows=0):
         self.db = db
         self.base = base
         self.page_shift = page_shift
         self.version = version
         self.page = lru_cache(maxsize=24)(self.page)
+        self.target_blocks = GraphTargetBlocks(db, target_block_rows) if target_block_rows else None
 
     def page(self, index):
         result = self.db.execute("SELECT data FROM graph_pages WHERE shard=?", (index,)).fetchone()
@@ -99,11 +102,16 @@ class GraphSnapshot:
     def row(self, subject, relation):
         key = checked_id(subject), checked_id(relation)
         current = set(self.base.get(key, ()))
-        for target, present in self.page(subject >> self.page_shift).get(key, {}).items():
-            if present:
-                current.add(target)
-            else:
-                current.discard(target)
+        if self.target_blocks is not None and self.target_blocks.contains_row(key):
+            patches = self.target_blocks.patches(key)
+        else:
+            patches = (self.page(subject >> self.page_shift).get(key, {}),)
+        for patch in patches:
+            for target, present in patch.items():
+                if present:
+                    current.add(target)
+                else:
+                    current.discard(target)
         return tuple(sorted(current))
 
     def sources(self, subject, relation, target):
@@ -124,19 +132,25 @@ def effective_sources(base, edge, overrides):
 class MutableGraph:
     """Store the exact current overlay, reversible edit log, and cached reasoning."""
 
-    def __init__(self, path, *, base=None, base_identity=None, page_shift=10):
+    def __init__(self, path, *, base=None, base_identity=None, page_shift=10, target_block_rows=0):
         if type(page_shift) is not int or not 1 <= page_shift <= 24:
             raise ValueError("page shift must be between 1 and 24")
         if (base is None) != (base_identity is None):
             raise ValueError("an external base must have an immutable identity")
+        if type(target_block_rows) is not int or target_block_rows < 0 or target_block_rows == 1:
+            raise ValueError("target block limit must be zero or at least two")
         self.path = Path(path)
         self.base = {} if base is None else base
         self.page_shift = page_shift
+        self.target_block_rows = target_block_rows
         self.db = self.connect()
         try:
             self.db.execute("PRAGMA journal_mode=WAL")
-            self.db.executescript(SCHEMA)
-            config = json_bytes([FORMAT, page_shift, base_identity]).decode()
+            self.db.executescript(SCHEMA + (TARGET_BLOCK_SCHEMA if target_block_rows else ""))
+            values = [FORMAT, page_shift, base_identity]
+            if target_block_rows:
+                values = [TARGET_BLOCK_FORMAT, page_shift, base_identity, target_block_rows]
+            config = json_bytes(values).decode()
             with self.transaction() as db:
                 db.execute("INSERT OR IGNORE INTO graph_meta VALUES ('config',?)", (config,))
                 saved, = db.execute("SELECT value FROM graph_meta WHERE key='config'").fetchone()
@@ -171,7 +185,7 @@ class MutableGraph:
         db = self.connect()
         try:
             db.execute("BEGIN")
-            yield GraphSnapshot(db, self.base, self.page_shift, self.version(db))
+            yield GraphSnapshot(db, self.base, self.page_shift, self.version(db), self.target_block_rows)
         finally:
             db.close()
 
@@ -266,14 +280,24 @@ class MutableGraph:
         pages = {}
         rows = {edge[:2] for edge in edges}
         changed_rows = set()
+        target_blocks = GraphTargetBlocks(db, self.target_block_rows) if self.target_block_rows else None
+        hot_rows = {key for key in rows if target_blocks and target_blocks.contains_row(key)}
+        blocks = {}
         for subject, relation, target in sorted(edges):
             key = subject, relation
             shard = subject >> self.page_shift
-            if shard not in pages:
-                saved = db.execute("SELECT data FROM graph_pages WHERE shard=?", (shard,)).fetchone()
-                blob = saved[0] if saved else None
-                pages[shard] = blob, decode_page(blob)
-            _, page = pages[shard]
+            if key in hot_rows:
+                first, blob = target_blocks.load(key, target)
+                address = (*key, first)
+                if address not in blocks:
+                    blocks[address] = blob, decode_page(blob)
+                _, page = blocks[address]
+            else:
+                if shard not in pages:
+                    saved = db.execute("SELECT data FROM graph_pages WHERE shard=?", (shard,)).fetchone()
+                    blob = saved[0] if saved else None
+                    pages[shard] = blob, decode_page(blob)
+                _, page = pages[shard]
             patch = page.setdefault(key, {})
             base_edge = target in self.base.get(key, ())
             sources = dict(db.execute(
@@ -298,6 +322,13 @@ class MutableGraph:
             )
             invalidated += cursor.rowcount
         touched, written, rewrites = 0, 0, 0
+        promoted = 0
+        if target_blocks is not None:
+            for key in sorted(rows - hot_rows):
+                _, page = pages[key[0] >> self.page_shift]
+                if len(page.get(key, ())) > self.target_block_rows:
+                    written += target_blocks.promote(key, page.pop(key))
+                    promoted += 1
         for shard, (old, page) in pages.items():
             new = encode_page(page) if page else None
             if new == old:
@@ -309,9 +340,19 @@ class MutableGraph:
                 db.execute("DELETE FROM graph_pages WHERE shard=?", (shard,))
             else:
                 db.execute("INSERT OR REPLACE INTO graph_pages VALUES (?,?)", (shard, new))
-        return {"version": version, "rows_examined": len(rows), "shards_examined": len(pages), "shards_rewritten": rewrites,
-                "compressed_bytes_replaced": touched, "compressed_bytes_written": written,
-                "invalidated_queries": invalidated, "replayed": False}
+        block_rewrites = 0
+        for (subject, relation, first), (old, block) in blocks.items():
+            new_bytes, changed = target_blocks.replace_block((subject, relation), first, old, block.get((subject, relation), {}))
+            if changed:
+                block_rewrites += 1
+                touched += len(old or b"")
+                written += new_bytes
+        receipt = {"version": version, "rows_examined": len(rows), "shards_examined": len(pages), "shards_rewritten": rewrites,
+                   "compressed_bytes_replaced": touched, "compressed_bytes_written": written,
+                   "invalidated_queries": invalidated, "replayed": False}
+        if target_blocks is not None:
+            receipt.update(target_blocks_examined=len(blocks), target_blocks_rewritten=block_rewrites, promoted_rows=promoted)
+        return receipt
 
     def reason(self, start, relations, *, transitive=False, repeat=False, max_rows=4096, max_edges=65536, remember=False,
                targets_only=False, shared_proofs=False):

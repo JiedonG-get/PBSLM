@@ -25,6 +25,7 @@ def main():
     parser.add_argument("--memory", type=Path, required=True)
     parser.add_argument("--mutable", action="store_true")
     parser.add_argument("--page-shift", type=int, default=10)
+    parser.add_argument("--target-block-rows", type=int, default=0)
     parser.add_argument("--relations", nargs="+", type=int)
     parser.add_argument("--maximum-length", type=int, default=2)
     parser.add_argument("--capacity", type=int, default=32)
@@ -74,7 +75,7 @@ def main():
         base = resources.enter_context(GraphCodes(args.knowledge, packed_exact=True)) if args.knowledge else None
         if args.mutable:
             ledger = MutableGraphLedger(args.memory, base=base, base_identity=identities.get("knowledge_manifest_sha256"),
-                                        page_shift=args.page_shift)
+                                        page_shift=args.page_shift, target_block_rows=args.target_block_rows)
         else:
             memory = RelationPathMemory(base, None, args.relations, maximum_length=args.maximum_length)
             ledger = OnlineLearningSession(memory, args.memory, capacity=args.capacity)

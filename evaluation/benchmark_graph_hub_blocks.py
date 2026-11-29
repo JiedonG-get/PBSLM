@@ -10,6 +10,7 @@ from time import perf_counter_ns
 from evaluation.provenance import capture
 from evaluation.verify_mutable_graph import atomic_json, check, quantiles
 from runtime.graph_overlay_codec import decode_page, encode_page
+from runtime.mutable_graph import Edit, MutableGraph
 
 
 ROW = (1, 1)
@@ -72,11 +73,47 @@ def run(path, targets, edits, shift):
             "committed_edit_latency": quantiles(timings), "full_row_decode_and_check_ms": elapsed}
 
 
+def run_runtime(path, targets, edits, limit):
+    timings = []
+    rewritten = []
+    expected = set(targets)
+    options = {"target_block_rows": limit}
+    with MutableGraph(path, **options) as graph:
+        graph.apply("initial", [Edit(*ROW, target, "fixture", True) for target in targets])
+        graph.reason(ROW[0], (ROW[1],), max_edges=len(targets) + 1, targets_only=True, remember=True)
+        for number, (target, present) in enumerate(edits):
+            wanted = Edit(*ROW, target, "fixture", present)
+            started = perf_counter_ns()
+            event = graph.apply(f"test-{number}", (wanted,))
+            timings.append(perf_counter_ns() - started)
+            rewritten.append(event["compressed_bytes_written"])
+            if present:
+                expected.add(target)
+            else:
+                expected.remove(target)
+        probe = graph.reason(ROW[0], (ROW[1],), max_edges=len(targets) + 1, targets_only=True)
+        check(probe["complete"] and not probe["cache_hit"] and probe["targets"] == sorted(expected),
+              "hub edits did not invalidate their cached query")
+    started = perf_counter_ns()
+    with MutableGraph(path, **options) as graph, graph.snapshot() as view:
+        check(view.row(*ROW) == tuple(sorted(expected)), "persistent runtime hub differs")
+        block_bytes, = graph.db.execute("SELECT COALESCE(SUM(length(data)),0) FROM graph_pages").fetchone()
+        if limit:
+            count, size = graph.db.execute("SELECT COUNT(*), SUM(length(data)) FROM graph_target_pages").fetchone()
+            check(count > 1, "runtime did not create ordered target blocks")
+            block_bytes += size
+    return {"target_block_rows": limit, "exact_targets": len(expected), "block_bytes": block_bytes,
+            "database_bytes": path.stat().st_size, "rewrite_bytes_total": sum(rewritten),
+            "rewrite_bytes_max": max(rewritten), "committed_edit_latency": quantiles(timings),
+            "reopen_and_check_ms": (perf_counter_ns() - started) / 1e6}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--degree", type=int, default=100000)
     parser.add_argument("--edit-count", type=int, default=256)
+    parser.add_argument("--runtime", action="store_true")
     args = parser.parse_args()
     if not 2 <= args.edit_count <= args.degree < (1 << 22) - args.edit_count:
         parser.error("use at least two edits, with enough unused IDs for insertions")
@@ -94,11 +131,15 @@ def main():
             added.append(target)
     edits = [(target, False) for target in old] + [(target, True) for target in added]
     rng.shuffle(edits)
-    results = [run(args.output / f"shift-{shift}.sqlite", targets, edits, shift) for shift in (22, 16, 13)]
+    if args.runtime:
+        results = [run_runtime(args.output / f"rows-{limit}.sqlite", targets, edits, limit) for limit in (0, 768, 2048)]
+    else:
+        results = [run(args.output / f"shift-{shift}.sqlite", targets, edits, shift) for shift in (22, 16, 13)]
     atomic_json(args.output / "report.json", {
-        "phase": "complete", "initial_degree": args.degree, "edits": len(edits), "seed": seed,
+        "phase": "complete", "initial_degree": args.degree, "edits": len(edits), "seed": seed, "runtime": args.runtime,
         "results": results, "provenance": capture(("evaluation/benchmark_graph_hub_blocks.py",
-                                                  "runtime/graph_overlay_codec.py")),
+                                                  "runtime/graph_overlay_codec.py", "runtime/graph_target_blocks.py",
+                                                  "runtime/mutable_graph.py")),
     })
 
 
