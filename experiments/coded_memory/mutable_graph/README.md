@@ -43,6 +43,8 @@
 
 用现有 SQLite 运行时将分片从 1,024 个起始 ID 缩小到 128 个，随机行读取中位从 4.30 ms 降到 0.54 ms。包含 128 条分散新增边的同一事务从 836 ms 降到 146 ms，重编码的增量数据约为 617 KB 和 104 KB。两个完整工作库均约 95.95 MB，重开后逐行核对通过。这些数字来自合成主键布局和本机 CPU，运行时可以直接用 `--page-shift 7` 开一个小分片库。[可写分片对照](growth-smaller-shards-report.json)
 
+单个主体和关系拥有 100,000 个随机目标时，按目标 ID 范围切成 64 块，256 次分别提交的编辑累计重编码从 24.72 MB 降到 0.41 MB。编辑中位从 133.69 ms 降到 8.47 ms，压缩块总量从 96.6 KB 增到 102.4 KB。重开后全部目标与集合基准一致。这一对照的 SQLite 表只包含邻接块，来源日志和依赖缓存的成本另计。[高出度对照](hub-blocks-report.json)
+
 ## 可还原的长链证据
 
 原有输出为每个端点展开一条最短证据。多条路径共享前缀时，可以用一次记录加索引引用保留相同的逐边证据。设某段前缀被 \(n\) 个端点使用，展开保存 \(n\) 次，共享表保存一次，另给每个端点一个终点索引。JSON 形式的节点依次列出父节点索引、起点、关系、终点。父索引为 \(-1\) 表示已回到起点。按端点对应的索引向上追踪后反序即可还原。
@@ -103,3 +105,5 @@ FewRel 方向对照运行 `python -m evaluation.fewrel_direction --data /path/to
 进程中断对照运行 `python -m evaluation.benchmark_graph_crash_recovery --output /tmp/pbs-crash-recovery`。
 
 分块读出对照运行 `python -m evaluation.benchmark_seekable_graph_overlay --database /path/to/shift-10.sqlite --output /tmp/pbs-seekable`，生长对照可生成输入库。
+
+高出度对照运行 `python -m evaluation.benchmark_graph_hub_blocks --output /tmp/pbs-hub-blocks`。
