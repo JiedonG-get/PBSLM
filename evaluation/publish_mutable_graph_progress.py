@@ -1,0 +1,76 @@
+"""Publish the research window's aggregate counters and completed benchmark receipts."""
+
+import argparse
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+import subprocess
+from time import sleep
+
+from evaluation.verify_mutable_graph import atomic_json
+from models.file_hash import file_sha256
+
+
+DESTINATION = Path("experiments/coded_memory/mutable_graph")
+FILES = {
+    "endurance-progress.json": Path("endurance/progress.json"),
+    "full-graph-report.json": Path("wikidata-audit/report.json"),
+    "growth-report.json": Path("growth/report.json"),
+    "association-report.json": Path("association/report.json"),
+}
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], text=True, timeout=60).strip()
+
+
+def publish(root, branch, start):
+    if git("branch", "--show-current") != branch:
+        raise RuntimeError("publisher must stay on the research branch")
+    if git("diff", "--cached", "--name-only"):
+        raise RuntimeError("repository already has staged changes")
+    files = {}
+    for name, source in FILES.items():
+        path = root / source
+        if path.is_file():
+            data = json.loads(path.read_bytes())
+            if data["phase"] == "complete" or name == "endurance-progress.json":
+                files[name] = data
+    endurance = files.get("endurance-progress.json")
+    elapsed = (datetime.now(timezone.utc) - start).total_seconds()
+    complete = (elapsed >= 43200 and endurance is not None and endurance["phase"] == "complete"
+                and set(files) == set(FILES))
+    for filename, result in files.items():
+        atomic_json(DESTINATION / filename, result)
+    status = DESTINATION / "campaign.json"
+    atomic_json(status, {"phase": "complete" if complete else "running",
+                         "started_utc": start.isoformat(), "updated_utc": datetime.now(timezone.utc).isoformat(),
+                         "elapsed_seconds": elapsed, "minimum_seconds": 43200,
+                         "reports": {name: file_sha256(DESTINATION / name) for name in files}})
+    git("add", "--", str(status), *(str(DESTINATION / name) for name in files))
+    git("diff", "--cached", "--check")
+    git("commit", "-m", "Archive mutable graph research progress")
+    git("push", "origin", f"HEAD:refs/heads/{branch}")
+    return complete
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument("--started", type=datetime.fromisoformat, required=True)
+    parser.add_argument("--interval", type=int, default=1200)
+    parser.add_argument("--branch", default="research/coded-memory")
+    args = parser.parse_args()
+    if args.started.utcoffset() is None or args.interval < 1:
+        parser.error("provide a timezone-aware start time and positive publishing interval")
+    while True:
+        try:
+            if publish(args.root, args.branch, args.started):
+                return
+        except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
+            print(f"publication pending: {error}", flush=True)
+        sleep(args.interval)
+
+
+if __name__ == "__main__":
+    main()

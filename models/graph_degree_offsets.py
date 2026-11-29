@@ -20,11 +20,7 @@ def write_degree_offsets(path, offsets):
     with GraphDegreeOffsets(path, len(offsets) - 1) as restored:
         for first in range(0, len(offsets), 65536):
             positions = np.arange(first, min(len(offsets), first + 65536), dtype=np.uint32)
-            indices = np.searchsorted(restored.groups, positions) - 1
-            if restored.groups.size:
-                rebuilt = positions + np.where(indices >= 0, restored.extras[indices], 0)
-            else:
-                rebuilt = positions
+            rebuilt = restored.read(positions)
             if not np.array_equal(rebuilt, offsets[first:first + len(positions)]):
                 raise ValueError("sparse adjacency offsets differ from the source")
 
@@ -53,6 +49,15 @@ class GraphDegreeOffsets:
             raise IndexError(position)
         index = int(np.searchsorted(self.groups, np.uint32(position))) - 1
         return position + (int(self.extras[index]) if index >= 0 else 0)
+
+    def read(self, positions):
+        """Resolve a batch of adjacency boundaries without expanding the entire directory."""
+        if np.any(positions < 0) or np.any(positions > self.count):
+            raise IndexError("graph boundary outside the stored directory")
+        if not self.groups.size:
+            return positions.copy()
+        indices = np.searchsorted(self.groups, positions) - 1
+        return positions + np.where(indices >= 0, self.extras[indices], 0)
 
     def close(self):
         if isinstance(self._entries, np.memmap):

@@ -28,7 +28,7 @@ def write_tail_pages(path, tails, *, page_size):
         stream.write(offsets.tobytes())
     with GraphTailPages(path) as restored:
         for index, start in enumerate(range(0, len(tails), page_size)):
-            if not np.array_equal(tails[start:start + page_size], restored._page(index)):
+            if not np.array_equal(tails[start:start + page_size], restored.page(index)):
                 raise ValueError(f"decoded graph objects differ in page {index}")
 
 
@@ -54,9 +54,9 @@ class GraphTailPages:
         except ValueError:
             self._contents._mmap.close()
             raise
-        self._page = lru_cache(maxsize=32)(self._page)
+        self.page = lru_cache(maxsize=32)(self.page)
 
-    def _page(self, index):
+    def page(self, index):
         start, end = map(int, self.offsets[index:index + 2])
         count = min(self.page_size, self.count - index * self.page_size)
         decoded = zlib.decompress(self._contents[start:end])
@@ -70,18 +70,18 @@ class GraphTailPages:
         first_page, first_index = divmod(first, self.page_size)
         last_page, last_index = divmod(last - 1, self.page_size)
         if first_page == last_page:
-            return tuple(map(int, self._page(first_page)[first_index:last_index + 1]))
-        values = list(map(int, self._page(first_page)[first_index:]))
+            return tuple(map(int, self.page(first_page)[first_index:last_index + 1]))
+        values = list(map(int, self.page(first_page)[first_index:]))
         for page in range(first_page + 1, last_page):
-            values.extend(map(int, self._page(page)))
-        values.extend(map(int, self._page(last_page)[:last_index + 1]))
+            values.extend(map(int, self.page(page)))
+        values.extend(map(int, self.page(last_page)[:last_index + 1]))
         return tuple(values)
 
     def __len__(self):
         return self.count
 
     def close(self):
-        self._page.cache_clear()
+        self.page.cache_clear()
         self._contents._mmap.close()
 
     def __enter__(self):
