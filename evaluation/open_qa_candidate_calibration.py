@@ -27,7 +27,7 @@ FEATURES = (
 )
 
 
-def candidate_features(row, normalize):
+def candidate_features(row, normalize, verifier=None):
     prediction = row["prediction"]
     candidates = prediction["evidence"]
     question_words = set(query_terms(row["question"]))
@@ -37,7 +37,8 @@ def candidate_features(row, normalize):
         key = normalize(candidate["answer"])
         support.setdefault(key, set()).add(normalized(candidate["title"]))
     best_margin = max((candidate["margin"] for candidate in candidates), default=0.)
-    for rank, candidate in enumerate(candidates, start=1):
+    scores = verifier.verify(row["question"], candidates) if verifier is not None else [None] * len(candidates)
+    for rank, (candidate, verification) in enumerate(zip(candidates, scores, strict=True), start=1):
         answer = candidate["answer"]
         key = normalize(answer)
         words = set(key.split())
@@ -45,16 +46,19 @@ def candidate_features(row, normalize):
             continue
         context = set(normalized(candidate["text"]).split())
         title = set(query_terms(candidate["title"]))
-        yield [
+        values = [
             np.clip(candidate["margin"], -40, 40), np.clip(best_margin - candidate["margin"], 0, 40),
             rank, len(support[key]), len(words), len(words & question_words) / len(words),
             len(context & question_words) / scale, len(title & question_words) / scale,
             log1p(max(0., -candidate["retrieval_score"])),
             candidate["offset"][0] / max(1, len(candidate["text"])), int(answer == prediction["answer"]),
-        ], exact_match(answer, row["aliases"], normalize=normalize)
+        ]
+        if verification is not None:
+            values.append(float(np.clip(verification, -20, 20)))
+        yield values, exact_match(answer, row["aliases"], normalize=normalize)
 
 
-def load_groups(run):
+def load_groups(run, verifier=None):
     report_path = run / "report.json"
     prediction_path = run / "predictions.jsonl.gz"
     report = json.loads(report_path.read_bytes())
@@ -80,7 +84,7 @@ def load_groups(run):
                 raise ValueError("unrecognized question partition")
             partitions[part].add(identity)
             original = row["prediction"]
-            groups[part].append((list(candidate_features(row, normalize)),
+            groups[part].append((list(candidate_features(row, normalize, verifier)),
                                  exact_match(original["answer"], row["aliases"], normalize=normalize),
                                  original["answer"] is not None))
     if (partitions["fit"] & partitions["cert"] or partitions["test"] & (partitions["fit"] | partitions["cert"])
@@ -152,8 +156,32 @@ def main():
     parser.add_argument("--run", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--question-ranking", action="store_true")
+    parser.add_argument("--verifier", type=Path)
+    parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     args = parser.parse_args()
-    report, audit, groups = load_groups(args.run)
+    torch.set_num_threads(2)
+    verifier = None
+    verifier_hash = None
+    parameters = 0
+    if args.verifier is not None:
+        from runtime.open_qa_reranker import PassageReranker
+
+        report = json.loads((args.run / "report.json").read_bytes())
+        receipt = json.loads((args.verifier / "report.json").read_bytes())
+        training = receipt["settings"]
+        verifier_hash = file_sha256(args.verifier / "model.safetensors")
+        if receipt["phase"] != "finished" or verifier_hash != receipt["best_sha256"]:
+            raise ValueError("verifier weights differ from the completed training receipt")
+        expected = {entry["sha256"] for entry in report["test_exclusion_hashes"]}
+        if not {training["training_sha256"], training["validation_sha256"]} <= expected:
+            raise ValueError("verifier fitting data is missing from the audited training exclusions")
+        verifier = PassageReranker(args.verifier, device=args.device)
+        if verifier.parameters != training["parameters"]:
+            raise ValueError("verifier parameter count differs from its training receipt")
+        parameters = verifier.parameters
+        if parameters + report["neural_parameters"] >= 100_000_000:
+            raise ValueError("reader and verifier exceed the neural parameter limit")
+    report, audit, groups = load_groups(args.run, verifier)
     fitting = [candidate for candidates, _, _ in groups["fit"] for candidate in candidates]
     if not fitting:
         raise ValueError("the fitting set has no retained candidates")
@@ -181,15 +209,21 @@ def main():
     test_scores, test_correct, test_eligible, test_counts = predict(groups["test"], candidate_scores)
     result = study(fitted[fit_eligible], cert_scores, test_scores, (cert_correct, cert_eligible),
                    (test_correct, test_eligible))
+    if parameters + report["neural_parameters"] + count >= 100_000_000:
+        raise ValueError("the full candidate reranking system exceeds the parameter limit")
     write_json(args.output, {
         "phase": "finished", "dataset": report["dataset"], "original_parameters": report["neural_parameters"],
-        "reranker_coefficients": count, "features": FEATURES,
+        "reranker_coefficients": count, "features": (*FEATURES, "verification_logit") if verifier else FEATURES,
+        "verifier_parameters": parameters, "verifier_sha256": verifier_hash,
+        "total_neural_parameters": report["neural_parameters"] + parameters + count,
+        "verifier_peak_cuda_bytes": torch.cuda.max_memory_allocated() if verifier and args.device == "cuda" else 0,
         "fit_questions": len(groups["fit"]), "fit_candidates": len(fitting),
         "certification_counts": cert_counts, "held_out_counts": test_counts, "selective_results": result,
         "model": coefficients, "question_ranking": args.question_ranking,
         "prediction_sha256": audit["prediction_sha256"],
         "method": "rerank retained spans; hash-split reserved calibration questions before model fitting and threshold selection",
-        "provenance": capture(("evaluation/open_qa_candidate_calibration.py", "evaluation/open_qa_evidence_calibration.py")),
+        "provenance": capture(("evaluation/open_qa_candidate_calibration.py",
+                               "evaluation/open_qa_evidence_calibration.py", "runtime/open_qa_reranker.py")),
     })
 
 
