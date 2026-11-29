@@ -1,0 +1,54 @@
+{
+  "dataset": "trivia_qa",
+  "splits": {
+    "learn": 2891,
+    "cert": 4170,
+    "gate": 571,
+    "validate": 560,
+    "test": 11310
+  },
+  "feature_names": [
+    "margin",
+    "margin_below_best",
+    "ordinal",
+    "supporting_titles",
+    "answer_tokens",
+    "question_answer_overlap",
+    "question_passage_overlap",
+    "question_title_overlap",
+    "bm25_strength",
+    "relative_span_position",
+    "original_selection",
+    "sentence_question_overlap",
+    "answer_in_title",
+    "source_answer_count",
+    "source_score_gap",
+    "verifier_original",
+    "verifier_answer_masked",
+    "verifier_question_removed"
+  ],
+  "reader_parameters": 81529346,
+  "verifier_parameters": 4386049,
+  "verifier_sha256": "094d52510b9101fff15b67c0f7a844ac3685b2799c43fa06f6e7f8df6c8061bf",
+  "source_prediction_sha256": "561068a27570492f71a58360c7997bcfa6e33cff4d7bd6f1840fca858e034935",
+  "arrays_sha256": "438c40939f1f657ecd1d5766e808275940ce6a0c3854738d7869b9a5c46e6a86",
+  "peak_cuda_bytes": 90112512,
+  "provenance": {
+    "git_commit": "b9d9b0ccaf9af8d6e899e39b4467d06c9ac16014",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/prepare_evidence_sets.py": "e24c32cc57de975dd45875076e8eb4385de7e616157ba95ab29f2af3c796891d",
+      "evaluation/open_qa_candidate_calibration.py": "86bf84e41b7d499c01bdabb4623f59c3087de91c7d2b6c46ba7785564f712b93"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
