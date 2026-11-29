@@ -111,3 +111,15 @@ class MutableGraphTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "checksum"):
             restore_archive(archive, corrupt, base=base, base_identity="reference")
         self.assertFalse(corrupt.exists())
+
+    def test_targets_only_has_independent_cache_and_revokes_dependencies(self):
+        with MutableGraph(self.path) as graph:
+            graph.apply("path", [Edit(1, 1, 2, "a", True), Edit(2, 1, 3, "a", True)])
+            compact = graph.reason(1, (1,), transitive=True, targets_only=True, remember=True)
+            self.assertEqual(compact["targets"], [2, 3])
+            self.assertEqual(compact["proofs"], [])
+            full = graph.reason(1, (1,), transitive=True, remember=True)
+            self.assertFalse(full["cache_hit"])
+            self.assertEqual(full["proofs"][-1], [[1, 1, 2], [2, 1, 3]])
+            self.assertTrue(graph.reason(1, (1,), transitive=True, targets_only=True)["cache_hit"])
+            self.assertEqual(graph.revoke("undo path", "path")["invalidated_queries"], 2)

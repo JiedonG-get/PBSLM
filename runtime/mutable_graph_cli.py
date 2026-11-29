@@ -33,8 +33,9 @@ def dispatch(graph, command):
             return {"version": snapshot.version, "targets": targets,
                     "sources": [snapshot.sources(subject, relation, target) for target in targets]}
     if operation == "reason":
-        options = {key: command[key] for key in ("transitive", "remember", "max_rows", "max_edges") if key in command}
-        for name in ("transitive", "remember"):
+        options = {key: command[key] for key in ("transitive", "remember", "max_rows", "max_edges", "targets_only")
+                   if key in command}
+        for name in ("transitive", "remember", "targets_only"):
             if name in options and type(options[name]) is not bool:
                 raise ValueError(f"{name} must be boolean")
         return graph.reason(command["start"], command["relations"], **options)
