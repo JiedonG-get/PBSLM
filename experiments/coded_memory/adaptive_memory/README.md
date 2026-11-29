@@ -31,6 +31,19 @@ Wikipedia 复测使用从 1,051 篇从未用于该试验训练或先前测试的
 
 从训练阶段模拟 4 位矩阵量化的 64 宽度模型，在原 8,192 条文章独立留出上计入权重后为 1.530 bits/value，zlib 为 1.715，XZ 为 1.468。全部 1,048,576 个半字节逐值复核。对同组样本，把 85 宽度普通 GRU 训练后直接量化到 4 位的成本为 1.655 bits/value。这个对照同时改变了训练方式与宽度。[4 位训练及复核](wiki-qat-bench-report.json) · [普通 GRU](wiki-plain-bench-report.json)
 
+### 六小时检查点对照
+
+主训练完成 21,600.0003 秒和 2,219,054 步。验证集平均码长最低的是第 16,000 步。两个检查点均在同一批 393,216 个半字节上通过独立解码。表中的续写测试只公开前 16 个符号，后 48 个由模型自行生成。[训练回执](memory-training.json) · [最佳检查点审计](final-memory-independent-audit.json) · [末步检查点审计](final-memory-last-independent-audit.json)
+
+| 检查点 | 实际 bits/value | 含权重 bits/value | 完整续写 |
+| --- | ---: | ---: | ---: |
+| 验证集选定 | 1.4676 | 3.0893 | 2,519 / 6,144 |
+| 六小时末步 | 1.4889 | 3.1043 | 2,616 / 6,144 |
+| zlib 9 | 1.7269 | 1.7269 | — |
+| XZ 6 | 1.6873 | 1.6873 | — |
+
+末步多完整续写 97 条，码长略增。两个检查点在 Wikipedia 家族的完整续写均为零。另一个长窗口训练分支，在两批独立的 256 字节文本上计入权重后分别为 1.3624 和 1.3712 bits/value，同组 XZ 分别为 1.2798 和 1.2938。[最佳检查点](final-memory-report.json) · [末步检查点](final-memory-last-report.json) · [长文本验证](wiki-long-trained-bench-report.json) · [长文本复测](wiki-long-trained-wide-report.json)
+
 ## 开放问答检索
 
 固定 600,379 个 Wikipedia 段落及两个基准的官方留出。BGE-small-en-v1.5 的查询与文本向量定义原始分数。码本只使用索引向量拟合。单级和两级乘积量化的每段码长分别为 24 和 48 字节。4 位标量量化使用同一旋转和每维尺度。命中统计表示前十段至少有一段包含答案别名。[BGE 模型](https://huggingface.co/BAAI/bge-small-en-v1.5)
