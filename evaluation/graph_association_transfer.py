@@ -42,12 +42,14 @@ def demonstrators(documents, relations):
                         answers[predicate, second].update(targets)
             uniquely_identified = defaultdict(list)
             for path, targets in answers.items():
-                if len(targets) == 1 and path[0] != path[1]:
+                if len(targets) == 1:
                     uniquely_identified[next(iter(targets))].append(path)
             for target, paths in uniquely_identified.items():
                 if len(paths) != 1 or any(targets == {target} for targets in first_hops.values()):
                     continue
                 path, = paths
+                if path[0] == path[1]:
+                    continue
                 if not any(gold[(subject, path[0], middle)] and gold[(middle, path[1], target)]
                            for middle in first_hops[path[0]]
                            if target in neighbors.get(middle, {}).get(path[1], ())):
@@ -71,7 +73,7 @@ def add_document(graph, index, gold, *, demonstration):
 
 
 def audit(graph, docs, scores, relations, examples, seed, cutoff, *, verified):
-    programs = tuple(PathProgram(path) for path in product(relations, repeat=2))
+    programs = tuple(PathProgram(path) for length in (1, 2) for path in product(relations, repeat=length))
     counts = Counter()
     traces, timings = [], []
     for (index, _), (gold, predictions) in zip(docs, scores, strict=True):
@@ -145,7 +147,7 @@ def main():
     with gzip.GzipFile(filename=str(trace_file), mode="wb", mtime=0) as stream:
         stream.write(json.dumps(traces, separators=(",", ":")).encode())
     atomic_json(args.output / "report.json", {
-        "phase": "complete", "programs": len(relations) ** 2, "demonstrated_programs": len(examples),
+        "phase": "complete", "programs": len(relations) + len(relations) ** 2, "demonstrated_programs": len(examples),
         "demonstration_documents": len(gold), "development_documents": len(partitions["dev"]),
         "test_documents": len(partitions["test"]), "threshold": cutoff, "results": results,
         "checkpoint_sha256": file_sha256(args.checkpoint), "trace_sha256": file_sha256(trace_file),
