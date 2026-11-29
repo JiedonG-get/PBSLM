@@ -70,6 +70,8 @@ def main():
     parser.add_argument("--page-shift", type=int, default=10)
     parser.add_argument("--target-block-rows", type=int, default=0)
     parser.add_argument("--relation-checkpoint", type=Path)
+    parser.add_argument("--relation-encoder", type=Path)
+    parser.add_argument("--relation-device", default="cpu")
     archive = parser.add_mutually_exclusive_group()
     archive.add_argument("--export", type=Path)
     archive.add_argument("--restore", type=Path)
@@ -90,9 +92,15 @@ def main():
             return
         relation_model = None
         if args.relation_checkpoint:
-            from models.graph_relation_text import GraphRelationText
+            if args.relation_encoder:
+                from models.graph_relation_encoder import ContextRelationModel
 
-            relation_model = GraphRelationText.load(args.relation_checkpoint)
+                relation_model = ContextRelationModel.load(
+                    args.relation_checkpoint, args.relation_encoder, args.relation_device)
+            else:
+                from models.graph_relation_text import GraphRelationText
+
+                relation_model = GraphRelationText.load(args.relation_checkpoint)
         for line in sys.stdin:
             if not line.strip():
                 continue
