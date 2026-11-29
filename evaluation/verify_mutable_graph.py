@@ -100,7 +100,7 @@ def quantiles(values):
     return {f"p{p}_microseconds": ordered[(len(ordered) - 1) * p // 100] / 1000 for p in (50, 95, 99)}
 
 
-def trial(output, seed, steps, page_shift, *, shared_proofs=False):
+def trial(output, seed, steps, page_shift, *, shared_proofs=False, target_block_rows=0):
     rng = random.Random(seed)
     nodes = tuple(1 + index * 71 for index in range(32))
     base = {(head, 1): (nodes[(index + 1) % len(nodes)],) for index, head in enumerate(nodes)}
@@ -110,7 +110,8 @@ def trial(output, seed, steps, page_shift, *, shared_proofs=False):
     with TemporaryDirectory(prefix="mutable-graph-", dir=output) as temporary:
         filename = Path(temporary) / "graph.sqlite"
         for part in range(2):
-            with MutableGraph(filename, base=base, base_identity="synthetic-ring-v1", page_shift=page_shift) as graph:
+            with MutableGraph(filename, base=base, base_identity="synthetic-ring-v1", page_shift=page_shift,
+                              target_block_rows=target_block_rows) as graph:
                 ids = graph.entity_ids(("station:north", "station:south"))
                 if part == 0:
                     saved = ids
@@ -161,12 +162,28 @@ def trial(output, seed, steps, page_shift, *, shared_proofs=False):
                         decoded = decode_page(data)
                         check(encode_page(decoded) == data, "noncanonical shard")
                         counts["pages_checked"] += 1
+                    if target_block_rows:
+                        last = {}
+                        for subject, relation, first, data in reader.db.execute(
+                            "SELECT subject,relation,first,data FROM graph_target_pages ORDER BY subject,relation,first"
+                        ):
+                            rows = decode_page(data)
+                            key = subject, relation
+                            check(tuple(rows) == (key,) and 0 < len(rows[key]) <= target_block_rows,
+                                  "invalid row in an ordered target block")
+                            check(last.get(key, -1) < first <= min(rows[key]), "overlapping target blocks")
+                            last[key] = max(rows[key])
+                            check(encode_page(rows) == data, "noncanonical target block")
+                            counts["target_blocks_checked"] += 1
         size = filename.stat().st_size
-        with closing(MutableGraph(filename, base=base, base_identity="synthetic-ring-v1", page_shift=page_shift)) as graph:
+        with closing(MutableGraph(filename, base=base, base_identity="synthetic-ring-v1", page_shift=page_shift,
+                                  target_block_rows=target_block_rows)) as graph:
             size_metrics = {"database_bytes": size, "overlay_bytes": 0, "overlay_raw_edge_bytes": 0}
-            for data, in graph.db.execute("SELECT data FROM graph_pages"):
-                size_metrics["overlay_bytes"] += len(data)
-                size_metrics["overlay_raw_edge_bytes"] += RECORD.size * sum(map(len, decode_page(data).values()))
+            tables = ("graph_pages", "graph_target_pages") if target_block_rows else ("graph_pages",)
+            for table in tables:
+                for data, in graph.db.execute(f"SELECT data FROM {table}"):
+                    size_metrics["overlay_bytes"] += len(data)
+                    size_metrics["overlay_raw_edge_bytes"] += RECORD.size * sum(map(len, decode_page(data).values()))
     return {"counts": dict(counts), "latency": quantiles(timings), **size_metrics}
 
 
@@ -178,6 +195,7 @@ def main():
     parser.add_argument("--steps", type=int, default=100)
     parser.add_argument("--seed", type=int, default=749921)
     parser.add_argument("--shared-proofs", action="store_true")
+    parser.add_argument("--target-block-rows", type=int, default=0)
     args = parser.parse_args()
     if (args.seconds is not None and args.seconds < 1) or args.rounds < 1 or args.steps < 2 or args.steps % 2:
         parser.error("use a positive window/round count and an even number of steps")
@@ -186,7 +204,8 @@ def main():
     counts = Counter()
     source_hashes = {}
     checkout = Path(__file__).resolve().parent.parent
-    for path in ("evaluation/verify_mutable_graph.py", "runtime/mutable_graph.py", "runtime/graph_overlay_codec.py"):
+    for path in ("evaluation/verify_mutable_graph.py", "runtime/mutable_graph.py", "runtime/graph_overlay_codec.py",
+                 "runtime/graph_target_blocks.py"):
         with (checkout / path).open("rb") as handle:
             source_hashes[path] = file_digest(handle, "sha256").hexdigest()
     started = monotonic()
@@ -196,7 +215,8 @@ def main():
     while True:
         check(disk_usage(root).free >= 1 << 30, "not enough disk space to run writable graph trials")
         page_shift = (8, 10, 12)[round_number % 3]
-        record = trial(root, args.seed + round_number, args.steps, page_shift, shared_proofs=args.shared_proofs)
+        record = trial(root, args.seed + round_number, args.steps, page_shift, shared_proofs=args.shared_proofs,
+                       target_block_rows=args.target_block_rows)
         counts.update(record["counts"])
         round_number += 1
         now = monotonic()
@@ -205,7 +225,7 @@ def main():
         if done or round_number == 1 or now - updated >= 30:
             atomic_json(root / "progress.json", {"phase": "complete" if done else "running", "elapsed_seconds": elapsed,
                         "requested_seconds": args.seconds, "rounds": round_number, "steps_per_round": args.steps,
-                        "first_seed": args.seed, "last_page_shift": page_shift,
+                        "first_seed": args.seed, "last_page_shift": page_shift, "target_block_rows": args.target_block_rows,
                         "totals": dict(counts), "last_round": record, "source_sha256": source_hashes,
                         "updated_utc": datetime.now(timezone.utc).isoformat()})
             updated = now
