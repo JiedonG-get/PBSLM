@@ -64,3 +64,5 @@ MCL-WiC 的中文开发集按词形哈希拆为 714 条训练和 286 条阈值�
 已公开两个 WiC 小型分类头、INT8 语境原型和 192 维投影。它们用于复现实验。原始文本上下文模型从固定版本另行加载。[遮词分类头](wic-target-masked.pt) · [保留词形分类头](wic-target-visible.pt) · [原型](prototypes.pt) · [投影和量化原型](metric.pt) · [固定编码器](https://huggingface.co/BAAI/bge-small-en-v1.5/tree/5c38ec7c405ec4b44b94cc5a9bb96e735b38267a)
 
 可给图谱 CLI 增加 `--concept-metric /path/to/metric.pt --concept-encoder /path/to/bge-small-en-v1.5`，再用 `propose_concept` 提交 `tokens`、零起始 `position` 和可选的 `part_of_speech`。候选来自当前库登记的概念，返回概念 ID、分数和快照版本。查候选时只解码参与打分的量化行。候选结果由调用方确认，写入另走图谱事务。
+
+在 ALLamended 等距抽取的 256 条语境中，CLI 同款接口给出 245 组候选，227 组包含正确义项，165 组将正确义项排第一。单请求的中位延迟包括图谱检索和语境编码，在 GPU 环境约为 19.34 ms。撤回候选的词典别名后，下一版本的候选列表立即移除该义项，撤销时恢复原排序。[运行时对照](proposer-audit-report.json)
