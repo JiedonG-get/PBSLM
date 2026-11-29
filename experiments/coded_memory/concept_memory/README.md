@@ -23,6 +23,8 @@
 
 ALLamended 中，浮点原型在 4,917 条中回答 4,757 条，答对 3,169 条。INT8 版答对 3,168 条。词典首义项答对 2,995 条。42D 特设对照上，浮点原型在 296 次作答中只答对 14 次。该组结果记录了同族标注原型与强语义迁移之间的差距。[原型报告](prototype-report.json) · [逐题结果](prototype-predictions.json.gz) · [固定语料版本](https://github.com/nltk/nltk_data/blob/550b6625bcef1f2abff2ff770a5a0d272c9c6b2a/packages/corpora/semcor.zip)
 
+用 1,351 个多义词组作同词不同义的对比训练，将原型向量从 1,152 维投影到 192 维。221,568 个投影参数、INT8 码、比例系数和义项索引的合计为 2.15 MB。等样本对照在 ALLamended 的 4,757 次作答中答对 3,154 条，压缩投影答对 3,146 条。42D 上两者都只答对十余条。这个方案降低了原型占用，漏检和错分继续单独计量。[投影结果](metric-report.json)
+
 ## 中文真实语境
 
 MCL-WiC 的中文开发集按词形哈希拆为 714 条训练和 286 条阈值选择样本。中文测试集的 1,000 条语境使用训练未见词形与词性组合。词形和字符重叠各答对 500 条。遮住目标词后，直接比较其语境向量答对 691 条。保留词形并训练分类头答对 683 条，在默认阈值下有 108/399 次误归并。提高阈值到 0.80 只接纳 1 条，无法证明低风险。中文编码器与分类头有 24.35M 参数，评测峰值 CUDA 约 320 MB。[中文结果](chinese-wic-report.json) · [逐题分数](chinese-wic-predictions.json.gz) · [MCL-WiC 论文](https://aclanthology.org/2021.semeval-1.3/)
