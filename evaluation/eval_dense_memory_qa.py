@@ -15,6 +15,7 @@ from evaluation.abstract_reader_direct import partitions
 from evaluation.cache_abstract_reader_evidence import signature
 from evaluation.dense_memory_index import DenseEncoder, DenseIndex
 from evaluation.open_qa_cache import RetrievalCache
+from evaluation.open_qa_candidate_calibration import candidate_features, fit_question_ranking, predict
 from evaluation.open_qa_evidence_calibration import fit, study
 from evaluation.provenance import capture
 from models.file_hash import file_sha256
@@ -55,8 +56,41 @@ def choose(evidence, passages, normalize):
     return answer, [score, gap, margin, log1p(position), log1p(len(sources[best])), log1p(len(answer.split()))]
 
 
-def evaluate_group(rows, knowledge, cache, encoder, index, reader, normalize, name):
+def ranking_rows(row, evidence, groups, baseline, normalize):
+    lexical = {item["id"]: position for position, item in enumerate(groups["bm25"], 1)}
+    dense = {item["id"]: position for position, item in enumerate(groups["dense"], 1)}
+    mixed = {item["id"]: position for position, item in enumerate(groups["mixed"], 1)}
+    filtered = [item for item in evidence if normalize(item["answer"])]
+    wrapped = {**row, "prediction": {"answer": baseline, "evidence": filtered}}
+    features = list(candidate_features(wrapped, normalize))
+    for option, (values, _) in zip(filtered, features, strict=True):
+        identifier = option["passage_id"]
+        values.extend(1 / ranks[identifier] if identifier in ranks else 0. for ranks in (lexical, dense, mixed))
+    return features, exact_match(baseline, row["aliases"], normalize=normalize), baseline is not None
+
+
+def measure_ranker(splits):
+    flat = [values for candidates, _, _ in splits["fit"] for values, _ in candidates]
+    if not flat:
+        raise ValueError("ranking requires candidates in the fit split")
+    mean = np.asarray(flat).mean(axis=0)
+    scale = np.asarray(flat).std(axis=0).clip(min=1e-6)
+    model = fit_question_ranking(splits["fit"], mean, scale)
+
+    @torch.no_grad()
+    def rank(values):
+        return model(torch.tensor((values - mean) / scale, dtype=torch.float32)).numpy().ravel()
+
+    results = {name: predict(rows, rank) for name, rows in splits.items()}
+    train, cert, test = (results[name] for name in ("fit", "cert", "test"))
+    return {"counts": {name: result[3] for name, result in results.items()},
+            "parameters": sum(item.numel() for item in model.parameters()),
+            "risk": study(train[0][train[2]], cert[0], test[0], cert[1:3], test[1:3])}
+
+
+def evaluate_group(rows, knowledge, cache, encoder, index, reader, normalize, name, learn_ranking=False):
     results = {setting: (Counter(), []) for setting in SETTINGS}
+    training_rows = []
     for first in range(0, len(rows), 64):
         batch = rows[first:first + 64]
         queries = encoder.encode([row["question"] for row in batch], query=True, maximum=72)
@@ -79,10 +113,12 @@ def evaluate_group(rows, knowledge, cache, encoder, index, reader, normalize, na
                 correct = exact_match(answer, row["aliases"], normalize=normalize)
                 counts.update(questions=1, retrieval_recall=answerable, exact=correct, answered=answer is not None)
                 records.append((features, correct, answer is not None))
+                if setting == "mixed" and learn_ranking:
+                    training_rows.append(ranking_rows(row, evidence, groups, answer, normalize))
         if first % 512 == 0 or first + len(batch) == len(rows):
             print(json.dumps({"split": name, "completed": first + len(batch), "total": len(rows),
                               "counts": {label: counts for label, (counts, _) in results.items()}}), flush=True)
-    return results
+    return results, training_rows
 
 
 def scores(records):
@@ -96,6 +132,7 @@ def main():
         parser.add_argument(f"--{key}", type=Path, required=True)
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     parser.add_argument("--calibration-preview", type=int)
+    parser.add_argument("--learn-ranking", action="store_true")
     args = parser.parse_args()
     if args.calibration_preview is not None and args.calibration_preview < 1:
         parser.error("preview count must be positive")
@@ -115,12 +152,12 @@ def main():
     with (closing(LexicalKnowledge(args.knowledge)) as knowledge,
           closing(RetrievalCache(args.lexical_cache, retrieval)) as lexical):
         evaluated = {name: evaluate_group(shared[name][:args.calibration_preview], knowledge, lexical, encoder, index,
-                                          reader, normalize, name) for name in groups}
+                                          reader, normalize, name, args.learn_ranking) for name in groups}
     results = {}
     for setting in SETTINGS:
-        reports = {name: evaluated[name][setting][0] for name in groups}
+        reports = {name: evaluated[name][0][setting][0] for name in groups}
         if not args.calibration_preview:
-            fitting, cert, test = (scores(evaluated[name][setting][1]) for name in groups)
+            fitting, cert, test = (scores(evaluated[name][0][setting][1]) for name in groups)
             scale = fitting[2]
             mean, deviation, weights = fit(fitting[0][scale], fitting[1][scale])
 
@@ -129,6 +166,8 @@ def main():
 
             reports["risk"] = study(gate(fitting[0][scale]), gate(cert[0]), gate(test[0]), cert[1:], test[1:])
         results[setting] = reports
+    if args.learn_ranking and not args.calibration_preview:
+        results["fitted_candidate_ranker"] = measure_ranker({name: evaluated[name][1] for name in groups})
     write_json(args.output, {"phase": "finished", "dataset": reference["dataset"],
                "stage": "calibration_preview" if args.calibration_preview else "heldout",
                "question_audit_sha256": audit["prediction_sha256"], "knowledge_sha256": retrieval["knowledge_sha256"],
