@@ -51,7 +51,12 @@ class Binding:
 
 def register_concept(graph, token, key, aliases, *, source, examples=()):
     """Add a confirmed concept, aliases and context evidence in a reversible event."""
-    checked_text(token)
+    identity, edits = registration(graph, key, aliases, source=source, examples=examples)
+    return {"concept": identity, **graph.apply(token, edits)}
+
+
+def registration(graph, key, aliases, *, source, examples=()):
+    """Prepare a concept registration for use in a batch of confirmed edits."""
     checked_text(source)
     concept = node("identity", checked_text(key))
     alias_keys = sorted({node("alias", normalized(language), normalized(text)) for language, text in aliases})
@@ -61,7 +66,7 @@ def register_concept(graph, token, key, aliases, *, source, examples=()):
     edits = [Edit(identity, ACTIVE, identity, source, True)]
     edits.extend(Edit(alias_id, ALIAS, identity, source, True) for alias_id in alias_ids)
     edits.extend(Edit(identity, EXAMPLE, example_id, source, True) for example_id in example_ids)
-    return {"concept": identity, **graph.apply(token, edits)}
+    return identity, edits
 
 
 def resolve_concept(view, binding, *, minimum_overlap=2, minimum_margin=.15):
