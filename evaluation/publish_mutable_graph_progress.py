@@ -21,6 +21,7 @@ FILES = {
 FOLLOW_UP = {
     "endurance-shared-progress.json": Path("endurance-shared/progress.json"),
     "endurance-single-store-progress.json": Path("endurance-single-store/progress.json"),
+    "endurance-target-blocks-progress.json": Path("endurance-target-blocks/progress.json"),
     "full-graph-row-delta-report.json": Path("wikidata-row-delta/report.json"),
     "growth-row-delta-report.json": Path("growth-row-delta/report.json"),
     "archive-report.json": Path("archive/report.json"),
@@ -28,6 +29,16 @@ FOLLOW_UP = {
     "association-encoder-report.json": Path("association-encoder/report.json"),
     "repeated-paths-report.json": Path("repeated-paths/report.json"),
     "fewrel-direction-report.json": Path("fewrel-direction/report.json"),
+    "full-graph-current-report.json": Path("wikidata-current/report.json"),
+    "archive-columns-report.json": Path("archive-columns/report.json"),
+    "archive-columns-random-ids-report.json": Path("archive-columns-relabelled/report.json"),
+    "archive-columns-random-ids-dictionary-report.json": Path("archive-columns-relabelled-dense/report.json"),
+    "archive-columns-dense-ids-report.json": Path("archive-columns-dense/report.json"),
+    "crash-recovery-report.json": Path("crash-recovery/report.json"),
+    "seekable-overlay-report.json": Path("seekable-overlay/report.json"),
+    "growth-smaller-shards-report.json": Path("growth-smaller-shards/report.json"),
+    "hub-blocks-report.json": Path("hub-blocks/report.json"),
+    "hub-runtime-report.json": Path("hub-runtime/report.json"),
 }
 
 

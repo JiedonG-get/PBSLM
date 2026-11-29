@@ -2,7 +2,7 @@
 
 本轮研究从 2026-11-29 13:40:35 UTC 开始。连续研究窗口最早在 2026-11-30 01:40:35 UTC 满 12 小时。代码、对照协议、可公开的输入和聚合结果提交到 `research/coded-memory`。
 
-[研究窗口进度](campaign.json) · [长跑计数](endurance-progress.json) · [共享证据独立长跑](endurance-shared-progress.json) · [单库历史长跑](endurance-single-store-progress.json)
+[研究窗口进度](campaign.json) · [长跑计数](endurance-progress.json) · [共享证据独立长跑](endurance-shared-progress.json) · [单库历史长跑](endurance-single-store-progress.json) · [目标分块长跑](endurance-target-blocks-progress.json)
 
 ## 研究来路
 
