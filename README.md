@@ -6,7 +6,19 @@
 
 **Online 首先指持续运行，不等同于 Online Learning。** 临时工作状态、经历记忆 M 与慢速 A 内化服务于这个目标，不替代它。研究允许修改乃至舍弃原有结构，具体机制是否保留由对照实验决定。
 
-## 当前状态（2026-11-18）
+## 最新实验中的更正传播
+
+通知将活动移到新房间，或更正房间所在的楼层。执行式查询读取当前版本的通知，联结「活动 → 房间 → 楼层」，判断两个活动是否同层，并保留所用通知的 ID。48 组合成留出案例使用新活动和新房间，每个评测阶段都换一种问法。[实验设计、数据与复现命令](https://github.com/JiedonG-get/PBSLM/blob/a99fd82c3df3d7579782f21df27ee9e7e02f8560/experiments/coded_memory/schedule_correction/README.md)
+
+| 方法 | 全部阶段答对 | 受影响问题在更正前后均答对 |
+| --- | ---: | ---: |
+| BM25 + FLAN-T5-small | 605 / 1,440 | 20 / 96 |
+| 全部有效原文 + FLAN-T5-small | 613 / 1,440 | 23 / 96 |
+| 执行式查询 | 1,440 / 1,440 | 96 / 96 |
+
+执行式查询还识别了 96 / 96 次改变结论的冲突和 240 / 240 次证据不足。48 / 48 组撤销后恢复初始活跃记录。48 次软件文本输出回放均在更正提交后切换到新结论，旧版本继续提交的 token 数为零。结果适用于人工规定的日程语法和软件文本交互。[逐题结果](https://github.com/JiedonG-get/PBSLM/blob/a99fd82c3df3d7579782f21df27ee9e7e02f8560/experiments/coded_memory/schedule_correction/new-question-answers.json.gz) · [输出事件](https://github.com/JiedonG-get/PBSLM/blob/a99fd82c3df3d7579782f21df27ee9e7e02f8560/experiments/coded_memory/schedule_correction/new-question-streams.json.gz)
+
+## 研究记录（2026-11-18）
 
 已完成两项后续对照。在真实调度器的整句提交实验中，直接提示明确撤回为 0/12，结构化提示、带校验提交和固定模板均为 12/12。模板在修订时无需模型调用，初答仍由 Qwen 生成。在 72 道中文别名与状态检索留出题上，完整历史和 BM25 均正确 18 题，结构化状态正确 31 题，带回退正确 24 题。两种结构方案的总 token 均超过完整历史两倍，未达到预设继续门槛。两项实验均完成反序复跑。见[提交后纠正](experiments/continuous_online/POSTCOMMIT_CONTRACT_V1.md)和[别名检索对照](experiments/continuous_online/ALIAS_ONLINE_V1.md)。
 
