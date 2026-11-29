@@ -103,8 +103,8 @@ def replay_archive(archive, graph, digest):
             raise ValueError("unexpected graph archive record")
         flush_entities()
         _, next_version, token, payload = entry
-        if set(payload) == {"edits"}:
-            receipt = graph.apply(token, [Edit(**item) for item in payload["edits"]])
+        if set(payload) in ({"edits"}, {"edits", "metadata"}):
+            receipt = graph.apply(token, [Edit(**item) for item in payload["edits"]], metadata=payload.get("metadata"))
         elif set(payload) == {"revoke"}:
             receipt = graph.revoke(token, payload["revoke"])
         else:

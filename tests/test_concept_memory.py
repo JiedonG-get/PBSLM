@@ -1,0 +1,50 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from runtime.concept_memory import Binding, ingest_concept_fact, register_concept, resolve_concept
+from runtime.graph_archive import export_archive, restore_archive
+from runtime.mutable_graph import GraphVersionChanged, Edit, MutableGraph
+
+
+class ConceptMemoryTests(unittest.TestCase):
+    def test_shared_alias_keeps_distinct_senses_and_commits_resolved_fact(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            with MutableGraph(root / "original.sqlite") as graph:
+                finance = register_concept(graph, "finance", "financial institution",
+                                           [("en", "bank"), ("en", "lender")], source="glosses",
+                                           examples=[("en", "The bank approves a mortgage loan")])["concept"]
+                river = register_concept(graph, "river", "river edge", [("en", "bank")], source="glosses",
+                                         examples=[("en", "The river bank holds wet soil")])["concept"]
+                settlement = register_concept(graph, "settlement", "village", [("en", "village")], source="glosses",
+                                              examples=[("en", "A rural village has nearby farm houses")])["concept"]
+                self.assertNotEqual(finance, river)
+                subject = Binding("BANK", "Approves a mortgage loan today", "EN")
+                target = Binding("village", "rural farm houses", "en")
+                with graph.snapshot() as view:
+                    self.assertEqual(resolve_concept(view, Binding("bank", "river wet soil", "en"))["concept"], river)
+                    self.assertEqual(resolve_concept(view, Binding("lender", subject.context, "en"))["concept"], finance)
+                    revision = view.version
+                refused = ingest_concept_fact(graph, "silent", Binding("bank", "", "en"), 8, target, source="report")
+                self.assertEqual((refused["status"], refused["version"]), ("deferred", revision))
+                saved = ingest_concept_fact(graph, "new", subject, 8, target, source="report")
+                self.assertEqual(saved["receipt"]["version"], revision + 1)
+                export_archive(graph, root / "archive.gz")
+            restore_archive(root / "archive.gz", root / "restored.sqlite")
+            with MutableGraph(root / "restored.sqlite") as graph:
+                with graph.snapshot() as view:
+                    self.assertEqual(view.sources(finance, 8, settlement), ("report",))
+                    self.assertEqual(view.row(river, 8), ())
+                rolled = graph.revoke("undo", "new")
+                replay = ingest_concept_fact(graph, "new", subject, 8, target, source="report")
+                self.assertEqual(replay["receipt"], {**saved["receipt"], "replayed": True})
+                self.assertGreater(rolled["version"], replay["receipt"]["version"])
+                self.assertEqual(graph.reason(finance, (8,))["targets"], [])
+
+    def test_guarded_proposal_cannot_commit_after_context_revision(self):
+        with TemporaryDirectory() as directory, MutableGraph(Path(directory) / "graph.sqlite") as graph:
+            graph.apply("change", (Edit(1, 1, 2, "source", True),))
+            with self.assertRaises(GraphVersionChanged):
+                graph.apply("old", (Edit(1, 1, 3, "source", True),), expected_version=0)
+            self.assertEqual(graph.reason(1, (1,))["targets"], [2])

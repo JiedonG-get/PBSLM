@@ -8,6 +8,7 @@ import sys
 
 from models.file_hash import file_sha256
 from models.graph_codes import GraphCodes
+from runtime.concept_memory import Binding, ingest_concept_fact, register_concept, resolve_concept
 from runtime.graph_association import AssociationExample, PathProgram, association, path_candidates
 from runtime.graph_archive import export_archive, restore_archive
 from runtime.mutable_graph import Edit, MutableGraph
@@ -23,6 +24,16 @@ def dispatch(graph, command, *, relation_model=None):
         if not isinstance(names, list):
             raise ValueError("names must be a list")
         return {"ids": graph.entity_ids(names)}
+    if operation == "register_concept":
+        return register_concept(graph, command["token"], command["key"], command.get("aliases", ()),
+                                source=command["source"], examples=command.get("examples", ()))
+    if operation == "resolve_concept":
+        with graph.snapshot() as view:
+            return resolve_concept(view, Binding(**command["binding"]))
+    if operation == "ingest_concept_fact":
+        return ingest_concept_fact(graph, command["token"], Binding(**command["subject"]), command["relation"],
+                                   Binding(**command["target"]), source=command["source"],
+                                   present=command.get("present", True))
     if operation == "apply":
         return graph.apply(command["token"], [Edit(**record) for record in command["edits"]])
     if operation == "revoke":

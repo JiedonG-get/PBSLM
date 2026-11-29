@@ -19,6 +19,10 @@ FORMAT = 1
 TARGET_BLOCK_FORMAT = 2
 
 
+class GraphVersionChanged(RuntimeError):
+    """A write based on a stale read snapshot must be reconsidered."""
+
+
 def json_bytes(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
 
@@ -228,11 +232,14 @@ class MutableGraph:
         result = self.db.execute("SELECT name FROM entities WHERE id=?", (checked_id(identity),)).fetchone()
         return result[0] if result else None
 
-    def apply(self, token, edits):
+    def apply(self, token, edits, *, expected_version=None, metadata=None):
         edits = tuple(edits)
         if not edits or len({edit.key() for edit in edits}) != len(edits):
             raise ValueError("each batch must have one or more distinct edge/source edits")
-        return self._change(token, json_bytes({"edits": [asdict(edit) for edit in edits]}), edits)
+        payload = {"edits": [asdict(edit) for edit in edits]}
+        if metadata is not None:
+            payload["metadata"] = metadata
+        return self._change(token, json_bytes(payload), edits, expected_version=expected_version)
 
     def revoke(self, token, target_token):
         return self._change(token, json_bytes({"revoke": checked_text(target_token)}), (), target_token)
@@ -241,7 +248,7 @@ class MutableGraph:
     def event_payload(saved):
         return zlib.decompress(saved[1:]) if saved.startswith(b"\x00") else saved
 
-    def _change(self, token, payload, edits, target_token=None):
+    def _change(self, token, payload, edits, target_token=None, *, expected_version=None):
         checked_text(token)
         with self.transaction() as db:
             previous = db.execute("SELECT payload,receipt FROM graph_events WHERE token=?", (token,)).fetchone()
@@ -249,7 +256,10 @@ class MutableGraph:
                 if self.event_payload(previous[0]) != payload:
                     raise ValueError("an event token can only be replayed with the original payload")
                 return {**json.loads(previous[1]), "replayed": True}
-            version = self.version(db) + 1
+            prior_version = self.version(db)
+            if expected_version is not None and expected_version != prior_version:
+                raise GraphVersionChanged("graph changed before the write could be committed")
+            version = prior_version + 1
             revoked = None
             if target_token is not None:
                 previous = db.execute(
