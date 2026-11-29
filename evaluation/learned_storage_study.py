@@ -3,7 +3,6 @@
 import argparse
 from hashlib import sha256
 import json
-from math import log2
 from pathlib import Path
 import resource
 from struct import Struct
@@ -146,13 +145,20 @@ def run(args):
     args.output.mkdir(parents=True, exist_ok=True)
     with np.load(args.data) as suite:
         values, families = suite["test_values"], suite["test_families"]
-    manifest = json.loads(args.data.with_suffix(".json").read_bytes())
+    manifest_path = args.manifest or args.data.with_suffix(".json")
+    manifest = json.loads(manifest_path.read_bytes())
     actual_hash = file_sha256(args.data)
-    if manifest["full_sha256"] != actual_hash:
+    if actual_hash == manifest["full_sha256"]:
+        tested_families = FAMILIES
+    elif actual_hash == manifest["synthetic_sha256"]:
+        tested_families = FAMILIES[:-1]
+    else:
         raise ValueError("experiment input differs from its frozen manifest")
+    if set(families.tolist()) != set(range(len(tested_families))):
+        raise ValueError("the records do not match the frozen family list")
     started = perf_counter()
     methods, baselines = {}, {}
-    for index, family in enumerate(FAMILIES):
+    for index, family in enumerate(tested_families):
         block = values[families == index]
         nominal = pack_bits(block, 4)
         compressed = zlib.compress(nominal, level=9)
@@ -167,7 +173,7 @@ def run(args):
             raise ValueError("weights differ from the frozen training receipt")
         model = load_model(method, weights)
         measured = {}
-        for index, family in enumerate(FAMILIES):
+        for index, family in enumerate(tested_families):
             block = values[families == index]
             start = perf_counter()
             raw, side, estimated_bits, nll_bits = encode(method, model, block, digest)
@@ -201,6 +207,7 @@ def run(args):
                            / sum(f["generation"]["values"] for f in measured.values()), "by_family": measured}
     write_json(args.output / "report.json", {
         "phase": "finished", "data_sha256": actual_hash, "manifest": manifest, "test_values": int(values.size),
+        "evaluated_families": tested_families,
         "raw_baselines": baselines, "methods": methods, "gpu_bytes": 0,
         "peak_rss_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024, "seconds": perf_counter() - started,
         "provenance": capture(("evaluation/learned_storage_study.py", "models/learned_storage.py", "models/storage_range_codec.py")),
@@ -210,6 +217,7 @@ def run(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", required=True, type=Path)
+    parser.add_argument("--manifest", type=Path)
     parser.add_argument("--weights", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--methods", nargs="+", default=METHODS, choices=METHODS)

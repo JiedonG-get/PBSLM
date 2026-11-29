@@ -1,28 +1,28 @@
 {
-  "phase": "running",
+  "phase": "stopped",
   "started_utc": "2026-11-29T01:26:44+00:00",
-  "updated_utc": "2026-11-29T02:11:37.489670+00:00",
+  "updated_utc": "2026-11-29T02:18:39.748483+00:00",
   "minimum_seconds": 21600,
-  "elapsed_seconds": 2693,
-  "disk_free_bytes": 24178085888,
+  "elapsed_seconds": 3115,
+  "disk_free_bytes": 24174526464,
   "trainers": {
     "slot-pointer": {
-      "steps": 133500,
-      "seconds": 1569.1275535750028,
+      "steps": 166500,
+      "seconds": 1987.7074072210016,
       "validation": {
         "windows": 1024,
-        "exact": 451,
-        "loss": 2.6654357612133026
+        "exact": 450,
+        "loss": 2.59052637219429
       },
       "peak_cuda_bytes": 75181568
     },
     "slot-pointer-lexical": {
-      "steps": 114000,
-      "seconds": 1435.679777161,
+      "steps": 147000,
+      "seconds": 1855.3935281529994,
       "validation": {
         "windows": 1024,
-        "exact": 426,
-        "loss": 2.9518983960151672
+        "exact": 416,
+        "loss": 2.9938844740390778
       },
       "peak_cuda_bytes": 77135360
     }
@@ -30,5 +30,7 @@
   "completed_evaluations": [
     "direct-nq_open.json",
     "direct-trivia_qa.json"
-  ]
+  ],
+  "stopped_utc": "2026-11-29T02:19:37+00:00",
+  "stop_reason": "user requested a pivot to six learned storage experiments"
 }

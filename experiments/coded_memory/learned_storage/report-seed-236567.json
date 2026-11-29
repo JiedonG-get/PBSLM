@@ -1,0 +1,861 @@
+{
+  "phase": "finished",
+  "data_sha256": "7ec06cf4713efcb24eea6dc3ca00526572b1e336cc412d1577159dcd1112f042",
+  "manifest": {
+    "symbols": 16,
+    "record_width": 64,
+    "prefix": 16,
+    "families": [
+      "cycle",
+      "reflection",
+      "dwell",
+      "edited",
+      "uniform",
+      "wikipedia"
+    ],
+    "per_family_counts": [
+      4096,
+      512,
+      1024
+    ],
+    "seed": 72105,
+    "wiki_source_sha256": "e7a69e44ea9d9ef98387cd403e055f3cfd5a86e31fa5d811de83df4139bdf850",
+    "wiki_articles_by_split": [
+      140,
+      19,
+      28
+    ],
+    "duplicates_rejected": {
+      "cycle": 375,
+      "reflection": 364,
+      "dwell": 2243
+    },
+    "full_sha256": "7ec06cf4713efcb24eea6dc3ca00526572b1e336cc412d1577159dcd1112f042",
+    "synthetic_sha256": "7f5f3eca9fbfb820dfd1b59a4d10755d1e5a71178144319b99d559362b341d72"
+  },
+  "test_values": 393216,
+  "raw_baselines": {
+    "cycle": {
+      "raw_bits_per_value": 4.0,
+      "zlib_bits_per_value": 0.85595703125
+    },
+    "reflection": {
+      "raw_bits_per_value": 4.0,
+      "zlib_bits_per_value": 1.1217041015625
+    },
+    "dwell": {
+      "raw_bits_per_value": 4.0,
+      "zlib_bits_per_value": 0.676025390625
+    },
+    "edited": {
+      "raw_bits_per_value": 4.0,
+      "zlib_bits_per_value": 1.83154296875
+    },
+    "uniform": {
+      "raw_bits_per_value": 4.0,
+      "zlib_bits_per_value": 4.001953125
+    },
+    "wikipedia": {
+      "raw_bits_per_value": 4.0,
+      "zlib_bits_per_value": 1.87451171875
+    }
+  },
+  "methods": {
+    "vq": {
+      "parameters": 80744,
+      "weight_archive_bytes": 149886,
+      "weight_sha256": "7486a8c94cbe639d944a22ee5eb6bf66de1a006c81249ee971cd57ec0115f38f",
+      "train_peak_cuda_bytes": 35190784,
+      "bits_per_value": 4.510498046875,
+      "bits_per_value_with_weights": 7.5599365234375,
+      "exact_reconstruction": true,
+      "generation_accuracy": 0.11964246961805555,
+      "by_family": {
+        "cycle": {
+          "actual_bytes": 38468,
+          "archive_sha256": "705dd7d737f731e539d411c5866992615dec6ee29bbc04348d9c7c88575acd1c",
+          "side_bytes": 6144,
+          "bits_per_value": 4.69580078125,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 4.686355350781435,
+          "nll_bits_per_value_with_side": 4.686799788156183,
+          "generation": {
+            "values_correct": 3517,
+            "values": 49152,
+            "records_exact": 0,
+            "records": 1024,
+            "accuracy": 0.07155354817708333,
+            "whole_suffix_accuracy": 0.0
+          },
+          "encode_seconds": 0.25017652200040175,
+          "decode_seconds": 0.33956949599814834,
+          "distinct_vq_codes": 19,
+          "code_only_accuracy": 0.09454345703125,
+          "code_only_exact_records": 0
+        },
+        "reflection": {
+          "actual_bytes": 38382,
+          "archive_sha256": "987200c624b2d48b28e70cd643e00a9d2da0135d08dc70e48bdb2eee4fabcac1",
+          "side_bytes": 6144,
+          "bits_per_value": 4.685302734375,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 4.675817406213503,
+          "nll_bits_per_value_with_side": 4.676212542026352,
+          "generation": {
+            "values_correct": 3586,
+            "values": 49152,
+            "records_exact": 0,
+            "records": 1024,
+            "accuracy": 0.07295735677083333,
+            "whole_suffix_accuracy": 0.0
+          },
+          "encode_seconds": 0.24929156599682756,
+          "decode_seconds": 0.33751559999655,
+          "distinct_vq_codes": 17,
+          "code_only_accuracy": 0.0981597900390625,
+          "code_only_exact_records": 0
+        },
+        "dwell": {
+          "actual_bytes": 37784,
+          "archive_sha256": "46a1c50cfca82619ab6cf52ae1462d102c74151f58203260e7bac956713f5c19",
+          "side_bytes": 6144,
+          "bits_per_value": 4.6123046875,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 4.6028616670935065,
+          "nll_bits_per_value_with_side": 4.602905129963149,
+          "generation": {
+            "values_correct": 3873,
+            "values": 49152,
+            "records_exact": 0,
+            "records": 1024,
+            "accuracy": 0.07879638671875,
+            "whole_suffix_accuracy": 0.0
+          },
+          "encode_seconds": 0.24429767800029367,
+          "decode_seconds": 0.3347532619955018,
+          "distinct_vq_codes": 17,
+          "code_only_accuracy": 0.105987548828125,
+          "code_only_exact_records": 0
+        },
+        "edited": {
+          "actual_bytes": 38121,
+          "archive_sha256": "9495436308f8b8a8ea2a29207b23b155b29a67749373cb30cdb3328a64563148",
+          "side_bytes": 6144,
+          "bits_per_value": 4.6534423828125,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 4.643982326212758,
+          "nll_bits_per_value_with_side": 4.644294228809226,
+          "generation": {
+            "values_correct": 3818,
+            "values": 49152,
+            "records_exact": 0,
+            "records": 1024,
+            "accuracy": 0.07767740885416667,
+            "whole_suffix_accuracy": 0.0
+          },
+          "encode_seconds": 0.24381105200154707,
+          "decode_seconds": 0.33742355800495716,
+          "distinct_vq_codes": 19,
+          "code_only_accuracy": 0.1042022705078125,
+          "code_only_exact_records": 0
+        },
+        "uniform": {
+          "actual_bytes": 38705,
+          "archive_sha256": "82ee48a67d07d7286419d8b3da9ca5355b40a057f368865b656ba73597e3b5aa",
+          "side_bytes": 6144,
+          "bits_per_value": 4.7247314453125,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 4.715244330314506,
+          "nll_bits_per_value_with_side": 4.71585197717727,
+          "generation": {
+            "values_correct": 3150,
+            "values": 49152,
+            "records_exact": 0,
+            "records": 1024,
+            "accuracy": 0.0640869140625,
+            "whole_suffix_accuracy": 0.0
+          },
+          "encode_seconds": 0.24562075900030322,
+          "decode_seconds": 0.3386490529956063,
+          "distinct_vq_codes": 22,
+          "code_only_accuracy": 0.093353271484375,
+          "code_only_exact_records": 0
+        },
+        "wikipedia": {
+          "actual_bytes": 30240,
+          "archive_sha256": "c50182902937a8ed1749af1d8ae323f267542e88c2221fea000ec54e4c755e43",
+          "side_bytes": 6144,
+          "bits_per_value": 3.69140625,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 3.6819702265724974,
+          "nll_bits_per_value_with_side": 3.6797316072284962,
+          "generation": {
+            "values_correct": 17340,
+            "values": 49152,
+            "records_exact": 0,
+            "records": 1024,
+            "accuracy": 0.352783203125,
+            "whole_suffix_accuracy": 0.0
+          },
+          "encode_seconds": 0.212989658000879,
+          "decode_seconds": 0.2947131079999963,
+          "distinct_vq_codes": 8,
+          "code_only_accuracy": 0.353668212890625,
+          "code_only_exact_records": 0
+        }
+      }
+    },
+    "program": {
+      "parameters": 77744,
+      "weight_archive_bytes": 145139,
+      "weight_sha256": "bef3d8b99c45f5b09ad9b8a6344b305dcfc8202f110e20895c91430709c41920",
+      "train_peak_cuda_bytes": 33575424,
+      "bits_per_value": 2.9459025065104165,
+      "bits_per_value_with_weights": 5.898763020833333,
+      "exact_reconstruction": true,
+      "generation_accuracy": 0.5333964029947916,
+      "by_family": {
+        "cycle": {
+          "actual_bytes": 22025,
+          "archive_sha256": "2b35e27ba684550b87535cbcca47a80a90ee0c703b5786410b0f636a6ac24359",
+          "side_bytes": 8192,
+          "bits_per_value": 2.6885986328125,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 2.6791707076886175,
+          "nll_bits_per_value_with_side": 2.6913878234084807,
+          "generation": {
+            "values_correct": 31344,
+            "values": 49152,
+            "records_exact": 473,
+            "records": 1024,
+            "accuracy": 0.6376953125,
+            "whole_suffix_accuracy": 0.4619140625
+          },
+          "encode_seconds": 0.14255810900067445,
+          "decode_seconds": 0.20673744099622127
+        },
+        "reflection": {
+          "actual_bytes": 23278,
+          "archive_sha256": "d4de7304181e1d1281ad3d723c87e454efdbc7aacbfc861fc241ff564602b681",
+          "side_bytes": 8192,
+          "bits_per_value": 2.841552734375,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 2.8320327062244086,
+          "nll_bits_per_value_with_side": 2.8476759645901124,
+          "generation": {
+            "values_correct": 30271,
+            "values": 49152,
+            "records_exact": 503,
+            "records": 1024,
+            "accuracy": 0.6158650716145834,
+            "whole_suffix_accuracy": 0.4912109375
+          },
+          "encode_seconds": 0.1460846859990852,
+          "decode_seconds": 0.2109708169955411
+        },
+        "dwell": {
+          "actual_bytes": 12627,
+          "archive_sha256": "9123a8a27a61f8c3053e0f49b7a978658ed3eaca415bbd680c4fc50ae6866cf1",
+          "side_bytes": 8192,
+          "bits_per_value": 1.5413818359375,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 1.531887156283794,
+          "nll_bits_per_value_with_side": 1.5359998356728366,
+          "generation": {
+            "values_correct": 45393,
+            "values": 49152,
+            "records_exact": 894,
+            "records": 1024,
+            "accuracy": 0.92352294921875,
+            "whole_suffix_accuracy": 0.873046875
+          },
+          "encode_seconds": 0.10070259799977066,
+          "decode_seconds": 0.14925503200356616
+        },
+        "edited": {
+          "actual_bytes": 23444,
+          "archive_sha256": "6a6b36c9ae15b4184b548595f6df72b26e0e7e254f3aa030ade02108088c1099",
+          "side_bytes": 8192,
+          "bits_per_value": 2.86181640625,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 2.8523048868767624,
+          "nll_bits_per_value_with_side": 2.8696634633045237,
+          "generation": {
+            "values_correct": 31077,
+            "values": 49152,
+            "records_exact": 2,
+            "records": 1024,
+            "accuracy": 0.63226318359375,
+            "whole_suffix_accuracy": 0.001953125
+          },
+          "encode_seconds": 0.1455335170030594,
+          "decode_seconds": 0.21087439799885033
+        },
+        "uniform": {
+          "actual_bytes": 38031,
+          "archive_sha256": "51d9feffd495d2c6a249545f7b6ff2ec5c99ce45828a45961e4bef3a64f32f6e",
+          "side_bytes": 8192,
+          "bits_per_value": 4.6424560546875,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 4.632993833297108,
+          "nll_bits_per_value_with_side": 4.6434466411659425,
+          "generation": {
+            "values_correct": 3019,
+            "values": 49152,
+            "records_exact": 0,
+            "records": 1024,
+            "accuracy": 0.061421712239583336,
+            "whole_suffix_accuracy": 0.0
+          },
+          "encode_seconds": 0.20797300599951996,
+          "decode_seconds": 0.2927886760007823
+        },
+        "wikipedia": {
+          "actual_bytes": 25392,
+          "archive_sha256": "b59b421a7cf216f9954e782a37783e2845d68359eea236b847da9849ab811549",
+          "side_bytes": 8192,
+          "bits_per_value": 3.099609375,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 3.090102859145681,
+          "nll_bits_per_value_with_side": 3.089255186884139,
+          "generation": {
+            "values_correct": 16201,
+            "values": 49152,
+            "records_exact": 0,
+            "records": 1024,
+            "accuracy": 0.3296101888020833,
+            "whole_suffix_accuracy": 0.0
+          },
+          "encode_seconds": 0.15873285900306655,
+          "decode_seconds": 0.2270270349981729
+        }
+      }
+    },
+    "hyper": {
+      "parameters": 85648,
+      "weight_archive_bytes": 159940,
+      "weight_sha256": "31c89d176f1da154958ab39717d08cc230cc6e98ff13afd935a7f4cf9227f964",
+      "train_peak_cuda_bytes": 36192768,
+      "bits_per_value": 2.9347330729166665,
+      "bits_per_value_with_weights": 6.188720703125,
+      "exact_reconstruction": true,
+      "generation_accuracy": 0.413970947265625,
+      "by_family": {
+        "cycle": {
+          "actual_bytes": 21206,
+          "archive_sha256": "f28e6ddabf7053e8a0538df4caadb90b5b29f3dc919c6bc3b25c495ec5c44e5a",
+          "side_bytes": 8192,
+          "bits_per_value": 2.588623046875,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 2.5791565274209445,
+          "nll_bits_per_value_with_side": 2.576847954562388,
+          "generation": {
+            "values_correct": 25118,
+            "values": 49152,
+            "records_exact": 43,
+            "records": 1024,
+            "accuracy": 0.5110270182291666,
+            "whole_suffix_accuracy": 0.0419921875
+          },
+          "encode_seconds": 0.14451735599868698,
+          "decode_seconds": 0.21040882899978897
+        },
+        "reflection": {
+          "actual_bytes": 22466,
+          "archive_sha256": "510c60ea59ae3af467dd68f6f69283eee78cf07fadc5d9303b832afb66ee6ded",
+          "side_bytes": 8192,
+          "bits_per_value": 2.742431640625,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 2.7329738954044105,
+          "nll_bits_per_value_with_side": 2.730969543669232,
+          "generation": {
+            "values_correct": 21178,
+            "values": 49152,
+            "records_exact": 26,
+            "records": 1024,
+            "accuracy": 0.4308675130208333,
+            "whole_suffix_accuracy": 0.025390625
+          },
+          "encode_seconds": 0.14984243800427066,
+          "decode_seconds": 0.22354197700042278
+        },
+        "dwell": {
+          "actual_bytes": 16844,
+          "archive_sha256": "be5732399b25b663f93a355dc331e381389d47e31b986d2c77e3cdc6883fca2e",
+          "side_bytes": 8192,
+          "bits_per_value": 2.05615234375,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 2.046634043929067,
+          "nll_bits_per_value_with_side": 2.0432953133999874,
+          "generation": {
+            "values_correct": 30370,
+            "values": 49152,
+            "records_exact": 3,
+            "records": 1024,
+            "accuracy": 0.6178792317708334,
+            "whole_suffix_accuracy": 0.0029296875
+          },
+          "encode_seconds": 0.12605347800126765,
+          "decode_seconds": 0.188676650999696
+        },
+        "edited": {
+          "actual_bytes": 20823,
+          "archive_sha256": "ea5329b9a6ab363b49783a17e8930792e4fc7b0eb9eff68bee614ddb42f1d1a9",
+          "side_bytes": 8192,
+          "bits_per_value": 2.5418701171875,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 2.5323789857783288,
+          "nll_bits_per_value_with_side": 2.532123986107453,
+          "generation": {
+            "values_correct": 26111,
+            "values": 49152,
+            "records_exact": 1,
+            "records": 1024,
+            "accuracy": 0.5312296549479166,
+            "whole_suffix_accuracy": 0.0009765625
+          },
+          "encode_seconds": 0.14203926199843409,
+          "decode_seconds": 0.2068885459957528
+        },
+        "uniform": {
+          "actual_bytes": 37753,
+          "archive_sha256": "44c9030b25f57b6f0cd0a1daf48306c76d4f06421bf856bf5794ca9c0b2d4d4a",
+          "side_bytes": 8192,
+          "bits_per_value": 4.6085205078125,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 4.5990670048406885,
+          "nll_bits_per_value_with_side": 4.606682495470247,
+          "generation": {
+            "values_correct": 2978,
+            "values": 49152,
+            "records_exact": 0,
+            "records": 1024,
+            "accuracy": 0.060587565104166664,
+            "whole_suffix_accuracy": 0.0
+          },
+          "encode_seconds": 0.20848217599996133,
+          "decode_seconds": 0.2977857000005315
+        },
+        "wikipedia": {
+          "actual_bytes": 25156,
+          "archive_sha256": "0dbd0fd3f616fe469b85be9608bfa05c4a7db311b49cb1c620eb1c3510ccaae2",
+          "side_bytes": 8192,
+          "bits_per_value": 3.07080078125,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 3.0613757205450867,
+          "nll_bits_per_value_with_side": 3.0606091038511045,
+          "generation": {
+            "values_correct": 16330,
+            "values": 49152,
+            "records_exact": 0,
+            "records": 1024,
+            "accuracy": 0.3322347005208333,
+            "whole_suffix_accuracy": 0.0
+          },
+          "encode_seconds": 0.1590997690000222,
+          "decode_seconds": 0.22935559799952898
+        }
+      }
+    },
+    "retrieval": {
+      "parameters": 36737,
+      "weight_archive_bytes": 73961,
+      "weight_sha256": "e3a0deb96c4a4356ee088cf9c173946075729bcad5b0d51a1335685976e11e4b",
+      "train_peak_cuda_bytes": 49549824,
+      "bits_per_value": 6.019002278645833,
+      "bits_per_value_with_weights": 7.52374267578125,
+      "exact_reconstruction": true,
+      "generation_accuracy": 0.2224968804253472,
+      "by_family": {
+        "cycle": {
+          "actual_bytes": 48948,
+          "archive_sha256": "7e7b0d87744e61c7fb9764616126ed4f7882a1edfffb59b1122576c20282fcdc",
+          "side_bytes": 8192,
+          "bits_per_value": 5.97509765625,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 5.965666094650064,
+          "nll_bits_per_value_with_side": 6.043849480188774,
+          "generation": {
+            "values_correct": 11264,
+            "values": 49152,
+            "records_exact": 0,
+            "records": 1024,
+            "accuracy": 0.22916666666666666,
+            "whole_suffix_accuracy": 0.0
+          },
+          "encode_seconds": 0.25167992999922717,
+          "decode_seconds": 0.3347051009986899
+        },
+        "reflection": {
+          "actual_bytes": 49957,
+          "archive_sha256": "ee6d7b84ec3b9938eed1182cc6e252a947fd8f308c62fa2c931b20500be905a7",
+          "side_bytes": 8192,
+          "bits_per_value": 6.0982666015625,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 6.088780838903023,
+          "nll_bits_per_value_with_side": 6.168403443527242,
+          "generation": {
+            "values_correct": 10321,
+            "values": 49152,
+            "records_exact": 0,
+            "records": 1024,
+            "accuracy": 0.20998128255208334,
+            "whole_suffix_accuracy": 0.0
+          },
+          "encode_seconds": 0.25105433499993524,
+          "decode_seconds": 0.34472660099709174
+        },
+        "dwell": {
+          "actual_bytes": 44849,
+          "archive_sha256": "ea94005e9131fec212a6076165239b799c770c5d4ca2135791f43ca85a742754",
+          "side_bytes": 8192,
+          "bits_per_value": 5.4747314453125,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 5.465217260139074,
+          "nll_bits_per_value_with_side": 5.535199095441761,
+          "generation": {
+            "values_correct": 15115,
+            "values": 49152,
+            "records_exact": 0,
+            "records": 1024,
+            "accuracy": 0.3075154622395833,
+            "whole_suffix_accuracy": 0.0
+          },
+          "encode_seconds": 0.22772107199853053,
+          "decode_seconds": 0.3210409760067705
+        },
+        "edited": {
+          "actual_bytes": 47540,
+          "archive_sha256": "d967d49f2b03aa101320c70b8418461a3643dd1f5db308bdbc6aaf383a0bf166",
+          "side_bytes": 8192,
+          "bits_per_value": 5.80322265625,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 5.793784985044268,
+          "nll_bits_per_value_with_side": 5.868575769319055,
+          "generation": {
+            "values_correct": 12591,
+            "values": 49152,
+            "records_exact": 0,
+            "records": 1024,
+            "accuracy": 0.25616455078125,
+            "whole_suffix_accuracy": 0.0
+          },
+          "encode_seconds": 0.23477508700307226,
+          "decode_seconds": 0.32898624800145626
+        },
+        "uniform": {
+          "actual_bytes": 57767,
+          "archive_sha256": "c4860012b083182894c30757be665b56b7d99fc0c0ef21b814bfb6d02ad833da",
+          "side_bytes": 8192,
+          "bits_per_value": 7.0516357421875,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 7.042203222507014,
+          "nll_bits_per_value_with_side": 7.137494036331409,
+          "generation": {
+            "values_correct": 2984,
+            "values": 49152,
+            "records_exact": 0,
+            "records": 1024,
+            "accuracy": 0.060709635416666664,
+            "whole_suffix_accuracy": 0.0
+          },
+          "encode_seconds": 0.2781414600030985,
+          "decode_seconds": 0.38229946100182133
+        },
+        "wikipedia": {
+          "actual_bytes": 46785,
+          "archive_sha256": "df92d44506f27d7209dd5261cf6523b667c79107a4231d6578d6fea2a945eab6",
+          "side_bytes": 8192,
+          "bits_per_value": 5.7110595703125,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 5.701581917348066,
+          "nll_bits_per_value_with_side": 5.769381679746217,
+          "generation": {
+            "values_correct": 13342,
+            "values": 49152,
+            "records_exact": 0,
+            "records": 1024,
+            "accuracy": 0.2714436848958333,
+            "whole_suffix_accuracy": 0.0
+          },
+          "encode_seconds": 0.23248961600620532,
+          "decode_seconds": 0.326272220001556
+        }
+      }
+    },
+    "ttt": {
+      "parameters": 20400,
+      "weight_archive_bytes": 39537,
+      "weight_sha256": "b2709b3c0f48f31f1419d21f101102f44f43893b5c85064c6d9fbff7774a8a5d",
+      "train_peak_cuda_bytes": 152784384,
+      "bits_per_value": 2.9930826822916665,
+      "bits_per_value_with_weights": 3.7974650065104165,
+      "exact_reconstruction": true,
+      "generation_accuracy": 0.24009874131944445,
+      "by_family": {
+        "cycle": {
+          "actual_bytes": 20443,
+          "archive_sha256": "2c7ed8db64099fe8b8123d15c90d3ebbb70a9be4657e0f8e40f21bb471c6c646",
+          "side_bytes": 0,
+          "bits_per_value": 2.4954833984375,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 2.485972521748838,
+          "nll_bits_per_value_with_side": 2.488919388884372,
+          "generation": {
+            "values_correct": 12348,
+            "values": 49152,
+            "records_exact": 10,
+            "records": 1024,
+            "accuracy": 0.251220703125,
+            "whole_suffix_accuracy": 0.009765625
+          },
+          "encode_seconds": 0.3036506080024992,
+          "decode_seconds": 0.4976109130002442
+        },
+        "reflection": {
+          "actual_bytes": 24770,
+          "archive_sha256": "548c47bd85ff423a2d54a949bb70f5ba18d586c928fa7dbe314d0fc30cab6098",
+          "side_bytes": 0,
+          "bits_per_value": 3.023681640625,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 3.014163569750129,
+          "nll_bits_per_value_with_side": 3.020069733968198,
+          "generation": {
+            "values_correct": 11712,
+            "values": 49152,
+            "records_exact": 1,
+            "records": 1024,
+            "accuracy": 0.23828125,
+            "whole_suffix_accuracy": 0.0009765625
+          },
+          "encode_seconds": 0.3173879210007726,
+          "decode_seconds": 0.5099354470003163
+        },
+        "dwell": {
+          "actual_bytes": 19527,
+          "archive_sha256": "57aae29ba3c812f417b4c4811948f535e1a7a9ba58c4c36d6bb19ea94702b701",
+          "side_bytes": 0,
+          "bits_per_value": 2.3836669921875,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 2.374135206801275,
+          "nll_bits_per_value_with_side": 2.3934824248011806,
+          "generation": {
+            "values_correct": 17208,
+            "values": 49152,
+            "records_exact": 5,
+            "records": 1024,
+            "accuracy": 0.35009765625,
+            "whole_suffix_accuracy": 0.0048828125
+          },
+          "encode_seconds": 0.2931841799945687,
+          "decode_seconds": 0.4865951110041351
+        },
+        "edited": {
+          "actual_bytes": 24546,
+          "archive_sha256": "aad34e8d3f3e72858938a6b175712d12b4a6567b731e2d65721b65bee73404c9",
+          "side_bytes": 0,
+          "bits_per_value": 2.996337890625,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 2.986866193595613,
+          "nll_bits_per_value_with_side": 3.031147663777907,
+          "generation": {
+            "values_correct": 14593,
+            "values": 49152,
+            "records_exact": 0,
+            "records": 1024,
+            "accuracy": 0.2968953450520833,
+            "whole_suffix_accuracy": 0.0
+          },
+          "encode_seconds": 0.3162706770017394,
+          "decode_seconds": 0.5079486379981972
+        },
+        "uniform": {
+          "actual_bytes": 38833,
+          "archive_sha256": "a870568d2ea889c6481c74acba2da2dcbb3158a8b300e2bcec87c84805aefe25",
+          "side_bytes": 0,
+          "bits_per_value": 4.7403564453125,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 4.730907448470635,
+          "nll_bits_per_value_with_side": 4.740979144406591,
+          "generation": {
+            "values_correct": 3018,
+            "values": 49152,
+            "records_exact": 0,
+            "records": 1024,
+            "accuracy": 0.0614013671875,
+            "whole_suffix_accuracy": 0.0
+          },
+          "encode_seconds": 0.37318296499870485,
+          "decode_seconds": 0.5853650920034852
+        },
+        "wikipedia": {
+          "actual_bytes": 18997,
+          "archive_sha256": "1127f20fa84228db54616293855f097564ee2d59cf7d726acc8b872930bd4c34",
+          "side_bytes": 0,
+          "bits_per_value": 2.3189697265625,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 2.309473185345829,
+          "nll_bits_per_value_with_side": 2.310603167708584,
+          "generation": {
+            "values_correct": 11929,
+            "values": 49152,
+            "records_exact": 0,
+            "records": 1024,
+            "accuracy": 0.24269612630208334,
+            "whole_suffix_accuracy": 0.0
+          },
+          "encode_seconds": 0.29379833600251004,
+          "decode_seconds": 0.4784985750011401
+        }
+      }
+    },
+    "ar": {
+      "parameters": 20400,
+      "weight_archive_bytes": 39537,
+      "weight_sha256": "b2709b3c0f48f31f1419d21f101102f44f43893b5c85064c6d9fbff7774a8a5d",
+      "train_peak_cuda_bytes": 152784384,
+      "bits_per_value": 2.5954793294270835,
+      "bits_per_value_with_weights": 3.3998616536458335,
+      "exact_reconstruction": true,
+      "generation_accuracy": 0.24608018663194445,
+      "by_family": {
+        "cycle": {
+          "actual_bytes": 20595,
+          "archive_sha256": "e89c5e9779c27e5fa9a745fd5b9f0cad60ab2709de67ba7e1ca14a44b34c4771",
+          "side_bytes": 0,
+          "bits_per_value": 2.5140380859375,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 2.504606531006052,
+          "nll_bits_per_value_with_side": 2.5018459498271457,
+          "generation": {
+            "values_correct": 11529,
+            "values": 49152,
+            "records_exact": 6,
+            "records": 1024,
+            "accuracy": 0.23455810546875,
+            "whole_suffix_accuracy": 0.005859375
+          },
+          "encode_seconds": 0.2663517920009326,
+          "decode_seconds": 0.4275585580035113
+        },
+        "reflection": {
+          "actual_bytes": 21850,
+          "archive_sha256": "0930e81b327e1cd51803e5bcd3642045a78cbf2231fa70acd09b1a6fc2e66df2",
+          "side_bytes": 0,
+          "bits_per_value": 2.667236328125,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 2.657771798294141,
+          "nll_bits_per_value_with_side": 2.6553595593780988,
+          "generation": {
+            "values_correct": 11409,
+            "values": 49152,
+            "records_exact": 3,
+            "records": 1024,
+            "accuracy": 0.23211669921875,
+            "whole_suffix_accuracy": 0.0029296875
+          },
+          "encode_seconds": 0.27101858500100207,
+          "decode_seconds": 0.43077927800186444
+        },
+        "dwell": {
+          "actual_bytes": 14340,
+          "archive_sha256": "0176e4da730160b9141e15d93cb39d2690147cdf3d90f1f727df2951d6bb14d6",
+          "side_bytes": 0,
+          "bits_per_value": 1.75048828125,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 1.7410453359353673,
+          "nll_bits_per_value_with_side": 1.737566053723208,
+          "generation": {
+            "values_correct": 17602,
+            "values": 49152,
+            "records_exact": 8,
+            "records": 1024,
+            "accuracy": 0.3581136067708333,
+            "whole_suffix_accuracy": 0.0078125
+          },
+          "encode_seconds": 0.2415343379980186,
+          "decode_seconds": 0.3926337809971301
+        },
+        "edited": {
+          "actual_bytes": 20444,
+          "archive_sha256": "9e27759a9bc20a07f4798d69dced3a824bae371af6215948d620ac7017b95186",
+          "side_bytes": 0,
+          "bits_per_value": 2.49560546875,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 2.486165396348479,
+          "nll_bits_per_value_with_side": 2.4894131808597177,
+          "generation": {
+            "values_correct": 15001,
+            "values": 49152,
+            "records_exact": 0,
+            "records": 1024,
+            "accuracy": 0.3051961263020833,
+            "whole_suffix_accuracy": 0.0
+          },
+          "encode_seconds": 0.26543063999997685,
+          "decode_seconds": 0.4240478700012318
+        },
+        "uniform": {
+          "actual_bytes": 34977,
+          "archive_sha256": "915abdabf48d7a733c32b05364bd046fcda70afc772554aaa395850453960bb7",
+          "side_bytes": 0,
+          "bits_per_value": 4.2696533203125,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 4.260184846687195,
+          "nll_bits_per_value_with_side": 4.263170363963623,
+          "generation": {
+            "values_correct": 2984,
+            "values": 49152,
+            "records_exact": 0,
+            "records": 1024,
+            "accuracy": 0.060709635416666664,
+            "whole_suffix_accuracy": 0.0
+          },
+          "encode_seconds": 0.32251974799874006,
+          "decode_seconds": 0.49835433199768886
+        },
+        "wikipedia": {
+          "actual_bytes": 15367,
+          "archive_sha256": "bd6fa23a089c7c4334c8a6c41d6d7b816ee21fd4a5230f0526d23852c1f5a632",
+          "side_bytes": 0,
+          "bits_per_value": 1.8758544921875,
+          "known_values_exact": 65536,
+          "range_model_bits_per_value": 1.8664043400212502,
+          "nll_bits_per_value_with_side": 1.863766773875966,
+          "generation": {
+            "values_correct": 14047,
+            "values": 49152,
+            "records_exact": 0,
+            "records": 1024,
+            "accuracy": 0.2857869466145833,
+            "whole_suffix_accuracy": 0.0
+          },
+          "encode_seconds": 0.2463824709993787,
+          "decode_seconds": 0.3921270370046841
+        }
+      }
+    }
+  },
+  "gpu_bytes": 0,
+  "peak_rss_bytes": 414457856,
+  "seconds": 20.67675682400295,
+  "provenance": {
+    "git_commit": "23c4e3b14ad7423c27c900d1b41ca3de86dfcfc2",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/learned_storage_study.py": "f3acb7051fd3a52fbfaeacd82611f041fcae9871ca0d96b4dc89f2678b56c63c",
+      "models/learned_storage.py": "86b516d873e7a4e4f59f70e92200814a69f43da465572412b30004d4c41ffe3d",
+      "models/storage_range_codec.py": "f3de9b3580dbb3029b0ad5ac1aae9142a0187f4c34617909c70ce162e698140e"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": true,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
