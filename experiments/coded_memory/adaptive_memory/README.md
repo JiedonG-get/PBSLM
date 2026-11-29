@@ -73,3 +73,22 @@ Wikipedia 复测使用从 1,051 篇从未用于该试验训练或先前测试的
 ## 在线键检索控制
 
 生成记录包含写入、改写、撤销、别名和近似未知项。训练用可微二值化学习 18 位和 24 位键。24 位方案在 16,384 个留出问题中返回 11,339 次，答对 7,276 次。两种长度均无经校准满足 1% 上限的置信阈值。遵从该合成数据已知的一字符改写规则的全键匹配答对 10,901 次且无误答。[18 位报告](episodic-18.json) · [24 位报告](episodic-24.json)
+
+## 复现六族压缩实验
+
+从仓库根目录运行。训练语料使用与上一轮相同的采样脚本和知识文件。将 `wiki_sample` 指向 10% Wikipedia 样本，按上一轮的清单核对生成文件的身份。训练器按有效训练时间运行，定期覆盖最近检查点并另存验证码长最低的检查点。[知识文件清单](../open_qa_paged/wiki-tenth.json) · [六族数据清单](../learned_storage/data-manifest.json)
+
+```sh
+run_dir=/path/to/adaptive-memory-run
+wiki_sample=/path/to/knowledge.sqlite3
+python -m evaluation.learned_storage_data --knowledge "$wiki_sample" --output "$run_dir/data.npz"
+python -m training.train_adaptive_memory_codec --data "$run_dir/data.npz" --output "$run_dir/memory" --seconds 21600
+for checkpoint in best latest; do
+  python -m evaluation.adaptive_memory_codec_study --data "$run_dir/data.npz" \
+    --checkpoint "$run_dir/memory/$checkpoint.pt" --output "$run_dir/$checkpoint"
+  python -m evaluation.adaptive_memory_codec_study --data "$run_dir/data.npz" \
+    --output "$run_dir/$checkpoint" --audit
+done
+```
+
+CPU 编解码分别在单独的进程中执行，并核对所使用的权重和解出的数据哈希。实验验证本机软件栈的独立进程往返。量化后的参数推理包含浮点计算，跨平台码流兼容性有待实测。[编解码代码](../../../evaluation/adaptive_memory_codec_study.py)
