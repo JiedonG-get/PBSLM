@@ -1,0 +1,380 @@
+"""Versioned compressed graph overlays and dependent path results."""
+
+from contextlib import contextmanager
+from dataclasses import asdict, dataclass
+from functools import lru_cache
+from pathlib import Path
+import json
+import sqlite3
+import struct
+import zlib
+
+
+BASE_SOURCE = "@base"
+MAX_ID = (1 << 63) - 1
+LOCAL_ID_START = 1 << 32
+FORMAT = 1
+PAGE_RECORD = struct.Struct("<QQQB")
+
+
+def json_bytes(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+
+
+def checked_id(value):
+    if type(value) is not int or not 0 < value <= MAX_ID:
+        raise ValueError("graph IDs must be positive signed 64-bit integers")
+    return value
+
+
+def checked_text(value):
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("expected nonempty text")
+    return value
+
+
+@dataclass(frozen=True)
+class Edit:
+    subject: int
+    relation: int
+    target: int
+    source: str
+    present: bool
+
+    def key(self):
+        return self.subject, self.relation, self.target, self.source
+
+    def __post_init__(self):
+        for value in (self.subject, self.relation, self.target):
+            checked_id(value)
+        checked_text(self.source)
+        if type(self.present) is not bool:
+            raise ValueError("edge presence must be boolean")
+
+
+def encode_page(rows):
+    raw = bytearray()
+    for (subject, relation), patch in sorted(rows.items()):
+        for target, present in sorted(patch.items()):
+            raw.extend(PAGE_RECORD.pack(subject, relation, target, present))
+    return zlib.compress(raw, level=3)
+
+
+def decode_page(blob):
+    rows = {}
+    if blob is not None:
+        for subject, relation, target, present in PAGE_RECORD.iter_unpack(zlib.decompress(blob)):
+            rows.setdefault((subject, relation), {})[target] = bool(present)
+    return rows
+
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS graph_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS entities (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);
+CREATE TABLE IF NOT EXISTS graph_events (
+    version INTEGER PRIMARY KEY, token TEXT NOT NULL UNIQUE, payload BLOB NOT NULL, receipt BLOB NOT NULL,
+    revoked_version INTEGER UNIQUE REFERENCES graph_events(version)
+);
+CREATE TABLE IF NOT EXISTS graph_history (
+    version INTEGER NOT NULL REFERENCES graph_events(version),
+    subject INTEGER NOT NULL, relation INTEGER NOT NULL, target INTEGER NOT NULL, source TEXT NOT NULL,
+    present INTEGER NOT NULL, PRIMARY KEY (version,subject,relation,target,source)
+) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS history_by_source ON graph_history (subject,relation,target,source,version DESC);
+CREATE TABLE IF NOT EXISTS graph_sources (
+    subject INTEGER NOT NULL, relation INTEGER NOT NULL, target INTEGER NOT NULL, source TEXT NOT NULL,
+    present INTEGER NOT NULL, version INTEGER NOT NULL, PRIMARY KEY (subject,relation,target,source)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS graph_pages (shard INTEGER PRIMARY KEY, data BLOB NOT NULL);
+CREATE TABLE IF NOT EXISTS graph_results (query BLOB PRIMARY KEY, outcome BLOB NOT NULL) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS graph_dependencies (
+    subject INTEGER NOT NULL, relation INTEGER NOT NULL, query BLOB NOT NULL REFERENCES graph_results(query) ON DELETE CASCADE,
+    PRIMARY KEY (subject,relation,query)
+) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS dependencies_by_query ON graph_dependencies (query);
+"""
+
+
+class GraphSnapshot:
+    def __init__(self, db, base, page_shift, version):
+        self.db = db
+        self.base = base
+        self.page_shift = page_shift
+        self.version = version
+        self.page = lru_cache(maxsize=24)(self.page)
+
+    def page(self, index):
+        result = self.db.execute("SELECT data FROM graph_pages WHERE shard=?", (index,)).fetchone()
+        return decode_page(result[0] if result else None)
+
+    def row(self, subject, relation):
+        key = checked_id(subject), checked_id(relation)
+        current = set(self.base.get(key, ()))
+        for target, present in self.page(subject >> self.page_shift).get(key, {}).items():
+            if present:
+                current.add(target)
+            else:
+                current.discard(target)
+        return tuple(sorted(current))
+
+    def sources(self, subject, relation, target):
+        key = tuple(checked_id(value) for value in (subject, relation, target))
+        rows = dict(self.db.execute(
+            "SELECT source,present FROM graph_sources WHERE subject=? AND relation=? AND target=?", key
+        ))
+        return tuple(sorted(effective_sources(self.base, key, rows)))
+
+
+def effective_sources(base, edge, overrides):
+    sources = {source for source, present in overrides.items() if present}
+    if BASE_SOURCE not in overrides and edge[2] in base.get(edge[:2], ()):
+        sources.add(BASE_SOURCE)
+    return sources
+
+
+class MutableGraph:
+    """Store the exact current overlay, reversible edit log, and cached reasoning."""
+
+    def __init__(self, path, *, base=None, base_identity=None, page_shift=10):
+        if type(page_shift) is not int or not 1 <= page_shift <= 24:
+            raise ValueError("page shift must be between 1 and 24")
+        if (base is None) != (base_identity is None):
+            raise ValueError("an external base must have an immutable identity")
+        self.path = Path(path)
+        self.base = {} if base is None else base
+        self.page_shift = page_shift
+        self.db = self.connect()
+        try:
+            self.db.execute("PRAGMA journal_mode=WAL")
+            self.db.executescript(SCHEMA)
+            config = json_bytes([FORMAT, page_shift, base_identity]).decode()
+            with self.transaction() as db:
+                db.execute("INSERT OR IGNORE INTO graph_meta VALUES ('config',?)", (config,))
+                saved, = db.execute("SELECT value FROM graph_meta WHERE key='config'").fetchone()
+                if saved != config:
+                    raise ValueError("graph database was opened with a different configuration or base")
+        except BaseException:
+            self.db.close()
+            raise
+
+    def connect(self):
+        db = sqlite3.connect(self.path, isolation_level=None, timeout=30)
+        db.execute("PRAGMA foreign_keys=ON")
+        return db
+
+    @contextmanager
+    def transaction(self):
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            yield self.db
+            self.db.commit()
+        except BaseException:
+            self.db.rollback()
+            raise
+
+    @staticmethod
+    def version(db):
+        version, = db.execute("SELECT COALESCE(MAX(version),0) FROM graph_events").fetchone()
+        return version
+
+    @contextmanager
+    def snapshot(self):
+        db = self.connect()
+        try:
+            db.execute("BEGIN")
+            yield GraphSnapshot(db, self.base, self.page_shift, self.version(db))
+        finally:
+            db.close()
+
+    def close(self):
+        self.db.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
+
+    def entity_id(self, name):
+        return self.entity_ids((name,))[0]
+
+    def entity_ids(self, names):
+        names = tuple(checked_text(name) for name in names)
+        allocated = []
+        with self.transaction() as db:
+            highest, = db.execute("SELECT COALESCE(MAX(id),?) FROM entities", (LOCAL_ID_START - 1,)).fetchone()
+            for name in names:
+                entry = db.execute("SELECT id FROM entities WHERE name=?", (name,)).fetchone()
+                if entry:
+                    allocated.append(entry[0])
+                    continue
+                highest = checked_id(highest + 1)
+                db.execute("INSERT INTO entities VALUES (?,?)", (highest, name))
+                allocated.append(highest)
+        return tuple(allocated)
+
+    def entity_name(self, identity):
+        result = self.db.execute("SELECT name FROM entities WHERE id=?", (checked_id(identity),)).fetchone()
+        return result[0] if result else None
+
+    def apply(self, token, edits):
+        edits = tuple(edits)
+        if not edits or len({edit.key() for edit in edits}) != len(edits):
+            raise ValueError("each batch must have one or more distinct edge/source edits")
+        return self._change(token, json_bytes({"edits": [asdict(edit) for edit in edits]}), edits)
+
+    def revoke(self, token, target_token):
+        return self._change(token, json_bytes({"revoke": checked_text(target_token)}), (), target_token)
+
+    def _change(self, token, payload, edits, target_token=None):
+        checked_text(token)
+        with self.transaction() as db:
+            previous = db.execute("SELECT payload,receipt FROM graph_events WHERE token=?", (token,)).fetchone()
+            if previous:
+                if previous[0] != payload:
+                    raise ValueError("an event token can only be replayed with the original payload")
+                return {**json.loads(previous[1]), "replayed": True}
+            version = self.version(db) + 1
+            revoked = None
+            if target_token is not None:
+                previous = db.execute(
+                    "SELECT version,revoked_version FROM graph_events WHERE token=?", (target_token,)
+                ).fetchone()
+                if (previous is None or previous[1] is not None or db.execute(
+                        "SELECT 1 FROM graph_events WHERE revoked_version=?", (previous[0],)).fetchone()):
+                    raise ValueError("revocation requires an active edit batch")
+                revoked = previous[0]
+            db.execute("INSERT INTO graph_events VALUES (?,?,?,?,?)", (version, token, payload, b"", revoked))
+            if revoked is None:
+                keys = [edit.key() for edit in edits]
+                db.executemany("INSERT INTO graph_history VALUES (?,?,?,?,?,?)",
+                               ((version, *edit.key(), edit.present) for edit in edits))
+                db.executemany("INSERT OR REPLACE INTO graph_sources VALUES (?,?,?,?,?,?)",
+                               ((*edit.key(), edit.present, version) for edit in edits))
+            else:
+                keys = db.execute("SELECT subject,relation,target,source FROM graph_history WHERE version=?",
+                                  (revoked,)).fetchall()
+                for key in keys:
+                    latest = db.execute(
+                        """SELECT h.present,h.version FROM graph_history h
+                           WHERE h.subject=? AND h.relation=? AND h.target=? AND h.source=?
+                           AND NOT EXISTS (SELECT 1 FROM graph_events e WHERE e.revoked_version=h.version)
+                           ORDER BY h.version DESC LIMIT 1""", key,
+                    ).fetchone()
+                    if latest:
+                        db.execute("INSERT OR REPLACE INTO graph_sources VALUES (?,?,?,?,?,?)", (*key, *latest))
+                    else:
+                        db.execute("DELETE FROM graph_sources WHERE subject=? AND relation=? AND target=? AND source=?", key)
+            receipt = self._refresh(db, {key[:3] for key in keys}, version)
+            db.execute("UPDATE graph_events SET receipt=? WHERE version=?", (json_bytes(receipt), version))
+            return receipt
+
+    def _refresh(self, db, edges, version):
+        pages = {}
+        invalidated = 0
+        rows = {edge[:2] for edge in edges}
+        for key in sorted(rows):
+            cursor = db.execute(
+                "DELETE FROM graph_results WHERE query IN (SELECT query FROM graph_dependencies WHERE subject=? AND relation=?)",
+                key,
+            )
+            invalidated += cursor.rowcount
+        for subject, relation, target in sorted(edges):
+            key = subject, relation
+            shard = subject >> self.page_shift
+            if shard not in pages:
+                saved = db.execute("SELECT data FROM graph_pages WHERE shard=?", (shard,)).fetchone()
+                blob = saved[0] if saved else None
+                pages[shard] = blob, decode_page(blob)
+            _, page = pages[shard]
+            patch = page.setdefault(key, {})
+            base_edge = target in self.base.get(key, ())
+            sources = dict(db.execute(
+                "SELECT source,present FROM graph_sources WHERE subject=? AND relation=? AND target=?",
+                (subject, relation, target),
+            ))
+            present = any(sources.values()) or (BASE_SOURCE not in sources and base_edge)
+            if present == base_edge:
+                patch.pop(target, None)
+            else:
+                patch[target] = present
+            if not patch:
+                page.pop(key)
+        touched, written, rewrites = 0, 0, 0
+        for shard, (old, page) in pages.items():
+            new = encode_page(page) if page else None
+            if new == old:
+                continue
+            rewrites += 1
+            touched += len(old or b"")
+            written += len(new or b"")
+            if new is None:
+                db.execute("DELETE FROM graph_pages WHERE shard=?", (shard,))
+            else:
+                db.execute("INSERT OR REPLACE INTO graph_pages VALUES (?,?)", (shard, new))
+        return {"version": version, "rows_examined": len(rows), "shards_examined": len(pages), "shards_rewritten": rewrites,
+                "compressed_bytes_replaced": touched, "compressed_bytes_written": written,
+                "invalidated_queries": invalidated, "replayed": False}
+
+    def reason(self, start, relations, *, transitive=False, max_rows=4096, max_edges=65536, remember=False):
+        """Return one witness per endpoint for a typed path or a transitive relation."""
+        checked_id(start)
+        relations = tuple(checked_id(value) for value in relations)
+        if not relations or (transitive and len(relations) != 1):
+            raise ValueError("transitive traversal requires exactly one declared relation")
+        if any(type(value) is not int or value < 1 for value in (max_rows, max_edges)):
+            raise ValueError("query budgets must be positive integers")
+        query = json_bytes([start, relations, transitive, max_rows, max_edges])
+        with self.snapshot() as snapshot:
+            cached = snapshot.db.execute("SELECT outcome FROM graph_results WHERE query=?", (query,)).fetchone()
+            if cached:
+                return {**json.loads(cached[0]), "version": snapshot.version, "cache_hit": True}
+            found = traverse(snapshot, start, relations, transitive, max_rows, max_edges)
+            version = snapshot.version
+        # Publish the result and its dependencies only while the read version is still current.
+        if remember and found["complete"]:
+            with self.transaction() as db:
+                if self.version(db) == version:
+                    db.execute("INSERT OR IGNORE INTO graph_results VALUES (?,?)", (query, json_bytes(found)))
+                    db.executemany("INSERT OR IGNORE INTO graph_dependencies VALUES (?,?,?)",
+                                   ((subject, relation, query) for subject, relation in found["read_rows"]))
+        return {**found, "version": version, "cache_hit": False}
+
+
+def traverse(snapshot, start, relations, transitive, max_rows, max_edges):
+    """Read sparse rows and preserve one ordered evidence path per output."""
+    frontier = {start: ()}
+    read_rows = {}
+    reached = {}
+    edges_read = 0
+    level = 0
+
+    def result(complete, witnesses):
+        return {"complete": complete, "targets": sorted(witnesses),
+                "proofs": [[list(edge) for edge in witnesses[target]] for target in sorted(witnesses)],
+                "read_rows": sorted([list(key) for key in read_rows]), "edges_read": edges_read}
+
+    while frontier and (transitive or level < len(relations)):
+        relation = relations[0] if transitive else relations[level]
+        next_frontier = {}
+        for subject, proof in frontier.items():
+            key = subject, relation
+            if key not in read_rows:
+                if len(read_rows) >= max_rows:
+                    return result(False, reached)
+                neighbors = snapshot.row(*key)
+                read_rows[key] = neighbors
+            else:
+                neighbors = read_rows[key]
+            for target in neighbors:
+                if edges_read >= max_edges:
+                    return result(False, reached)
+                edges_read += 1
+                if target in next_frontier or (transitive and target in reached):
+                    continue
+                next_frontier[target] = (*proof, (subject, relation, target))
+        frontier = next_frontier
+        if transitive:
+            reached.update(frontier)
+        level += 1
+    return result(True, reached if transitive else frontier)
