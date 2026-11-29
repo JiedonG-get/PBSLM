@@ -18,6 +18,13 @@ FILES = {
     "growth-report.json": Path("growth/report.json"),
     "association-report.json": Path("association/report.json"),
 }
+FOLLOW_UP = {
+    "endurance-shared-progress.json": Path("endurance-shared/progress.json"),
+    "full-graph-row-delta-report.json": Path("wikidata-row-delta/report.json"),
+    "growth-row-delta-report.json": Path("growth-row-delta/report.json"),
+    "archive-report.json": Path("archive/report.json"),
+    "deep-shared-report.json": Path("deep-shared/report.json"),
+}
 
 
 def git(*args):
@@ -30,16 +37,15 @@ def publish(root, branch, start):
     if git("diff", "--cached", "--name-only"):
         raise RuntimeError("repository already has staged changes")
     files = {}
-    for name, source in FILES.items():
+    for name, source in {**FILES, **FOLLOW_UP}.items():
         path = root / source
         if path.is_file():
             data = json.loads(path.read_bytes())
-            if data["phase"] == "complete" or name == "endurance-progress.json":
+            if data["phase"] == "complete" or name.startswith("endurance-"):
                 files[name] = data
-    endurance = files.get("endurance-progress.json")
     elapsed = (datetime.now(timezone.utc) - start).total_seconds()
-    complete = (elapsed >= 43200 and endurance is not None and endurance["phase"] == "complete"
-                and set(files) == set(FILES))
+    complete = (elapsed >= 43200 and FILES.keys() <= files.keys()
+                and all(report["phase"] == "complete" for report in files.values()))
     for filename, result in files.items():
         atomic_json(DESTINATION / filename, result)
     status = DESTINATION / "campaign.json"
