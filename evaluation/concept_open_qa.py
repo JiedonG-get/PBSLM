@@ -3,6 +3,7 @@
 import argparse
 from collections import Counter, defaultdict
 import gzip
+from itertools import combinations
 import json
 from pathlib import Path
 import resource
@@ -94,7 +95,7 @@ def form_groups(predictions, normalizer, inventory, glosses):
         previous = exact_match(original["answer"], row["aliases"], normalize=normalizer), original["answer"] is not None
         groups["surface"][part].append((raw, *previous))
         groups["concept"][part].append((augmented, *previous))
-    if any(records[left] & records[right] for left, right in (("fit", "cert"), ("fit", "test"), ("cert", "test")):
+    if any(records[left] & records[right] for left, right in combinations(PARTS, 2)):
         raise ValueError("fitting, certification and held-out partitions overlap")
     return groups, dict(coverage)
 
