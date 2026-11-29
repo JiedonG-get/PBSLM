@@ -72,6 +72,31 @@ def add_document(graph, index, gold, *, demonstration):
         graph.apply(f"{'dev' if demonstration else 'test'}-{index}", edits)
 
 
+def verify_correction(graph, index, start, path, target, baseline, programs, demonstration):
+    replacement = offset(index) + 12000
+    with graph.snapshot() as view:
+        middles = view.row(start, path[0])
+        affected = [(middle, view.sources(middle, path[1], target)) for middle in middles]
+    withdrawals = [Edit(middle, path[1], target, source, False)
+                   for middle, sources in affected for source in sources]
+    first = withdrawals[0].subject
+    confirmation = Edit(first, path[1], replacement, "verified-revision", True)
+    update = graph.apply(f"replace-{index}", [*withdrawals, confirmation])
+    changed = association(graph, start, programs, examples=(demonstration,))
+    check(changed["version"] == update["version"] and changed["target"] == replacement,
+          "the association did not use its latest edge revision")
+    competition = Edit(first, path[1], target, "competing-observation", True)
+    graph.apply(f"compete-{index}", [competition])
+    conflicted = association(graph, start, programs, examples=(demonstration,))
+    check(conflicted["status"] == "conflict", "a competing relation did not cause abstention")
+    graph.revoke(f"withdraw-competition-{index}", f"compete-{index}")
+    graph.revoke(f"withdraw-replacement-{index}", f"replace-{index}")
+    restored = association(graph, start, programs, examples=(demonstration,))
+    check(restored["version"] > changed["version"] and restored["target"] == target
+          and restored["alternatives"] == baseline["alternatives"], "revocation failed to recover the exact association")
+    return {"changed": changed, "conflict": conflicted, "restored": restored}
+
+
 def audit(graph, docs, scores, relations, examples, seed, cutoff, *, verified):
     programs = tuple(PathProgram(path) for length in (1, 2) for path in product(relations, repeat=length))
     counts = Counter()
@@ -95,6 +120,7 @@ def audit(graph, docs, scores, relations, examples, seed, cutoff, *, verified):
         started = perf_counter_ns()
         outcome = association(graph, base + start, programs, examples=(demonstration,))
         timings.append(perf_counter_ns() - started)
+        mutation_trace = None
         counts["evaluated"] += 1
         counts[f"status_{outcome['status']}"] += 1
         if outcome["status"] == "answered":
@@ -107,8 +133,12 @@ def audit(graph, docs, scores, relations, examples, seed, cutoff, *, verified):
                           for step in chain)
             correct = outcome["target"] == base + target
             counts.update(correct=int(correct), false_answers=int(not correct), complete_evidence=int(correct and witness))
+            if verified and correct and witness:
+                mutation_trace = verify_correction(graph, index, base + start, path, base + target, outcome,
+                                                   programs, demonstration)
+                counts["verified_edit_conflict_restore"] += 1
         traces.append({"test_document": index, "demonstration": [example_doc, example_start, example_target],
-                       "expected": base + target, "result": outcome})
+                       "expected": base + target, "result": outcome, "mutation_trace": mutation_trace})
     return {**counts, "latency": quantiles(timings) if timings else {},
             "answer_coverage": counts["answered"] / max(counts["eligible_documents"], 1)}, traces
 
