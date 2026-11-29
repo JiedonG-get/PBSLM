@@ -1,0 +1,348 @@
+{
+  "phase": "complete",
+  "input_sha256": {
+    "wordnet-3.0.tar.gz": "640db279c949a88f61f851dd54ebbb22d003f8b90b85267042ef85a3781d3a52",
+    "42D.data.xml": "45ae38a0f3758c03ca4a568e5d031ac0baa09784b70cb257bbd64e3a1be5cf1a",
+    "ALLamended.data.xml": "7b91e0cccc6372b0482f63bf030321ed12688bc91a169d3ef81f73afcaad58b4",
+    "S10amended.data.xml": "33a0dd961328a4da1e76edfa84d7e507fe955e1fc93d1c26f9b523478d5fb117",
+    "42D.gold.key.txt": "d6b1a81dec6f6418238a880727f033cca8a3317142a25012183483f731d53c78",
+    "ALLamended.gold.key.txt": "5ec23245272cf6a278284daae37e853a945066247b8664b8b8ceb7573fb9be2d",
+    "S10amended.gold.key.txt": "403e08c099360344b5230b3781b75c2dc3514a4954387cf3490e4a209fa58dd9"
+  },
+  "predictions_sha256": "fb98655938eb6fefaf6e1c490123c4e1231beaaeda18c4ac36e41e5fa8934ff5",
+  "concepts": 10133,
+  "lexical_entries": 2220,
+  "identifier_rows": 31375,
+  "build_seconds": 16.920955195,
+  "knowledge_bytes": 12595200,
+  "results": {
+    "S10amended": {
+      "gold_in_inventory": 955,
+      "total": 955,
+      "forced_or_runtime": {
+        "dictionary_order": {
+          "rows": 955,
+          "answered": 955,
+          "wrong": 359,
+          "coverage": 1.0,
+          "false_merge_upper_95": 0.4024795444800874,
+          "wrong_fraction": 0.37591623036649213
+        },
+        "gloss_overlap": {
+          "rows": 955,
+          "answered": 955,
+          "wrong": 647,
+          "coverage": 1.0,
+          "false_merge_upper_95": 0.702459894282634,
+          "wrong_fraction": 0.6774869109947644
+        },
+        "masked_encoder": {
+          "rows": 955,
+          "answered": 955,
+          "wrong": 502,
+          "coverage": 1.0,
+          "false_merge_upper_95": 0.5526703987232917,
+          "wrong_fraction": 0.5256544502617801
+        },
+        "hybrid": {
+          "rows": 955,
+          "answered": 955,
+          "wrong": 495,
+          "coverage": 1.0,
+          "false_merge_upper_95": 0.5453744851151519,
+          "wrong_fraction": 0.518324607329843
+        },
+        "runtime_overlap": {
+          "rows": 955,
+          "answered": 53,
+          "wrong": 35,
+          "coverage": 0.05549738219895288,
+          "false_merge_upper_95": 0.7676888161384952,
+          "wrong_fraction": 0.660377358490566
+        }
+      },
+      "ambiguous_mentions": 955,
+      "hybrid_selective_ambiguous": {
+        "0.01": {
+          "rows": 955,
+          "answered": 783,
+          "wrong": 375,
+          "coverage": 0.8198952879581152,
+          "false_merge_upper_95": 0.5089533659625741,
+          "wrong_fraction": 0.4789272030651341
+        },
+        "0.025": {
+          "rows": 955,
+          "answered": 583,
+          "wrong": 250,
+          "coverage": 0.6104712041884817,
+          "false_merge_upper_95": 0.4636012810208008,
+          "wrong_fraction": 0.4288164665523156
+        },
+        "0.05": {
+          "rows": 955,
+          "answered": 320,
+          "wrong": 106,
+          "coverage": 0.33507853403141363,
+          "false_merge_upper_95": 0.37713718940790986,
+          "wrong_fraction": 0.33125
+        },
+        "0.075": {
+          "rows": 955,
+          "answered": 167,
+          "wrong": 35,
+          "coverage": 0.17486910994764399,
+          "false_merge_upper_95": 0.26809229606944424,
+          "wrong_fraction": 0.20958083832335328
+        },
+        "0.1": {
+          "rows": 955,
+          "answered": 92,
+          "wrong": 13,
+          "coverage": 0.09633507853403141,
+          "false_merge_upper_95": 0.2152416174382592,
+          "wrong_fraction": 0.14130434782608695
+        },
+        "0.15": {
+          "rows": 955,
+          "answered": 41,
+          "wrong": 2,
+          "coverage": 0.04293193717277487,
+          "false_merge_upper_95": 0.145705503391432,
+          "wrong_fraction": 0.04878048780487805
+        }
+      },
+      "runtime_latency": {
+        "p50_microseconds": 3111.254,
+        "p95_microseconds": 11325.742,
+        "p99_microseconds": 18478.823
+      }
+    },
+    "ALLamended": {
+      "gold_in_inventory": 4917,
+      "total": 4917,
+      "forced_or_runtime": {
+        "dictionary_order": {
+          "rows": 4917,
+          "answered": 4917,
+          "wrong": 1922,
+          "coverage": 1.0,
+          "false_merge_upper_95": 0.40248220016233416,
+          "wrong_fraction": 0.39088875330486067
+        },
+        "gloss_overlap": {
+          "rows": 4917,
+          "answered": 4917,
+          "wrong": 3339,
+          "coverage": 1.0,
+          "false_merge_upper_95": 0.690044252678292,
+          "wrong_fraction": 0.6790726052471019
+        },
+        "masked_encoder": {
+          "rows": 4917,
+          "answered": 4917,
+          "wrong": 2926,
+          "coverage": 1.0,
+          "false_merge_upper_95": 0.6066506692927852,
+          "wrong_fraction": 0.5950782997762863
+        },
+        "hybrid": {
+          "rows": 4917,
+          "answered": 4917,
+          "wrong": 2896,
+          "coverage": 1.0,
+          "false_merge_upper_95": 0.6005788591338019,
+          "wrong_fraction": 0.5889770185072198
+        },
+        "runtime_overlap": {
+          "rows": 4917,
+          "answered": 413,
+          "wrong": 246,
+          "coverage": 0.08399430547081554,
+          "false_merge_upper_95": 0.6359682528124344,
+          "wrong_fraction": 0.5956416464891041
+        }
+      },
+      "ambiguous_mentions": 4917,
+      "hybrid_selective_ambiguous": {
+        "0.01": {
+          "rows": 4917,
+          "answered": 3872,
+          "wrong": 2191,
+          "coverage": 0.7874720357941835,
+          "false_merge_upper_95": 0.5790483554637101,
+          "wrong_fraction": 0.5658574380165289
+        },
+        "0.025": {
+          "rows": 4917,
+          "answered": 2704,
+          "wrong": 1404,
+          "coverage": 0.5499288183851943,
+          "false_merge_upper_95": 0.5351989065372778,
+          "wrong_fraction": 0.5192307692307693
+        },
+        "0.05": {
+          "rows": 4917,
+          "answered": 1435,
+          "wrong": 629,
+          "coverage": 0.2918446207036811,
+          "false_merge_upper_95": 0.46030008718150706,
+          "wrong_fraction": 0.43832752613240417
+        },
+        "0.075": {
+          "rows": 4917,
+          "answered": 755,
+          "wrong": 262,
+          "coverage": 0.1535489119381737,
+          "false_merge_upper_95": 0.3765881345639474,
+          "wrong_fraction": 0.34701986754966885
+        },
+        "0.1": {
+          "rows": 4917,
+          "answered": 370,
+          "wrong": 113,
+          "coverage": 0.07524913565182022,
+          "false_merge_upper_95": 0.34721394406025297,
+          "wrong_fraction": 0.3054054054054054
+        },
+        "0.15": {
+          "rows": 4917,
+          "answered": 77,
+          "wrong": 16,
+          "coverage": 0.015659955257270694,
+          "false_merge_upper_95": 0.2983344496074974,
+          "wrong_fraction": 0.2077922077922078
+        }
+      },
+      "runtime_latency": {
+        "p50_microseconds": 3139.437,
+        "p95_microseconds": 10601.279,
+        "p99_microseconds": 19355.312
+      }
+    },
+    "42D": {
+      "gold_in_inventory": 370,
+      "total": 370,
+      "forced_or_runtime": {
+        "dictionary_order": {
+          "rows": 370,
+          "answered": 370,
+          "wrong": 370,
+          "coverage": 1.0,
+          "false_merge_upper_95": 1.0,
+          "wrong_fraction": 1.0
+        },
+        "gloss_overlap": {
+          "rows": 370,
+          "answered": 370,
+          "wrong": 234,
+          "coverage": 1.0,
+          "false_merge_upper_95": 0.6741123008132877,
+          "wrong_fraction": 0.6324324324324324
+        },
+        "masked_encoder": {
+          "rows": 370,
+          "answered": 370,
+          "wrong": 166,
+          "coverage": 1.0,
+          "false_merge_upper_95": 0.49272379501588226,
+          "wrong_fraction": 0.4486486486486487
+        },
+        "hybrid": {
+          "rows": 370,
+          "answered": 370,
+          "wrong": 167,
+          "coverage": 1.0,
+          "false_merge_upper_95": 0.4954334136306554,
+          "wrong_fraction": 0.45135135135135135
+        },
+        "runtime_overlap": {
+          "rows": 370,
+          "answered": 34,
+          "wrong": 17,
+          "coverage": 0.0918918918918919,
+          "false_merge_upper_95": 0.6510623419789052,
+          "wrong_fraction": 0.5
+        }
+      },
+      "ambiguous_mentions": 370,
+      "hybrid_selective_ambiguous": {
+        "0.01": {
+          "rows": 370,
+          "answered": 307,
+          "wrong": 124,
+          "coverage": 0.8297297297297297,
+          "false_merge_upper_95": 0.4521496649679253,
+          "wrong_fraction": 0.40390879478827363
+        },
+        "0.025": {
+          "rows": 370,
+          "answered": 233,
+          "wrong": 86,
+          "coverage": 0.6297297297297297,
+          "false_merge_upper_95": 0.42428325432764963,
+          "wrong_fraction": 0.36909871244635195
+        },
+        "0.05": {
+          "rows": 370,
+          "answered": 133,
+          "wrong": 39,
+          "coverage": 0.35945945945945945,
+          "false_merge_upper_95": 0.36499396607740087,
+          "wrong_fraction": 0.2932330827067669
+        },
+        "0.075": {
+          "rows": 370,
+          "answered": 64,
+          "wrong": 12,
+          "coverage": 0.17297297297297298,
+          "false_merge_upper_95": 0.2860176088001929,
+          "wrong_fraction": 0.1875
+        },
+        "0.1": {
+          "rows": 370,
+          "answered": 38,
+          "wrong": 6,
+          "coverage": 0.10270270270270271,
+          "false_merge_upper_95": 0.28803979602672536,
+          "wrong_fraction": 0.15789473684210525
+        },
+        "0.15": {
+          "rows": 370,
+          "answered": 15,
+          "wrong": 2,
+          "coverage": 0.04054054054054054,
+          "false_merge_upper_95": 0.3634417655414032,
+          "wrong_fraction": 0.13333333333333333
+        }
+      },
+      "runtime_latency": {
+        "p50_microseconds": 3015.764,
+        "p95_microseconds": 14316.691,
+        "p99_microseconds": 24806.941
+      }
+    }
+  },
+  "encoder_parameters": 33360000,
+  "peak_rss_bytes": 1466822656,
+  "peak_cuda_bytes": 543176704,
+  "provenance": {
+    "git_commit": "1b614cf4e5233e11031551d6802d16e1f02f1853",
+    "git_status": "M runtime/concept_memory.py\n M runtime/mutable_graph_cli.py\n M runtime/mutable_graph_duplex.py\n M runtime/narrative_duplex.py",
+    "source_sha256_at_capture": {
+      "evaluation/concept_inventory.py": "b5caa2518e6c5bcd06528d8d8331faab75b65a22cffdd6246966a26cbbffcc93",
+      "models/concept_context_encoder.py": "35a97d48d327f7cdd4c007af2fa9873a616ecf08ace1263021914b5c7992dc53",
+      "runtime/concept_memory.py": "e672f029be880606c61f0f8d1868944dff1ae609f2ff7b5340d7222864879a9c"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

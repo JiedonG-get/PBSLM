@@ -2,8 +2,31 @@
 
 本轮研究从 2026-11-29 22:44:27 UTC 开始。最早到 2026-11-30 10:44:27 UTC 满 12 小时。工作和评测持续发布到 `research/coded-memory`。
 
+[实时进度](campaign.json) · [概念写入长时核验](endurance-progress.json)
+
 ## 第一阶段
 
 - 给概念分配独立于词形的持久 ID。同一词形可指向多个概念，多个同义表达可引用同一 ID。记录别名、语境证据和事实的来源，并在同一版本里完成消歧与写入。
 - 先比较只有词形的基线、局部语境分数和小型上下文编码器。明确区分判断两个用法是否同义、从给定义项中找正确概念、发现尚未登记的新义项。只有明确证据支持同一概念时才允许收录关系。
 - 合成测试提供明确的概念、可逆更正和中英歧义例子。英文真实评测先使用有公开标签的 WiC 和 WordNet 3.0。误归并率、覆盖率、长链连通性、来源一致性、模型大小、显存和本机磁盘分别计量。开放问答沿用单独的验收口径。[WiC](https://aclanthology.org/N19-1128/) · [WordNet](https://wordnet.princeton.edu/) · [开放问答协议](../OPEN_QA_PROTOCOL.md)
+
+## 首批留出与运行结果
+
+- WiC 官方 1,400 道测试里，直接按同一词形归并答对 700 道。词重叠答对 775 道，使用 BGE 语境并遮住目标词的训练头答对 868 道。在 900 个训练中未见的词形与词性组合上，该模型答对 556 道。合并阈值升至 0.95 时只接纳七个同义判断，观察到零次误归并。这个样本数量无法证明自动归并已达低风险。[WiC 报告](wic-report.json) · [逐题分数](wic-predictions.json.gz)
+- WordNet 3.0 的 10,133 个概念以别名和释义编进 12.60 MB 工作库，建立用时 16.9 秒。ALLamended 的 4,917 条标注义项都在库内。词典首义项答对 2,995 条，遮词语境与释义相似度混合答对 2,021 条。当前可用的词重叠收录规则接纳 413 条，其中 246 条分错。概念结构已可用，自动消歧的可靠性仍需改进。[义项对照](inventory-report.json) · [逐题义项](inventory-predictions.json.gz) · [真实 WSD 数据](https://github.com/SapienzaNLP/wsd-hard-benchmark/tree/74ff055519b3c426330df9974a6603a0e638a3db)
+- 双工软件调度共通过 32 次中英更正回放。歧义输入都暂缓，版本未推进。明确输入产生竞争事实后改为拒答，撤销竞争事实恢复原应答。更正提交后旧轮次继续发出的文字 token 为零。[双工报告](duplex-report.json) · [逐次事件](duplex-traces.json.gz)
+- 用概念证据对冻结候选重排，Natural Questions 从 619/3,610 变为 618/3,610，TriviaQA 从 3,942/11,310 变为 3,977/11,310。总模型为 81.53M 参数。两个数据集的认证覆盖率均为零。此对照沿用已有读出候选和独立认证折。[开放问答对照](open-qa-report.json)
+
+## 使用
+
+在 `python -m runtime.mutable_graph_cli --database /tmp/concepts.sqlite` 发送下列 JSONL 行。语境给出可以消歧的上下文。义项不足时，`ingest_concept_fact` 返回 `deferred`，之后可以补上已核验例句再提交。
+
+```jsonl
+{"operation":"register_concept","token":"finance","key":"金融机构","aliases":[["zh","银行"]],"examples":[["zh","贷款存款办理业务"]],"source":"gloss"}
+{"operation":"register_concept","token":"money","key":"金融产品","aliases":[["zh","房贷"]],"examples":[["zh","住房按揭抵押贷款"]],"source":"gloss"}
+{"operation":"ingest_concept_fact","token":"offer","subject":{"text":"银行","context":"办理贷款存款业务","language":"zh"},"relation":1,"target":{"text":"房贷","context":"住房按揭抵押贷款","language":"zh"},"source":"confirmed-note"}
+{"operation":"concept_path","binding":{"text":"银行","context":"存款贷款办理业务","language":"zh"},"relations":[1]}
+{"operation":"revoke","token":"undo-offer","target":"offer"}
+```
+
+复测入口为 `evaluation.concept_memory_endurance`、`evaluation.concept_wic`、`evaluation.concept_inventory`、`evaluation.concept_duplex` 和 `evaluation.concept_open_qa`，均可用 `--help` 查看输入路径。真实语料报告附输入 SHA-256；双工对照使用软件文字输出计时。
