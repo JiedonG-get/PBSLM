@@ -2,7 +2,7 @@
 
 本轮研究从 2026-11-29 13:40:35 UTC 开始。连续研究窗口最早在 2026-11-30 01:40:35 UTC 满 12 小时。代码、对照协议、可公开的输入和聚合结果提交到 `research/coded-memory`。
 
-[研究窗口进度](campaign.json) · [长跑计数](endurance-progress.json)
+[研究窗口进度](campaign.json) · [长跑计数](endurance-progress.json) · [共享证据独立长跑](endurance-shared-progress.json)
 
 ## 研究来路
 
@@ -40,6 +40,8 @@
 
 24,576 参数的候选分类器在三组独立种子的未见句式中，分别正确抽取 103、101、104 条有效断言，每组实际有 400 条。每个种子下 24 条可达链都未确认终点。所有对照链均返回空结果。模型输入含实体标记和提问指定的关系，结果只覆盖此合成语料。[关联结果](association-report.json)
 
+配对复测保持实体候选、标签和请求关系一致，只改变叙述句式。24,576 参数方案在熟悉句式配新实体时三次都识别出 200 / 200 条有向边。切换到留出的措辞后，三次均为 0 / 200，识别出的断言均为终点标记。33,360,000 参数的冻结 BGE 加 1,155 参数分类头，在留出措辞上识别了 173–179 条终点标记和 0 / 200 条有向边，三次分别多报 45、49、0 条断言。两种方法的完整链均为 0 / 24。当前这个合成对照中，卡点位于从新措辞抽取有方向的关系边。[分项报告](association-encoder-report.json) · [逐链案例](association-encoder-cases.json.gz) · [编码器版本](https://huggingface.co/BAAI/bge-small-en-v1.5/tree/5c38ec7c405ec4b44b94cc5a9bb96e735b38267a)
+
 ## 运行与复现
 
 交互入口接受每行一个 JSON 请求。空库的第一批文本键从 4294967296 开始分配。已有 Wikidata 图谱使用 `--packed-base /path/to/full-tail-pages` 读取发布的精确分页文件。
@@ -56,3 +58,5 @@ JSON
 合成对照运行 `python -m evaluation.verify_mutable_graph --output /tmp/pbs-verify`。全量 Wikidata 对照运行 `python -m evaluation.benchmark_mutable_graph --exact /path/to/exact --packed /path/to/full-tail-pages --output /tmp/pbs-wikidata`。完整二进制索引由训练分区编译。复测时需要保留同一数据版本的精确与分页文件。[编译和发布方式](../graph_prefix_growth/README.md)
 
 归档可用 `python -m runtime.mutable_graph_cli --database /tmp/pbs-restored.sqlite --restore synthetic-graph.jsonl.gz` 恢复。对有外部底库的档案，恢复时一并提供相同版本的 `--packed-base`。长链对照运行 `python -m evaluation.benchmark_deep_mutable_paths --lengths 32 128 512 1024 --output /tmp/pbs-depth`，JSON 交互请求可添加 `"shared_proofs":true` 取得共享前缀形式。
+
+配对关联对照运行 `python -m evaluation.compare_graph_association_encoders --encoder /path/to/bge-small-en-v1.5 --output /tmp/pbs-association`。脚本核对编码器权重散列，从固定种子重建训练与留出例子，拟合两个分类器并保存对应的逐链输出。共享证据长跑通过给 `evaluation.verify_mutable_graph` 添加 `--shared-proofs` 来启用。
