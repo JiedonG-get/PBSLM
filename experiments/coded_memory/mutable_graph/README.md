@@ -45,6 +45,8 @@
 
 单个主体和关系拥有 100,000 个随机目标时，按目标 ID 范围切成 64 块，256 次分别提交的编辑累计重编码从 24.72 MB 降到 0.41 MB。编辑中位从 133.69 ms 降到 8.47 ms，压缩块总量从 96.6 KB 增到 102.4 KB。重开后全部目标与集合基准一致。这一对照的 SQLite 表只包含邻接块，来源日志和依赖缓存的成本另计。[高出度对照](hub-blocks-report.json)
 
+可写运行时支持按有序目标切块。增量行超出设定条数后，将整行迁入目标块，后续编辑只重编码命中的块。单个合成主体的 100,000 个随机目标和 256 次编辑中，每块最多 768 个目标时，完整事务中位从 140.20 ms 降到 1.82 ms，累计重编码从 24.72 MB 降到 0.16 MB，完整库占用从 8.06 MB 变为 8.09 MB。读取全部目标仍需解码相关块。快照、撤销和无损归档也针对这一模式做了往返测试。[完整运行时报告](hub-runtime-report.json)
+
 ## 可还原的长链证据
 
 原有输出为每个端点展开一条最短证据。多条路径共享前缀时，可以用一次记录加索引引用保留相同的逐边证据。设某段前缀被 \(n\) 个端点使用，展开保存 \(n\) 次，共享表保存一次，另给每个端点一个终点索引。JSON 形式的节点依次列出父节点索引、起点、关系、终点。父索引为 \(-1\) 表示已回到起点。按端点对应的索引向上追踪后反序即可还原。
@@ -107,3 +109,4 @@ FewRel 方向对照运行 `python -m evaluation.fewrel_direction --data /path/to
 分块读出对照运行 `python -m evaluation.benchmark_seekable_graph_overlay --database /path/to/shift-10.sqlite --output /tmp/pbs-seekable`，生长对照可生成输入库。
 
 高出度对照运行 `python -m evaluation.benchmark_graph_hub_blocks --output /tmp/pbs-hub-blocks`。
+添加 `--runtime` 可复测完整事务。建立新库时可加 `--target-block-rows 768`，重开时沿用同一配置。
