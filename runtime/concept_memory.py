@@ -125,11 +125,12 @@ def alias_candidates(view, lang, form, part_of_speech):
         lookups.append((node("alias", *suffix), TYPED_ALIAS))
     else:
         lookups.append((node("alias_pos", *suffix, normalized_pos(part_of_speech)), ALIAS))
-    found = set()
+    found = {}
     for key, relation in lookups:
         item = view.db.execute("SELECT id FROM entities WHERE name=?", (key,)).fetchone()
         if item is not None:
-            found.update(view.row(item[0], relation))
+            for identity in view.row(item[0], relation):
+                found.setdefault(identity, []).append((item[0], relation, identity))
     return found
 
 
@@ -140,6 +141,7 @@ def resolve_concept(view, binding, *, minimum_overlap=2, minimum_margin=.15):
     candidates = alias_candidates(view, lang, form, binding.part_of_speech)
     evidence = features(binding.context, form)
     ranked = []
+    best_examples = {}
     for identity in candidates:
         if identity not in view.row(identity, ACTIVE):
             continue
@@ -160,6 +162,7 @@ def resolve_concept(view, binding, *, minimum_overlap=2, minimum_margin=.15):
             candidate_score = len(matched) / min(len(evidence), len(support))
             if (candidate_score, len(matched)) > (score, len(overlap)):
                 score, overlap = candidate_score, matched
+                best_examples[identity] = example
         ranked.append({"concept": identity, "score": score, "matched_features": sorted(overlap)})
     ranked.sort(key=lambda item: (-item["score"], item["concept"]))
     result = {"status": "unknown" if not ranked else "ambiguous", "concept": None,
@@ -167,7 +170,12 @@ def resolve_concept(view, binding, *, minimum_overlap=2, minimum_margin=.15):
     if ranked and ranked[0]["score"] > 0:
         second = ranked[1]["score"] if len(ranked) > 1 else 0
         if ranked[0]["score"] - second >= minimum_margin:
-            result.update(status="resolved", concept=ranked[0]["concept"])
+            concept = ranked[0]["concept"]
+            example = (concept, EXAMPLE, best_examples[concept])
+            result.update(status="resolved", concept=concept, witness={
+                "aliases": [{"edge": list(edge), "sources": list(view.sources(*edge))} for edge in candidates[concept]],
+                "example": {"edge": list(example), "sources": list(view.sources(*example))},
+            })
     return result
 
 

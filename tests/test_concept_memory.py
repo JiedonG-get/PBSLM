@@ -32,6 +32,8 @@ class ConceptMemoryTests(unittest.TestCase):
                 self.assertEqual((refused["status"], refused["version"]), ("deferred", revision))
                 saved = ingest_concept_fact(graph, "new", subject, 8, target, source="report")
                 self.assertEqual(saved["receipt"]["version"], revision + 1)
+                self.assertEqual(saved["subject"]["witness"]["example"]["sources"], ["glosses"])
+                self.assertEqual(saved["subject"]["witness"]["aliases"][0]["sources"], ["glosses"])
                 export_archive(graph, root / "archive.gz")
             restore_archive(root / "archive.gz", root / "restored.sqlite")
             with MutableGraph(root / "restored.sqlite") as graph:
