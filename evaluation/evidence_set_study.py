@@ -92,7 +92,10 @@ def train(args):
     receipt, data = load(args.data, args.device)
     width = len(FEATURES) if args.mode == "span" else len(receipt["feature_names"])
     if args.mode != "counterfactual":
-        width = min(width, len(receipt["feature_names"]) - 3)
+        width = min(width, len(receipt["feature_names"]) - (2 if args.mode == "neural" else 3))
+    uses_verifier = args.mode in ("neural", "counterfactual")
+    if uses_verifier and not receipt["verifier_parameters"]:
+        raise ValueError("requested mode needs neural verifier scores")
     model = EvidenceSetRanker(width, grouped=args.mode != "span").to(args.device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=.001, weight_decay=.015)
     generator = torch.Generator().manual_seed(args.seed)
@@ -128,7 +131,7 @@ def train(args):
     retries = [len(set(zip(a[a >= 0], s[a >= 0], strict=True))) < int((a >= 0).sum())
                for a, s in zip(answers, sources, strict=True)]
     params = sum(value.numel() for value in model.parameters())
-    total_params = params + receipt["reader_parameters"] + (receipt["verifier_parameters"] if args.mode == "counterfactual" else 0)
+    total_params = params + receipt["reader_parameters"] + (receipt["verifier_parameters"] if uses_verifier else 0)
     if total_params >= 100_000_000:
         raise ValueError("evidence ranker exceeds the parameter budget")
     args.output.mkdir(parents=True, exist_ok=False)
@@ -158,7 +161,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--mode", choices=("span", "source", "counterfactual"), required=True)
+    parser.add_argument("--mode", choices=("span", "source", "neural", "counterfactual"), required=True)
     parser.add_argument("--epochs", type=int, default=32)
     parser.add_argument("--seed", type=int, default=614971)
     parser.add_argument("--dropout", action="store_true")

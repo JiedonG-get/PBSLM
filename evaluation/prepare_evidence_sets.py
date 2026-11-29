@@ -95,7 +95,7 @@ def records(row, normalize):
         stats.append((answer, origin, exact, values))
         begin, end = item["offset"]
         text = item["text"]
-        pairs.append((prediction, item, text[max(0, begin - 240):min(len(text), end + 240)],
+        pairs.append((item, text[max(0, begin - 240):min(len(text), end + 240)],
                       text[max(0, begin - 240):begin] + " [MASK] " + text[end:min(len(text), end + 240)]))
     return stats, pairs
 
@@ -140,9 +140,11 @@ def prepare(args):
         weights_hash = file_sha256(args.verifier / "model.safetensors")
         receipt = json.loads((args.verifier / "report.json").read_bytes())
         declared = {item["sha256"] for item in report["test_exclusion_hashes"]}
-        if (receipt["best_sha256"] != weights_hash or receipt["phase"] != "finished"
+        if (receipt["best_sha256"] != weights_hash or receipt["phase"] not in ("finished", "snapshot")
                 or not {receipt["settings"][f"{split}_sha256"] for split in ("training", "validation")} <= declared):
             raise ValueError("verifier source or declared exclusions differ from the audit")
+        if receipt.get("phase") == "snapshot" and not receipt["settings"].get("fit_prediction_sha256"):
+            raise ValueError("a snapshot must record all archives used for fitting")
         verifier = PassageReranker(args.verifier, device=args.device)
         parameters = verifier.parameters
     if report["neural_parameters"] + parameters >= 100_000_000:
@@ -173,7 +175,7 @@ def prepare(args):
             baseline[out_index] = exact_match(row["prediction"]["answer"], row["aliases"], normalize=normalize)
             retrieved[out_index] = row["retrieval_answer_present"]
             samples, windows = records(row, normalize)
-            for index, ((answer, origin, exact, values), (_, item, window, masked)) in enumerate(zip(samples, windows, strict=True)):
+            for index, ((answer, origin, exact, values), (item, window, masked)) in enumerate(zip(samples, windows, strict=True)):
                 answer_ids[out_index, index] = answer
                 source_ids[out_index, index] = origin
                 targets[out_index, index] = exact

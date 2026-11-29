@@ -1,0 +1,153 @@
+"""Run and publish the timed evidence-verification campaign."""
+
+import argparse
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+from shutil import copyfile, disk_usage
+import subprocess
+import sys
+from time import sleep
+
+from models.file_hash import file_sha256
+from training.train_duplex_text import write_json
+
+
+OUT = Path("experiments/coded_memory/evidence_sets")
+DATASETS = ("nq", "trivia")
+VARIANTS = ("span", "source", "neural", "frozen", "early", "final")
+
+
+def read(path):
+    return json.loads(path.read_bytes()) if path.is_file() else None
+
+
+def launch(job, log):
+    with log.open("ab") as stream:
+        return subprocess.Popen([sys.executable, "-B", "-u", "-m", *map(str, job)], stdout=stream, stderr=subprocess.STDOUT)
+
+
+def snapshot(source, target):
+    if (target / "report.json").is_file():
+        return
+    target.mkdir(exist_ok=True)
+    for name in ("config.json", "model.safetensors", "tokenizer.json", "tokenizer_config.json", "special_tokens_map.json", "vocab.txt"):
+        copyfile(source / name, target / name)
+    settings = read(source / "run.json")["settings"]
+    write_json(target / "report.json", {"phase": "snapshot", "best_sha256": file_sha256(target / "model.safetensors"),
+               "settings": settings, "trainer_status_at_copy": read(source / "status.json")})
+
+
+def publish(branch, run, state):
+    if subprocess.check_output(["git", "branch", "--show-current"], text=True).strip() != branch:
+        raise ValueError("campaign publisher must run on the research branch")
+    if subprocess.check_output(["git", "diff", "--cached", "--name-only"]).strip():
+        raise ValueError("index has staged changes")
+    progress = OUT / "progress.json"
+    write_json(progress, state)
+    staged = [str(progress)]
+    sources = {
+        "training-plan.json": run / "trained-verifier" / "run.json",
+        "training-initial.json": run / "trained-verifier" / "initial.json",
+        "training-metrics.jsonl": run / "trained-verifier" / "metrics.jsonl",
+        "training-report.json": run / "trained-verifier" / "report.json",
+    }
+    for variant in (*VARIANTS, "lexical", "verified", "early-features", "final-features"):
+        for dataset in DATASETS:
+            label = f"{variant}-{dataset}"
+            sources[f"{label}.json"] = run / label / "report.json"
+            if variant in VARIANTS and (run / label / "report.json").is_file():
+                weights = run / label / "model.pt"
+                if read(run / label / "report.json")["model_sha256"] != file_sha256(weights):
+                    raise ValueError(f"{label} checkpoint hash differs from its receipt")
+                sources[f"{label}.pt"] = weights
+    training = read(run / "trained-verifier" / "report.json")
+    if training:
+        weights = run / "trained-verifier" / "model.safetensors"
+        if training["best_sha256"] != file_sha256(weights):
+            raise ValueError("best verifier checkpoint failed validation before publication")
+        for name in ("config.json", "model.safetensors", "tokenizer.json", "tokenizer_config.json", "special_tokens_map.json", "vocab.txt"):
+            sources[f"verifier-{name}"] = run / "trained-verifier" / name
+    for name, path in sources.items():
+        if path.is_file():
+            dest = OUT / name
+            copyfile(path, dest)
+            staged.append(str(dest))
+    subprocess.run(["git", "add", "-f", "--", *staged], check=True)
+    subprocess.run(["git", "diff", "--cached", "--check"], check=True)
+    if subprocess.run(["git", "diff", "--cached", "--quiet"], check=False).returncode:
+        subprocess.run(["git", "commit", "-m", "Archive audited evidence verification progress"], check=True)
+    subprocess.run(["git", "push", "origin", f"HEAD:refs/heads/{branch}"], check=True)
+
+
+def schedule(args):
+    run = args.run
+    training = run / "trained-verifier"
+    labels = {f"{variant}-{dataset}" for variant in VARIANTS for dataset in DATASETS}
+    tasks = {}
+    failed = {}
+    last_publish = 0.
+    while True:
+        now = datetime.now(timezone.utc)
+        status = read(training / "status.json") or {}
+        report = read(training / "report.json")
+        finished = {label: read(run / label / "report.json") for label in sorted(labels)}
+        for name, process in tuple(tasks.items()):
+            if (code := process.poll()) is not None:
+                del tasks[name]
+                if code != 0:
+                    failed[name] = code
+        if (status.get("effective_seconds", 0.) >= 1200 or report) and (training / "model.safetensors").is_file():
+            snapshot(training, run / "early-verifier")
+        free = disk_usage(run).free
+        for dataset, source in zip(DATASETS, args.source, strict=True):
+            options = (
+                ("neural", "verified", "neural", False),
+                ("frozen", "verified", "counterfactual", True),
+                ("early", "early-features", "counterfactual", True),
+                ("final", "final-features", "counterfactual", True),
+            )
+            for variant, feature, mode, dropout in options:
+                tag = f"{variant}-{dataset}"
+                target = run / tag
+                input_dir = run / f"{feature}-{dataset}"
+                if finished[tag] or tag in tasks or tag in failed or free < 10 * (1 << 30):
+                    continue
+                if (input_dir / "report.json").is_file():
+                    flags = ("--dropout",) if dropout else ()
+                    tasks[tag] = launch(("evaluation.evidence_set_study", "--data", input_dir,
+                                        "--output", target, "--mode", mode, "--device", "cpu", *flags), run / f"{tag}.log")
+                    continue
+                checkpoint = run / "early-verifier" if variant == "early" else training if variant == "final" else None
+                tag = f"{feature}-{dataset}"
+                if checkpoint is not None and (checkpoint / "report.json").is_file() and tag not in tasks and tag not in failed:
+                    tasks[tag] = launch(("evaluation.prepare_evidence_sets", "--run", source,
+                                        "--verifier", checkpoint, "--output", input_dir), run / f"{tag}.log")
+        done = bool(report and report["training"]["effective_seconds"] >= args.seconds and all(finished.values()))
+        state = {"phase": "complete" if done else "running", "updated_utc": now.isoformat(),
+                 "requested_effective_seconds": args.seconds, "training": status, "complete_evaluations": sorted(
+                     name for name, result in finished.items() if result), "running": sorted(tasks), "failed": failed,
+                 "disk_free_bytes": free}
+        write_json(run / "campaign.json", state)
+        if done or now.timestamp() - last_publish >= 1200:
+            try:
+                publish(args.branch, run, state)
+                last_publish = now.timestamp()
+                if done:
+                    return
+            except (OSError, ValueError, subprocess.SubprocessError) as error:
+                print(f"publication pending: {error}", flush=True)
+        sleep(30)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--run", type=Path, required=True)
+    parser.add_argument("--source", type=Path, nargs=2, required=True)
+    parser.add_argument("--seconds", type=int, default=36000)
+    parser.add_argument("--branch", default="research/coded-memory")
+    schedule(parser.parse_args())
+
+
+if __name__ == "__main__":
+    main()
