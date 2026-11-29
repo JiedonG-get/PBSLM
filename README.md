@@ -20,6 +20,8 @@
 
 ## 开放问答与离散知识代码研究
 
+可写关系记忆已支持稳定实体 ID、分片内无损更新、关系递推、证据写回和撤销。实验从约 93.78 MB 的 Wikidata 底库逐枚举还原了 2,061 万条边。独立的软件双工测试验证了结构化更正可以修订输出中的答案。语言到关系边的泛化仍在单独测量。[关系记忆研究与持续进度](experiments/coded_memory/mutable_graph/README.md)
+
 Natural Questions Open 和 TriviaQA 的联合验收目标采用小于 100M 参数的系统与外部知识库。此前开放问答实验仍未达到联合门槛，证据核验对照的认证覆盖率为 0%。[主验收协议](experiments/coded_memory/OPEN_QA_PROTOCOL.md) · [证据核验结果](experiments/coded_memory/evidence_sets/README.md) · [全部研究记录](experiments/coded_memory/README.md)
 
 主十小时实验和既有文本模型的十小时续训均已完成。训练代码、数据来源和阶段结果已归档。[训练记录](experiments/coded_memory/training/README.md) · [已验证结果](experiments/coded_memory/CURRENT_FINDINGS.md)
