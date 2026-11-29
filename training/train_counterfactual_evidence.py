@@ -30,6 +30,7 @@ def collect(runs, initialization):
     sources = []
     forbidden = set()
     challenge = set()
+    identities = set()
     for folder in runs:
         report_file = folder / "report.json"
         source = json.loads(report_file.read_bytes())
@@ -46,6 +47,7 @@ def collect(runs, initialization):
         for row in iter_rows(archive):
             split = scope(row)
             key = normalized(row["question"])
+            identities.add(key)
             if split == "validate":
                 challenge.add(key)
             elif split != "learn":
@@ -79,7 +81,31 @@ def collect(runs, initialization):
                 (train if split == "learn" else validation).append((question, positive[:4], negative[:12]))
     if not train or not validation:
         raise ValueError("question-disjoint positive and negative evidence is required")
-    return sources, train, validation
+    return sources, train, validation, identities
+
+
+def read_auxiliary(path, identities):
+    """Keep supplemental supervision away from every benchmark question."""
+    groups = []
+    used = set()
+    excluded = 0
+    with gzip.open(path, "rt", encoding="utf-8") as stream:
+        for sample in map(json.loads, stream):
+            question = sample["question"]
+            key = normalized(question)
+            if key in identities:
+                excluded += 1
+                continue
+            if key in used or not sample["positive"] or not sample["negative"]:
+                continue
+            for answer, passage, first, last in [*sample["positive"], *sample["negative"]]:
+                if not (0 <= first < last <= len(passage) and passage[first:last] == answer):
+                    raise ValueError("supplemental training span does not reconstruct from its passage")
+            groups.append((question, sample["positive"], sample["negative"]))
+            used.add(key)
+    if not groups:
+        raise ValueError("supplemental examples contain no disjoint training questions")
+    return groups, excluded
 
 
 def make_batch(groups, rng, *, validation=False):
@@ -138,7 +164,15 @@ def train(args):
     weights = file_sha256(args.source / "model.safetensors")
     if receipt["phase"] != "finished" or receipt["best_sha256"] != weights:
         raise ValueError("verifier initialization does not match its completed receipt")
-    sources, training, validation = collect(args.runs, receipt["settings"])
+    sources, training, validation, identities = collect(args.runs, receipt["settings"])
+    auxiliary, excluded = [], 0
+    if args.auxiliary:
+        prepared = json.loads(args.auxiliary.with_name("report.json").read_bytes())
+        if (prepared["phase"] != "finished"
+                or prepared["examples_sha256"] != file_sha256(args.auxiliary)
+                or prepared["exclusion_sha256"] != [audit["prediction_sha256"] for _, audit, _ in sources]):
+            raise ValueError("supplemental data has an incompatible evidence receipt")
+        auxiliary, excluded = read_auxiliary(args.auxiliary, identities)
     model = PassageReranker(args.source, device="cuda")
     model.model.float()
     if max(source["neural_parameters"] for source, _, _ in sources) + model.parameters >= 100_000_000:
@@ -155,6 +189,10 @@ def train(args):
               "training_sha256": receipt["settings"]["training_sha256"],
               "validation_sha256": receipt["settings"]["validation_sha256"],
               "fit_prediction_sha256": [audit["prediction_sha256"] for _, audit, _ in sources]}
+    if auxiliary:
+        config["auxiliary"] = {"sha256": file_sha256(args.auxiliary), "training_questions": len(auxiliary),
+                               "excluded_benchmark_questions": excluded, "examples_per_batch": 6,
+                               "preparation_report_sha256": file_sha256(args.auxiliary.with_name("report.json"))}
     run = args.output / "run.json"
     checkpoint = args.output / "latest.pt"
     target = args.output / "model.safetensors"
@@ -179,7 +217,11 @@ def train(args):
     started = perf_counter()
     while True:
         step += 1
-        rows = make_batch(rng.choices(training, k=12), rng)
+        groups = rng.choices(training, k=6 if auxiliary else 12)
+        if auxiliary:
+            groups += rng.choices(auxiliary, k=6)
+            rng.shuffle(groups)
+        rows = make_batch(groups, rng)
         model.model.train()
         optimizer.zero_grad(set_to_none=True)
         scores = forward(model, rows)
@@ -230,6 +272,7 @@ def main():
     parser.add_argument("--runs", nargs="+", type=Path, required=True)
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--auxiliary", type=Path)
     parser.add_argument("--seconds", type=int, default=3600)
     parser.add_argument("--steps", type=int, default=0)
     parser.add_argument("--checkpoint-every", type=int, default=500)
