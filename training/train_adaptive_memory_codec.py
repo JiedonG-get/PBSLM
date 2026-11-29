@@ -1,8 +1,8 @@
 """Train the adaptive memory codec with bounded storage and resumable timing."""
 
 import argparse
-from hashlib import sha256
 import json
+from math import log
 from pathlib import Path
 from shutil import disk_usage
 from time import perf_counter
@@ -22,15 +22,38 @@ def save(path, payload):
     pending.replace(path)
 
 
-def validate(model, arrays, device):
+def load_checkpoint(path):
+    # Initial runs saved the validation score as a NumPy scalar.
+    numpy_scalar = np._core.multiarray.scalar
+    with torch.serialization.safe_globals([numpy_scalar, np.dtype, type(np.dtype("float64"))]):
+        return torch.load(path, map_location="cpu", weights_only=True)
+
+
+def inference(model, values, weight_bits):
+    if weight_bits is None:
+        return model(values)
+    limit = (1 << (weight_bits - 1)) - 1
+    weights = {}
+    for name, parameter in model.named_parameters():
+        if parameter.ndim == 2:
+            scale = (parameter.detach().abs().amax(dim=-1, keepdim=True).clamp_min(1e-8) / limit)
+            quantized = (parameter.detach() / scale).round().clamp(-limit, limit)
+            reconstructed = quantized * scale.half().float()
+        else:
+            reconstructed = parameter.detach().half().float()
+        weights[name] = parameter + (reconstructed - parameter).detach()
+    return torch.func.functional_call(model, weights, (values,))
+
+
+def validate(model, arrays, device, weight_bits):
     results = {}
     with torch.no_grad():
         for name, rows in arrays.items():
             total = 0.
             for part in rows.split(64):
                 part = part.to(device)
-                total -= float(model(part).gather(-1, part[..., None]).sum())
-            results[name] = total / rows.numel() / np.log(2.)
+                total -= float(inference(model, part, weight_bits).gather(-1, part[..., None]).sum())
+            results[name] = total / rows.numel() / log(2.)
     return results
 
 
@@ -55,6 +78,8 @@ def train(args):
                 "data_sha256": file_sha256(args.data), "seed": args.seed,
                 "batch_size": args.batch_size, "device": args.device, "learning_rate": args.learning_rate,
                 "source_sha256": file_sha256(Path("models/adaptive_memory_codec.py"))}
+    if args.train_weight_bits is not None:
+        settings["train_weight_bits"] = args.train_weight_bits
     train_rows = train_rows.to(device)
     model = AdaptiveMemoryCodec(**settings["model"]).to(device)
     optim = torch.optim.AdamW(model.parameters(), lr=args.learning_rate, weight_decay=.02)
@@ -63,7 +88,7 @@ def train(args):
     best = args.output / "best.pt"
     steps, elapsed, best_score = 0, 0., float("inf")
     if latest.is_file():
-        prior = torch.load(latest, map_location="cpu", weights_only=True)
+        prior = load_checkpoint(latest)
         if prior["settings"] != settings:
             raise ValueError("checkpoint settings differ from this run")
         model.load_state_dict(prior["model"])
@@ -75,7 +100,7 @@ def train(args):
     while True:
         ids = torch.randint(len(train_rows), (args.batch_size,), generator=rng)
         values = train_rows[ids.to(device)]
-        loss = -model(values).gather(-1, values[..., None]).mean()
+        loss = -inference(model, values, args.train_weight_bits).gather(-1, values[..., None]).mean()
         optim.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.)
@@ -84,7 +109,7 @@ def train(args):
         seconds = elapsed + perf_counter() - began
         done = (args.seconds and seconds >= args.seconds) or (args.steps and steps >= args.steps)
         if steps == 1 or steps % args.checkpoint_every == 0 or done:
-            scores = validate(model, valid_rows, device)
+            scores = validate(model, valid_rows, device, args.train_weight_bits)
             score = float(np.mean(tuple(scores.values())))
             improved = score < best_score
             best_score = min(score, best_score)
@@ -123,6 +148,7 @@ def main():
     parser.add_argument("--batch-size", type=int, default=96)
     parser.add_argument("--learning-rate", type=float, default=.001)
     parser.add_argument("--seed", type=int, default=413927)
+    parser.add_argument("--train-weight-bits", type=int, choices=(4, 8))
     parser.add_argument("--plain", action="store_true")
     args = parser.parse_args()
     if min(args.seconds, args.steps) < 0 or not (args.seconds or args.steps):

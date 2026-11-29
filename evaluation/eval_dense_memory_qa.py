@@ -1,0 +1,143 @@
+"""Compare learned and lexical evidence on frozen NQ and TriviaQA questions."""
+
+import argparse
+from collections import Counter, defaultdict
+from contextlib import closing
+import json
+from math import log1p
+from pathlib import Path
+from time import perf_counter
+
+import numpy as np
+import torch
+
+from evaluation.abstract_reader_direct import partitions
+from evaluation.cache_abstract_reader_evidence import signature
+from evaluation.dense_memory_index import DenseEncoder, DenseIndex
+from evaluation.open_qa_cache import RetrievalCache
+from evaluation.open_qa_evidence_calibration import fit, study
+from evaluation.provenance import capture
+from models.file_hash import file_sha256
+from runtime.open_qa import ExtractiveReader, LexicalKnowledge, benchmark_normalizer, exact_match
+from training.train_duplex_text import write_json
+
+
+LIMIT = 10
+SETTINGS = ("bm25", "dense", "mixed")
+
+
+def merge(lexical, dense):
+    votes = defaultdict(float)
+    for passages in (lexical, dense):
+        for index, row in enumerate(passages, 1):
+            votes[row["id"]] += 1 / (20 + index)
+    by_id = {row["id"]: row for row in [*lexical, *dense]}
+    return [by_id[key] for key in sorted(votes, key=lambda key: (-votes[key], key))[:LIMIT]]
+
+
+def choose(evidence, passages, normalize):
+    available = {row["id"]: index for index, row in enumerate(passages, 1)}
+    labels, sources = {}, defaultdict(set)
+    for row in evidence:
+        if row["passage_id"] not in available or not (name := normalize(row["answer"])):
+            continue
+        position = available[row["passage_id"]]
+        score = row["margin"] - .4 * log1p(position - 1)
+        if name not in labels or score > labels[name][0]:
+            labels[name] = score, position, row["answer"], row["margin"]
+        sources[name].add(row["title"].casefold())
+    if not labels:
+        return None, [0.] * 6
+    ranked = sorted(labels, key=lambda key: labels[key][0] + .4 * log1p(len(sources[key]) - 1), reverse=True)
+    best = ranked[0]
+    score, position, answer, margin = labels[best]
+    gap = score - labels[ranked[1]][0] if len(ranked) > 1 else 0.
+    return answer, [score, gap, margin, log1p(position), log1p(len(sources[best])), log1p(len(answer.split()))]
+
+
+def evaluate_group(rows, knowledge, cache, encoder, index, reader, normalize, name):
+    results = {setting: (Counter(), []) for setting in SETTINGS}
+    for first in range(0, len(rows), 64):
+        batch = rows[first:first + 64]
+        queries = encoder.encode([row["question"] for row in batch], query=True, maximum=72)
+        ids, scores = index.search(queries, 20)
+        for row, dense_ids, dense_scores in zip(batch, ids, scores, strict=True):
+            question = row["question"]
+            lexical = cache.lookup(knowledge, question)
+            if lexical is None:
+                raise ValueError("frozen BM25 cache is incomplete")
+            dense = knowledge.passages_by_id(zip(dense_ids.tolist(), dense_scores.tolist(), strict=True))
+            groups = {"bm25": lexical[:LIMIT], "dense": dense[:LIMIT], "mixed": merge(lexical, dense)}
+            all_rows = list({p["id"]: p for available in groups.values() for p in available}.values())
+            evidence = reader.answer(question, all_rows, maximum_tokens=256, evidence_limit=2 * len(all_rows),
+                                     spans_per_passage=2)["evidence"]
+            aliases = {" " + label + " " for item in row["aliases"] if (label := normalize(item))}
+            for setting, passages in groups.items():
+                counts, records = results[setting]
+                answer, features = choose(evidence, passages, normalize)
+                answerable = any(any(s in f" {text} " for s in aliases) for text in (normalize(p["text"]) for p in passages))
+                correct = exact_match(answer, row["aliases"], normalize=normalize)
+                counts.update(questions=1, retrieval_recall=answerable, exact=correct, answered=answer is not None)
+                records.append((features, correct, answer is not None))
+        if first % 512 == 0 or first + len(batch) == len(rows):
+            print(json.dumps({"split": name, "completed": first + len(batch), "total": len(rows),
+                              "counts": {label: counts for label, (counts, _) in results.items()}}), flush=True)
+    return results
+
+
+def scores(records):
+    values, correct, eligible = zip(*records, strict=True)
+    return np.asarray(values), np.asarray(correct), np.asarray(eligible)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for key in ("questions", "knowledge", "lexical-cache", "encoder", "index", "reader", "output"):
+        parser.add_argument(f"--{key}", type=Path, required=True)
+    parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
+    parser.add_argument("--calibration-preview", type=int)
+    args = parser.parse_args()
+    if args.calibration_preview is not None and args.calibration_preview < 1:
+        parser.error("preview count must be positive")
+    torch.set_num_threads(2)
+    began = perf_counter()
+    reference, audit, shared = partitions(args.questions)
+    retrieval = signature(args.knowledge)
+    encoder_hash = file_sha256(args.encoder / "model.safetensors")
+    reader_hash = file_sha256(args.reader / "model.safetensors")
+    encoder = DenseEncoder(args.encoder, args.device)
+    index = DenseIndex(args.index, retrieval["knowledge_sha256"], encoder_hash, args.device)
+    reader = ExtractiveReader(args.reader, device=args.device)
+    if encoder.parameters + reader.parameters + 7 >= 100_000_000:
+        raise ValueError("experiment exceeds the agreed parameter budget")
+    normalize = benchmark_normalizer(reference["dataset"])
+    groups = ("fit",) if args.calibration_preview else ("fit", "cert", "test")
+    with (closing(LexicalKnowledge(args.knowledge)) as knowledge,
+          closing(RetrievalCache(args.lexical_cache, retrieval)) as lexical):
+        evaluated = {name: evaluate_group(shared[name][:args.calibration_preview], knowledge, lexical, encoder, index,
+                                          reader, normalize, name) for name in groups}
+    results = {}
+    for setting in SETTINGS:
+        reports = {name: evaluated[name][setting][0] for name in groups}
+        if not args.calibration_preview:
+            fitting, cert, test = (scores(evaluated[name][setting][1]) for name in groups)
+            scale = fitting[2]
+            mean, deviation, weights = fit(fitting[0][scale], fitting[1][scale])
+
+            def gate(matrix):
+                return weights[0] + ((matrix - mean) / deviation) @ weights[1:]
+
+            reports["risk"] = study(gate(fitting[0][scale]), gate(cert[0]), gate(test[0]), cert[1:], test[1:])
+        results[setting] = reports
+    write_json(args.output, {"phase": "finished", "dataset": reference["dataset"],
+               "stage": "calibration_preview" if args.calibration_preview else "heldout",
+               "question_audit_sha256": audit["prediction_sha256"], "knowledge_sha256": retrieval["knowledge_sha256"],
+               "encoder_sha256": encoder_hash, "reader_sha256": reader_hash, "evidence_limit": LIMIT,
+               "reader_parameters": reader.parameters, "encoder_parameters": encoder.parameters,
+               "peak_gpu_bytes": torch.cuda.max_memory_allocated() if args.device == "cuda" else 0,
+               "index": index.meta, "seconds": perf_counter() - began, "results": results,
+               "provenance": capture(("evaluation/eval_dense_memory_qa.py", "evaluation/dense_memory_index.py", "runtime/open_qa.py"))})
+
+
+if __name__ == "__main__":
+    main()
