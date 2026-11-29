@@ -1,0 +1,6453 @@
+[
+  {
+    "id": "case-01",
+    "domain": "museum",
+    "start": "Fuansgg",
+    "depth": 2,
+    "status": "resolved",
+    "endpoint": "Epswuzn",
+    "revision_source": "n0005",
+    "revision_target": "Fghdbsr",
+    "revision_node": "Szpzdeh",
+    "notes": 10,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Fuansgg",
+          "retrieved": [
+            "n0000",
+            "n0001",
+            "n0002",
+            "n0004"
+          ],
+          "selected": "n0002"
+        },
+        {
+          "cue": "Szpzdeh",
+          "retrieved": [
+            "n0000",
+            "n0001",
+            "n0002",
+            "n0004"
+          ],
+          "selected": "n0002"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Fuansgg",
+          "retrieved": [
+            "n0000",
+            "n0001",
+            "n0002",
+            "n0004"
+          ],
+          "selected": "n0002"
+        },
+        {
+          "cue": "Szpzdeh",
+          "retrieved": [
+            "n0003",
+            "n0007",
+            "n0002",
+            "n0004",
+            "n0005"
+          ],
+          "selected": "n0005"
+        },
+        {
+          "cue": "Epswuzn",
+          "retrieved": [
+            "n0006",
+            "n0007",
+            "n0005",
+            "n0008"
+          ],
+          "selected": "n0005"
+        }
+      ],
+      "recalls": 3
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Fuansgg",
+          "retrieved": [
+            "n0000",
+            "n0001",
+            "n0002",
+            "n0004"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": "Epswuzn",
+      "status": "resolved",
+      "steps": [
+        {
+          "cue": "Fuansgg",
+          "retrieved": [
+            "n0000",
+            "n0001",
+            "n0002",
+            "n0004"
+          ],
+          "selected": "n0002"
+        },
+        {
+          "cue": "Szpzdeh",
+          "retrieved": [
+            "n0003",
+            "n0007",
+            "n0002",
+            "n0004",
+            "n0005"
+          ],
+          "selected": "n0005"
+        },
+        {
+          "cue": "Epswuzn",
+          "retrieved": [
+            "n0006",
+            "n0007",
+            "n0005",
+            "n0008"
+          ],
+          "selected": "n0008"
+        }
+      ],
+      "recalls": 3
+    },
+    "writeback": {
+      "model_followup": {
+        "written": false
+      },
+      "model_note_scoring": {
+        "written": false
+      },
+      "rule_followup": {
+        "written": true,
+        "endpoint_correct": true,
+        "reopened_and_reused": true,
+        "invalidated_on_source_change": true,
+        "recomputed_correctly_with_rule": true,
+        "restored_after_source_undo": true,
+        "removed_after_write_undo": true
+      }
+    }
+  },
+  {
+    "id": "case-02",
+    "domain": "library",
+    "start": "Sdzzdps",
+    "depth": 2,
+    "status": "resolved",
+    "endpoint": "Yfwnxee",
+    "revision_source": "n0015",
+    "revision_target": "Zmpgxyj",
+    "revision_node": "Uvedqnw",
+    "notes": 10,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Sdzzdps",
+          "retrieved": [
+            "n0010",
+            "n0014",
+            "n0011",
+            "n0012"
+          ],
+          "selected": "n0012"
+        },
+        {
+          "cue": "Uvedqnw",
+          "retrieved": [
+            "n0010",
+            "n0014",
+            "n0011",
+            "n0012"
+          ],
+          "selected": "n0012"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Sdzzdps",
+          "retrieved": [
+            "n0010",
+            "n0014",
+            "n0011",
+            "n0012"
+          ],
+          "selected": "n0012"
+        },
+        {
+          "cue": "Uvedqnw",
+          "retrieved": [
+            "n0013",
+            "n0017",
+            "n0014",
+            "n0012",
+            "n0015"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 2
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Sdzzdps",
+          "retrieved": [
+            "n0010",
+            "n0014",
+            "n0011",
+            "n0012"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": "Yfwnxee",
+      "status": "resolved",
+      "steps": [
+        {
+          "cue": "Sdzzdps",
+          "retrieved": [
+            "n0010",
+            "n0014",
+            "n0011",
+            "n0012"
+          ],
+          "selected": "n0012"
+        },
+        {
+          "cue": "Uvedqnw",
+          "retrieved": [
+            "n0013",
+            "n0017",
+            "n0014",
+            "n0012",
+            "n0015"
+          ],
+          "selected": "n0015"
+        },
+        {
+          "cue": "Yfwnxee",
+          "retrieved": [
+            "n0016",
+            "n0017",
+            "n0015",
+            "n0018"
+          ],
+          "selected": "n0018"
+        }
+      ],
+      "recalls": 3
+    },
+    "writeback": {
+      "model_followup": {
+        "written": false
+      },
+      "model_note_scoring": {
+        "written": false
+      },
+      "rule_followup": {
+        "written": true,
+        "endpoint_correct": true,
+        "reopened_and_reused": true,
+        "invalidated_on_source_change": true,
+        "recomputed_correctly_with_rule": true,
+        "restored_after_source_undo": true,
+        "removed_after_write_undo": true
+      }
+    }
+  },
+  {
+    "id": "case-03",
+    "domain": "museum",
+    "start": "Xsjcyxp",
+    "depth": 2,
+    "status": "resolved",
+    "endpoint": "Cjxvubr",
+    "revision_source": "n0025",
+    "revision_target": "Sqfuxwy",
+    "revision_node": "Uqmyyfh",
+    "notes": 10,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Xsjcyxp",
+          "retrieved": [
+            "n0020",
+            "n0021",
+            "n0022",
+            "n0024"
+          ],
+          "selected": "n0022"
+        },
+        {
+          "cue": "Uqmyyfh",
+          "retrieved": [
+            "n0020",
+            "n0021",
+            "n0022",
+            "n0024"
+          ],
+          "selected": "n0022"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Xsjcyxp",
+          "retrieved": [
+            "n0020",
+            "n0021",
+            "n0022",
+            "n0024"
+          ],
+          "selected": "n0022"
+        },
+        {
+          "cue": "Uqmyyfh",
+          "retrieved": [
+            "n0023",
+            "n0027",
+            "n0022",
+            "n0024",
+            "n0025"
+          ],
+          "selected": "n0025"
+        },
+        {
+          "cue": "Cjxvubr",
+          "retrieved": [
+            "n0026",
+            "n0027",
+            "n0025",
+            "n0028"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 3
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Xsjcyxp",
+          "retrieved": [
+            "n0020",
+            "n0021",
+            "n0022",
+            "n0024"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": "Cjxvubr",
+      "status": "resolved",
+      "steps": [
+        {
+          "cue": "Xsjcyxp",
+          "retrieved": [
+            "n0020",
+            "n0021",
+            "n0022",
+            "n0024"
+          ],
+          "selected": "n0022"
+        },
+        {
+          "cue": "Uqmyyfh",
+          "retrieved": [
+            "n0023",
+            "n0027",
+            "n0022",
+            "n0024",
+            "n0025"
+          ],
+          "selected": "n0025"
+        },
+        {
+          "cue": "Cjxvubr",
+          "retrieved": [
+            "n0026",
+            "n0027",
+            "n0025",
+            "n0028"
+          ],
+          "selected": "n0028"
+        }
+      ],
+      "recalls": 3
+    },
+    "writeback": {
+      "model_followup": {
+        "written": false
+      },
+      "model_note_scoring": {
+        "written": false
+      },
+      "rule_followup": {
+        "written": true,
+        "endpoint_correct": true,
+        "reopened_and_reused": true,
+        "invalidated_on_source_change": true,
+        "recomputed_correctly_with_rule": true,
+        "restored_after_source_undo": true,
+        "removed_after_write_undo": true
+      }
+    }
+  },
+  {
+    "id": "case-04",
+    "domain": "library",
+    "start": "Krenvze",
+    "depth": 2,
+    "status": "resolved",
+    "endpoint": "Pxgxffh",
+    "revision_source": "n0035",
+    "revision_target": "Ttgrqdg",
+    "revision_node": "Sybykky",
+    "notes": 10,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Krenvze",
+          "retrieved": [
+            "n0030",
+            "n0034",
+            "n0032",
+            "n0031"
+          ],
+          "selected": "n0032"
+        },
+        {
+          "cue": "Sybykky",
+          "retrieved": [
+            "n0030",
+            "n0034",
+            "n0032",
+            "n0031"
+          ],
+          "selected": "n0032"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Krenvze",
+          "retrieved": [
+            "n0030",
+            "n0034",
+            "n0032",
+            "n0031"
+          ],
+          "selected": "n0032"
+        },
+        {
+          "cue": "Sybykky",
+          "retrieved": [
+            "n0033",
+            "n0034",
+            "n0037",
+            "n0032",
+            "n0035"
+          ],
+          "selected": "n0035"
+        },
+        {
+          "cue": "Pxgxffh",
+          "retrieved": [
+            "n0036",
+            "n0037",
+            "n0035",
+            "n0038"
+          ],
+          "selected": "n0035"
+        }
+      ],
+      "recalls": 3
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Krenvze",
+          "retrieved": [
+            "n0030",
+            "n0034",
+            "n0032",
+            "n0031"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": "Pxgxffh",
+      "status": "resolved",
+      "steps": [
+        {
+          "cue": "Krenvze",
+          "retrieved": [
+            "n0030",
+            "n0034",
+            "n0032",
+            "n0031"
+          ],
+          "selected": "n0032"
+        },
+        {
+          "cue": "Sybykky",
+          "retrieved": [
+            "n0033",
+            "n0034",
+            "n0037",
+            "n0032",
+            "n0035"
+          ],
+          "selected": "n0035"
+        },
+        {
+          "cue": "Pxgxffh",
+          "retrieved": [
+            "n0036",
+            "n0037",
+            "n0035",
+            "n0038"
+          ],
+          "selected": "n0038"
+        }
+      ],
+      "recalls": 3
+    },
+    "writeback": {
+      "model_followup": {
+        "written": false
+      },
+      "model_note_scoring": {
+        "written": false
+      },
+      "rule_followup": {
+        "written": true,
+        "endpoint_correct": true,
+        "reopened_and_reused": true,
+        "invalidated_on_source_change": true,
+        "recomputed_correctly_with_rule": true,
+        "restored_after_source_undo": true,
+        "removed_after_write_undo": true
+      }
+    }
+  },
+  {
+    "id": "case-05",
+    "domain": "museum",
+    "start": "Hmardag",
+    "depth": 2,
+    "status": "resolved",
+    "endpoint": "Jkgkuvf",
+    "revision_source": "n0045",
+    "revision_target": "Xcdqjuj",
+    "revision_node": "Arbyyrc",
+    "notes": 10,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Hmardag",
+          "retrieved": [
+            "n0040",
+            "n0042",
+            "n0041",
+            "n0044"
+          ],
+          "selected": "n0042"
+        },
+        {
+          "cue": "Arbyyrc",
+          "retrieved": [
+            "n0040",
+            "n0042",
+            "n0041",
+            "n0044"
+          ],
+          "selected": "n0042"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Hmardag",
+          "retrieved": [
+            "n0040",
+            "n0042",
+            "n0041",
+            "n0044"
+          ],
+          "selected": "n0042"
+        },
+        {
+          "cue": "Arbyyrc",
+          "retrieved": [
+            "n0043",
+            "n0047",
+            "n0042",
+            "n0044",
+            "n0045"
+          ],
+          "selected": "n0045"
+        },
+        {
+          "cue": "Jkgkuvf",
+          "retrieved": [
+            "n0046",
+            "n0047",
+            "n0045",
+            "n0048"
+          ],
+          "selected": "n0045"
+        }
+      ],
+      "recalls": 3
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Hmardag",
+          "retrieved": [
+            "n0040",
+            "n0042",
+            "n0041",
+            "n0044"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": "Jkgkuvf",
+      "status": "resolved",
+      "steps": [
+        {
+          "cue": "Hmardag",
+          "retrieved": [
+            "n0040",
+            "n0042",
+            "n0041",
+            "n0044"
+          ],
+          "selected": "n0042"
+        },
+        {
+          "cue": "Arbyyrc",
+          "retrieved": [
+            "n0043",
+            "n0047",
+            "n0042",
+            "n0044",
+            "n0045"
+          ],
+          "selected": "n0045"
+        },
+        {
+          "cue": "Jkgkuvf",
+          "retrieved": [
+            "n0046",
+            "n0047",
+            "n0045",
+            "n0048"
+          ],
+          "selected": "n0048"
+        }
+      ],
+      "recalls": 3
+    },
+    "writeback": {
+      "model_followup": {
+        "written": false
+      },
+      "model_note_scoring": {
+        "written": false
+      },
+      "rule_followup": {
+        "written": true,
+        "endpoint_correct": true,
+        "reopened_and_reused": true,
+        "invalidated_on_source_change": true,
+        "recomputed_correctly_with_rule": true,
+        "restored_after_source_undo": true,
+        "removed_after_write_undo": true
+      }
+    }
+  },
+  {
+    "id": "case-06",
+    "domain": "library",
+    "start": "Zucmmft",
+    "depth": 2,
+    "status": "resolved",
+    "endpoint": "Acjbsqf",
+    "revision_source": "n0055",
+    "revision_target": "Pzqkkjd",
+    "revision_node": "Bvxfvqf",
+    "notes": 10,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Zucmmft",
+          "retrieved": [
+            "n0050",
+            "n0051",
+            "n0052",
+            "n0054"
+          ],
+          "selected": "n0052"
+        },
+        {
+          "cue": "Bvxfvqf",
+          "retrieved": [
+            "n0050",
+            "n0051",
+            "n0052",
+            "n0054"
+          ],
+          "selected": "n0052"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Zucmmft",
+          "retrieved": [
+            "n0050",
+            "n0051",
+            "n0052",
+            "n0054"
+          ],
+          "selected": "n0052"
+        },
+        {
+          "cue": "Bvxfvqf",
+          "retrieved": [
+            "n0053",
+            "n0052",
+            "n0057",
+            "n0054",
+            "n0055"
+          ],
+          "selected": "n0055"
+        },
+        {
+          "cue": "Acjbsqf",
+          "retrieved": [
+            "n0056",
+            "n0057",
+            "n0055",
+            "n0058"
+          ],
+          "selected": "n0055"
+        }
+      ],
+      "recalls": 3
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Zucmmft",
+          "retrieved": [
+            "n0050",
+            "n0051",
+            "n0052",
+            "n0054"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": "Acjbsqf",
+      "status": "resolved",
+      "steps": [
+        {
+          "cue": "Zucmmft",
+          "retrieved": [
+            "n0050",
+            "n0051",
+            "n0052",
+            "n0054"
+          ],
+          "selected": "n0052"
+        },
+        {
+          "cue": "Bvxfvqf",
+          "retrieved": [
+            "n0053",
+            "n0052",
+            "n0057",
+            "n0054",
+            "n0055"
+          ],
+          "selected": "n0055"
+        },
+        {
+          "cue": "Acjbsqf",
+          "retrieved": [
+            "n0056",
+            "n0057",
+            "n0055",
+            "n0058"
+          ],
+          "selected": "n0058"
+        }
+      ],
+      "recalls": 3
+    },
+    "writeback": {
+      "model_followup": {
+        "written": false
+      },
+      "model_note_scoring": {
+        "written": false
+      },
+      "rule_followup": {
+        "written": true,
+        "endpoint_correct": true,
+        "reopened_and_reused": true,
+        "invalidated_on_source_change": true,
+        "recomputed_correctly_with_rule": true,
+        "restored_after_source_undo": true,
+        "removed_after_write_undo": true
+      }
+    }
+  },
+  {
+    "id": "case-07",
+    "domain": "museum",
+    "start": "Bwmjkxb",
+    "depth": 2,
+    "status": "resolved",
+    "endpoint": "Mwezvzb",
+    "revision_source": "n0065",
+    "revision_target": "Gdvuupa",
+    "revision_node": "Xwbaaas",
+    "notes": 10,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Bwmjkxb",
+          "retrieved": [
+            "n0060",
+            "n0061",
+            "n0064",
+            "n0062"
+          ],
+          "selected": "n0062"
+        },
+        {
+          "cue": "Xwbaaas",
+          "retrieved": [
+            "n0060",
+            "n0061",
+            "n0064",
+            "n0062"
+          ],
+          "selected": "n0062"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Bwmjkxb",
+          "retrieved": [
+            "n0060",
+            "n0061",
+            "n0064",
+            "n0062"
+          ],
+          "selected": "n0062"
+        },
+        {
+          "cue": "Xwbaaas",
+          "retrieved": [
+            "n0063",
+            "n0067",
+            "n0064",
+            "n0062",
+            "n0065"
+          ],
+          "selected": "n0062"
+        }
+      ],
+      "recalls": 2
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Bwmjkxb",
+          "retrieved": [
+            "n0060",
+            "n0061",
+            "n0064",
+            "n0062"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": "Mwezvzb",
+      "status": "resolved",
+      "steps": [
+        {
+          "cue": "Bwmjkxb",
+          "retrieved": [
+            "n0060",
+            "n0061",
+            "n0064",
+            "n0062"
+          ],
+          "selected": "n0062"
+        },
+        {
+          "cue": "Xwbaaas",
+          "retrieved": [
+            "n0063",
+            "n0067",
+            "n0064",
+            "n0062",
+            "n0065"
+          ],
+          "selected": "n0065"
+        },
+        {
+          "cue": "Mwezvzb",
+          "retrieved": [
+            "n0066",
+            "n0067",
+            "n0065",
+            "n0068"
+          ],
+          "selected": "n0068"
+        }
+      ],
+      "recalls": 3
+    },
+    "writeback": {
+      "model_followup": {
+        "written": false
+      },
+      "model_note_scoring": {
+        "written": false
+      },
+      "rule_followup": {
+        "written": true,
+        "endpoint_correct": true,
+        "reopened_and_reused": true,
+        "invalidated_on_source_change": true,
+        "recomputed_correctly_with_rule": true,
+        "restored_after_source_undo": true,
+        "removed_after_write_undo": true
+      }
+    }
+  },
+  {
+    "id": "case-08",
+    "domain": "library",
+    "start": "Khtgqxx",
+    "depth": 2,
+    "status": "resolved",
+    "endpoint": "Ncrcrwn",
+    "revision_source": "n0075",
+    "revision_target": "Skhvkjn",
+    "revision_node": "Xdvktbf",
+    "notes": 10,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Khtgqxx",
+          "retrieved": [
+            "n0070",
+            "n0071",
+            "n0074",
+            "n0072"
+          ],
+          "selected": "n0072"
+        },
+        {
+          "cue": "Xdvktbf",
+          "retrieved": [
+            "n0070",
+            "n0071",
+            "n0074",
+            "n0072"
+          ],
+          "selected": "n0072"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Khtgqxx",
+          "retrieved": [
+            "n0070",
+            "n0071",
+            "n0074",
+            "n0072"
+          ],
+          "selected": "n0072"
+        },
+        {
+          "cue": "Xdvktbf",
+          "retrieved": [
+            "n0073",
+            "n0077",
+            "n0074",
+            "n0072",
+            "n0075"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 2
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Khtgqxx",
+          "retrieved": [
+            "n0070",
+            "n0071",
+            "n0074",
+            "n0072"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": "Ncrcrwn",
+      "status": "resolved",
+      "steps": [
+        {
+          "cue": "Khtgqxx",
+          "retrieved": [
+            "n0070",
+            "n0071",
+            "n0074",
+            "n0072"
+          ],
+          "selected": "n0072"
+        },
+        {
+          "cue": "Xdvktbf",
+          "retrieved": [
+            "n0073",
+            "n0077",
+            "n0074",
+            "n0072",
+            "n0075"
+          ],
+          "selected": "n0075"
+        },
+        {
+          "cue": "Ncrcrwn",
+          "retrieved": [
+            "n0076",
+            "n0077",
+            "n0075",
+            "n0078"
+          ],
+          "selected": "n0078"
+        }
+      ],
+      "recalls": 3
+    },
+    "writeback": {
+      "model_followup": {
+        "written": false
+      },
+      "model_note_scoring": {
+        "written": false
+      },
+      "rule_followup": {
+        "written": true,
+        "endpoint_correct": true,
+        "reopened_and_reused": true,
+        "invalidated_on_source_change": true,
+        "recomputed_correctly_with_rule": true,
+        "restored_after_source_undo": true,
+        "removed_after_write_undo": true
+      }
+    }
+  },
+  {
+    "id": "case-09",
+    "domain": "museum",
+    "start": "Cxeeeer",
+    "depth": 2,
+    "status": "missing",
+    "endpoint": null,
+    "revision_source": null,
+    "revision_target": "Qjeewcv",
+    "revision_node": "Vzpzxpy",
+    "notes": 9,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Cxeeeer",
+          "retrieved": [
+            "n0080",
+            "n0082",
+            "n0081",
+            "n0084"
+          ],
+          "selected": "n0082"
+        },
+        {
+          "cue": "Vzpzxpy",
+          "retrieved": [
+            "n0080",
+            "n0082",
+            "n0081",
+            "n0084"
+          ],
+          "selected": "n0082"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Cxeeeer",
+          "retrieved": [
+            "n0080",
+            "n0082",
+            "n0081",
+            "n0084"
+          ],
+          "selected": "n0082"
+        },
+        {
+          "cue": "Vzpzxpy",
+          "retrieved": [
+            "n0083",
+            "n0082",
+            "n0086",
+            "n0084"
+          ],
+          "selected": "n0082"
+        }
+      ],
+      "recalls": 2
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Cxeeeer",
+          "retrieved": [
+            "n0080",
+            "n0082",
+            "n0081",
+            "n0084"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Cxeeeer",
+          "retrieved": [
+            "n0080",
+            "n0082",
+            "n0081",
+            "n0084"
+          ],
+          "selected": "n0082"
+        },
+        {
+          "cue": "Vzpzxpy",
+          "retrieved": [
+            "n0083",
+            "n0082",
+            "n0086",
+            "n0084"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 2
+    }
+  },
+  {
+    "id": "case-10",
+    "domain": "library",
+    "start": "Kwaqcwf",
+    "depth": 2,
+    "status": "cycle",
+    "endpoint": null,
+    "revision_source": null,
+    "revision_target": "Zxphrcf",
+    "revision_node": "Fkzmtca",
+    "notes": 10,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Kwaqcwf",
+          "retrieved": [
+            "n0089",
+            "n0090",
+            "n0091",
+            "n0093",
+            "n0094"
+          ],
+          "selected": "n0094"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Kwaqcwf",
+          "retrieved": [
+            "n0089",
+            "n0090",
+            "n0091",
+            "n0093",
+            "n0094"
+          ],
+          "selected": "n0094"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Kwaqcwf",
+          "retrieved": [
+            "n0089",
+            "n0090",
+            "n0091",
+            "n0093",
+            "n0094"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": null,
+      "status": "cycle",
+      "steps": [
+        {
+          "cue": "Kwaqcwf",
+          "retrieved": [
+            "n0089",
+            "n0090",
+            "n0091",
+            "n0093",
+            "n0094"
+          ],
+          "selected": "n0091"
+        },
+        {
+          "cue": "Fkzmtca",
+          "retrieved": [
+            "n0092",
+            "n0091",
+            "n0096",
+            "n0093",
+            "n0094"
+          ],
+          "selected": "n0094"
+        }
+      ],
+      "recalls": 2
+    }
+  },
+  {
+    "id": "case-11",
+    "domain": "museum",
+    "start": "Emucpgb",
+    "depth": 2,
+    "status": "conflict",
+    "endpoint": null,
+    "revision_source": null,
+    "revision_target": "Ahkdnej",
+    "revision_node": "Vbpzjta",
+    "notes": 11,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Emucpgb",
+          "retrieved": [
+            "n0099",
+            "n0103",
+            "n0100",
+            "n0101"
+          ],
+          "selected": "n0101"
+        },
+        {
+          "cue": "Vbpzjta",
+          "retrieved": [
+            "n0099",
+            "n0103",
+            "n0100",
+            "n0101"
+          ],
+          "selected": "n0101"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "conflict",
+      "steps": [
+        {
+          "cue": "Emucpgb",
+          "retrieved": [
+            "n0099",
+            "n0103",
+            "n0100",
+            "n0101"
+          ],
+          "selected": "n0101"
+        },
+        {
+          "cue": "Vbpzjta",
+          "retrieved": [
+            "n0102",
+            "n0105",
+            "n0103",
+            "n0107",
+            "n0101",
+            "n0104"
+          ],
+          "selected": null,
+          "conflicting": [
+            "n0105",
+            "n0104"
+          ]
+        }
+      ],
+      "recalls": 2
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Emucpgb",
+          "retrieved": [
+            "n0099",
+            "n0103",
+            "n0100",
+            "n0101"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": null,
+      "status": "conflict",
+      "steps": [
+        {
+          "cue": "Emucpgb",
+          "retrieved": [
+            "n0099",
+            "n0103",
+            "n0100",
+            "n0101"
+          ],
+          "selected": "n0101"
+        },
+        {
+          "cue": "Vbpzjta",
+          "retrieved": [
+            "n0102",
+            "n0105",
+            "n0103",
+            "n0107",
+            "n0101",
+            "n0104"
+          ],
+          "selected": null,
+          "conflicting": [
+            "n0105",
+            "n0104"
+          ]
+        }
+      ],
+      "recalls": 2
+    }
+  },
+  {
+    "id": "case-12",
+    "domain": "library",
+    "start": "Zdapyya",
+    "depth": 2,
+    "status": "missing",
+    "endpoint": null,
+    "revision_source": null,
+    "revision_target": "Twuzusc",
+    "revision_node": "Wzfhtue",
+    "notes": 9,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Zdapyya",
+          "retrieved": [
+            "n0110",
+            "n0111",
+            "n0112",
+            "n0114"
+          ],
+          "selected": "n0112"
+        },
+        {
+          "cue": "Wzfhtue",
+          "retrieved": [
+            "n0110",
+            "n0111",
+            "n0112",
+            "n0114"
+          ],
+          "selected": "n0112"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Zdapyya",
+          "retrieved": [
+            "n0110",
+            "n0111",
+            "n0112",
+            "n0114"
+          ],
+          "selected": "n0112"
+        },
+        {
+          "cue": "Wzfhtue",
+          "retrieved": [
+            "n0113",
+            "n0112",
+            "n0114",
+            "n0116"
+          ],
+          "selected": "n0112"
+        }
+      ],
+      "recalls": 2
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Zdapyya",
+          "retrieved": [
+            "n0110",
+            "n0111",
+            "n0112",
+            "n0114"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Zdapyya",
+          "retrieved": [
+            "n0110",
+            "n0111",
+            "n0112",
+            "n0114"
+          ],
+          "selected": "n0112"
+        },
+        {
+          "cue": "Wzfhtue",
+          "retrieved": [
+            "n0113",
+            "n0112",
+            "n0114",
+            "n0116"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 2
+    }
+  },
+  {
+    "id": "case-13",
+    "domain": "museum",
+    "start": "Vajzbyd",
+    "depth": 2,
+    "status": "cycle",
+    "endpoint": null,
+    "revision_source": null,
+    "revision_target": "Ctemzcy",
+    "revision_node": "Ezeqxvh",
+    "notes": 10,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Vajzbyd",
+          "retrieved": [
+            "n0119",
+            "n0123",
+            "n0120",
+            "n0121",
+            "n0124"
+          ],
+          "selected": "n0121"
+        },
+        {
+          "cue": "Ezeqxvh",
+          "retrieved": [
+            "n0119",
+            "n0123",
+            "n0120",
+            "n0121",
+            "n0124"
+          ],
+          "selected": "n0121"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Vajzbyd",
+          "retrieved": [
+            "n0119",
+            "n0123",
+            "n0120",
+            "n0121",
+            "n0124"
+          ],
+          "selected": "n0121"
+        },
+        {
+          "cue": "Ezeqxvh",
+          "retrieved": [
+            "n0122",
+            "n0123",
+            "n0126",
+            "n0121",
+            "n0124"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 2
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Vajzbyd",
+          "retrieved": [
+            "n0119",
+            "n0123",
+            "n0120",
+            "n0121",
+            "n0124"
+          ],
+          "selected": "n0121"
+        },
+        {
+          "cue": "Ezeqxvh",
+          "retrieved": [
+            "n0122",
+            "n0123",
+            "n0126",
+            "n0121",
+            "n0124"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 2
+    },
+    "rule_followup": {
+      "endpoint": null,
+      "status": "cycle",
+      "steps": [
+        {
+          "cue": "Vajzbyd",
+          "retrieved": [
+            "n0119",
+            "n0123",
+            "n0120",
+            "n0121",
+            "n0124"
+          ],
+          "selected": "n0121"
+        },
+        {
+          "cue": "Ezeqxvh",
+          "retrieved": [
+            "n0122",
+            "n0123",
+            "n0126",
+            "n0121",
+            "n0124"
+          ],
+          "selected": "n0124"
+        }
+      ],
+      "recalls": 2
+    }
+  },
+  {
+    "id": "case-14",
+    "domain": "library",
+    "start": "Ftcujrd",
+    "depth": 2,
+    "status": "conflict",
+    "endpoint": null,
+    "revision_source": null,
+    "revision_target": "Syefpkf",
+    "revision_node": "Uprnbkc",
+    "notes": 11,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Ftcujrd",
+          "retrieved": [
+            "n0129",
+            "n0133",
+            "n0130",
+            "n0131"
+          ],
+          "selected": "n0131"
+        },
+        {
+          "cue": "Uprnbkc",
+          "retrieved": [
+            "n0129",
+            "n0133",
+            "n0130",
+            "n0131"
+          ],
+          "selected": "n0131"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "conflict",
+      "steps": [
+        {
+          "cue": "Ftcujrd",
+          "retrieved": [
+            "n0129",
+            "n0133",
+            "n0130",
+            "n0131"
+          ],
+          "selected": "n0131"
+        },
+        {
+          "cue": "Uprnbkc",
+          "retrieved": [
+            "n0132",
+            "n0133",
+            "n0137",
+            "n0135",
+            "n0131",
+            "n0134"
+          ],
+          "selected": null,
+          "conflicting": [
+            "n0135",
+            "n0134"
+          ]
+        }
+      ],
+      "recalls": 2
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Ftcujrd",
+          "retrieved": [
+            "n0129",
+            "n0133",
+            "n0130",
+            "n0131"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": null,
+      "status": "conflict",
+      "steps": [
+        {
+          "cue": "Ftcujrd",
+          "retrieved": [
+            "n0129",
+            "n0133",
+            "n0130",
+            "n0131"
+          ],
+          "selected": "n0131"
+        },
+        {
+          "cue": "Uprnbkc",
+          "retrieved": [
+            "n0132",
+            "n0133",
+            "n0137",
+            "n0135",
+            "n0131",
+            "n0134"
+          ],
+          "selected": null,
+          "conflicting": [
+            "n0135",
+            "n0134"
+          ]
+        }
+      ],
+      "recalls": 2
+    }
+  },
+  {
+    "id": "case-15",
+    "domain": "museum",
+    "start": "Arbyvkn",
+    "depth": 4,
+    "status": "resolved",
+    "endpoint": "Undhyez",
+    "revision_source": "n0148",
+    "revision_target": "Wausfcz",
+    "revision_node": "Xtevnar",
+    "notes": 16,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Arbyvkn",
+          "retrieved": [
+            "n0140",
+            "n0144",
+            "n0141",
+            "n0142"
+          ],
+          "selected": "n0142"
+        },
+        {
+          "cue": "Fpfbfzs",
+          "retrieved": [
+            "n0140",
+            "n0144",
+            "n0141",
+            "n0142"
+          ],
+          "selected": "n0142"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Arbyvkn",
+          "retrieved": [
+            "n0140",
+            "n0144",
+            "n0141",
+            "n0142"
+          ],
+          "selected": "n0142"
+        },
+        {
+          "cue": "Fpfbfzs",
+          "retrieved": [
+            "n0143",
+            "n0147",
+            "n0144",
+            "n0142",
+            "n0145"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 2
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Arbyvkn",
+          "retrieved": [
+            "n0140",
+            "n0144",
+            "n0141",
+            "n0142"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": "Undhyez",
+      "status": "resolved",
+      "steps": [
+        {
+          "cue": "Arbyvkn",
+          "retrieved": [
+            "n0140",
+            "n0144",
+            "n0141",
+            "n0142"
+          ],
+          "selected": "n0142"
+        },
+        {
+          "cue": "Fpfbfzs",
+          "retrieved": [
+            "n0143",
+            "n0147",
+            "n0144",
+            "n0142",
+            "n0145"
+          ],
+          "selected": "n0145"
+        },
+        {
+          "cue": "Xtevnar",
+          "retrieved": [
+            "n0146",
+            "n0150",
+            "n0147",
+            "n0148",
+            "n0145"
+          ],
+          "selected": "n0148"
+        },
+        {
+          "cue": "Ynrfgnd",
+          "retrieved": [
+            "n0149",
+            "n0150",
+            "n0148",
+            "n0153",
+            "n0151"
+          ],
+          "selected": "n0151"
+        },
+        {
+          "cue": "Undhyez",
+          "retrieved": [
+            "n0152",
+            "n0153",
+            "n0151",
+            "n0154"
+          ],
+          "selected": "n0154"
+        }
+      ],
+      "recalls": 5
+    },
+    "writeback": {
+      "model_followup": {
+        "written": false
+      },
+      "model_note_scoring": {
+        "written": false
+      },
+      "rule_followup": {
+        "written": true,
+        "endpoint_correct": true,
+        "reopened_and_reused": true,
+        "invalidated_on_source_change": true,
+        "recomputed_correctly_with_rule": true,
+        "restored_after_source_undo": true,
+        "removed_after_write_undo": true
+      }
+    }
+  },
+  {
+    "id": "case-16",
+    "domain": "library",
+    "start": "Swxcfmb",
+    "depth": 4,
+    "status": "resolved",
+    "endpoint": "Ztmfzgw",
+    "revision_source": "n0164",
+    "revision_target": "Bzwpmcv",
+    "revision_node": "Myyxabk",
+    "notes": 16,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Swxcfmb",
+          "retrieved": [
+            "n0156",
+            "n0157",
+            "n0158",
+            "n0160"
+          ],
+          "selected": "n0158"
+        },
+        {
+          "cue": "Nfgwwwz",
+          "retrieved": [
+            "n0156",
+            "n0157",
+            "n0158",
+            "n0160"
+          ],
+          "selected": "n0158"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Swxcfmb",
+          "retrieved": [
+            "n0156",
+            "n0157",
+            "n0158",
+            "n0160"
+          ],
+          "selected": "n0158"
+        },
+        {
+          "cue": "Nfgwwwz",
+          "retrieved": [
+            "n0159",
+            "n0158",
+            "n0163",
+            "n0160",
+            "n0161"
+          ],
+          "selected": "n0161"
+        },
+        {
+          "cue": "Myyxabk",
+          "retrieved": [
+            "n0162",
+            "n0166",
+            "n0163",
+            "n0164",
+            "n0161"
+          ],
+          "selected": "n0164"
+        },
+        {
+          "cue": "Yrcvqae",
+          "retrieved": [
+            "n0165",
+            "n0166",
+            "n0169",
+            "n0164",
+            "n0167"
+          ],
+          "selected": "n0167"
+        },
+        {
+          "cue": "Ztmfzgw",
+          "retrieved": [
+            "n0168",
+            "n0169",
+            "n0167",
+            "n0170"
+          ],
+          "selected": "n0167"
+        }
+      ],
+      "recalls": 5
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Swxcfmb",
+          "retrieved": [
+            "n0156",
+            "n0157",
+            "n0158",
+            "n0160"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": "Ztmfzgw",
+      "status": "resolved",
+      "steps": [
+        {
+          "cue": "Swxcfmb",
+          "retrieved": [
+            "n0156",
+            "n0157",
+            "n0158",
+            "n0160"
+          ],
+          "selected": "n0158"
+        },
+        {
+          "cue": "Nfgwwwz",
+          "retrieved": [
+            "n0159",
+            "n0158",
+            "n0163",
+            "n0160",
+            "n0161"
+          ],
+          "selected": "n0161"
+        },
+        {
+          "cue": "Myyxabk",
+          "retrieved": [
+            "n0162",
+            "n0166",
+            "n0163",
+            "n0164",
+            "n0161"
+          ],
+          "selected": "n0164"
+        },
+        {
+          "cue": "Yrcvqae",
+          "retrieved": [
+            "n0165",
+            "n0166",
+            "n0169",
+            "n0164",
+            "n0167"
+          ],
+          "selected": "n0167"
+        },
+        {
+          "cue": "Ztmfzgw",
+          "retrieved": [
+            "n0168",
+            "n0169",
+            "n0167",
+            "n0170"
+          ],
+          "selected": "n0170"
+        }
+      ],
+      "recalls": 5
+    },
+    "writeback": {
+      "model_followup": {
+        "written": false
+      },
+      "model_note_scoring": {
+        "written": false
+      },
+      "rule_followup": {
+        "written": true,
+        "endpoint_correct": true,
+        "reopened_and_reused": true,
+        "invalidated_on_source_change": true,
+        "recomputed_correctly_with_rule": true,
+        "restored_after_source_undo": true,
+        "removed_after_write_undo": true
+      }
+    }
+  },
+  {
+    "id": "case-17",
+    "domain": "museum",
+    "start": "Fqkecbg",
+    "depth": 4,
+    "status": "resolved",
+    "endpoint": "Ekhmwdh",
+    "revision_source": "n0180",
+    "revision_target": "Euuuxua",
+    "revision_node": "Tkghbcu",
+    "notes": 16,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Fqkecbg",
+          "retrieved": [
+            "n0172",
+            "n0176",
+            "n0173",
+            "n0174"
+          ],
+          "selected": "n0174"
+        },
+        {
+          "cue": "Cczqeff",
+          "retrieved": [
+            "n0172",
+            "n0176",
+            "n0173",
+            "n0174"
+          ],
+          "selected": "n0174"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Fqkecbg",
+          "retrieved": [
+            "n0172",
+            "n0176",
+            "n0173",
+            "n0174"
+          ],
+          "selected": "n0174"
+        },
+        {
+          "cue": "Cczqeff",
+          "retrieved": [
+            "n0175",
+            "n0176",
+            "n0174",
+            "n0179",
+            "n0177"
+          ],
+          "selected": "n0177"
+        },
+        {
+          "cue": "Tkghbcu",
+          "retrieved": [
+            "n0178",
+            "n0179",
+            "n0182",
+            "n0180",
+            "n0177"
+          ],
+          "selected": "n0180"
+        },
+        {
+          "cue": "Mjwfvgh",
+          "retrieved": [
+            "n0181",
+            "n0185",
+            "n0182",
+            "n0180",
+            "n0183"
+          ],
+          "selected": "n0183"
+        },
+        {
+          "cue": "Ekhmwdh",
+          "retrieved": [
+            "n0184",
+            "n0185",
+            "n0183",
+            "n0186"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 5
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Fqkecbg",
+          "retrieved": [
+            "n0172",
+            "n0176",
+            "n0173",
+            "n0174"
+          ],
+          "selected": "n0174"
+        },
+        {
+          "cue": "Cczqeff",
+          "retrieved": [
+            "n0175",
+            "n0176",
+            "n0174",
+            "n0179",
+            "n0177"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 2
+    },
+    "rule_followup": {
+      "endpoint": "Ekhmwdh",
+      "status": "resolved",
+      "steps": [
+        {
+          "cue": "Fqkecbg",
+          "retrieved": [
+            "n0172",
+            "n0176",
+            "n0173",
+            "n0174"
+          ],
+          "selected": "n0174"
+        },
+        {
+          "cue": "Cczqeff",
+          "retrieved": [
+            "n0175",
+            "n0176",
+            "n0174",
+            "n0179",
+            "n0177"
+          ],
+          "selected": "n0177"
+        },
+        {
+          "cue": "Tkghbcu",
+          "retrieved": [
+            "n0178",
+            "n0179",
+            "n0182",
+            "n0180",
+            "n0177"
+          ],
+          "selected": "n0180"
+        },
+        {
+          "cue": "Mjwfvgh",
+          "retrieved": [
+            "n0181",
+            "n0185",
+            "n0182",
+            "n0180",
+            "n0183"
+          ],
+          "selected": "n0183"
+        },
+        {
+          "cue": "Ekhmwdh",
+          "retrieved": [
+            "n0184",
+            "n0185",
+            "n0183",
+            "n0186"
+          ],
+          "selected": "n0186"
+        }
+      ],
+      "recalls": 5
+    },
+    "writeback": {
+      "model_followup": {
+        "written": false
+      },
+      "model_note_scoring": {
+        "written": false
+      },
+      "rule_followup": {
+        "written": true,
+        "endpoint_correct": true,
+        "reopened_and_reused": true,
+        "invalidated_on_source_change": true,
+        "recomputed_correctly_with_rule": true,
+        "restored_after_source_undo": true,
+        "removed_after_write_undo": true
+      }
+    }
+  },
+  {
+    "id": "case-18",
+    "domain": "library",
+    "start": "Vvyqnys",
+    "depth": 4,
+    "status": "resolved",
+    "endpoint": "Trenqwf",
+    "revision_source": "n0196",
+    "revision_target": "Qjcxnar",
+    "revision_node": "Egupsaf",
+    "notes": 16,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Vvyqnys",
+          "retrieved": [
+            "n0188",
+            "n0192",
+            "n0190",
+            "n0189"
+          ],
+          "selected": "n0190"
+        },
+        {
+          "cue": "Rkrnebp",
+          "retrieved": [
+            "n0188",
+            "n0192",
+            "n0190",
+            "n0189"
+          ],
+          "selected": "n0190"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Vvyqnys",
+          "retrieved": [
+            "n0188",
+            "n0192",
+            "n0190",
+            "n0189"
+          ],
+          "selected": "n0190"
+        },
+        {
+          "cue": "Rkrnebp",
+          "retrieved": [
+            "n0191",
+            "n0192",
+            "n0190",
+            "n0195",
+            "n0193"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 2
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Vvyqnys",
+          "retrieved": [
+            "n0188",
+            "n0192",
+            "n0190",
+            "n0189"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": "Trenqwf",
+      "status": "resolved",
+      "steps": [
+        {
+          "cue": "Vvyqnys",
+          "retrieved": [
+            "n0188",
+            "n0192",
+            "n0190",
+            "n0189"
+          ],
+          "selected": "n0190"
+        },
+        {
+          "cue": "Rkrnebp",
+          "retrieved": [
+            "n0191",
+            "n0192",
+            "n0190",
+            "n0195",
+            "n0193"
+          ],
+          "selected": "n0193"
+        },
+        {
+          "cue": "Egupsaf",
+          "retrieved": [
+            "n0194",
+            "n0195",
+            "n0198",
+            "n0196",
+            "n0193"
+          ],
+          "selected": "n0196"
+        },
+        {
+          "cue": "Drkjqum",
+          "retrieved": [
+            "n0197",
+            "n0201",
+            "n0198",
+            "n0196",
+            "n0199"
+          ],
+          "selected": "n0199"
+        },
+        {
+          "cue": "Trenqwf",
+          "retrieved": [
+            "n0200",
+            "n0201",
+            "n0199",
+            "n0202"
+          ],
+          "selected": "n0202"
+        }
+      ],
+      "recalls": 5
+    },
+    "writeback": {
+      "model_followup": {
+        "written": false
+      },
+      "model_note_scoring": {
+        "written": false
+      },
+      "rule_followup": {
+        "written": true,
+        "endpoint_correct": true,
+        "reopened_and_reused": true,
+        "invalidated_on_source_change": true,
+        "recomputed_correctly_with_rule": true,
+        "restored_after_source_undo": true,
+        "removed_after_write_undo": true
+      }
+    }
+  },
+  {
+    "id": "case-19",
+    "domain": "museum",
+    "start": "Ekbcyfn",
+    "depth": 4,
+    "status": "resolved",
+    "endpoint": "Ejtencm",
+    "revision_source": "n0212",
+    "revision_target": "Spkekxe",
+    "revision_node": "Mxshzex",
+    "notes": 16,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Ekbcyfn",
+          "retrieved": [
+            "n0204",
+            "n0206",
+            "n0205",
+            "n0208"
+          ],
+          "selected": "n0208"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Ekbcyfn",
+          "retrieved": [
+            "n0204",
+            "n0206",
+            "n0205",
+            "n0208"
+          ],
+          "selected": "n0208"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Ekbcyfn",
+          "retrieved": [
+            "n0204",
+            "n0206",
+            "n0205",
+            "n0208"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": "Ejtencm",
+      "status": "resolved",
+      "steps": [
+        {
+          "cue": "Ekbcyfn",
+          "retrieved": [
+            "n0204",
+            "n0206",
+            "n0205",
+            "n0208"
+          ],
+          "selected": "n0206"
+        },
+        {
+          "cue": "Nkwhptd",
+          "retrieved": [
+            "n0207",
+            "n0211",
+            "n0206",
+            "n0208",
+            "n0209"
+          ],
+          "selected": "n0209"
+        },
+        {
+          "cue": "Mxshzex",
+          "retrieved": [
+            "n0210",
+            "n0212",
+            "n0211",
+            "n0214",
+            "n0209"
+          ],
+          "selected": "n0212"
+        },
+        {
+          "cue": "Jhdcdvw",
+          "retrieved": [
+            "n0213",
+            "n0212",
+            "n0217",
+            "n0214",
+            "n0215"
+          ],
+          "selected": "n0215"
+        },
+        {
+          "cue": "Ejtencm",
+          "retrieved": [
+            "n0216",
+            "n0217",
+            "n0215",
+            "n0218"
+          ],
+          "selected": "n0218"
+        }
+      ],
+      "recalls": 5
+    },
+    "writeback": {
+      "model_followup": {
+        "written": false
+      },
+      "model_note_scoring": {
+        "written": false
+      },
+      "rule_followup": {
+        "written": true,
+        "endpoint_correct": true,
+        "reopened_and_reused": true,
+        "invalidated_on_source_change": true,
+        "recomputed_correctly_with_rule": true,
+        "restored_after_source_undo": true,
+        "removed_after_write_undo": true
+      }
+    }
+  },
+  {
+    "id": "case-20",
+    "domain": "library",
+    "start": "Gtqkyxm",
+    "depth": 4,
+    "status": "resolved",
+    "endpoint": "Unafbxq",
+    "revision_source": "n0228",
+    "revision_target": "Gfadkvr",
+    "revision_node": "Wvnbvvk",
+    "notes": 16,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Gtqkyxm",
+          "retrieved": [
+            "n0220",
+            "n0222",
+            "n0221",
+            "n0224"
+          ],
+          "selected": "n0222"
+        },
+        {
+          "cue": "Yekxzvq",
+          "retrieved": [
+            "n0220",
+            "n0222",
+            "n0221",
+            "n0224"
+          ],
+          "selected": "n0222"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Gtqkyxm",
+          "retrieved": [
+            "n0220",
+            "n0222",
+            "n0221",
+            "n0224"
+          ],
+          "selected": "n0222"
+        },
+        {
+          "cue": "Yekxzvq",
+          "retrieved": [
+            "n0223",
+            "n0222",
+            "n0227",
+            "n0224",
+            "n0225"
+          ],
+          "selected": "n0225"
+        },
+        {
+          "cue": "Wvnbvvk",
+          "retrieved": [
+            "n0226",
+            "n0230",
+            "n0228",
+            "n0227",
+            "n0225"
+          ],
+          "selected": "n0225"
+        }
+      ],
+      "recalls": 3
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Gtqkyxm",
+          "retrieved": [
+            "n0220",
+            "n0222",
+            "n0221",
+            "n0224"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": "Unafbxq",
+      "status": "resolved",
+      "steps": [
+        {
+          "cue": "Gtqkyxm",
+          "retrieved": [
+            "n0220",
+            "n0222",
+            "n0221",
+            "n0224"
+          ],
+          "selected": "n0222"
+        },
+        {
+          "cue": "Yekxzvq",
+          "retrieved": [
+            "n0223",
+            "n0222",
+            "n0227",
+            "n0224",
+            "n0225"
+          ],
+          "selected": "n0225"
+        },
+        {
+          "cue": "Wvnbvvk",
+          "retrieved": [
+            "n0226",
+            "n0230",
+            "n0228",
+            "n0227",
+            "n0225"
+          ],
+          "selected": "n0228"
+        },
+        {
+          "cue": "Scnyfbh",
+          "retrieved": [
+            "n0229",
+            "n0230",
+            "n0228",
+            "n0233",
+            "n0231"
+          ],
+          "selected": "n0231"
+        },
+        {
+          "cue": "Unafbxq",
+          "retrieved": [
+            "n0232",
+            "n0233",
+            "n0231",
+            "n0234"
+          ],
+          "selected": "n0234"
+        }
+      ],
+      "recalls": 5
+    },
+    "writeback": {
+      "model_followup": {
+        "written": false
+      },
+      "model_note_scoring": {
+        "written": false
+      },
+      "rule_followup": {
+        "written": true,
+        "endpoint_correct": true,
+        "reopened_and_reused": true,
+        "invalidated_on_source_change": true,
+        "recomputed_correctly_with_rule": true,
+        "restored_after_source_undo": true,
+        "removed_after_write_undo": true
+      }
+    }
+  },
+  {
+    "id": "case-21",
+    "domain": "museum",
+    "start": "Tgnxbuv",
+    "depth": 4,
+    "status": "resolved",
+    "endpoint": "Fkhdzzr",
+    "revision_source": "n0244",
+    "revision_target": "Wjdhvvf",
+    "revision_node": "Yexjwdd",
+    "notes": 16,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Tgnxbuv",
+          "retrieved": [
+            "n0236",
+            "n0240",
+            "n0238",
+            "n0237"
+          ],
+          "selected": "n0238"
+        },
+        {
+          "cue": "Aabetem",
+          "retrieved": [
+            "n0236",
+            "n0240",
+            "n0238",
+            "n0237"
+          ],
+          "selected": "n0238"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Tgnxbuv",
+          "retrieved": [
+            "n0236",
+            "n0240",
+            "n0238",
+            "n0237"
+          ],
+          "selected": "n0238"
+        },
+        {
+          "cue": "Aabetem",
+          "retrieved": [
+            "n0239",
+            "n0240",
+            "n0243",
+            "n0238",
+            "n0241"
+          ],
+          "selected": "n0241"
+        },
+        {
+          "cue": "Yexjwdd",
+          "retrieved": [
+            "n0242",
+            "n0244",
+            "n0243",
+            "n0246",
+            "n0241"
+          ],
+          "selected": "n0241"
+        }
+      ],
+      "recalls": 3
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Tgnxbuv",
+          "retrieved": [
+            "n0236",
+            "n0240",
+            "n0238",
+            "n0237"
+          ],
+          "selected": "n0238"
+        },
+        {
+          "cue": "Aabetem",
+          "retrieved": [
+            "n0239",
+            "n0240",
+            "n0243",
+            "n0238",
+            "n0241"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 2
+    },
+    "rule_followup": {
+      "endpoint": "Fkhdzzr",
+      "status": "resolved",
+      "steps": [
+        {
+          "cue": "Tgnxbuv",
+          "retrieved": [
+            "n0236",
+            "n0240",
+            "n0238",
+            "n0237"
+          ],
+          "selected": "n0238"
+        },
+        {
+          "cue": "Aabetem",
+          "retrieved": [
+            "n0239",
+            "n0240",
+            "n0243",
+            "n0238",
+            "n0241"
+          ],
+          "selected": "n0241"
+        },
+        {
+          "cue": "Yexjwdd",
+          "retrieved": [
+            "n0242",
+            "n0244",
+            "n0243",
+            "n0246",
+            "n0241"
+          ],
+          "selected": "n0244"
+        },
+        {
+          "cue": "Wqxwbxx",
+          "retrieved": [
+            "n0245",
+            "n0244",
+            "n0246",
+            "n0249",
+            "n0247"
+          ],
+          "selected": "n0247"
+        },
+        {
+          "cue": "Fkhdzzr",
+          "retrieved": [
+            "n0248",
+            "n0249",
+            "n0247",
+            "n0250"
+          ],
+          "selected": "n0250"
+        }
+      ],
+      "recalls": 5
+    },
+    "writeback": {
+      "model_followup": {
+        "written": false
+      },
+      "model_note_scoring": {
+        "written": false
+      },
+      "rule_followup": {
+        "written": true,
+        "endpoint_correct": true,
+        "reopened_and_reused": true,
+        "invalidated_on_source_change": true,
+        "recomputed_correctly_with_rule": true,
+        "restored_after_source_undo": true,
+        "removed_after_write_undo": true
+      }
+    }
+  },
+  {
+    "id": "case-22",
+    "domain": "library",
+    "start": "Ysuquxj",
+    "depth": 4,
+    "status": "resolved",
+    "endpoint": "Dpfxknm",
+    "revision_source": "n0260",
+    "revision_target": "Twyspcf",
+    "revision_node": "Brjrrdc",
+    "notes": 16,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Ysuquxj",
+          "retrieved": [
+            "n0252",
+            "n0254",
+            "n0256",
+            "n0253"
+          ],
+          "selected": "n0254"
+        },
+        {
+          "cue": "Rfxrpka",
+          "retrieved": [
+            "n0252",
+            "n0254",
+            "n0256",
+            "n0253"
+          ],
+          "selected": "n0254"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Ysuquxj",
+          "retrieved": [
+            "n0252",
+            "n0254",
+            "n0256",
+            "n0253"
+          ],
+          "selected": "n0254"
+        },
+        {
+          "cue": "Rfxrpka",
+          "retrieved": [
+            "n0255",
+            "n0254",
+            "n0256",
+            "n0259",
+            "n0257"
+          ],
+          "selected": "n0257"
+        },
+        {
+          "cue": "Brjrrdc",
+          "retrieved": [
+            "n0258",
+            "n0262",
+            "n0260",
+            "n0259",
+            "n0257"
+          ],
+          "selected": "n0257"
+        }
+      ],
+      "recalls": 3
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Ysuquxj",
+          "retrieved": [
+            "n0252",
+            "n0254",
+            "n0256",
+            "n0253"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": "Dpfxknm",
+      "status": "resolved",
+      "steps": [
+        {
+          "cue": "Ysuquxj",
+          "retrieved": [
+            "n0252",
+            "n0254",
+            "n0256",
+            "n0253"
+          ],
+          "selected": "n0254"
+        },
+        {
+          "cue": "Rfxrpka",
+          "retrieved": [
+            "n0255",
+            "n0254",
+            "n0256",
+            "n0259",
+            "n0257"
+          ],
+          "selected": "n0257"
+        },
+        {
+          "cue": "Brjrrdc",
+          "retrieved": [
+            "n0258",
+            "n0262",
+            "n0260",
+            "n0259",
+            "n0257"
+          ],
+          "selected": "n0260"
+        },
+        {
+          "cue": "Drjgvcg",
+          "retrieved": [
+            "n0261",
+            "n0262",
+            "n0260",
+            "n0265",
+            "n0263"
+          ],
+          "selected": "n0263"
+        },
+        {
+          "cue": "Dpfxknm",
+          "retrieved": [
+            "n0264",
+            "n0265",
+            "n0263",
+            "n0266"
+          ],
+          "selected": "n0266"
+        }
+      ],
+      "recalls": 5
+    },
+    "writeback": {
+      "model_followup": {
+        "written": false
+      },
+      "model_note_scoring": {
+        "written": false
+      },
+      "rule_followup": {
+        "written": true,
+        "endpoint_correct": true,
+        "reopened_and_reused": true,
+        "invalidated_on_source_change": true,
+        "recomputed_correctly_with_rule": true,
+        "restored_after_source_undo": true,
+        "removed_after_write_undo": true
+      }
+    }
+  },
+  {
+    "id": "case-23",
+    "domain": "museum",
+    "start": "Drqacsu",
+    "depth": 4,
+    "status": "missing",
+    "endpoint": null,
+    "revision_source": null,
+    "revision_target": "Ymhzvzd",
+    "revision_node": "Kufmbqm",
+    "notes": 15,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Drqacsu",
+          "retrieved": [
+            "n0268",
+            "n0270",
+            "n0269",
+            "n0272"
+          ],
+          "selected": "n0270"
+        },
+        {
+          "cue": "Euwxbfs",
+          "retrieved": [
+            "n0268",
+            "n0270",
+            "n0269",
+            "n0272"
+          ],
+          "selected": "n0270"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Drqacsu",
+          "retrieved": [
+            "n0268",
+            "n0270",
+            "n0269",
+            "n0272"
+          ],
+          "selected": "n0270"
+        },
+        {
+          "cue": "Euwxbfs",
+          "retrieved": [
+            "n0271",
+            "n0270",
+            "n0275",
+            "n0272",
+            "n0273"
+          ],
+          "selected": "n0273"
+        },
+        {
+          "cue": "Kufmbqm",
+          "retrieved": [
+            "n0274",
+            "n0275",
+            "n0277",
+            "n0273"
+          ],
+          "selected": "n0273"
+        }
+      ],
+      "recalls": 3
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Drqacsu",
+          "retrieved": [
+            "n0268",
+            "n0270",
+            "n0269",
+            "n0272"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Drqacsu",
+          "retrieved": [
+            "n0268",
+            "n0270",
+            "n0269",
+            "n0272"
+          ],
+          "selected": "n0270"
+        },
+        {
+          "cue": "Euwxbfs",
+          "retrieved": [
+            "n0271",
+            "n0270",
+            "n0275",
+            "n0272",
+            "n0273"
+          ],
+          "selected": "n0273"
+        },
+        {
+          "cue": "Kufmbqm",
+          "retrieved": [
+            "n0274",
+            "n0275",
+            "n0277",
+            "n0273"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 3
+    }
+  },
+  {
+    "id": "case-24",
+    "domain": "library",
+    "start": "Ngfrscc",
+    "depth": 4,
+    "status": "cycle",
+    "endpoint": null,
+    "revision_source": null,
+    "revision_target": "Yczhfet",
+    "revision_node": "Keqhqwd",
+    "notes": 16,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Ngfrscc",
+          "retrieved": [
+            "n0283",
+            "n0291",
+            "n0287",
+            "n0285",
+            "n0284"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Ngfrscc",
+          "retrieved": [
+            "n0283",
+            "n0291",
+            "n0287",
+            "n0285",
+            "n0284"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Ngfrscc",
+          "retrieved": [
+            "n0283",
+            "n0291",
+            "n0287",
+            "n0285",
+            "n0284"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": null,
+      "status": "cycle",
+      "steps": [
+        {
+          "cue": "Ngfrscc",
+          "retrieved": [
+            "n0283",
+            "n0291",
+            "n0287",
+            "n0285",
+            "n0284"
+          ],
+          "selected": "n0285"
+        },
+        {
+          "cue": "Cuxjmes",
+          "retrieved": [
+            "n0286",
+            "n0290",
+            "n0287",
+            "n0285",
+            "n0288"
+          ],
+          "selected": "n0288"
+        },
+        {
+          "cue": "Keqhqwd",
+          "retrieved": [
+            "n0289",
+            "n0290",
+            "n0291",
+            "n0293",
+            "n0288"
+          ],
+          "selected": "n0291"
+        }
+      ],
+      "recalls": 3
+    }
+  },
+  {
+    "id": "case-25",
+    "domain": "museum",
+    "start": "Hhaxkhq",
+    "depth": 4,
+    "status": "conflict",
+    "endpoint": null,
+    "revision_source": null,
+    "revision_target": "Vwkmhxz",
+    "revision_node": "Mymrvge",
+    "notes": 17,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Hhaxkhq",
+          "retrieved": [
+            "n0299",
+            "n0300",
+            "n0301",
+            "n0303"
+          ],
+          "selected": "n0301"
+        },
+        {
+          "cue": "Wyevpgj",
+          "retrieved": [
+            "n0299",
+            "n0300",
+            "n0301",
+            "n0303"
+          ],
+          "selected": "n0301"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "conflict",
+      "steps": [
+        {
+          "cue": "Hhaxkhq",
+          "retrieved": [
+            "n0299",
+            "n0300",
+            "n0301",
+            "n0303"
+          ],
+          "selected": "n0301"
+        },
+        {
+          "cue": "Wyevpgj",
+          "retrieved": [
+            "n0302",
+            "n0306",
+            "n0301",
+            "n0303",
+            "n0304"
+          ],
+          "selected": "n0304"
+        },
+        {
+          "cue": "Mymrvge",
+          "retrieved": [
+            "n0305",
+            "n0306",
+            "n0308",
+            "n0310",
+            "n0307",
+            "n0304"
+          ],
+          "selected": null,
+          "conflicting": [
+            "n0308",
+            "n0307"
+          ]
+        }
+      ],
+      "recalls": 3
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Hhaxkhq",
+          "retrieved": [
+            "n0299",
+            "n0300",
+            "n0301",
+            "n0303"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": null,
+      "status": "conflict",
+      "steps": [
+        {
+          "cue": "Hhaxkhq",
+          "retrieved": [
+            "n0299",
+            "n0300",
+            "n0301",
+            "n0303"
+          ],
+          "selected": "n0301"
+        },
+        {
+          "cue": "Wyevpgj",
+          "retrieved": [
+            "n0302",
+            "n0306",
+            "n0301",
+            "n0303",
+            "n0304"
+          ],
+          "selected": "n0304"
+        },
+        {
+          "cue": "Mymrvge",
+          "retrieved": [
+            "n0305",
+            "n0306",
+            "n0308",
+            "n0310",
+            "n0307",
+            "n0304"
+          ],
+          "selected": null,
+          "conflicting": [
+            "n0308",
+            "n0307"
+          ]
+        }
+      ],
+      "recalls": 3
+    }
+  },
+  {
+    "id": "case-26",
+    "domain": "library",
+    "start": "Cfjnecn",
+    "depth": 4,
+    "status": "missing",
+    "endpoint": null,
+    "revision_source": null,
+    "revision_target": "Aqkwnmz",
+    "revision_node": "Zscjxts",
+    "notes": 15,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Cfjnecn",
+          "retrieved": [
+            "n0316",
+            "n0317",
+            "n0320",
+            "n0318"
+          ],
+          "selected": "n0318"
+        },
+        {
+          "cue": "Kmwcyfp",
+          "retrieved": [
+            "n0316",
+            "n0317",
+            "n0320",
+            "n0318"
+          ],
+          "selected": "n0318"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Cfjnecn",
+          "retrieved": [
+            "n0316",
+            "n0317",
+            "n0320",
+            "n0318"
+          ],
+          "selected": "n0318"
+        },
+        {
+          "cue": "Kmwcyfp",
+          "retrieved": [
+            "n0319",
+            "n0320",
+            "n0323",
+            "n0318",
+            "n0321"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 2
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Cfjnecn",
+          "retrieved": [
+            "n0316",
+            "n0317",
+            "n0320",
+            "n0318"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Cfjnecn",
+          "retrieved": [
+            "n0316",
+            "n0317",
+            "n0320",
+            "n0318"
+          ],
+          "selected": "n0318"
+        },
+        {
+          "cue": "Kmwcyfp",
+          "retrieved": [
+            "n0319",
+            "n0320",
+            "n0323",
+            "n0318",
+            "n0321"
+          ],
+          "selected": "n0321"
+        },
+        {
+          "cue": "Zscjxts",
+          "retrieved": [
+            "n0322",
+            "n0323",
+            "n0325",
+            "n0321"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 3
+    }
+  },
+  {
+    "id": "case-27",
+    "domain": "museum",
+    "start": "Ukzyhhj",
+    "depth": 4,
+    "status": "cycle",
+    "endpoint": null,
+    "revision_source": null,
+    "revision_target": "Vnmjjuy",
+    "revision_node": "Nphwkmw",
+    "notes": 16,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Ukzyhhj",
+          "retrieved": [
+            "n0331",
+            "n0333",
+            "n0332",
+            "n0335",
+            "n0339"
+          ],
+          "selected": "n0333"
+        },
+        {
+          "cue": "Rknzmxf",
+          "retrieved": [
+            "n0331",
+            "n0333",
+            "n0332",
+            "n0335",
+            "n0339"
+          ],
+          "selected": "n0333"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Ukzyhhj",
+          "retrieved": [
+            "n0331",
+            "n0333",
+            "n0332",
+            "n0335",
+            "n0339"
+          ],
+          "selected": "n0333"
+        },
+        {
+          "cue": "Rknzmxf",
+          "retrieved": [
+            "n0334",
+            "n0333",
+            "n0338",
+            "n0335",
+            "n0336"
+          ],
+          "selected": "n0336"
+        },
+        {
+          "cue": "Nphwkmw",
+          "retrieved": [
+            "n0337",
+            "n0341",
+            "n0338",
+            "n0339",
+            "n0336"
+          ],
+          "selected": "n0336"
+        }
+      ],
+      "recalls": 3
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Ukzyhhj",
+          "retrieved": [
+            "n0331",
+            "n0333",
+            "n0332",
+            "n0335",
+            "n0339"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": null,
+      "status": "cycle",
+      "steps": [
+        {
+          "cue": "Ukzyhhj",
+          "retrieved": [
+            "n0331",
+            "n0333",
+            "n0332",
+            "n0335",
+            "n0339"
+          ],
+          "selected": "n0333"
+        },
+        {
+          "cue": "Rknzmxf",
+          "retrieved": [
+            "n0334",
+            "n0333",
+            "n0338",
+            "n0335",
+            "n0336"
+          ],
+          "selected": "n0336"
+        },
+        {
+          "cue": "Nphwkmw",
+          "retrieved": [
+            "n0337",
+            "n0341",
+            "n0338",
+            "n0339",
+            "n0336"
+          ],
+          "selected": "n0339"
+        }
+      ],
+      "recalls": 3
+    }
+  },
+  {
+    "id": "case-28",
+    "domain": "library",
+    "start": "Brrtcem",
+    "depth": 4,
+    "status": "conflict",
+    "endpoint": null,
+    "revision_source": null,
+    "revision_target": "Jgkmxex",
+    "revision_node": "Udrdevq",
+    "notes": 17,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Brrtcem",
+          "retrieved": [
+            "n0347",
+            "n0349",
+            "n0351",
+            "n0348"
+          ],
+          "selected": "n0349"
+        },
+        {
+          "cue": "Xbhgdre",
+          "retrieved": [
+            "n0347",
+            "n0349",
+            "n0351",
+            "n0348"
+          ],
+          "selected": "n0349"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "conflict",
+      "steps": [
+        {
+          "cue": "Brrtcem",
+          "retrieved": [
+            "n0347",
+            "n0349",
+            "n0351",
+            "n0348"
+          ],
+          "selected": "n0349"
+        },
+        {
+          "cue": "Xbhgdre",
+          "retrieved": [
+            "n0350",
+            "n0349",
+            "n0351",
+            "n0354",
+            "n0352"
+          ],
+          "selected": "n0352"
+        },
+        {
+          "cue": "Udrdevq",
+          "retrieved": [
+            "n0353",
+            "n0358",
+            "n0355",
+            "n0356",
+            "n0354",
+            "n0352"
+          ],
+          "selected": null,
+          "conflicting": [
+            "n0355",
+            "n0356"
+          ]
+        }
+      ],
+      "recalls": 3
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Brrtcem",
+          "retrieved": [
+            "n0347",
+            "n0349",
+            "n0351",
+            "n0348"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": null,
+      "status": "conflict",
+      "steps": [
+        {
+          "cue": "Brrtcem",
+          "retrieved": [
+            "n0347",
+            "n0349",
+            "n0351",
+            "n0348"
+          ],
+          "selected": "n0349"
+        },
+        {
+          "cue": "Xbhgdre",
+          "retrieved": [
+            "n0350",
+            "n0349",
+            "n0351",
+            "n0354",
+            "n0352"
+          ],
+          "selected": "n0352"
+        },
+        {
+          "cue": "Udrdevq",
+          "retrieved": [
+            "n0353",
+            "n0358",
+            "n0355",
+            "n0356",
+            "n0354",
+            "n0352"
+          ],
+          "selected": null,
+          "conflicting": [
+            "n0355",
+            "n0356"
+          ]
+        }
+      ],
+      "recalls": 3
+    }
+  },
+  {
+    "id": "case-29",
+    "domain": "museum",
+    "start": "Yudymgp",
+    "depth": 6,
+    "status": "resolved",
+    "endpoint": "Gpyphcp",
+    "revision_source": "n0375",
+    "revision_target": "Kmpxnbv",
+    "revision_node": "Hvwtpbs",
+    "notes": 22,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Yudymgp",
+          "retrieved": [
+            "n0364",
+            "n0368",
+            "n0366",
+            "n0365"
+          ],
+          "selected": "n0366"
+        },
+        {
+          "cue": "Psfqubt",
+          "retrieved": [
+            "n0364",
+            "n0368",
+            "n0366",
+            "n0365"
+          ],
+          "selected": "n0366"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Yudymgp",
+          "retrieved": [
+            "n0364",
+            "n0368",
+            "n0366",
+            "n0365"
+          ],
+          "selected": "n0366"
+        },
+        {
+          "cue": "Psfqubt",
+          "retrieved": [
+            "n0367",
+            "n0368",
+            "n0366",
+            "n0371",
+            "n0369"
+          ],
+          "selected": "n0366"
+        }
+      ],
+      "recalls": 2
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Yudymgp",
+          "retrieved": [
+            "n0364",
+            "n0368",
+            "n0366",
+            "n0365"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": "Gpyphcp",
+      "status": "resolved",
+      "steps": [
+        {
+          "cue": "Yudymgp",
+          "retrieved": [
+            "n0364",
+            "n0368",
+            "n0366",
+            "n0365"
+          ],
+          "selected": "n0366"
+        },
+        {
+          "cue": "Psfqubt",
+          "retrieved": [
+            "n0367",
+            "n0368",
+            "n0366",
+            "n0371",
+            "n0369"
+          ],
+          "selected": "n0369"
+        },
+        {
+          "cue": "Jqdsbte",
+          "retrieved": [
+            "n0370",
+            "n0372",
+            "n0374",
+            "n0371",
+            "n0369"
+          ],
+          "selected": "n0372"
+        },
+        {
+          "cue": "Hvwtpbs",
+          "retrieved": [
+            "n0373",
+            "n0372",
+            "n0374",
+            "n0377",
+            "n0375"
+          ],
+          "selected": "n0375"
+        },
+        {
+          "cue": "Bvfabpd",
+          "retrieved": [
+            "n0376",
+            "n0380",
+            "n0378",
+            "n0377",
+            "n0375"
+          ],
+          "selected": "n0378"
+        },
+        {
+          "cue": "Brdmaee",
+          "retrieved": [
+            "n0379",
+            "n0380",
+            "n0378",
+            "n0383",
+            "n0381"
+          ],
+          "selected": "n0381"
+        },
+        {
+          "cue": "Gpyphcp",
+          "retrieved": [
+            "n0382",
+            "n0383",
+            "n0381",
+            "n0384"
+          ],
+          "selected": "n0384"
+        }
+      ],
+      "recalls": 7
+    },
+    "writeback": {
+      "model_followup": {
+        "written": false
+      },
+      "model_note_scoring": {
+        "written": false
+      },
+      "rule_followup": {
+        "written": true,
+        "endpoint_correct": true,
+        "reopened_and_reused": true,
+        "invalidated_on_source_change": true,
+        "recomputed_correctly_with_rule": true,
+        "restored_after_source_undo": true,
+        "removed_after_write_undo": true
+      }
+    }
+  },
+  {
+    "id": "case-30",
+    "domain": "library",
+    "start": "Fyuvnvr",
+    "depth": 6,
+    "status": "resolved",
+    "endpoint": "Jjusktx",
+    "revision_source": "n0397",
+    "revision_target": "Zeyeunz",
+    "revision_node": "Bwkpcrx",
+    "notes": 22,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Fyuvnvr",
+          "retrieved": [
+            "n0386",
+            "n0390",
+            "n0387",
+            "n0388"
+          ],
+          "selected": "n0388"
+        },
+        {
+          "cue": "Ycpduts",
+          "retrieved": [
+            "n0386",
+            "n0390",
+            "n0387",
+            "n0388"
+          ],
+          "selected": "n0388"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Fyuvnvr",
+          "retrieved": [
+            "n0386",
+            "n0390",
+            "n0387",
+            "n0388"
+          ],
+          "selected": "n0388"
+        },
+        {
+          "cue": "Ycpduts",
+          "retrieved": [
+            "n0389",
+            "n0393",
+            "n0390",
+            "n0388",
+            "n0391"
+          ],
+          "selected": "n0391"
+        },
+        {
+          "cue": "Bxtxmej",
+          "retrieved": [
+            "n0392",
+            "n0393",
+            "n0394",
+            "n0396",
+            "n0391"
+          ],
+          "selected": "n0394"
+        },
+        {
+          "cue": "Bwkpcrx",
+          "retrieved": [
+            "n0395",
+            "n0399",
+            "n0394",
+            "n0396",
+            "n0397"
+          ],
+          "selected": "n0397"
+        },
+        {
+          "cue": "Fcvhema",
+          "retrieved": [
+            "n0398",
+            "n0399",
+            "n0400",
+            "n0402",
+            "n0397"
+          ],
+          "selected": "n0397"
+        }
+      ],
+      "recalls": 5
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Fyuvnvr",
+          "retrieved": [
+            "n0386",
+            "n0390",
+            "n0387",
+            "n0388"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": "Jjusktx",
+      "status": "resolved",
+      "steps": [
+        {
+          "cue": "Fyuvnvr",
+          "retrieved": [
+            "n0386",
+            "n0390",
+            "n0387",
+            "n0388"
+          ],
+          "selected": "n0388"
+        },
+        {
+          "cue": "Ycpduts",
+          "retrieved": [
+            "n0389",
+            "n0393",
+            "n0390",
+            "n0388",
+            "n0391"
+          ],
+          "selected": "n0391"
+        },
+        {
+          "cue": "Bxtxmej",
+          "retrieved": [
+            "n0392",
+            "n0393",
+            "n0394",
+            "n0396",
+            "n0391"
+          ],
+          "selected": "n0394"
+        },
+        {
+          "cue": "Bwkpcrx",
+          "retrieved": [
+            "n0395",
+            "n0399",
+            "n0394",
+            "n0396",
+            "n0397"
+          ],
+          "selected": "n0397"
+        },
+        {
+          "cue": "Fcvhema",
+          "retrieved": [
+            "n0398",
+            "n0399",
+            "n0400",
+            "n0402",
+            "n0397"
+          ],
+          "selected": "n0400"
+        },
+        {
+          "cue": "Vnrbxav",
+          "retrieved": [
+            "n0401",
+            "n0400",
+            "n0405",
+            "n0402",
+            "n0403"
+          ],
+          "selected": "n0403"
+        },
+        {
+          "cue": "Jjusktx",
+          "retrieved": [
+            "n0404",
+            "n0405",
+            "n0403",
+            "n0406"
+          ],
+          "selected": "n0406"
+        }
+      ],
+      "recalls": 7
+    },
+    "writeback": {
+      "model_followup": {
+        "written": false
+      },
+      "model_note_scoring": {
+        "written": false
+      },
+      "rule_followup": {
+        "written": true,
+        "endpoint_correct": true,
+        "reopened_and_reused": true,
+        "invalidated_on_source_change": true,
+        "recomputed_correctly_with_rule": true,
+        "restored_after_source_undo": true,
+        "removed_after_write_undo": true
+      }
+    }
+  },
+  {
+    "id": "case-31",
+    "domain": "museum",
+    "start": "Whcmhbh",
+    "depth": 6,
+    "status": "resolved",
+    "endpoint": "Gfucteg",
+    "revision_source": "n0419",
+    "revision_target": "Ctmfpnw",
+    "revision_node": "Fwxudkd",
+    "notes": 22,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Whcmhbh",
+          "retrieved": [
+            "n0408",
+            "n0410",
+            "n0409",
+            "n0412"
+          ],
+          "selected": "n0410"
+        },
+        {
+          "cue": "Eqfputh",
+          "retrieved": [
+            "n0408",
+            "n0410",
+            "n0409",
+            "n0412"
+          ],
+          "selected": "n0410"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Whcmhbh",
+          "retrieved": [
+            "n0408",
+            "n0410",
+            "n0409",
+            "n0412"
+          ],
+          "selected": "n0410"
+        },
+        {
+          "cue": "Eqfputh",
+          "retrieved": [
+            "n0411",
+            "n0410",
+            "n0412",
+            "n0415",
+            "n0413"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 2
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Whcmhbh",
+          "retrieved": [
+            "n0408",
+            "n0410",
+            "n0409",
+            "n0412"
+          ],
+          "selected": "n0410"
+        },
+        {
+          "cue": "Eqfputh",
+          "retrieved": [
+            "n0411",
+            "n0410",
+            "n0412",
+            "n0415",
+            "n0413"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 2
+    },
+    "rule_followup": {
+      "endpoint": "Gfucteg",
+      "status": "resolved",
+      "steps": [
+        {
+          "cue": "Whcmhbh",
+          "retrieved": [
+            "n0408",
+            "n0410",
+            "n0409",
+            "n0412"
+          ],
+          "selected": "n0410"
+        },
+        {
+          "cue": "Eqfputh",
+          "retrieved": [
+            "n0411",
+            "n0410",
+            "n0412",
+            "n0415",
+            "n0413"
+          ],
+          "selected": "n0413"
+        },
+        {
+          "cue": "Vajncvg",
+          "retrieved": [
+            "n0414",
+            "n0418",
+            "n0415",
+            "n0416",
+            "n0413"
+          ],
+          "selected": "n0416"
+        },
+        {
+          "cue": "Fwxudkd",
+          "retrieved": [
+            "n0417",
+            "n0421",
+            "n0418",
+            "n0416",
+            "n0419"
+          ],
+          "selected": "n0419"
+        },
+        {
+          "cue": "Vrxuvxk",
+          "retrieved": [
+            "n0420",
+            "n0421",
+            "n0422",
+            "n0424",
+            "n0419"
+          ],
+          "selected": "n0422"
+        },
+        {
+          "cue": "Qyekejh",
+          "retrieved": [
+            "n0423",
+            "n0422",
+            "n0427",
+            "n0424",
+            "n0425"
+          ],
+          "selected": "n0425"
+        },
+        {
+          "cue": "Gfucteg",
+          "retrieved": [
+            "n0426",
+            "n0427",
+            "n0425",
+            "n0428"
+          ],
+          "selected": "n0428"
+        }
+      ],
+      "recalls": 7
+    },
+    "writeback": {
+      "model_followup": {
+        "written": false
+      },
+      "model_note_scoring": {
+        "written": false
+      },
+      "rule_followup": {
+        "written": true,
+        "endpoint_correct": true,
+        "reopened_and_reused": true,
+        "invalidated_on_source_change": true,
+        "recomputed_correctly_with_rule": true,
+        "restored_after_source_undo": true,
+        "removed_after_write_undo": true
+      }
+    }
+  },
+  {
+    "id": "case-32",
+    "domain": "library",
+    "start": "Gmpzfex",
+    "depth": 6,
+    "status": "resolved",
+    "endpoint": "Jdqgsru",
+    "revision_source": "n0441",
+    "revision_target": "Nkgwyst",
+    "revision_node": "Gjbtdsm",
+    "notes": 22,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Gmpzfex",
+          "retrieved": [
+            "n0430",
+            "n0434",
+            "n0431",
+            "n0432"
+          ],
+          "selected": "n0432"
+        },
+        {
+          "cue": "Guzvsta",
+          "retrieved": [
+            "n0430",
+            "n0434",
+            "n0431",
+            "n0432"
+          ],
+          "selected": "n0432"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Gmpzfex",
+          "retrieved": [
+            "n0430",
+            "n0434",
+            "n0431",
+            "n0432"
+          ],
+          "selected": "n0432"
+        },
+        {
+          "cue": "Guzvsta",
+          "retrieved": [
+            "n0433",
+            "n0437",
+            "n0434",
+            "n0432",
+            "n0435"
+          ],
+          "selected": "n0432"
+        }
+      ],
+      "recalls": 2
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Gmpzfex",
+          "retrieved": [
+            "n0430",
+            "n0434",
+            "n0431",
+            "n0432"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": "Jdqgsru",
+      "status": "resolved",
+      "steps": [
+        {
+          "cue": "Gmpzfex",
+          "retrieved": [
+            "n0430",
+            "n0434",
+            "n0431",
+            "n0432"
+          ],
+          "selected": "n0432"
+        },
+        {
+          "cue": "Guzvsta",
+          "retrieved": [
+            "n0433",
+            "n0437",
+            "n0434",
+            "n0432",
+            "n0435"
+          ],
+          "selected": "n0435"
+        },
+        {
+          "cue": "Cwrzmgp",
+          "retrieved": [
+            "n0436",
+            "n0438",
+            "n0437",
+            "n0440",
+            "n0435"
+          ],
+          "selected": "n0438"
+        },
+        {
+          "cue": "Gjbtdsm",
+          "retrieved": [
+            "n0439",
+            "n0438",
+            "n0440",
+            "n0443",
+            "n0441"
+          ],
+          "selected": "n0441"
+        },
+        {
+          "cue": "Bdcwayk",
+          "retrieved": [
+            "n0442",
+            "n0446",
+            "n0443",
+            "n0444",
+            "n0441"
+          ],
+          "selected": "n0444"
+        },
+        {
+          "cue": "Xtqzawt",
+          "retrieved": [
+            "n0445",
+            "n0446",
+            "n0449",
+            "n0444",
+            "n0447"
+          ],
+          "selected": "n0447"
+        },
+        {
+          "cue": "Jdqgsru",
+          "retrieved": [
+            "n0448",
+            "n0449",
+            "n0447",
+            "n0450"
+          ],
+          "selected": "n0450"
+        }
+      ],
+      "recalls": 7
+    },
+    "writeback": {
+      "model_followup": {
+        "written": false
+      },
+      "model_note_scoring": {
+        "written": false
+      },
+      "rule_followup": {
+        "written": true,
+        "endpoint_correct": true,
+        "reopened_and_reused": true,
+        "invalidated_on_source_change": true,
+        "recomputed_correctly_with_rule": true,
+        "restored_after_source_undo": true,
+        "removed_after_write_undo": true
+      }
+    }
+  },
+  {
+    "id": "case-33",
+    "domain": "museum",
+    "start": "Fxdgaan",
+    "depth": 6,
+    "status": "resolved",
+    "endpoint": "Msfurhj",
+    "revision_source": "n0463",
+    "revision_target": "Btyrxgt",
+    "revision_node": "Ycbkykx",
+    "notes": 22,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Fxdgaan",
+          "retrieved": [
+            "n0452",
+            "n0453",
+            "n0454",
+            "n0456"
+          ],
+          "selected": "n0454"
+        },
+        {
+          "cue": "Rmwwnst",
+          "retrieved": [
+            "n0452",
+            "n0453",
+            "n0454",
+            "n0456"
+          ],
+          "selected": "n0454"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Fxdgaan",
+          "retrieved": [
+            "n0452",
+            "n0453",
+            "n0454",
+            "n0456"
+          ],
+          "selected": "n0454"
+        },
+        {
+          "cue": "Rmwwnst",
+          "retrieved": [
+            "n0455",
+            "n0459",
+            "n0454",
+            "n0456",
+            "n0457"
+          ],
+          "selected": "n0457"
+        },
+        {
+          "cue": "Xtpgnpy",
+          "retrieved": [
+            "n0458",
+            "n0460",
+            "n0462",
+            "n0459",
+            "n0457"
+          ],
+          "selected": "n0457"
+        }
+      ],
+      "recalls": 3
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Fxdgaan",
+          "retrieved": [
+            "n0452",
+            "n0453",
+            "n0454",
+            "n0456"
+          ],
+          "selected": "n0454"
+        },
+        {
+          "cue": "Rmwwnst",
+          "retrieved": [
+            "n0455",
+            "n0459",
+            "n0454",
+            "n0456",
+            "n0457"
+          ],
+          "selected": "n0454"
+        }
+      ],
+      "recalls": 2
+    },
+    "rule_followup": {
+      "endpoint": "Msfurhj",
+      "status": "resolved",
+      "steps": [
+        {
+          "cue": "Fxdgaan",
+          "retrieved": [
+            "n0452",
+            "n0453",
+            "n0454",
+            "n0456"
+          ],
+          "selected": "n0454"
+        },
+        {
+          "cue": "Rmwwnst",
+          "retrieved": [
+            "n0455",
+            "n0459",
+            "n0454",
+            "n0456",
+            "n0457"
+          ],
+          "selected": "n0457"
+        },
+        {
+          "cue": "Xtpgnpy",
+          "retrieved": [
+            "n0458",
+            "n0460",
+            "n0462",
+            "n0459",
+            "n0457"
+          ],
+          "selected": "n0460"
+        },
+        {
+          "cue": "Ycbkykx",
+          "retrieved": [
+            "n0461",
+            "n0460",
+            "n0462",
+            "n0465",
+            "n0463"
+          ],
+          "selected": "n0463"
+        },
+        {
+          "cue": "Qckstxz",
+          "retrieved": [
+            "n0464",
+            "n0466",
+            "n0465",
+            "n0468",
+            "n0463"
+          ],
+          "selected": "n0466"
+        },
+        {
+          "cue": "Rpjzmda",
+          "retrieved": [
+            "n0467",
+            "n0471",
+            "n0466",
+            "n0468",
+            "n0469"
+          ],
+          "selected": "n0469"
+        },
+        {
+          "cue": "Msfurhj",
+          "retrieved": [
+            "n0470",
+            "n0471",
+            "n0469",
+            "n0472"
+          ],
+          "selected": "n0472"
+        }
+      ],
+      "recalls": 7
+    },
+    "writeback": {
+      "model_followup": {
+        "written": false
+      },
+      "model_note_scoring": {
+        "written": false
+      },
+      "rule_followup": {
+        "written": true,
+        "endpoint_correct": true,
+        "reopened_and_reused": true,
+        "invalidated_on_source_change": true,
+        "recomputed_correctly_with_rule": true,
+        "restored_after_source_undo": true,
+        "removed_after_write_undo": true
+      }
+    }
+  },
+  {
+    "id": "case-34",
+    "domain": "library",
+    "start": "Zguuyuk",
+    "depth": 6,
+    "status": "resolved",
+    "endpoint": "Pjamfpd",
+    "revision_source": "n0485",
+    "revision_target": "Znsdurv",
+    "revision_node": "Vbdsdrh",
+    "notes": 22,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Zguuyuk",
+          "retrieved": [
+            "n0474",
+            "n0478",
+            "n0476",
+            "n0475"
+          ],
+          "selected": "n0476"
+        },
+        {
+          "cue": "Awghsfx",
+          "retrieved": [
+            "n0474",
+            "n0478",
+            "n0476",
+            "n0475"
+          ],
+          "selected": "n0476"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Zguuyuk",
+          "retrieved": [
+            "n0474",
+            "n0478",
+            "n0476",
+            "n0475"
+          ],
+          "selected": "n0476"
+        },
+        {
+          "cue": "Awghsfx",
+          "retrieved": [
+            "n0477",
+            "n0478",
+            "n0476",
+            "n0481",
+            "n0479"
+          ],
+          "selected": "n0476"
+        }
+      ],
+      "recalls": 2
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Zguuyuk",
+          "retrieved": [
+            "n0474",
+            "n0478",
+            "n0476",
+            "n0475"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": "Pjamfpd",
+      "status": "resolved",
+      "steps": [
+        {
+          "cue": "Zguuyuk",
+          "retrieved": [
+            "n0474",
+            "n0478",
+            "n0476",
+            "n0475"
+          ],
+          "selected": "n0476"
+        },
+        {
+          "cue": "Awghsfx",
+          "retrieved": [
+            "n0477",
+            "n0478",
+            "n0476",
+            "n0481",
+            "n0479"
+          ],
+          "selected": "n0479"
+        },
+        {
+          "cue": "Scqmjhv",
+          "retrieved": [
+            "n0480",
+            "n0484",
+            "n0482",
+            "n0481",
+            "n0479"
+          ],
+          "selected": "n0482"
+        },
+        {
+          "cue": "Vbdsdrh",
+          "retrieved": [
+            "n0483",
+            "n0484",
+            "n0482",
+            "n0487",
+            "n0485"
+          ],
+          "selected": "n0485"
+        },
+        {
+          "cue": "Pqwthkf",
+          "retrieved": [
+            "n0486",
+            "n0490",
+            "n0488",
+            "n0487",
+            "n0485"
+          ],
+          "selected": "n0488"
+        },
+        {
+          "cue": "Gjsrqfp",
+          "retrieved": [
+            "n0489",
+            "n0490",
+            "n0493",
+            "n0488",
+            "n0491"
+          ],
+          "selected": "n0491"
+        },
+        {
+          "cue": "Pjamfpd",
+          "retrieved": [
+            "n0492",
+            "n0493",
+            "n0491",
+            "n0494"
+          ],
+          "selected": "n0494"
+        }
+      ],
+      "recalls": 7
+    },
+    "writeback": {
+      "model_followup": {
+        "written": false
+      },
+      "model_note_scoring": {
+        "written": false
+      },
+      "rule_followup": {
+        "written": true,
+        "endpoint_correct": true,
+        "reopened_and_reused": true,
+        "invalidated_on_source_change": true,
+        "recomputed_correctly_with_rule": true,
+        "restored_after_source_undo": true,
+        "removed_after_write_undo": true
+      }
+    }
+  },
+  {
+    "id": "case-35",
+    "domain": "museum",
+    "start": "Wbdskgn",
+    "depth": 6,
+    "status": "resolved",
+    "endpoint": "Hbrdgze",
+    "revision_source": "n0507",
+    "revision_target": "Xhcveqb",
+    "revision_node": "Xcrbeqe",
+    "notes": 22,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Wbdskgn",
+          "retrieved": [
+            "n0496",
+            "n0497",
+            "n0498",
+            "n0500"
+          ],
+          "selected": "n0498"
+        },
+        {
+          "cue": "Zysaukp",
+          "retrieved": [
+            "n0496",
+            "n0497",
+            "n0498",
+            "n0500"
+          ],
+          "selected": "n0498"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Wbdskgn",
+          "retrieved": [
+            "n0496",
+            "n0497",
+            "n0498",
+            "n0500"
+          ],
+          "selected": "n0498"
+        },
+        {
+          "cue": "Zysaukp",
+          "retrieved": [
+            "n0499",
+            "n0498",
+            "n0500",
+            "n0503",
+            "n0501"
+          ],
+          "selected": "n0501"
+        },
+        {
+          "cue": "Xaebjds",
+          "retrieved": [
+            "n0502",
+            "n0504",
+            "n0503",
+            "n0506",
+            "n0501"
+          ],
+          "selected": "n0504"
+        },
+        {
+          "cue": "Xcrbeqe",
+          "retrieved": [
+            "n0505",
+            "n0504",
+            "n0509",
+            "n0506",
+            "n0507"
+          ],
+          "selected": "n0504"
+        }
+      ],
+      "recalls": 4
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Wbdskgn",
+          "retrieved": [
+            "n0496",
+            "n0497",
+            "n0498",
+            "n0500"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": "Hbrdgze",
+      "status": "resolved",
+      "steps": [
+        {
+          "cue": "Wbdskgn",
+          "retrieved": [
+            "n0496",
+            "n0497",
+            "n0498",
+            "n0500"
+          ],
+          "selected": "n0498"
+        },
+        {
+          "cue": "Zysaukp",
+          "retrieved": [
+            "n0499",
+            "n0498",
+            "n0500",
+            "n0503",
+            "n0501"
+          ],
+          "selected": "n0501"
+        },
+        {
+          "cue": "Xaebjds",
+          "retrieved": [
+            "n0502",
+            "n0504",
+            "n0503",
+            "n0506",
+            "n0501"
+          ],
+          "selected": "n0504"
+        },
+        {
+          "cue": "Xcrbeqe",
+          "retrieved": [
+            "n0505",
+            "n0504",
+            "n0509",
+            "n0506",
+            "n0507"
+          ],
+          "selected": "n0507"
+        },
+        {
+          "cue": "Nmtvahj",
+          "retrieved": [
+            "n0508",
+            "n0510",
+            "n0512",
+            "n0509",
+            "n0507"
+          ],
+          "selected": "n0510"
+        },
+        {
+          "cue": "Ayrmqyq",
+          "retrieved": [
+            "n0511",
+            "n0510",
+            "n0512",
+            "n0515",
+            "n0513"
+          ],
+          "selected": "n0513"
+        },
+        {
+          "cue": "Hbrdgze",
+          "retrieved": [
+            "n0514",
+            "n0515",
+            "n0513",
+            "n0516"
+          ],
+          "selected": "n0516"
+        }
+      ],
+      "recalls": 7
+    },
+    "writeback": {
+      "model_followup": {
+        "written": false
+      },
+      "model_note_scoring": {
+        "written": false
+      },
+      "rule_followup": {
+        "written": true,
+        "endpoint_correct": true,
+        "reopened_and_reused": true,
+        "invalidated_on_source_change": true,
+        "recomputed_correctly_with_rule": true,
+        "restored_after_source_undo": true,
+        "removed_after_write_undo": true
+      }
+    }
+  },
+  {
+    "id": "case-36",
+    "domain": "library",
+    "start": "Wymnqfp",
+    "depth": 6,
+    "status": "resolved",
+    "endpoint": "Muadsth",
+    "revision_source": "n0529",
+    "revision_target": "Zssddvb",
+    "revision_node": "Sqqxupr",
+    "notes": 22,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Wymnqfp",
+          "retrieved": [
+            "n0518",
+            "n0519",
+            "n0520",
+            "n0522"
+          ],
+          "selected": "n0520"
+        },
+        {
+          "cue": "Pkkehbv",
+          "retrieved": [
+            "n0518",
+            "n0519",
+            "n0520",
+            "n0522"
+          ],
+          "selected": "n0520"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Wymnqfp",
+          "retrieved": [
+            "n0518",
+            "n0519",
+            "n0520",
+            "n0522"
+          ],
+          "selected": "n0520"
+        },
+        {
+          "cue": "Pkkehbv",
+          "retrieved": [
+            "n0521",
+            "n0520",
+            "n0522",
+            "n0525",
+            "n0523"
+          ],
+          "selected": "n0523"
+        },
+        {
+          "cue": "Hztwhrx",
+          "retrieved": [
+            "n0524",
+            "n0528",
+            "n0526",
+            "n0525",
+            "n0523"
+          ],
+          "selected": "n0523"
+        }
+      ],
+      "recalls": 3
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Wymnqfp",
+          "retrieved": [
+            "n0518",
+            "n0519",
+            "n0520",
+            "n0522"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": "Muadsth",
+      "status": "resolved",
+      "steps": [
+        {
+          "cue": "Wymnqfp",
+          "retrieved": [
+            "n0518",
+            "n0519",
+            "n0520",
+            "n0522"
+          ],
+          "selected": "n0520"
+        },
+        {
+          "cue": "Pkkehbv",
+          "retrieved": [
+            "n0521",
+            "n0520",
+            "n0522",
+            "n0525",
+            "n0523"
+          ],
+          "selected": "n0523"
+        },
+        {
+          "cue": "Hztwhrx",
+          "retrieved": [
+            "n0524",
+            "n0528",
+            "n0526",
+            "n0525",
+            "n0523"
+          ],
+          "selected": "n0526"
+        },
+        {
+          "cue": "Sqqxupr",
+          "retrieved": [
+            "n0527",
+            "n0528",
+            "n0526",
+            "n0531",
+            "n0529"
+          ],
+          "selected": "n0529"
+        },
+        {
+          "cue": "Rwgkgwt",
+          "retrieved": [
+            "n0530",
+            "n0534",
+            "n0532",
+            "n0531",
+            "n0529"
+          ],
+          "selected": "n0532"
+        },
+        {
+          "cue": "Zdfdrjj",
+          "retrieved": [
+            "n0533",
+            "n0534",
+            "n0532",
+            "n0537",
+            "n0535"
+          ],
+          "selected": "n0535"
+        },
+        {
+          "cue": "Muadsth",
+          "retrieved": [
+            "n0536",
+            "n0537",
+            "n0535",
+            "n0538"
+          ],
+          "selected": "n0538"
+        }
+      ],
+      "recalls": 7
+    },
+    "writeback": {
+      "model_followup": {
+        "written": false
+      },
+      "model_note_scoring": {
+        "written": false
+      },
+      "rule_followup": {
+        "written": true,
+        "endpoint_correct": true,
+        "reopened_and_reused": true,
+        "invalidated_on_source_change": true,
+        "recomputed_correctly_with_rule": true,
+        "restored_after_source_undo": true,
+        "removed_after_write_undo": true
+      }
+    }
+  },
+  {
+    "id": "case-37",
+    "domain": "museum",
+    "start": "Vacpckp",
+    "depth": 6,
+    "status": "missing",
+    "endpoint": null,
+    "revision_source": null,
+    "revision_target": "Tqrnmep",
+    "revision_node": "Qpbampy",
+    "notes": 21,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Vacpckp",
+          "retrieved": [
+            "n0540",
+            "n0541",
+            "n0544",
+            "n0542"
+          ],
+          "selected": "n0542"
+        },
+        {
+          "cue": "Ssfwfzn",
+          "retrieved": [
+            "n0540",
+            "n0541",
+            "n0544",
+            "n0542"
+          ],
+          "selected": "n0542"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Vacpckp",
+          "retrieved": [
+            "n0540",
+            "n0541",
+            "n0544",
+            "n0542"
+          ],
+          "selected": "n0542"
+        },
+        {
+          "cue": "Ssfwfzn",
+          "retrieved": [
+            "n0543",
+            "n0547",
+            "n0544",
+            "n0542",
+            "n0545"
+          ],
+          "selected": "n0542"
+        }
+      ],
+      "recalls": 2
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Vacpckp",
+          "retrieved": [
+            "n0540",
+            "n0541",
+            "n0544",
+            "n0542"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Vacpckp",
+          "retrieved": [
+            "n0540",
+            "n0541",
+            "n0544",
+            "n0542"
+          ],
+          "selected": "n0542"
+        },
+        {
+          "cue": "Ssfwfzn",
+          "retrieved": [
+            "n0543",
+            "n0547",
+            "n0544",
+            "n0542",
+            "n0545"
+          ],
+          "selected": "n0545"
+        },
+        {
+          "cue": "Yapmdpa",
+          "retrieved": [
+            "n0546",
+            "n0550",
+            "n0547",
+            "n0548",
+            "n0545"
+          ],
+          "selected": "n0548"
+        },
+        {
+          "cue": "Qpbampy",
+          "retrieved": [
+            "n0549",
+            "n0550",
+            "n0552",
+            "n0548"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 4
+    }
+  },
+  {
+    "id": "case-38",
+    "domain": "library",
+    "start": "Vxdtpfb",
+    "depth": 6,
+    "status": "cycle",
+    "endpoint": null,
+    "revision_source": null,
+    "revision_target": "Qmujdnt",
+    "revision_node": "Bugmsmf",
+    "notes": 22,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Vxdtpfb",
+          "retrieved": [
+            "n0561",
+            "n0565",
+            "n0562",
+            "n0563",
+            "n0572"
+          ],
+          "selected": "n0563"
+        },
+        {
+          "cue": "Vyzjfqf",
+          "retrieved": [
+            "n0561",
+            "n0565",
+            "n0562",
+            "n0563",
+            "n0572"
+          ],
+          "selected": "n0563"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Vxdtpfb",
+          "retrieved": [
+            "n0561",
+            "n0565",
+            "n0562",
+            "n0563",
+            "n0572"
+          ],
+          "selected": "n0563"
+        },
+        {
+          "cue": "Vyzjfqf",
+          "retrieved": [
+            "n0564",
+            "n0565",
+            "n0568",
+            "n0563",
+            "n0566"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 2
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Vxdtpfb",
+          "retrieved": [
+            "n0561",
+            "n0565",
+            "n0562",
+            "n0563",
+            "n0572"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": null,
+      "status": "cycle",
+      "steps": [
+        {
+          "cue": "Vxdtpfb",
+          "retrieved": [
+            "n0561",
+            "n0565",
+            "n0562",
+            "n0563",
+            "n0572"
+          ],
+          "selected": "n0563"
+        },
+        {
+          "cue": "Vyzjfqf",
+          "retrieved": [
+            "n0564",
+            "n0565",
+            "n0568",
+            "n0563",
+            "n0566"
+          ],
+          "selected": "n0566"
+        },
+        {
+          "cue": "Bdemyza",
+          "retrieved": [
+            "n0567",
+            "n0569",
+            "n0571",
+            "n0568",
+            "n0566"
+          ],
+          "selected": "n0569"
+        },
+        {
+          "cue": "Bugmsmf",
+          "retrieved": [
+            "n0570",
+            "n0574",
+            "n0569",
+            "n0571",
+            "n0572"
+          ],
+          "selected": "n0572"
+        }
+      ],
+      "recalls": 4
+    }
+  },
+  {
+    "id": "case-39",
+    "domain": "museum",
+    "start": "Tgbuyfb",
+    "depth": 6,
+    "status": "conflict",
+    "endpoint": null,
+    "revision_source": null,
+    "revision_target": "Jyqktwx",
+    "revision_node": "Udxrzcq",
+    "notes": 23,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Tgbuyfb",
+          "retrieved": [
+            "n0583",
+            "n0587",
+            "n0585",
+            "n0584"
+          ],
+          "selected": "n0585"
+        },
+        {
+          "cue": "Tkzhyku",
+          "retrieved": [
+            "n0583",
+            "n0587",
+            "n0585",
+            "n0584"
+          ],
+          "selected": "n0585"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Tgbuyfb",
+          "retrieved": [
+            "n0583",
+            "n0587",
+            "n0585",
+            "n0584"
+          ],
+          "selected": "n0585"
+        },
+        {
+          "cue": "Tkzhyku",
+          "retrieved": [
+            "n0586",
+            "n0590",
+            "n0587",
+            "n0585",
+            "n0588"
+          ],
+          "selected": "n0585"
+        }
+      ],
+      "recalls": 2
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Tgbuyfb",
+          "retrieved": [
+            "n0583",
+            "n0587",
+            "n0585",
+            "n0584"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": null,
+      "status": "conflict",
+      "steps": [
+        {
+          "cue": "Tgbuyfb",
+          "retrieved": [
+            "n0583",
+            "n0587",
+            "n0585",
+            "n0584"
+          ],
+          "selected": "n0585"
+        },
+        {
+          "cue": "Tkzhyku",
+          "retrieved": [
+            "n0586",
+            "n0590",
+            "n0587",
+            "n0585",
+            "n0588"
+          ],
+          "selected": "n0588"
+        },
+        {
+          "cue": "Rfbyqvx",
+          "retrieved": [
+            "n0589",
+            "n0590",
+            "n0591",
+            "n0593",
+            "n0588"
+          ],
+          "selected": "n0591"
+        },
+        {
+          "cue": "Udxrzcq",
+          "retrieved": [
+            "n0592",
+            "n0595",
+            "n0591",
+            "n0593",
+            "n0597",
+            "n0594"
+          ],
+          "selected": null,
+          "conflicting": [
+            "n0595",
+            "n0594"
+          ]
+        }
+      ],
+      "recalls": 4
+    }
+  },
+  {
+    "id": "case-40",
+    "domain": "library",
+    "start": "Vsfaqze",
+    "depth": 6,
+    "status": "missing",
+    "endpoint": null,
+    "revision_source": null,
+    "revision_target": "Yxzfagp",
+    "revision_node": "Adspers",
+    "notes": 21,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Vsfaqze",
+          "retrieved": [
+            "n0606",
+            "n0607",
+            "n0608",
+            "n0610"
+          ],
+          "selected": "n0608"
+        },
+        {
+          "cue": "Ymtqkmk",
+          "retrieved": [
+            "n0606",
+            "n0607",
+            "n0608",
+            "n0610"
+          ],
+          "selected": "n0608"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Vsfaqze",
+          "retrieved": [
+            "n0606",
+            "n0607",
+            "n0608",
+            "n0610"
+          ],
+          "selected": "n0608"
+        },
+        {
+          "cue": "Ymtqkmk",
+          "retrieved": [
+            "n0609",
+            "n0608",
+            "n0610",
+            "n0613",
+            "n0611"
+          ],
+          "selected": "n0611"
+        },
+        {
+          "cue": "Bjfyrgq",
+          "retrieved": [
+            "n0612",
+            "n0614",
+            "n0616",
+            "n0613",
+            "n0611"
+          ],
+          "selected": "n0611"
+        }
+      ],
+      "recalls": 3
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Vsfaqze",
+          "retrieved": [
+            "n0606",
+            "n0607",
+            "n0608",
+            "n0610"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Vsfaqze",
+          "retrieved": [
+            "n0606",
+            "n0607",
+            "n0608",
+            "n0610"
+          ],
+          "selected": "n0608"
+        },
+        {
+          "cue": "Ymtqkmk",
+          "retrieved": [
+            "n0609",
+            "n0608",
+            "n0610",
+            "n0613",
+            "n0611"
+          ],
+          "selected": "n0611"
+        },
+        {
+          "cue": "Bjfyrgq",
+          "retrieved": [
+            "n0612",
+            "n0614",
+            "n0616",
+            "n0613",
+            "n0611"
+          ],
+          "selected": "n0614"
+        },
+        {
+          "cue": "Adspers",
+          "retrieved": [
+            "n0615",
+            "n0618",
+            "n0614",
+            "n0616"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 4
+    }
+  },
+  {
+    "id": "case-41",
+    "domain": "museum",
+    "start": "Zzcvrwk",
+    "depth": 6,
+    "status": "cycle",
+    "endpoint": null,
+    "revision_source": null,
+    "revision_target": "Sehqtbw",
+    "revision_node": "Azvrkee",
+    "notes": 22,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Zzcvrwk",
+          "retrieved": [
+            "n0627",
+            "n0631",
+            "n0628",
+            "n0629",
+            "n0638"
+          ],
+          "selected": "n0629"
+        },
+        {
+          "cue": "Gbydgdb",
+          "retrieved": [
+            "n0627",
+            "n0631",
+            "n0628",
+            "n0629",
+            "n0638"
+          ],
+          "selected": "n0629"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Zzcvrwk",
+          "retrieved": [
+            "n0627",
+            "n0631",
+            "n0628",
+            "n0629",
+            "n0638"
+          ],
+          "selected": "n0629"
+        },
+        {
+          "cue": "Gbydgdb",
+          "retrieved": [
+            "n0630",
+            "n0634",
+            "n0631",
+            "n0629",
+            "n0632"
+          ],
+          "selected": "n0632"
+        },
+        {
+          "cue": "Pqbgjmq",
+          "retrieved": [
+            "n0633",
+            "n0634",
+            "n0635",
+            "n0637",
+            "n0632"
+          ],
+          "selected": "n0632"
+        }
+      ],
+      "recalls": 3
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Zzcvrwk",
+          "retrieved": [
+            "n0627",
+            "n0631",
+            "n0628",
+            "n0629",
+            "n0638"
+          ],
+          "selected": "n0629"
+        },
+        {
+          "cue": "Gbydgdb",
+          "retrieved": [
+            "n0630",
+            "n0634",
+            "n0631",
+            "n0629",
+            "n0632"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 2
+    },
+    "rule_followup": {
+      "endpoint": null,
+      "status": "cycle",
+      "steps": [
+        {
+          "cue": "Zzcvrwk",
+          "retrieved": [
+            "n0627",
+            "n0631",
+            "n0628",
+            "n0629",
+            "n0638"
+          ],
+          "selected": "n0629"
+        },
+        {
+          "cue": "Gbydgdb",
+          "retrieved": [
+            "n0630",
+            "n0634",
+            "n0631",
+            "n0629",
+            "n0632"
+          ],
+          "selected": "n0632"
+        },
+        {
+          "cue": "Pqbgjmq",
+          "retrieved": [
+            "n0633",
+            "n0634",
+            "n0635",
+            "n0637",
+            "n0632"
+          ],
+          "selected": "n0635"
+        },
+        {
+          "cue": "Azvrkee",
+          "retrieved": [
+            "n0636",
+            "n0635",
+            "n0637",
+            "n0640",
+            "n0638"
+          ],
+          "selected": "n0638"
+        }
+      ],
+      "recalls": 4
+    }
+  },
+  {
+    "id": "case-42",
+    "domain": "library",
+    "start": "Kjcubya",
+    "depth": 6,
+    "status": "conflict",
+    "endpoint": null,
+    "revision_source": null,
+    "revision_target": "Kgvgxcd",
+    "revision_node": "Rwzugzj",
+    "notes": 23,
+    "single_retrieval": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Kjcubya",
+          "retrieved": [
+            "n0649",
+            "n0653",
+            "n0650",
+            "n0651"
+          ],
+          "selected": "n0651"
+        },
+        {
+          "cue": "Tadhcsf",
+          "retrieved": [
+            "n0649",
+            "n0653",
+            "n0650",
+            "n0651"
+          ],
+          "selected": "n0651"
+        }
+      ],
+      "recalls": 1
+    },
+    "model_followup": {
+      "endpoint": null,
+      "status": "wrong_note",
+      "steps": [
+        {
+          "cue": "Kjcubya",
+          "retrieved": [
+            "n0649",
+            "n0653",
+            "n0650",
+            "n0651"
+          ],
+          "selected": "n0651"
+        },
+        {
+          "cue": "Tadhcsf",
+          "retrieved": [
+            "n0652",
+            "n0653",
+            "n0651",
+            "n0656",
+            "n0654"
+          ],
+          "selected": "n0654"
+        },
+        {
+          "cue": "Nmkbusn",
+          "retrieved": [
+            "n0655",
+            "n0659",
+            "n0657",
+            "n0656",
+            "n0654"
+          ],
+          "selected": "n0654"
+        }
+      ],
+      "recalls": 3
+    },
+    "model_note_scoring": {
+      "endpoint": null,
+      "status": "missing",
+      "steps": [
+        {
+          "cue": "Kjcubya",
+          "retrieved": [
+            "n0649",
+            "n0653",
+            "n0650",
+            "n0651"
+          ],
+          "selected": null
+        }
+      ],
+      "recalls": 1
+    },
+    "rule_followup": {
+      "endpoint": null,
+      "status": "conflict",
+      "steps": [
+        {
+          "cue": "Kjcubya",
+          "retrieved": [
+            "n0649",
+            "n0653",
+            "n0650",
+            "n0651"
+          ],
+          "selected": "n0651"
+        },
+        {
+          "cue": "Tadhcsf",
+          "retrieved": [
+            "n0652",
+            "n0653",
+            "n0651",
+            "n0656",
+            "n0654"
+          ],
+          "selected": "n0654"
+        },
+        {
+          "cue": "Nmkbusn",
+          "retrieved": [
+            "n0655",
+            "n0659",
+            "n0657",
+            "n0656",
+            "n0654"
+          ],
+          "selected": "n0657"
+        },
+        {
+          "cue": "Rwzugzj",
+          "retrieved": [
+            "n0658",
+            "n0659",
+            "n0657",
+            "n0661",
+            "n0663",
+            "n0660"
+          ],
+          "selected": null,
+          "conflicting": [
+            "n0661",
+            "n0660"
+          ]
+        }
+      ],
+      "recalls": 4
+    }
+  }
+]
