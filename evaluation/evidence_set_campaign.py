@@ -15,7 +15,7 @@ from training.train_duplex_text import write_json
 
 OUT = Path("experiments/coded_memory/evidence_sets")
 DATASETS = ("nq", "trivia")
-VARIANTS = ("span", "source", "neural", "frozen", "early", "final")
+VARIANTS = ("span", "source", "neural", "frozen", "early", "final", "last")
 
 
 def read(path):
@@ -38,6 +38,25 @@ def snapshot(source, target):
                "settings": settings, "trainer_status_at_copy": read(source / "status.json")})
 
 
+def export_last(source, target, report):
+    import torch
+    from safetensors.torch import save_file
+
+    if (target / "report.json").is_file():
+        return
+    checkpoint = source / "latest.pt"
+    if file_sha256(checkpoint) != report["latest_sha256"]:
+        raise ValueError("last verifier checkpoint failed its training receipt")
+    target.mkdir(exist_ok=True)
+    for name in ("config.json", "tokenizer.json", "tokenizer_config.json", "special_tokens_map.json", "vocab.txt"):
+        copyfile(source / name, target / name)
+    state = torch.load(checkpoint, map_location="cpu", weights_only=True)
+    target_file = target / "model.safetensors"
+    save_file({name: tensor.contiguous() for name, tensor in state["model"].items()}, target_file, metadata={"format": "pt"})
+    write_json(target / "report.json", {"phase": "snapshot", "selection": "last_step", "best_sha256": file_sha256(target_file),
+               "settings": report["settings"], "training": report["training"], "checkpoint_sha256": report["latest_sha256"]})
+
+
 def publish(branch, run, state):
     if subprocess.check_output(["git", "branch", "--show-current"], text=True).strip() != branch:
         raise ValueError("campaign publisher must run on the research branch")
@@ -52,7 +71,7 @@ def publish(branch, run, state):
         "training-metrics.jsonl": run / "trained-verifier" / "metrics.jsonl",
         "training-report.json": run / "trained-verifier" / "report.json",
     }
-    for variant in (*VARIANTS, "lexical", "verified", "early-features", "final-features"):
+    for variant in (*VARIANTS, "lexical", "verified", "early-features", "final-features", "last-features"):
         for dataset in DATASETS:
             label = f"{variant}-{dataset}"
             sources[f"{label}.json"] = run / label / "report.json"
@@ -68,6 +87,13 @@ def publish(branch, run, state):
             raise ValueError("best verifier checkpoint failed validation before publication")
         for name in ("config.json", "model.safetensors", "tokenizer.json", "tokenizer_config.json", "special_tokens_map.json", "vocab.txt"):
             sources[f"verifier-{name}"] = run / "trained-verifier" / name
+        last = read(run / "last-verifier" / "report.json")
+        if last:
+            weights = run / "last-verifier" / "model.safetensors"
+            if last["best_sha256"] != file_sha256(weights):
+                raise ValueError("last verifier export differs from its receipt")
+            sources["verifier-last.safetensors"] = weights
+            sources["verifier-last-receipt.json"] = run / "last-verifier" / "report.json"
     for name, path in sources.items():
         if path.is_file():
             dest = OUT / name
@@ -99,6 +125,8 @@ def schedule(args):
                     failed[name] = code
         if (status.get("effective_seconds", 0.) >= 1200 or report) and (training / "model.safetensors").is_file():
             snapshot(training, run / "early-verifier")
+        if report:
+            export_last(training, run / "last-verifier", report)
         free = disk_usage(run).free
         for dataset, source in zip(DATASETS, args.source, strict=True):
             options = (
@@ -106,6 +134,7 @@ def schedule(args):
                 ("frozen", "verified", "counterfactual", True),
                 ("early", "early-features", "counterfactual", True),
                 ("final", "final-features", "counterfactual", True),
+                ("last", "last-features", "counterfactual", True),
             )
             for variant, feature, mode, dropout in options:
                 tag = f"{variant}-{dataset}"
@@ -118,7 +147,8 @@ def schedule(args):
                     tasks[tag] = launch(("evaluation.evidence_set_study", "--data", input_dir,
                                         "--output", target, "--mode", mode, "--device", "cpu", *flags), run / f"{tag}.log")
                     continue
-                checkpoint = run / "early-verifier" if variant == "early" else training if variant == "final" else None
+                checkpoints = {"early": run / "early-verifier", "final": training, "last": run / "last-verifier"}
+                checkpoint = checkpoints.get(variant)
                 tag = f"{feature}-{dataset}"
                 if checkpoint is not None and (checkpoint / "report.json").is_file() and tag not in tasks and tag not in failed:
                     tasks[tag] = launch(("evaluation.prepare_evidence_sets", "--run", source,
