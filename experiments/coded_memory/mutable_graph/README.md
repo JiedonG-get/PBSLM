@@ -2,7 +2,7 @@
 
 本轮研究从 2026-11-29 13:40:35 UTC 开始。连续研究窗口最早在 2026-11-30 01:40:35 UTC 满 12 小时。代码、对照协议、可公开的输入和聚合结果提交到 `research/coded-memory`。
 
-[研究窗口进度](campaign.json) · [长跑计数](endurance-progress.json) · [共享证据独立长跑](endurance-shared-progress.json)
+[研究窗口进度](campaign.json) · [长跑计数](endurance-progress.json) · [共享证据独立长跑](endurance-shared-progress.json) · [单库历史长跑](endurance-single-store-progress.json)
 
 ## 研究来路
 
@@ -29,6 +29,10 @@
 合成流从 12,288 条关系生长到 786,432 条。每种分片配置都在重开后核对了全部 262,144 行。使用每分片最多 1,024 个起始 ID 的配置时，压缩事件内容使含来源、可撤销历史和 SQLite 索引的工作文件从 164.85 MB 降至 98.05 MB。再对邻接行内排序后的 ID 编码差值，工作文件降至 95.95 MB，其中压缩邻接为 1.61 MB。全部用十进制 MB。[原始生长报告](growth-report.json) · [事件压缩](growth-compressed-events-report.json) · [行编码](growth-row-delta-report.json)
 
 同一工作库可导出为 3.89 MB 的 gzip 档案。基准逐项核对恢复后的 786,432 项活动来源记录、786,813 项历史记录、178 项事件和 257 个逻辑分片。导出约 3.7 秒，恢复约 20.9 秒。这个合成流直接使用整数 ID，带文本实体名的 ID 往返由独立测试覆盖。档案复现逻辑状态，查询缓存按需重建。[归档报告](archive-report.json) · [可恢复合成档案](synthetic-graph.jsonl.gz)
+
+同一档案做二进制列编码。每次事务保留原记录顺序，把三列 ID 各自存成有符号差值，来源和存在状态合并编码。相同 XZ 预设下，原 JSONL 占 3,150,312 字节，二进制列占 1,346,092 字节。验证器逐字节还原全部 180 条记录与 786,813 条历史更改。该实验使用顺序分配的合成主体 ID，运行时仍通过 SQLite 定位并修改邻接分片。[列编码对照](archive-columns-report.json) · [二进制样本](synthetic-graph.columns.xz)
+
+单库长跑保留 512 条活动关系，持续写入两轮更正并先撤回较早版本，再撤回较晚版本。每轮核对端点、路径证据和未受影响的缓存，定时重开同一 SQLite 文件并核对累计历史和数据库完整性。[单库进度](endurance-single-store-progress.json)
 
 ## 可还原的长链证据
 
@@ -80,3 +84,5 @@ INPUT
 配对关联对照运行 `python -m evaluation.compare_graph_association_encoders --encoder /path/to/bge-small-en-v1.5 --output /tmp/pbs-association`。脚本核对编码器权重散列，从固定种子重建训练与留出例子，拟合两个分类器并保存对应的逐链输出。共享证据长跑通过给 `evaluation.verify_mutable_graph` 添加 `--shared-proofs` 来启用。
 
 FewRel 方向对照运行 `python -m evaluation.fewrel_direction --data /path/to/FewRel/data --encoder /path/to/bge-small-en-v1.5 --output /tmp/pbs-fewrel`。脚本核对数据和权重的散列。可用发布的样本索引查回原始句子。[冻结数据来源](https://github.com/thunlp/FewRel/tree/278a2315d2138810a379cd8d5718914dc56e2582/data)
+
+列编码对照运行 `python -m evaluation.benchmark_graph_archive_columns --archive synthetic-graph.jsonl.gz --output /tmp/pbs-columns`，单库长跑可用 `python -m evaluation.long_mutable_graph_history --output /tmp/pbs-long-history --seconds 300` 复测。
