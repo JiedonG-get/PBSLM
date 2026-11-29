@@ -1,59 +1,59 @@
 {
   "phase": "running",
-  "elapsed_seconds": 5134.668937317008,
+  "elapsed_seconds": 6262.082607372999,
   "requested_seconds": 35808,
-  "rounds": 6478,
+  "rounds": 7815,
   "steps_per_round": 100,
   "first_seed": 2026529,
-  "last_page_shift": 8,
+  "last_page_shift": 12,
   "totals": {
-    "edit_batches": 518240,
-    "source_edits": 1809271,
-    "shards_examined": 1251343,
-    "shards_rewritten": 711093,
-    "compressed_bytes_written": 56483309,
-    "invalidated_queries": 339292,
-    "rows_checked": 3420384,
-    "proofs_checked": 3208166,
-    "queries": 647800,
-    "cache_reads": 647800,
-    "cached_after_edits": 470115,
-    "shared_queries": 647800,
-    "shared_witnesses": 3208166,
-    "revocations": 129560,
-    "pages_checked": 55967
+    "edit_batches": 625200,
+    "source_edits": 2183459,
+    "shards_examined": 1509952,
+    "shards_rewritten": 858739,
+    "compressed_bytes_written": 68263929,
+    "invalidated_queries": 408726,
+    "rows_checked": 4126320,
+    "proofs_checked": 3857020,
+    "queries": 781500,
+    "cache_reads": 781500,
+    "cached_after_edits": 567434,
+    "shared_queries": 781500,
+    "shared_witnesses": 3857020,
+    "revocations": 156300,
+    "pages_checked": 67504
   },
   "last_round": {
     "counts": {
       "edit_batches": 80,
-      "source_edits": 275,
-      "shards_examined": 297,
-      "shards_rewritten": 146,
-      "compressed_bytes_written": 4928,
-      "invalidated_queries": 60,
+      "source_edits": 289,
+      "shards_examined": 100,
+      "shards_rewritten": 77,
+      "compressed_bytes_written": 10662,
+      "invalidated_queries": 70,
       "rows_checked": 528,
-      "proofs_checked": 589,
+      "proofs_checked": 640,
       "queries": 100,
       "cache_reads": 100,
-      "cached_after_edits": 69,
+      "cached_after_edits": 64,
       "shared_queries": 100,
-      "shared_witnesses": 589,
+      "shared_witnesses": 640,
       "revocations": 20,
-      "pages_checked": 17
+      "pages_checked": 2
     },
     "latency": {
-      "p50_microseconds": 3607.738,
-      "p95_microseconds": 5811.296,
-      "p99_microseconds": 8141.991
+      "p50_microseconds": 3722.455,
+      "p95_microseconds": 6508.057,
+      "p99_microseconds": 8305.388
     },
     "database_bytes": 126976,
-    "overlay_bytes": 392,
-    "overlay_raw_edge_bytes": 1975
+    "overlay_bytes": 238,
+    "overlay_raw_edge_bytes": 1900
   },
   "source_sha256": {
     "evaluation/verify_mutable_graph.py": "ec8e2bf98d0ee6659202c26ea725c20d340747b1a0703f22299a5e81ec9866c9",
     "runtime/mutable_graph.py": "b8a5848f05e9d9ff396c1086504a9f18e891d1f74e5b63bf328209357b9e24c0",
     "runtime/graph_overlay_codec.py": "2c0b6da49ca6df547600bef863b9a80bd7e5433d9ad1b817308e7d4e1c17ec03"
   },
-  "updated_utc": "2026-11-29T17:09:22.039567+00:00"
+  "updated_utc": "2026-11-29T17:28:09.453236+00:00"
 }
