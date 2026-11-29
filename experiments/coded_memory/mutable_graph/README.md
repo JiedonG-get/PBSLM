@@ -2,6 +2,8 @@
 
 本轮研究从 2026-11-29 13:40:35 UTC 开始。连续研究窗口最早在 2026-11-30 01:40:35 UTC 满 12 小时。代码、对照协议、可公开的输入和聚合结果提交到 `research/coded-memory`。
 
+[研究窗口进度](campaign.json) · [长跑计数](endurance-progress.json)
+
 ## 实现与核验协议
 
 - 保留既有 Wikidata 编码中的实体 ID。新的文本键分配持久 ID，重开与撤销关系后仍可用同一个 ID。
@@ -23,3 +25,18 @@
 ## 学习式关系识别
 
 24,576 参数的候选分类器在三组独立种子的未见句式中，分别正确抽取 103、101、104 条有效断言，每组实际有 400 条。每个种子下 24 条可达链都未确认终点。所有对照链均返回空结果。模型输入含实体标记和提问指定的关系，结果只覆盖此合成语料。[关联结果](association-report.json)
+
+## 运行与复现
+
+交互入口接受每行一个 JSON 请求。空库的第一批文本键从 4294967296 开始分配。已有 Wikidata 图谱使用 `--packed-base /path/to/full-tail-pages` 读取发布的精确分页文件。
+
+```sh
+python -m runtime.mutable_graph_cli --database /tmp/pbs-relations.sqlite <<'JSON'
+{"operation":"entities","names":["north","south","office"]}
+{"operation":"apply","token":"route","edits":[{"subject":4294967296,"relation":1,"target":4294967297,"source":"map","present":true},{"subject":4294967297,"relation":1,"target":4294967298,"source":"notice","present":true}]}
+{"operation":"reason","start":4294967296,"relations":[1],"transitive":true,"remember":true}
+{"operation":"revoke","token":"undo-route","target":"route"}
+JSON
+```
+
+合成对照运行 `python -m evaluation.verify_mutable_graph --output /tmp/pbs-verify`。全量 Wikidata 对照运行 `python -m evaluation.benchmark_mutable_graph --exact /path/to/exact --packed /path/to/full-tail-pages --output /tmp/pbs-wikidata`。完整二进制索引由训练分区编译。复测时需要保留同一数据版本的精确与分页文件。[编译和发布方式](../graph_prefix_growth/README.md)

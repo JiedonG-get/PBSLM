@@ -1,0 +1,67 @@
+"""Read and edit a compiled graph through newline-delimited JSON."""
+
+import argparse
+from contextlib import ExitStack
+import json
+from pathlib import Path
+import sys
+
+from models.file_hash import file_sha256
+from models.graph_codes import GraphCodes
+from runtime.mutable_graph import Edit, MutableGraph
+
+
+def dispatch(graph, command):
+    """Resolve one request against the current database."""
+    if not isinstance(command, dict):
+        raise ValueError("request must be an object")
+    operation = command.get("operation")
+    if operation == "entities":
+        names = command["names"]
+        if not isinstance(names, list):
+            raise ValueError("names must be a list")
+        return {"ids": graph.entity_ids(names)}
+    if operation == "apply":
+        return graph.apply(command["token"], [Edit(**record) for record in command["edits"]])
+    if operation == "revoke":
+        return graph.revoke(command["token"], command["target"])
+    if operation == "row":
+        with graph.snapshot() as snapshot:
+            subject, relation = command["subject"], command["relation"]
+            targets = snapshot.row(subject, relation)
+            return {"version": snapshot.version, "targets": targets,
+                    "sources": [snapshot.sources(subject, relation, target) for target in targets]}
+    if operation == "reason":
+        options = {key: command[key] for key in ("transitive", "remember", "max_rows", "max_edges") if key in command}
+        for name in ("transitive", "remember"):
+            if name in options and type(options[name]) is not bool:
+                raise ValueError(f"{name} must be boolean")
+        return graph.reason(command["start"], command["relations"], **options)
+    raise ValueError("unknown graph operation")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--database", type=Path, required=True)
+    parser.add_argument("--packed-base", type=Path)
+    parser.add_argument("--page-shift", type=int, default=10)
+    args = parser.parse_args()
+    with ExitStack() as resources:
+        base, identity = None, None
+        if args.packed_base:
+            base = resources.enter_context(GraphCodes(args.packed_base, packed_exact=True))
+            identity = file_sha256(args.packed_base / "manifest.json")
+        graph = resources.enter_context(MutableGraph(args.database, base=base, base_identity=identity,
+                                                       page_shift=args.page_shift))
+        for line in sys.stdin:
+            if not line.strip():
+                continue
+            try:
+                result = {"ok": True, **dispatch(graph, json.loads(line))}
+            except (TypeError, ValueError, KeyError) as error:
+                result = {"ok": False, "error": str(error)}
+            print(json.dumps(result, ensure_ascii=False), flush=True)
+
+
+if __name__ == "__main__":
+    main()
