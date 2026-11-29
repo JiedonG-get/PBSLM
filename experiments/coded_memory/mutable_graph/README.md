@@ -4,6 +4,12 @@
 
 [研究窗口进度](campaign.json) · [长跑计数](endurance-progress.json)
 
+## 研究来路
+
+- PBSLM 的长期目标包括持续输入与输出、可撤销在线记忆和小于 100M 参数的真实开放问答。开放问答另有冻结验收口径，两组各至少 30% 精确匹配，至少 20% 认证覆盖，已答错误率的单侧 95% 上界至多 1%。阅读器的检索、抽取和重排对照尚未通过这项验收。[开放问答协议](../OPEN_QA_PROTOCOL.md) · [证据对照](../evidence_sets/README.md)
+- 六种学习型压缩实验分别测了落盘码长、精确还原和对同族新样本的自由生成。后续因果记忆改进了合成测试族的码长与续写，真实 Wikipedia 片段的整段续写仍为零。本文把可复用的关系路径和必须保留的具体事实都计入存储成本。[六种原型](../learned_storage/README.md) · [可写记忆与压缩](../adaptive_memory/README.md)
+- 日程更正在预设语法内通过 1,440 项留出判断。随后递推验证中，给定关系类型可正确确认 24 条终点并写回，两种用小模型选择证据的办法均为 0 / 24。本轮把这些可执行的关系抽象扩展到更大的可写库，并继续检验学习式关联。[日程更正](../schedule_correction/README.md) · [递推联想](../memory_association_probe/README.md)
+
 ## 实现与核验协议
 
 - 保留既有 Wikidata 编码中的实体 ID。新的文本键分配持久 ID，重开与撤销关系后仍可用同一个 ID。
@@ -14,13 +20,21 @@
 
 技术参照包括稀疏布尔矩阵运算、分层增量合并和递推查询的增量维护。[GraphBLAS](https://github.com/GraphBLAS/graphblas-api-c) · [RocksDB](https://github.com/meta/rocksdb/wiki/RocksDB-Overview) · [Differential Dataflow](https://www.cidrdb.org/cidr2013/Papers/CIDR13_Paper111.pdf)
 
-## 全量图谱与局部更正
+## 图谱底库与局部更正
 
-从 93,777,927 字节的分页 Wikidata 底图重新读取全部 17,357,320 个起始实体与关系组合、17,357,321 个邻接边界和 20,614,279 个目标 ID，并逐项和原始二进制数组比较。8 次模拟更正分别只改写 1 个增量分片。627 项依赖查询失效并得到更新结果，其中 264 项在删除后返回空结果。1,024 项无关查询继续命中缓存。重开和撤销后，查询及压缩增量都恢复到预期版本。[全量报告](full-graph-report.json)
+从 93,777,927 字节的 PBSLM Wikidata 分页底库重新读取全部 17,357,320 个起始实体与关系组合、17,357,321 个邻接边界和 20,614,279 个目标 ID，并逐项和原始二进制数组比较。8 次模拟更正分别只改写 1 个增量分片。627 项依赖查询失效并得到更新结果，其中 264 项在删除后返回空结果。1,024 项无关查询继续命中缓存。重开和撤销后，查询及压缩增量都恢复到预期版本。[底库报告](full-graph-report.json) · [增量行编码复测](full-graph-row-delta-report.json)
 
 ## 生长和压缩
 
-合成流从 12,288 条关系生长到 786,432 条。每种分片配置都在重开后核对了全部 262,144 行。使用每分片最多 1,024 个起始 ID 的配置时，压缩邻接数据为 3.67 MB。压缩事件内容后，同条件下含来源、可撤销历史和 SQLite 索引的文件由 164.85 MB 降至 98.05 MB。这两项字节数衡量的范围不同，全部用十进制 MB。[原始生长报告](growth-report.json) · [事件压缩生长报告](growth-compressed-events-report.json)
+合成流从 12,288 条关系生长到 786,432 条。每种分片配置都在重开后核对了全部 262,144 行。使用每分片最多 1,024 个起始 ID 的配置时，压缩事件内容使含来源、可撤销历史和 SQLite 索引的工作文件从 164.85 MB 降至 98.05 MB。再对邻接行内排序后的 ID 编码差值，工作文件降至 95.95 MB，其中压缩邻接为 1.61 MB。全部用十进制 MB。[原始生长报告](growth-report.json) · [事件压缩](growth-compressed-events-report.json) · [行编码](growth-row-delta-report.json)
+
+同一工作库可导出为 3.89 MB 的 gzip 档案。基准逐项核对恢复后的 786,432 项活动来源记录、786,813 项历史记录、178 项事件和 257 个逻辑分片。导出约 3.7 秒，恢复约 20.9 秒。这个合成流直接使用整数 ID，带文本实体名的 ID 往返由独立测试覆盖。档案复现逻辑状态，查询缓存按需重建。[归档报告](archive-report.json) · [可恢复合成档案](synthetic-graph.jsonl.gz)
+
+## 可还原的长链证据
+
+原有输出为每个端点展开一条最短证据。多条路径共享前缀时，可以用一次记录加索引引用保留相同的逐边证据。设某段前缀被 \(n\) 个端点使用，展开保存 \(n\) 次，共享表保存一次，另给每个端点一个终点索引。JSON 形式的节点依次列出父节点索引、起点、关系、终点。父索引为 \(-1\) 表示已回到起点。按端点对应的索引向上追踪后反序即可还原。
+
+在 1,024 边长链加一条捷径的控制中，1,025 条端点证据从 6,091,019 字节降至 32,445 字节，解开后与原输出逐边一致。中途撤销捷径后，系统重新计算出仍可达的长路径，再切断中间边时移除下游结论。这个大小比较基于返回的 JSON，图谱和索引成本见生长实验。[长链对照](deep-shared-report.json)
 
 ## 学习式关系识别
 
@@ -40,3 +54,5 @@ JSON
 ```
 
 合成对照运行 `python -m evaluation.verify_mutable_graph --output /tmp/pbs-verify`。全量 Wikidata 对照运行 `python -m evaluation.benchmark_mutable_graph --exact /path/to/exact --packed /path/to/full-tail-pages --output /tmp/pbs-wikidata`。完整二进制索引由训练分区编译。复测时需要保留同一数据版本的精确与分页文件。[编译和发布方式](../graph_prefix_growth/README.md)
+
+归档可用 `python -m runtime.mutable_graph_cli --database /tmp/pbs-restored.sqlite --restore synthetic-graph.jsonl.gz` 恢复。对有外部底库的档案，恢复时一并提供相同版本的 `--packed-base`。长链对照运行 `python -m evaluation.benchmark_deep_mutable_paths --lengths 32 128 512 1024 --output /tmp/pbs-depth`，JSON 交互请求可添加 `"shared_proofs":true` 取得共享前缀形式。
