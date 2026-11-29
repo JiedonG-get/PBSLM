@@ -6,9 +6,10 @@ from torch.nn import functional as F
 
 
 class EvidenceSetRanker(nn.Module):
-    def __init__(self, width, *, grouped=True):
+    def __init__(self, width, *, grouped=True, source_context=False):
         super().__init__()
         self.grouped = grouped
+        self.source_context = source_context
         self.local = nn.Sequential(nn.Linear(width, 48), nn.SiLU(), nn.Linear(48, 32), nn.SiLU())
         self.compatibility = nn.Linear(64, 1)
         self.aggregate = nn.Sequential(nn.Linear(3, 12), nn.SiLU(), nn.Linear(12, 1))
@@ -18,7 +19,14 @@ class EvidenceSetRanker(nn.Module):
         rows, size = answers.shape
         h = self.local(features)
         active = valid.unsqueeze(-1)
-        context = (h * active).sum(dim=1) / active.sum(dim=1).clamp_min(1)
+        if self.source_context:
+            index = sources.clamp_min(0).unsqueeze(-1).expand_as(h)
+            source_features = torch.full_like(h, -10000.).scatter_reduce(
+                1, index, h.masked_fill(~active, -10000.), reduce="amax")
+            present = source_features[:, :, :1] > -10000.
+            context = source_features.masked_fill(~present, 0.).sum(dim=1) / present.sum(dim=1).clamp_min(1)
+        else:
+            context = (h * active).sum(dim=1) / active.sum(dim=1).clamp_min(1)
         scores = self.compatibility(torch.cat((h, context[:, None].expand_as(h)), dim=-1)).squeeze(-1)
         answer_index = answers.clamp_min(0)
         if self.grouped:

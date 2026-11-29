@@ -17,7 +17,7 @@ from models.file_hash import file_sha256
 from training.train_duplex_text import write_json
 
 
-MODES = ("span", "span-extended", "source-base", "source", "neural", "counterfactual", "witness")
+MODES = ("span", "span-extended", "source-base", "source", "neural", "counterfactual", "witness", "witness-balance")
 
 
 def load(folder, device):
@@ -111,14 +111,16 @@ def train(args):
         "span": len(FEATURES), "span-extended": len(EXTENDED_FEATURES) - 3, "source-base": len(FEATURES),
         "source": len(EXTENDED_FEATURES) - 3, "neural": len(EXTENDED_FEATURES) - 2,
         "counterfactual": len(EXTENDED_FEATURES), "witness": len(receipt["feature_names"]),
+        "witness-balance": len(receipt["feature_names"]),
     }
     width = widths[args.mode]
-    uses_verifier = args.mode in ("neural", "counterfactual", "witness")
+    uses_verifier = args.mode in ("neural", "counterfactual", "witness", "witness-balance")
     if uses_verifier and not receipt["verifier_parameters"]:
         raise ValueError("requested mode needs neural verifier scores")
-    if args.mode == "witness" and not receipt.get("witness_features"):
+    if args.mode in ("witness", "witness-balance") and not receipt.get("witness_features"):
         raise ValueError("requested mode needs additional witness evidence")
-    model = EvidenceSetRanker(width, grouped=args.mode not in ("span", "span-extended")).to(args.device)
+    model = EvidenceSetRanker(width, grouped=args.mode not in ("span", "span-extended"),
+                              source_context=args.mode == "witness-balance").to(args.device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=.001, weight_decay=.015)
     generator = torch.Generator().manual_seed(args.seed)
     learn = data["learn"]
@@ -158,7 +160,8 @@ def train(args):
         raise ValueError("evidence ranker exceeds the parameter budget")
     args.output.mkdir(parents=True, exist_ok=False)
     weights_file = args.output / "model.pt"
-    torch.save({"model": best, "width": width, "grouped": model.grouped, "gate": [x.tolist() for x in (mean, scale, weights)],
+    torch.save({"model": best, "width": width, "grouped": model.grouped, "source_context": model.source_context,
+                "gate": [x.tolist() for x in (mean, scale, weights)],
                 "feature_names": receipt["feature_names"][:width]}, weights_file)
     correctness_file = args.output / "heldout-correctness.npz"
     np.savez_compressed(correctness_file, correct=correct, baseline=baseline)
