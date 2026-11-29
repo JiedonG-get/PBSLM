@@ -16,6 +16,8 @@ from training.train_duplex_text import write_json
 OUT = Path("experiments/coded_memory/evidence_sets")
 DATASETS = ("nq", "trivia")
 VARIANTS = ("span", "source", "neural", "frozen", "early", "final", "last")
+EXTRA_REPORTS = ("auxiliary", "expanded-verifier", "expanded-nq", "expanded-trivia", "stable-nq", "stable-trivia",
+                 "transfer-nq_open", "transfer-trivia_qa", "sample-control-nq_open", "sample-control-trivia_qa")
 
 
 def read(path):
@@ -70,7 +72,15 @@ def publish(branch, run, state):
         "training-initial.json": run / "trained-verifier" / "initial.json",
         "training-metrics.jsonl": run / "trained-verifier" / "metrics.jsonl",
         "training-report.json": run / "trained-verifier" / "report.json",
+        "early-verifier-receipt.json": run / "early-verifier" / "report.json",
     }
+    sources.update({f"{label}.json": run / label / "report.json" for label in EXTRA_REPORTS})
+    for dataset in ("nq_open", "trivia_qa"):
+        sources[f"sample-{dataset}-audit.json"] = run / f"sample-{dataset}" / "independent-audit.json"
+    for dataset in DATASETS:
+        for seed in (614971, 782151, 915389):
+            label = f"balanced-{dataset}-{seed}"
+            sources[f"{label}.json"] = run / label / "report.json"
     for variant in (*VARIANTS, "lexical", "verified", "early-features", "final-features", "last-features"):
         for dataset in DATASETS:
             label = f"{variant}-{dataset}"
@@ -158,6 +168,7 @@ def schedule(args):
                  "requested_effective_seconds": args.seconds, "training": status, "complete_evaluations": sorted(
                      name for name, result in finished.items() if result), "running": sorted(tasks), "failed": failed,
                  "disk_free_bytes": free}
+        state["additional_evaluations"] = [name for name in EXTRA_REPORTS if (run / name / "report.json").is_file()]
         write_json(run / "campaign.json", state)
         if done or now.timestamp() - last_publish >= 1200:
             try:
