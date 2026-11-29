@@ -146,8 +146,8 @@ class MutableGraph:
             self.db.close()
             raise
 
-    def connect(self):
-        db = sqlite3.connect(self.path, isolation_level=None, timeout=30)
+    def connect(self, *, check_same_thread=True):
+        db = sqlite3.connect(self.path, isolation_level=None, timeout=30, check_same_thread=check_same_thread)
         db.execute("PRAGMA foreign_keys=ON")
         return db
 

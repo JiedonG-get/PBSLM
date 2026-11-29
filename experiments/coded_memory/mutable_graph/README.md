@@ -65,6 +65,18 @@ JSON
 
 设置 `"repeat":true` 可重复整个 `relations` 序列。组合递推对照运行 `python -m evaluation.benchmark_repeated_graph_paths --output /tmp/pbs-repeated`。
 
+软件双工入口复用当前调度器。文字问题声明起点和关系序列，`/feedback` 提交已确认的边更正，`/revoke` 撤销一个事务。在软件输出已经提交第一个 token 后输入更正的集成测试中，旧输出轮次在反馈提交后结束，新轮次报告更正结果。测试还核对了重开和撤销后的有序证据。[集成测试](../../../tests/test_mutable_graph_duplex.py)
+
+```sh
+python -m runtime.graph_duplex_cli --mutable --memory /tmp/pbs-duplex.sqlite <<'INPUT'
+/feedback {"event_id":"route","slot":"graph","question":"initial route","answer":"[{\"subject\":1,\"relation\":1,\"target\":2,\"present\":true}]","source":"notice"}
+{"start":1,"relations":[1]}
+/wait
+/revoke {"event_id":"undo","target_id":"route","source":"notice"}
+/wait
+INPUT
+```
+
 配对关联对照运行 `python -m evaluation.compare_graph_association_encoders --encoder /path/to/bge-small-en-v1.5 --output /tmp/pbs-association`。脚本核对编码器权重散列，从固定种子重建训练与留出例子，拟合两个分类器并保存对应的逐链输出。共享证据长跑通过给 `evaluation.verify_mutable_graph` 添加 `--shared-proofs` 来启用。
 
 FewRel 方向对照运行 `python -m evaluation.fewrel_direction --data /path/to/FewRel/data --encoder /path/to/bge-small-en-v1.5 --output /tmp/pbs-fewrel`。脚本核对数据和权重的散列。可用发布的样本索引查回原始句子。[冻结数据来源](https://github.com/thunlp/FewRel/tree/278a2315d2138810a379cd8d5718914dc56e2582/data)

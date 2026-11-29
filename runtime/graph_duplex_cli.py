@@ -2,7 +2,7 @@
 
 import argparse
 import asyncio
-from contextlib import closing
+from contextlib import ExitStack, closing
 from math import isfinite
 from pathlib import Path
 from shutil import which
@@ -13,6 +13,7 @@ from models.file_hash import file_sha256
 from models.graph_codes import GraphCodes
 from models.streaming_stop import load_stop
 from runtime.duplex_cli import serve
+from runtime.mutable_graph_duplex import MutableGraphLedger
 from runtime.narrative_duplex import GroundedDuplexEngine
 from runtime.online_learning import OnlineLearningSession
 from runtime.relation_path_memory import RelationPathMemory
@@ -20,9 +21,11 @@ from runtime.relation_path_memory import RelationPathMemory
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--knowledge", type=Path, required=True)
+    parser.add_argument("--knowledge", type=Path)
     parser.add_argument("--memory", type=Path, required=True)
-    parser.add_argument("--relations", nargs="+", type=int, required=True)
+    parser.add_argument("--mutable", action="store_true")
+    parser.add_argument("--page-shift", type=int, default=10)
+    parser.add_argument("--relations", nargs="+", type=int)
     parser.add_argument("--maximum-length", type=int, default=2)
     parser.add_argument("--capacity", type=int, default=32)
     parser.add_argument("--language", choices=("en", "zh"), default="en")
@@ -37,10 +40,13 @@ def main():
     parser.add_argument("--voice-wav", type=Path)
     parser.add_argument("--espeak", default="espeak-ng")
     args = parser.parse_args()
-    if any(not 0 < predicate < 1 << 20 for predicate in args.relations):
-        parser.error("provide positive numeric Wikidata predicates")
-    if len(set(args.relations)) != len(args.relations):
-        parser.error("relation predicates must be unique")
+    if not args.mutable:
+        if args.knowledge is None or args.relations is None:
+            parser.error("provide --knowledge and --relations for relation induction")
+        if any(not 0 < predicate < 1 << 20 for predicate in args.relations):
+            parser.error("provide positive numeric Wikidata predicates")
+        if len(set(args.relations)) != len(args.relations):
+            parser.error("relation predicates must be unique")
     if not 1 <= args.maximum_length <= 4 or args.capacity < 1:
         parser.error("provide a path length from one to four and a positive capacity")
     if any(not isfinite(value) or value < 0 for value in (args.output_interval, args.voice_delay)):
@@ -57,16 +63,24 @@ def main():
     args.memory.parent.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(2)
     acoustic, threshold = None, 2.
-    identities = {"knowledge_manifest_sha256": file_sha256(args.knowledge / "manifest.json")}
+    identities = {}
+    if args.knowledge is not None:
+        identities["knowledge_manifest_sha256"] = file_sha256(args.knowledge / "manifest.json")
     if args.acoustic is not None:
         acoustic, checkpoint = load_stop(args.acoustic)
         threshold = checkpoint["validation"]["threshold"]
         identities["acoustic_checkpoint_sha256"] = file_sha256(args.acoustic)
-    with GraphCodes(args.knowledge, packed_exact=True) as graph:
-        memory = RelationPathMemory(graph, None, args.relations, maximum_length=args.maximum_length)
-        with closing(OnlineLearningSession(memory, args.memory, capacity=args.capacity)) as ledger:
-            engine = GroundedDuplexEngine(ledger, acoustic=acoustic, stop_threshold=threshold)
-            asyncio.run(serve(engine, args, ledger, trace_identity=identities))
+    with ExitStack() as resources:
+        base = resources.enter_context(GraphCodes(args.knowledge, packed_exact=True)) if args.knowledge else None
+        if args.mutable:
+            ledger = MutableGraphLedger(args.memory, base=base, base_identity=identities.get("knowledge_manifest_sha256"),
+                                        page_shift=args.page_shift)
+        else:
+            memory = RelationPathMemory(base, None, args.relations, maximum_length=args.maximum_length)
+            ledger = OnlineLearningSession(memory, args.memory, capacity=args.capacity)
+        resources.enter_context(closing(ledger))
+        engine = GroundedDuplexEngine(ledger, acoustic=acoustic, stop_threshold=threshold)
+        asyncio.run(serve(engine, args, ledger, trace_identity=identities))
 
 
 if __name__ == "__main__":
