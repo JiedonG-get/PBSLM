@@ -18,7 +18,8 @@ OPTS = (("memory", "final-memory", 8), ("wiki-memory", "final-wiki", 8),
         ("wiki-memory", "final-wiki-int4", 4), ("wiki-plain", "wiki-plain-bench", 4),
         ("wiki-qat", "wiki-qat-bench", 4), ("wiki-long-training", "wiki-long-trained-bench", 6))
 TRAINERS = ("memory", "plain", "wiki-memory", "wiki-plain", "wiki-qat", "wiki-long-training")
-QA = ("dense-nq_open.json", "dense-trivia_qa.json", "adapted-nq_open.json", "adapted-trivia_qa.json")
+DATASETS = ("nq_open", "trivia_qa")
+QA = tuple(f"{pipeline}-{dataset}.json" for pipeline in ("dense", "adapted", "ranked", "compact") for dataset in DATASETS)
 
 
 def json_file(path):
@@ -86,6 +87,7 @@ def publish(args, state, bench_folders):
     files = [str(index)]
     sources = {"wiki-manifest.json": args.run / "wiki.json", "dense-index.json": args.run / "dense" / "report.json"}
     sources.update({name: args.run / name for name in QA})
+    sources.update({f"query-pq-{dataset}.json": args.run / f"query-pq-{dataset}" / "report.json" for dataset in DATASETS})
     sources["adapted-training.json"] = args.run / "adapted" / "report.json"
     sources["wiki-long-training-manifest.json"] = args.run / "wiki-long-training.json"
     for name in TRAINERS:
@@ -134,6 +136,23 @@ def run(args):
                  "training": {name: {"complete": trained[name], "latest": latest_metric(args.run / name / "metrics.jsonl")}
                               for name in TRAINERS}, "independent_decoding_verified": checks, "heldout_reports": qa,
                  "index_progress": json_file(args.run / "dense" / "progress.json")}
+        if done:
+            state["main_effective_seconds"] = main["effective_seconds"]
+            state["qa_summary"] = {}
+            for name in QA:
+                evaluation = json_file(args.run / name)
+                variants = {}
+                for label, result in evaluation["results"].items():
+                    if label == "fitted_candidate_ranker":
+                        test = result["counts"]["test"]
+                        exact = test["selected_correct"]
+                    else:
+                        test = result["test"]
+                        exact = test["exact"]
+                    gate = result["risk"]["test"]
+                    variants[label] = {"correct": exact, "questions": test["questions"],
+                                       "coverage": gate["coverage"], "answered_error_upper_95": gate["error_upper_95"]}
+                state["qa_summary"][name] = variants
         write_json(args.run / "campaign.json", state)
         if done or now.timestamp() - publication >= args.publish_interval:
             try:
