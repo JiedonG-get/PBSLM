@@ -33,6 +33,8 @@
 
 同一档案做二进制列编码。每次事务保留原记录顺序，把三列 ID 各自存成有符号差值，来源和存在状态合并编码。相同 XZ 预设下，原 JSONL 占 3,150,312 字节，二进制列占 1,346,092 字节。验证器逐字节还原全部 180 条记录与 786,813 条历史更改。该实验使用顺序分配的合成主体 ID，运行时仍通过 SQLite 定位并修改邻接分片。[列编码对照](archive-columns-report.json) · [二进制样本](synthetic-graph.columns.xz)
 
+把 518,607 个实体 ID 全部一一映射到随机 62 位整数后，直接按列做差值由 1.35 MB 增至 9.07 MB，普通 JSONL 加 XZ 为 6.92 MB。按第一次出现的顺序给原 ID 分配归档内部编号，再单独写下可逆的 ID 对照表，总大小为 4.30 MB。原来的顺序 ID 采用同样内部编号时，含对照表的总大小为 1.20 MB。四次列编码均精确还原每条更改，随机 ID 对照的图结构和事务顺序一致。[随机 ID](archive-columns-random-ids-report.json) · [随机 ID 加对照表](archive-columns-random-ids-dictionary-report.json) · [顺序 ID 加对照表](archive-columns-dense-ids-report.json)
+
 单库长跑保留 512 条活动关系，持续写入两轮更正并先撤回较早版本，再撤回较晚版本。每轮核对端点、路径证据和未受影响的缓存，定时重开同一 SQLite 文件并核对累计历史和数据库完整性。[单库进度](endurance-single-store-progress.json)
 
 ## 可还原的长链证据
@@ -87,5 +89,7 @@ INPUT
 FewRel 方向对照运行 `python -m evaluation.fewrel_direction --data /path/to/FewRel/data --encoder /path/to/bge-small-en-v1.5 --output /tmp/pbs-fewrel`。脚本核对数据和权重的散列。可用发布的样本索引查回原始句子。[冻结数据来源](https://github.com/thunlp/FewRel/tree/278a2315d2138810a379cd8d5718914dc56e2582/data)
 
 列编码对照运行 `python -m evaluation.benchmark_graph_archive_columns --archive synthetic-graph.jsonl.gz --output /tmp/pbs-columns`。独立恢复可用 `python -m evaluation.benchmark_graph_archive_columns --recover synthetic-graph.columns.xz --output /tmp/pbs-recovered.gz`，再用归档恢复命令重建 SQLite 库。合成样本实测生成了逐字节相同的 gzip 档案，并从中重放全部历史。
+
+列编码对照可添加 `--relabel-seed 291169` 生成固定随机 ID，并用 `--dense-ids` 保存归档内部的可逆 ID 表。
 
 单库长跑可用 `python -m evaluation.long_mutable_graph_history --output /tmp/pbs-long-history --seconds 300` 复测。

@@ -1,0 +1,43 @@
+{
+  "phase": "complete",
+  "input_sha256": "22ace3d83190237446a71f3a9f7fa496c2d1e8fd83520c3f5f69568c3aa9e832",
+  "input_before_relabeling_sha256": "a12e9b4af20a56940f67f15e274832004644c4bdaf0360c0870e03dd3e68eab1",
+  "relabeling": {
+    "seed": 291169,
+    "identities": 518607
+  },
+  "dense_id_entries": 518607,
+  "bytes": {
+    "jsonl_gzip": 8752771,
+    "jsonl_xz": 6916912,
+    "columns_xz": 4296764
+  },
+  "columns_sha256": "8fd8db75c92e57b83613fbfbed5bcb3df28c46e696ddc372920bff926442afdb",
+  "recovered_exactly": {
+    "jsonl_records": 180,
+    "source_edits": 786813,
+    "uncompressed_bytes": 91686299
+  },
+  "encode_seconds": 3.4881826110067777,
+  "validate_seconds": 3.321027999991202,
+  "plain_xz_encode_seconds": 23.133187250990886,
+  "provenance": {
+    "git_commit": "eb47622c24a5d267fdf0e6508f5f9c1803c5062d",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/benchmark_graph_archive_columns.py": "c5128dbfff934909defb6a1863d56af194ea0901ef91bf9e0032440fa848e9ee",
+      "runtime/graph_archive.py": "b9a2bad759c621fb760faef33f27217f65387fd3d161d1b82e1e6e78075132a5",
+      "runtime/graph_overlay_codec.py": "2c0b6da49ca6df547600bef863b9a80bd7e5433d9ad1b817308e7d4e1c17ec03"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
