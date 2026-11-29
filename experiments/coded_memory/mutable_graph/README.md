@@ -44,6 +44,8 @@
 
 配对复测保持实体候选、标签和请求关系一致，只改变叙述句式。24,576 参数方案在熟悉句式配新实体时三次都识别出 200 / 200 条有向边。切换到留出的措辞后，三次均为 0 / 200，识别出的断言均为终点标记。33,360,000 参数的冻结 BGE 加 1,155 参数分类头，在留出措辞上识别了 173–179 条终点标记和 0 / 200 条有向边，三次分别多报 45、49、0 条断言。两种方法的完整链均为 0 / 24。当前这个合成对照中，卡点位于从新措辞抽取有方向的关系边。[分项报告](association-encoder-report.json) · [逐链案例](association-encoder-cases.json.gz) · [编码器版本](https://huggingface.co/BAAI/bge-small-en-v1.5/tree/5c38ec7c405ec4b44b94cc5a9bb96e735b38267a)
 
+在真实 Wikipedia 句子的 FewRel 对照中，调用方给出实体位置和关系名，模型只判断有向边的两个可能方向。冻结 BGE 加 384 参数的分类头在 15 个完全留出的关系上答对 640 / 900（71.11%），使用的是把实体名换成同一词的版本。保留实体名的独立训练配置答对 582 / 900（64.67%），默认先出现的实体为主体答对 508 / 900（56.44%）。方向分类在不同关系上的正确数为 26 至 58 / 60（遮盖实体名）。拟合、选点和留出各自使用不同的关系类型，并排除跨折重复句子和实体对。此试验提供了已知存在的关系作为输入，开放文本中的无关系判断、置信拒答和写库准确率仍需测量。[FewRel 论文](https://aclanthology.org/D18-1514/) · [样本索引](fewrel-direction-examples.json) · [方向报告](fewrel-direction-report.json) · [逐题结果](fewrel-direction-predictions.json.gz)
+
 ## 运行与复现
 
 交互入口接受每行一个 JSON 请求。空库的第一批文本键从 4294967296 开始分配。已有 Wikidata 图谱使用 `--packed-base /path/to/full-tail-pages` 读取发布的精确分页文件。
@@ -64,3 +66,5 @@ JSON
 设置 `"repeat":true` 可重复整个 `relations` 序列。组合递推对照运行 `python -m evaluation.benchmark_repeated_graph_paths --output /tmp/pbs-repeated`。
 
 配对关联对照运行 `python -m evaluation.compare_graph_association_encoders --encoder /path/to/bge-small-en-v1.5 --output /tmp/pbs-association`。脚本核对编码器权重散列，从固定种子重建训练与留出例子，拟合两个分类器并保存对应的逐链输出。共享证据长跑通过给 `evaluation.verify_mutable_graph` 添加 `--shared-proofs` 来启用。
+
+FewRel 方向对照运行 `python -m evaluation.fewrel_direction --data /path/to/FewRel/data --encoder /path/to/bge-small-en-v1.5 --output /tmp/pbs-fewrel`。脚本核对数据和权重的散列。可用发布的样本索引查回原始句子。[冻结数据来源](https://github.com/thunlp/FewRel/tree/278a2315d2138810a379cd8d5718914dc56e2582/data)
