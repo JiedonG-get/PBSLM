@@ -51,7 +51,7 @@ def prepare(knowledge, counts, width, seed, excluded=()):
             if all(len(group) == count for group, count in zip(groups, counts, strict=True)):
                 break
     if any(len(group) != count for group, count in zip(groups, counts, strict=True)):
-        raise ValueError("insufficient disjoint Wikipedia records")
+        raise ValueError(f"only {list(map(len, groups))} disjoint Wikipedia records for requested splits {list(counts)}")
     if len(set().union(*articles)) != sum(map(len, articles)):
         raise ValueError("an article escaped the fixed partition")
     return groups, [sorted(group) for group in articles]
