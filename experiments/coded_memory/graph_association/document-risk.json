@@ -1,0 +1,1054 @@
+{
+  "phase": "complete",
+  "cutoffs": [
+    0.2,
+    0.35,
+    0.5,
+    0.65,
+    0.8,
+    0.9,
+    0.95,
+    0.98,
+    0.99,
+    0.995,
+    0.999
+  ],
+  "baseline_partition_sha256": "e7297d495a518b95f7cf2e4458a4453ec73404ccf9854bdffb91bb979844ea29",
+  "checkpoint_sha256": "c6154213831a0139dd30c3682c65a422904ed0b2e92433a46c0cee7f84964c86",
+  "results": {
+    "dev": {
+      "0.2": {
+        "directed_edges": {
+          "gold": 5665,
+          "emitted": 3401,
+          "matched": 1493,
+          "supported": 989,
+          "precision": 0.43898853278447514,
+          "recall": 0.2635481023830538,
+          "f1": 0.32936245312155304
+        },
+        "paired_paths": {
+          "queries": 176,
+          "positives": 88,
+          "answered": 14,
+          "correct": 10,
+          "complete_evidence": 8,
+          "false_answers": 4,
+          "coverage": 0.07954545454545454,
+          "answered_error": 0.2857142857142857,
+          "knowledge_bytes": 278528,
+          "write_latency": {
+            "p50_microseconds": 3908.294,
+            "p95_microseconds": 5839.548,
+            "p99_microseconds": 7429.571
+          },
+          "path_latency": {
+            "p50_microseconds": 292.971,
+            "p95_microseconds": 369.305,
+            "p99_microseconds": 597.95
+          }
+        },
+        "annotated_paths": {
+          "documents": 88,
+          "answered": 12,
+          "errors": 2,
+          "coverage": 0.13636363636363635,
+          "upper_95": 0.4381054351153123
+        },
+        "unsupported_controls": {
+          "documents": 88,
+          "answered": 2,
+          "errors": 2,
+          "coverage": 0.022727272727272728,
+          "upper_95": 1.0
+        }
+      },
+      "0.35": {
+        "directed_edges": {
+          "gold": 5665,
+          "emitted": 2411,
+          "matched": 1267,
+          "supported": 868,
+          "precision": 0.5255080879303193,
+          "recall": 0.2236540158870256,
+          "f1": 0.31376919266963843
+        },
+        "paired_paths": {
+          "queries": 176,
+          "positives": 88,
+          "answered": 7,
+          "correct": 5,
+          "complete_evidence": 4,
+          "false_answers": 2,
+          "coverage": 0.03977272727272727,
+          "answered_error": 0.2857142857142857,
+          "knowledge_bytes": 229376,
+          "write_latency": {
+            "p50_microseconds": 3562.262,
+            "p95_microseconds": 5541.577,
+            "p99_microseconds": 7292.922
+          },
+          "path_latency": {
+            "p50_microseconds": 284.14,
+            "p95_microseconds": 333.763,
+            "p99_microseconds": 345.505
+          }
+        },
+        "annotated_paths": {
+          "documents": 88,
+          "answered": 6,
+          "errors": 1,
+          "coverage": 0.06818181818181818,
+          "upper_95": 0.5818034092520262
+        },
+        "unsupported_controls": {
+          "documents": 88,
+          "answered": 1,
+          "errors": 1,
+          "coverage": 0.011363636363636364,
+          "upper_95": 1.0
+        }
+      },
+      "0.5": {
+        "directed_edges": {
+          "gold": 5665,
+          "emitted": 1850,
+          "matched": 1077,
+          "supported": 744,
+          "precision": 0.5821621621621622,
+          "recall": 0.19011473962930273,
+          "f1": 0.28662674650698605
+        },
+        "paired_paths": {
+          "queries": 176,
+          "positives": 88,
+          "answered": 6,
+          "correct": 5,
+          "complete_evidence": 4,
+          "false_answers": 1,
+          "coverage": 0.03409090909090909,
+          "answered_error": 0.16666666666666666,
+          "knowledge_bytes": 204800,
+          "write_latency": {
+            "p50_microseconds": 3671.297,
+            "p95_microseconds": 5270.957,
+            "p99_microseconds": 7066.496
+          },
+          "path_latency": {
+            "p50_microseconds": 280.473,
+            "p95_microseconds": 334.544,
+            "p99_microseconds": 474.973
+          }
+        },
+        "annotated_paths": {
+          "documents": 88,
+          "answered": 6,
+          "errors": 1,
+          "coverage": 0.06818181818181818,
+          "upper_95": 0.5818034092520262
+        },
+        "unsupported_controls": {
+          "documents": 88,
+          "answered": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "upper_95": 1.0
+        }
+      },
+      "0.65": {
+        "directed_edges": {
+          "gold": 5665,
+          "emitted": 1431,
+          "matched": 899,
+          "supported": 627,
+          "precision": 0.6282320055904962,
+          "recall": 0.158693733451015,
+          "f1": 0.25338218714768884
+        },
+        "paired_paths": {
+          "queries": 176,
+          "positives": 88,
+          "answered": 4,
+          "correct": 3,
+          "complete_evidence": 2,
+          "false_answers": 1,
+          "coverage": 0.022727272727272728,
+          "answered_error": 0.25,
+          "knowledge_bytes": 167936,
+          "write_latency": {
+            "p50_microseconds": 3634.609,
+            "p95_microseconds": 5563.368,
+            "p99_microseconds": 6663.317
+          },
+          "path_latency": {
+            "p50_microseconds": 317.187,
+            "p95_microseconds": 704.755,
+            "p99_microseconds": 928.557
+          }
+        },
+        "annotated_paths": {
+          "documents": 88,
+          "answered": 4,
+          "errors": 1,
+          "coverage": 0.045454545454545456,
+          "upper_95": 0.7513953742698192
+        },
+        "unsupported_controls": {
+          "documents": 88,
+          "answered": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "upper_95": 1.0
+        }
+      },
+      "0.8": {
+        "directed_edges": {
+          "gold": 5665,
+          "emitted": 1010,
+          "matched": 691,
+          "supported": 496,
+          "precision": 0.6841584158415842,
+          "recall": 0.12197705207413945,
+          "f1": 0.20704119850187264
+        },
+        "paired_paths": {
+          "queries": 176,
+          "positives": 88,
+          "answered": 1,
+          "correct": 1,
+          "complete_evidence": 1,
+          "false_answers": 0,
+          "coverage": 0.005681818181818182,
+          "answered_error": 0.0,
+          "knowledge_bytes": 151552,
+          "write_latency": {
+            "p50_microseconds": 3377.365,
+            "p95_microseconds": 5139.53,
+            "p99_microseconds": 5843.856
+          },
+          "path_latency": {
+            "p50_microseconds": 478.094,
+            "p95_microseconds": 755.486,
+            "p99_microseconds": 945.013
+          }
+        },
+        "annotated_paths": {
+          "documents": 88,
+          "answered": 1,
+          "errors": 0,
+          "coverage": 0.011363636363636364,
+          "upper_95": 0.9500000000000028
+        },
+        "unsupported_controls": {
+          "documents": 88,
+          "answered": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "upper_95": 1.0
+        }
+      },
+      "0.9": {
+        "directed_edges": {
+          "gold": 5665,
+          "emitted": 651,
+          "matched": 481,
+          "supported": 351,
+          "precision": 0.738863287250384,
+          "recall": 0.08490732568402472,
+          "f1": 0.15231158961367958
+        },
+        "paired_paths": {
+          "queries": 176,
+          "positives": 88,
+          "answered": 1,
+          "correct": 1,
+          "complete_evidence": 0,
+          "false_answers": 0,
+          "coverage": 0.005681818181818182,
+          "answered_error": 0.0,
+          "knowledge_bytes": 122880,
+          "write_latency": {
+            "p50_microseconds": 2959.048,
+            "p95_microseconds": 4817.345,
+            "p99_microseconds": 5002.633
+          },
+          "path_latency": {
+            "p50_microseconds": 262.814,
+            "p95_microseconds": 301.236,
+            "p99_microseconds": 338.477
+          }
+        },
+        "annotated_paths": {
+          "documents": 88,
+          "answered": 1,
+          "errors": 0,
+          "coverage": 0.011363636363636364,
+          "upper_95": 0.9500000000000028
+        },
+        "unsupported_controls": {
+          "documents": 88,
+          "answered": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "upper_95": 1.0
+        }
+      },
+      "0.95": {
+        "directed_edges": {
+          "gold": 5665,
+          "emitted": 422,
+          "matched": 336,
+          "supported": 247,
+          "precision": 0.7962085308056872,
+          "recall": 0.05931156222418359,
+          "f1": 0.11039921143420406
+        },
+        "paired_paths": {
+          "queries": 176,
+          "positives": 88,
+          "answered": 0,
+          "correct": 0,
+          "complete_evidence": 0,
+          "false_answers": 0,
+          "coverage": 0.0,
+          "answered_error": null,
+          "knowledge_bytes": 106496,
+          "write_latency": {
+            "p50_microseconds": 2959.488,
+            "p95_microseconds": 4445.615,
+            "p99_microseconds": 6029.986
+          },
+          "path_latency": {
+            "p50_microseconds": 257.655,
+            "p95_microseconds": 279.611,
+            "p99_microseconds": 300.896
+          }
+        },
+        "annotated_paths": {
+          "documents": 88,
+          "answered": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "upper_95": 1.0
+        },
+        "unsupported_controls": {
+          "documents": 88,
+          "answered": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "upper_95": 1.0
+        }
+      },
+      "0.98": {
+        "directed_edges": {
+          "gold": 5665,
+          "emitted": 202,
+          "matched": 179,
+          "supported": 130,
+          "precision": 0.8861386138613861,
+          "recall": 0.031597528684907325,
+          "f1": 0.061019260269302884
+        },
+        "paired_paths": {
+          "queries": 176,
+          "positives": 88,
+          "answered": 0,
+          "correct": 0,
+          "complete_evidence": 0,
+          "false_answers": 0,
+          "coverage": 0.0,
+          "answered_error": null,
+          "knowledge_bytes": 102400,
+          "write_latency": {
+            "p50_microseconds": 0.25,
+            "p95_microseconds": 3914.615,
+            "p99_microseconds": 4780.665
+          },
+          "path_latency": {
+            "p50_microseconds": 236.254,
+            "p95_microseconds": 278.795,
+            "p99_microseconds": 544.584
+          }
+        },
+        "annotated_paths": {
+          "documents": 88,
+          "answered": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "upper_95": 1.0
+        },
+        "unsupported_controls": {
+          "documents": 88,
+          "answered": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "upper_95": 1.0
+        }
+      },
+      "0.99": {
+        "directed_edges": {
+          "gold": 5665,
+          "emitted": 109,
+          "matched": 102,
+          "supported": 79,
+          "precision": 0.9357798165137615,
+          "recall": 0.01800529567519859,
+          "f1": 0.03533079321094562
+        },
+        "paired_paths": {
+          "queries": 176,
+          "positives": 88,
+          "answered": 0,
+          "correct": 0,
+          "complete_evidence": 0,
+          "false_answers": 0,
+          "coverage": 0.0,
+          "answered_error": null,
+          "knowledge_bytes": 73728,
+          "write_latency": {
+            "p50_microseconds": 0.23,
+            "p95_microseconds": 4551.574,
+            "p99_microseconds": 4993.936
+          },
+          "path_latency": {
+            "p50_microseconds": 228.475,
+            "p95_microseconds": 267.989,
+            "p99_microseconds": 274.612
+          }
+        },
+        "annotated_paths": {
+          "documents": 88,
+          "answered": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "upper_95": 1.0
+        },
+        "unsupported_controls": {
+          "documents": 88,
+          "answered": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "upper_95": 1.0
+        }
+      },
+      "0.995": {
+        "directed_edges": {
+          "gold": 5665,
+          "emitted": 45,
+          "matched": 44,
+          "supported": 36,
+          "precision": 0.9777777777777777,
+          "recall": 0.007766990291262136,
+          "f1": 0.01541155866900175
+        },
+        "paired_paths": {
+          "queries": 176,
+          "positives": 88,
+          "answered": 0,
+          "correct": 0,
+          "complete_evidence": 0,
+          "false_answers": 0,
+          "coverage": 0.0,
+          "answered_error": null,
+          "knowledge_bytes": 69632,
+          "write_latency": {
+            "p50_microseconds": 0.23,
+            "p95_microseconds": 2768.9,
+            "p99_microseconds": 5242.515
+          },
+          "path_latency": {
+            "p50_microseconds": 225.544,
+            "p95_microseconds": 263.846,
+            "p99_microseconds": 270.122
+          }
+        },
+        "annotated_paths": {
+          "documents": 88,
+          "answered": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "upper_95": 1.0
+        },
+        "unsupported_controls": {
+          "documents": 88,
+          "answered": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "upper_95": 1.0
+        }
+      },
+      "0.999": {
+        "directed_edges": {
+          "gold": 5665,
+          "emitted": 6,
+          "matched": 6,
+          "supported": 6,
+          "precision": 1.0,
+          "recall": 0.001059135039717564,
+          "f1": 0.0021160289190618937
+        },
+        "paired_paths": {
+          "queries": 176,
+          "positives": 88,
+          "answered": 0,
+          "correct": 0,
+          "complete_evidence": 0,
+          "false_answers": 0,
+          "coverage": 0.0,
+          "answered_error": null,
+          "knowledge_bytes": 61440,
+          "write_latency": {
+            "p50_microseconds": 0.211,
+            "p95_microseconds": 0.281,
+            "p99_microseconds": 2916.277
+          },
+          "path_latency": {
+            "p50_microseconds": 223.21,
+            "p95_microseconds": 248.953,
+            "p99_microseconds": 265.459
+          }
+        },
+        "annotated_paths": {
+          "documents": 88,
+          "answered": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "upper_95": 1.0
+        },
+        "unsupported_controls": {
+          "documents": 88,
+          "answered": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "upper_95": 1.0
+        }
+      }
+    },
+    "test": {
+      "0.2": {
+        "directed_edges": {
+          "gold": 12166,
+          "emitted": 7069,
+          "matched": 3204,
+          "supported": 1988,
+          "precision": 0.4532465695289291,
+          "recall": 0.2633568962682887,
+          "f1": 0.3331427086041071
+        },
+        "paired_paths": {
+          "queries": 358,
+          "positives": 179,
+          "answered": 22,
+          "correct": 14,
+          "complete_evidence": 11,
+          "false_answers": 8,
+          "coverage": 0.061452513966480445,
+          "answered_error": 0.36363636363636365,
+          "knowledge_bytes": 503808,
+          "write_latency": {
+            "p50_microseconds": 2425.704,
+            "p95_microseconds": 5109.113,
+            "p99_microseconds": 5777.47
+          },
+          "path_latency": {
+            "p50_microseconds": 296.487,
+            "p95_microseconds": 507.785,
+            "p99_microseconds": 716.002
+          }
+        },
+        "annotated_paths": {
+          "documents": 179,
+          "answered": 18,
+          "errors": 4,
+          "coverage": 0.1005586592178771,
+          "upper_95": 0.43888275821136224
+        },
+        "unsupported_controls": {
+          "documents": 179,
+          "answered": 4,
+          "errors": 4,
+          "coverage": 0.0223463687150838,
+          "upper_95": 1.0
+        }
+      },
+      "0.35": {
+        "directed_edges": {
+          "gold": 12166,
+          "emitted": 4965,
+          "matched": 2712,
+          "supported": 1748,
+          "precision": 0.5462235649546828,
+          "recall": 0.22291632418214696,
+          "f1": 0.31661899480474
+        },
+        "paired_paths": {
+          "queries": 358,
+          "positives": 179,
+          "answered": 19,
+          "correct": 14,
+          "complete_evidence": 11,
+          "false_answers": 5,
+          "coverage": 0.05307262569832402,
+          "answered_error": 0.2631578947368421,
+          "knowledge_bytes": 393216,
+          "write_latency": {
+            "p50_microseconds": 2337.158,
+            "p95_microseconds": 4772.579,
+            "p99_microseconds": 5607.332
+          },
+          "path_latency": {
+            "p50_microseconds": 285.391,
+            "p95_microseconds": 415.416,
+            "p99_microseconds": 695.283
+          }
+        },
+        "annotated_paths": {
+          "documents": 179,
+          "answered": 17,
+          "errors": 3,
+          "coverage": 0.09497206703910614,
+          "upper_95": 0.3956414334448231
+        },
+        "unsupported_controls": {
+          "documents": 179,
+          "answered": 2,
+          "errors": 2,
+          "coverage": 0.0111731843575419,
+          "upper_95": 1.0
+        }
+      },
+      "0.5": {
+        "directed_edges": {
+          "gold": 12166,
+          "emitted": 3750,
+          "matched": 2311,
+          "supported": 1532,
+          "precision": 0.6162666666666666,
+          "recall": 0.18995561400624691,
+          "f1": 0.2903995978889168
+        },
+        "paired_paths": {
+          "queries": 358,
+          "positives": 179,
+          "answered": 18,
+          "correct": 15,
+          "complete_evidence": 9,
+          "false_answers": 3,
+          "coverage": 0.05027932960893855,
+          "answered_error": 0.16666666666666666,
+          "knowledge_bytes": 331776,
+          "write_latency": {
+            "p50_microseconds": 2559.496,
+            "p95_microseconds": 4890.162,
+            "p99_microseconds": 5768.194
+          },
+          "path_latency": {
+            "p50_microseconds": 278.624,
+            "p95_microseconds": 395.339,
+            "p99_microseconds": 773.325
+          }
+        },
+        "annotated_paths": {
+          "documents": 179,
+          "answered": 17,
+          "errors": 2,
+          "coverage": 0.09497206703910614,
+          "upper_95": 0.32619306308347906
+        },
+        "unsupported_controls": {
+          "documents": 179,
+          "answered": 1,
+          "errors": 1,
+          "coverage": 0.00558659217877095,
+          "upper_95": 1.0
+        }
+      },
+      "0.65": {
+        "directed_edges": {
+          "gold": 12166,
+          "emitted": 2858,
+          "matched": 1887,
+          "supported": 1267,
+          "precision": 0.6602519244226732,
+          "recall": 0.15510438928160447,
+          "f1": 0.2511980830670927
+        },
+        "paired_paths": {
+          "queries": 358,
+          "positives": 179,
+          "answered": 8,
+          "correct": 6,
+          "complete_evidence": 3,
+          "false_answers": 2,
+          "coverage": 0.0223463687150838,
+          "answered_error": 0.25,
+          "knowledge_bytes": 282624,
+          "write_latency": {
+            "p50_microseconds": 2720.669,
+            "p95_microseconds": 5315.231,
+            "p99_microseconds": 7561.578
+          },
+          "path_latency": {
+            "p50_microseconds": 361.044,
+            "p95_microseconds": 753.332,
+            "p99_microseconds": 1114.752
+          }
+        },
+        "annotated_paths": {
+          "documents": 179,
+          "answered": 7,
+          "errors": 1,
+          "coverage": 0.03910614525139665,
+          "upper_95": 0.5207029735913085
+        },
+        "unsupported_controls": {
+          "documents": 179,
+          "answered": 1,
+          "errors": 1,
+          "coverage": 0.00558659217877095,
+          "upper_95": 1.0
+        }
+      },
+      "0.8": {
+        "directed_edges": {
+          "gold": 12166,
+          "emitted": 1878,
+          "matched": 1358,
+          "supported": 935,
+          "precision": 0.7231096911608094,
+          "recall": 0.11162255466052934,
+          "f1": 0.19339219595556822
+        },
+        "paired_paths": {
+          "queries": 358,
+          "positives": 179,
+          "answered": 4,
+          "correct": 3,
+          "complete_evidence": 1,
+          "false_answers": 1,
+          "coverage": 0.0111731843575419,
+          "answered_error": 0.25,
+          "knowledge_bytes": 221184,
+          "write_latency": {
+            "p50_microseconds": 3151.419,
+            "p95_microseconds": 6408.028,
+            "p99_microseconds": 8336.125
+          },
+          "path_latency": {
+            "p50_microseconds": 264.757,
+            "p95_microseconds": 337.8,
+            "p99_microseconds": 531.73
+          }
+        },
+        "annotated_paths": {
+          "documents": 179,
+          "answered": 3,
+          "errors": 0,
+          "coverage": 0.01675977653631285,
+          "upper_95": 0.6315968501359635
+        },
+        "unsupported_controls": {
+          "documents": 179,
+          "answered": 1,
+          "errors": 1,
+          "coverage": 0.00558659217877095,
+          "upper_95": 1.0
+        }
+      },
+      "0.9": {
+        "directed_edges": {
+          "gold": 12166,
+          "emitted": 1184,
+          "matched": 933,
+          "supported": 663,
+          "precision": 0.7880067567567568,
+          "recall": 0.07668913365115897,
+          "f1": 0.1397752808988764
+        },
+        "paired_paths": {
+          "queries": 358,
+          "positives": 179,
+          "answered": 0,
+          "correct": 0,
+          "complete_evidence": 0,
+          "false_answers": 0,
+          "coverage": 0.0,
+          "answered_error": null,
+          "knowledge_bytes": 184320,
+          "write_latency": {
+            "p50_microseconds": 3027.827,
+            "p95_microseconds": 5512.894,
+            "p99_microseconds": 7314.984
+          },
+          "path_latency": {
+            "p50_microseconds": 264.437,
+            "p95_microseconds": 398.264,
+            "p99_microseconds": 498.638
+          }
+        },
+        "annotated_paths": {
+          "documents": 179,
+          "answered": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "upper_95": 1.0
+        },
+        "unsupported_controls": {
+          "documents": 179,
+          "answered": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "upper_95": 1.0
+        }
+      },
+      "0.95": {
+        "directed_edges": {
+          "gold": 12166,
+          "emitted": 727,
+          "matched": 602,
+          "supported": 436,
+          "precision": 0.828060522696011,
+          "recall": 0.04948216340621404,
+          "f1": 0.09338400682540914
+        },
+        "paired_paths": {
+          "queries": 358,
+          "positives": 179,
+          "answered": 0,
+          "correct": 0,
+          "complete_evidence": 0,
+          "false_answers": 0,
+          "coverage": 0.0,
+          "answered_error": null,
+          "knowledge_bytes": 135168,
+          "write_latency": {
+            "p50_microseconds": 2900.778,
+            "p95_microseconds": 5399.41,
+            "p99_microseconds": 6920.171
+          },
+          "path_latency": {
+            "p50_microseconds": 263.3,
+            "p95_microseconds": 345.736,
+            "p99_microseconds": 649.297
+          }
+        },
+        "annotated_paths": {
+          "documents": 179,
+          "answered": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "upper_95": 1.0
+        },
+        "unsupported_controls": {
+          "documents": 179,
+          "answered": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "upper_95": 1.0
+        }
+      },
+      "0.98": {
+        "directed_edges": {
+          "gold": 12166,
+          "emitted": 359,
+          "matched": 308,
+          "supported": 222,
+          "precision": 0.8579387186629527,
+          "recall": 0.02531645569620253,
+          "f1": 0.0491816367265469
+        },
+        "paired_paths": {
+          "queries": 358,
+          "positives": 179,
+          "answered": 0,
+          "correct": 0,
+          "complete_evidence": 0,
+          "false_answers": 0,
+          "coverage": 0.0,
+          "answered_error": null,
+          "knowledge_bytes": 110592,
+          "write_latency": {
+            "p50_microseconds": 0.27,
+            "p95_microseconds": 4294.019,
+            "p99_microseconds": 4989.679
+          },
+          "path_latency": {
+            "p50_microseconds": 242.281,
+            "p95_microseconds": 279.175,
+            "p99_microseconds": 327.606
+          }
+        },
+        "annotated_paths": {
+          "documents": 179,
+          "answered": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "upper_95": 1.0
+        },
+        "unsupported_controls": {
+          "documents": 179,
+          "answered": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "upper_95": 1.0
+        }
+      },
+      "0.99": {
+        "directed_edges": {
+          "gold": 12166,
+          "emitted": 200,
+          "matched": 179,
+          "supported": 130,
+          "precision": 0.895,
+          "recall": 0.014713134966299524,
+          "f1": 0.028950347727640303
+        },
+        "paired_paths": {
+          "queries": 358,
+          "positives": 179,
+          "answered": 0,
+          "correct": 0,
+          "complete_evidence": 0,
+          "false_answers": 0,
+          "coverage": 0.0,
+          "answered_error": null,
+          "knowledge_bytes": 77824,
+          "write_latency": {
+            "p50_microseconds": 0.25,
+            "p95_microseconds": 4602.73,
+            "p99_microseconds": 5009.766
+          },
+          "path_latency": {
+            "p50_microseconds": 238.108,
+            "p95_microseconds": 281.554,
+            "p99_microseconds": 322.036
+          }
+        },
+        "annotated_paths": {
+          "documents": 179,
+          "answered": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "upper_95": 1.0
+        },
+        "unsupported_controls": {
+          "documents": 179,
+          "answered": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "upper_95": 1.0
+        }
+      },
+      "0.995": {
+        "directed_edges": {
+          "gold": 12166,
+          "emitted": 108,
+          "matched": 98,
+          "supported": 73,
+          "precision": 0.9074074074074074,
+          "recall": 0.00805523590333717,
+          "f1": 0.015968714355548315
+        },
+        "paired_paths": {
+          "queries": 358,
+          "positives": 179,
+          "answered": 0,
+          "correct": 0,
+          "complete_evidence": 0,
+          "false_answers": 0,
+          "coverage": 0.0,
+          "answered_error": null,
+          "knowledge_bytes": 69632,
+          "write_latency": {
+            "p50_microseconds": 0.231,
+            "p95_microseconds": 4002.371,
+            "p99_microseconds": 4808.959
+          },
+          "path_latency": {
+            "p50_microseconds": 234.662,
+            "p95_microseconds": 472.179,
+            "p99_microseconds": 678.126
+          }
+        },
+        "annotated_paths": {
+          "documents": 179,
+          "answered": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "upper_95": 1.0
+        },
+        "unsupported_controls": {
+          "documents": 179,
+          "answered": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "upper_95": 1.0
+        }
+      },
+      "0.999": {
+        "directed_edges": {
+          "gold": 12166,
+          "emitted": 19,
+          "matched": 18,
+          "supported": 14,
+          "precision": 0.9473684210526315,
+          "recall": 0.0014795331251027453,
+          "f1": 0.0029544521953221176
+        },
+        "paired_paths": {
+          "queries": 358,
+          "positives": 179,
+          "answered": 0,
+          "correct": 0,
+          "complete_evidence": 0,
+          "false_answers": 0,
+          "coverage": 0.0,
+          "answered_error": null,
+          "knowledge_bytes": 61440,
+          "write_latency": {
+            "p50_microseconds": 0.24,
+            "p95_microseconds": 0.361,
+            "p99_microseconds": 3664.166
+          },
+          "path_latency": {
+            "p50_microseconds": 232.618,
+            "p95_microseconds": 314.977,
+            "p99_microseconds": 590.506
+          }
+        },
+        "annotated_paths": {
+          "documents": 179,
+          "answered": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "upper_95": 1.0
+        },
+        "unsupported_controls": {
+          "documents": 179,
+          "answered": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "upper_95": 1.0
+        }
+      }
+    }
+  },
+  "provenance": {
+    "git_commit": "2c0c249834959e67c2c2faaa73e11a840c3666a6",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/graph_association_risk.py": "d9b65579d8a32da0ef858a3e10b8802d60a4937cdee4af7eba3defe691411e15",
+      "evaluation/graph_relation_documents.py": "193745224ad20fc3554951401084e74990acb0f5aea76ef0aced5435bb847c26"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
