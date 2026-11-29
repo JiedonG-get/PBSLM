@@ -19,7 +19,8 @@ OPTS = (("memory", "final-memory", 8), ("wiki-memory", "final-wiki", 8),
         ("wiki-qat", "wiki-qat-bench", 4), ("wiki-long-training", "wiki-long-trained-bench", 6))
 TRAINERS = ("memory", "plain", "wiki-memory", "wiki-plain", "wiki-qat", "wiki-long-training")
 DATASETS = ("nq_open", "trivia_qa")
-QA = tuple(f"{pipeline}-{dataset}.json" for pipeline in ("dense", "adapted", "ranked", "compact") for dataset in DATASETS)
+QA = tuple(f"{pipeline}-{dataset}.json"
+           for pipeline in ("dense", "adapted", "ranked", "compact", "distilled") for dataset in DATASETS)
 
 
 def json_file(path):
@@ -89,6 +90,7 @@ def publish(args, state, bench_folders):
     sources.update({name: args.run / name for name in QA})
     sources.update({f"query-pq-{dataset}.json": args.run / f"query-pq-{dataset}" / "report.json" for dataset in DATASETS})
     sources["adapted-training.json"] = args.run / "adapted" / "report.json"
+    sources["distill-training.json"] = args.run / "distill" / "report.json"
     sources["wiki-long-training-manifest.json"] = args.run / "wiki-long-training.json"
     for name in TRAINERS:
         folder = args.run / name
