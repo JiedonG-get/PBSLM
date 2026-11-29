@@ -68,16 +68,23 @@ class MutableGraphLedger:
                 raise RuntimeError("graph revision expired before inference")
             query = json.loads(question)
             if isinstance(query, dict) and "binding" in query:
-                if set(query) - {"binding", "relations", "repeat"}:
-                    raise ValueError("concept queries accept binding, relations and repeat")
-                result = dispatch(self._graph, {**query, "operation": "concept_path"})
+                association = "programs" in query or "alphabet" in query
+                operation = "concept_associate" if association else "concept_path"
+                expected_fields = {"binding", "relations", "repeat"}
+                if association:
+                    expected_fields = {"binding", "programs", "alphabet", "examples", "maximum_length",
+                                       "functional_relations", "max_rows", "max_edges"}
+                if set(query) - expected_fields:
+                    raise ValueError("query contains fields outside the selected concept operation")
+                result = dispatch(self._graph, {**query, "operation": operation})
                 if result["version"] != self._version:
                     raise RuntimeError("graph changed during concept inference")
                 target = result["target"]
                 answer = "不确定"
                 if target is not None:
                     answer = concept_label(self._graph.entity_name(target)) or f"Q{target}"
-                return answer, {"evidence": result["evidence"], "resolution": result["binding"]}
+                return answer, {"evidence": result.get("evidence", result.get("alternatives", ())),
+                                "resolution": result["binding"]}
             if not isinstance(query, dict) or set(query) - {"start", "relations", "repeat", "transitive"}:
                 raise ValueError("provide a structured graph question with start and relations")
             result = dispatch(self._graph, {**query, "operation": "reason", "shared_proofs": True, "remember": True})

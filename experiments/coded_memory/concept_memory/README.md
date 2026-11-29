@@ -51,6 +51,8 @@ MCL-WiC 的中文开发集按词形哈希拆为 714 条训练和 286 条阈值�
 
 可用 `withdraw_concept_support` 指定概念 ID、别名或语境以及来源。各来源独立支持同一条记录，撤回其中一个来源后仍可使用其他来源。
 
+用 `concept_associate` 可通过已核验示例归纳路径。查询起点使用 `binding`，示例的 `start` 和 `targets` 也使用带语境的词形。传入 `alphabet` 与 `maximum_length` 可搜索候选路径。每个绑定和路径证据均来自同一快照。撤销示例证据后，下一次查询会重新检查曾经归纳出的路径。
+
 ```jsonl
 {"operation":"register_concept","token":"finance","key":"金融机构","aliases":[["zh","银行"]],"examples":[["zh","贷款存款办理业务"]],"source":"gloss"}
 {"operation":"register_concept","token":"money","key":"金融产品","aliases":[["zh","房贷"]],"examples":[["zh","住房按揭抵押贷款"]],"source":"gloss"}

@@ -7,9 +7,40 @@ from runtime.concept_memory import (
 )
 from runtime.graph_archive import export_archive, restore_archive
 from runtime.mutable_graph import GraphVersionChanged, Edit, MutableGraph
+from runtime.mutable_graph_cli import dispatch
 
 
 class ConceptMemoryTests(unittest.TestCase):
+    def test_examples_and_query_require_current_concept_evidence(self):
+        with TemporaryDirectory() as directory, MutableGraph(Path(directory) / "graph.sqlite") as graph:
+            def register(form, context):
+                record = {"text": form, "context": context, "language": "en"}
+                receipt = register_concept(graph, form, form, [("en", form)], source="catalog",
+                                           examples=[("en", context)])
+                return record, receipt["concept"]
+
+            start, _ = register("bank", "finance mortgage credit")
+            middle, middle_id = register("branch", "office teller staff")
+            finish, finish_id = register("vault", "steel secure storage")
+            query, _ = register("office", "records administration desk")
+            relay, relay_id = register("room", "workspace chair interior")
+            target, target_id = register("safe", "strongbox valuables secure")
+            for token, binder, object_ in (("example-first-hop", start, middle), ("query-first-hop", query, relay)):
+                self.assertEqual(ingest_concept_fact(graph, token, Binding(**binder), 1, Binding(**object_),
+                                                     source="observation")["status"], "committed")
+            graph.apply("second-hop", (Edit(middle_id, 2, finish_id, "records", True),
+                                      Edit(relay_id, 2, target_id, "records", True)))
+            request = {"operation": "concept_associate", "binding": query, "alphabet": [1, 2],
+                       "examples": [{"start": start, "targets": [finish]}]}
+            answer = dispatch(graph, request)
+            self.assertEqual((answer["status"], answer["target"], answer["programs"]), ("answered", target_id, 1))
+            self.assertEqual(answer["alternatives"][0]["proofs"][0][-1]["sources"], ("records",))
+            graph.revoke("withhold", "example-first-hop")
+            changed = dispatch(graph, request)
+            self.assertEqual(changed["status"], "inconsistent_examples")
+            graph.revoke("remove-alias", "bank")
+            self.assertEqual(dispatch(graph, request)["status"], "unresolved_example")
+
     def test_shared_alias_keeps_distinct_senses_and_commits_resolved_fact(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)

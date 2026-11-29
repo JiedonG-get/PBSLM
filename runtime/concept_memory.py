@@ -5,6 +5,7 @@ import json
 import re
 import unicodedata
 
+from runtime.graph_association import AssociationExample, association_in_snapshot
 from runtime.mutable_graph import Edit, GraphVersionChanged, MAX_ID, MutableGraph, checked_id, checked_text, json_bytes, traverse
 
 
@@ -225,7 +226,7 @@ def concept_path(graph, binding, relations, *, repeat=False):
         if not relations or type(repeat) is not bool:
             raise ValueError("concept paths require a nonempty relation sequence and a boolean repeat option")
         evidence_view = ConceptEvidenceView(view)
-        path = traverse(evidence_view, identity, relations, repeat, max_rows=4096, max_edges=65536)
+        path = evidence_view.path(identity, relations, repeat=repeat)
         if not path["complete"]:
             result["status"] = "budget_exhausted"
         elif len(path["targets"]) > 1:
@@ -240,13 +241,49 @@ def concept_path(graph, binding, relations, *, repeat=False):
         return result
 
 
+def concept_association(graph, binding, programs, *, examples=(), **options):
+    """Apply demonstration-guided association to context-bound concepts."""
+    examples = tuple(examples)
+    if len(examples) > 64:
+        raise ValueError("supply no more than 64 examples")
+    with graph.snapshot() as view:
+        evidence = ConceptEvidenceView(view)
+        root = evidence.resolve(binding)
+        if root["concept"] is None:
+            return {"status": root["status"], "version": view.version, "target": None, "binding": root}
+        grounded = []
+        resolutions = []
+        for start, targets in examples:
+            subjects = evidence.resolve(start)
+            objects = [evidence.resolve(target) for target in targets]
+            resolutions.append({"start": subjects, "targets": objects})
+            if subjects["concept"] is None or any(record["concept"] is None for record in objects):
+                return {"status": "unresolved_example", "version": view.version, "target": None, "binding": root,
+                        "examples": resolutions}
+            grounded.append(AssociationExample(subjects["concept"], tuple(record["concept"] for record in objects)))
+        outcome = association_in_snapshot(evidence, root["concept"], programs, examples=grounded, **options)
+        return {**outcome, "binding": root, "examples": resolutions}
+
+
 class ConceptEvidenceView:
     """Keep facts supported while the cited observations still bind to the same concepts."""
 
     def __init__(self, view):
         self.view = view
+        self.version = view.version
         self._evidence = {}
         self._intake = {}
+        self._bindings = {}
+
+    def resolve(self, binding):
+        if binding not in self._bindings:
+            self._bindings[binding] = resolve_concept(self.view, binding)
+        return self._bindings[binding]
+
+    def path(self, start, relations, *, repeat, max_rows=4096, max_edges=65536):
+        if any(type(value) is not int or value < 1 for value in (max_rows, max_edges)):
+            raise ValueError("concept path budgets must be positive integers")
+        return traverse(self, start, relations, repeat, max_rows, max_edges)
 
     def row(self, subject, relation):
         return tuple(target for target in self.view.row(subject, relation) if self.sources(subject, relation, target))
@@ -269,8 +306,8 @@ class ConceptEvidenceView:
             if intake is None:
                 continue
             intent = intake["request"]
-            left = resolve_concept(self.view, Binding(**intent["subject"]))
-            right = resolve_concept(self.view, Binding(**intent["target"]))
+            left = self.resolve(Binding(**intent["subject"]))
+            right = self.resolve(Binding(**intent["target"]))
             if (left["concept"], right["concept"]) != (subject, target):
                 sources.discard(source)
         result = tuple(sorted(sources))

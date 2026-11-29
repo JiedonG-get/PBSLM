@@ -9,7 +9,8 @@ import sys
 from models.file_hash import file_sha256
 from models.graph_codes import GraphCodes
 from runtime.concept_memory import (
-    Binding, concept_path, ingest_concept_fact, register_concept, resolve_concept, withdraw_concept_support,
+    Binding, concept_association, concept_path, ingest_concept_fact, register_concept, resolve_concept,
+    withdraw_concept_support,
 )
 from runtime.graph_association import AssociationExample, PathProgram, association, path_candidates
 from runtime.graph_archive import export_archive, restore_archive
@@ -66,16 +67,20 @@ def dispatch(graph, command, *, relation_model=None, concept_model=None):
             if name in options and type(options[name]) is not bool:
                 raise ValueError(f"{name} must be boolean")
         return graph.reason(command["start"], command["relations"], **options)
-    if operation == "associate":
+    if operation in ("associate", "concept_associate"):
         if "programs" in command:
             programs = tuple(PathProgram(tuple(entry["relations"]), entry.get("repeat", False))
                              for entry in command["programs"])
         else:
             programs = path_candidates(command["alphabet"], command.get("maximum_length", 2))
+        options = {"functional_relations": command.get("functional_relations", ()),
+                   "max_rows": command.get("max_rows", 4096), "max_edges": command.get("max_edges", 65536)}
+        if operation == "concept_associate":
+            examples = [(Binding(**entry["start"]), tuple(Binding(**target) for target in entry["targets"]))
+                        for entry in command.get("examples", ())]
+            return concept_association(graph, Binding(**command["binding"]), programs, examples=examples, **options)
         examples = tuple(AssociationExample(entry["start"], tuple(entry["targets"])) for entry in command.get("examples", ()))
-        return association(graph, command["start"], programs, examples=examples,
-                           functional_relations=command.get("functional_relations", ()),
-                           max_rows=command.get("max_rows", 4096), max_edges=command.get("max_edges", 65536))
+        return association(graph, command["start"], programs, examples=examples, **options)
     if operation == "propose_relations":
         from models.graph_relation_text import Mention, tokenize
 
