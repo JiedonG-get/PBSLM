@@ -2,9 +2,12 @@
 
 import argparse
 import gzip
+from hashlib import sha256
 import json
 import lzma
 from pathlib import Path
+import random
+from struct import Struct
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
@@ -17,6 +20,42 @@ from runtime.mutable_graph import json_bytes
 
 FIELDS = ("subject", "relation", "target")
 HEADER = b"PBSGRAPH-COLUMNS\x01"
+DENSE_HEADER = b"PBSGRAPH-COLUMNS\x02"
+ENTITY_ID = Struct("<Q")
+
+
+def relabel_archive(original, output, seed):
+    rng = random.Random(seed)
+    mapping = {}
+    used = set()
+    digest = sha256()
+
+    def relabel(value):
+        if value not in mapping:
+            replacement = rng.randrange(1, 1 << 62)
+            while replacement in used:
+                replacement = rng.randrange(1, 1 << 62)
+            used.add(replacement)
+            mapping[value] = replacement
+        return mapping[value]
+
+    with gzip.open(original, "rb") as original_stream, output.open("xb") as stream, \
+            gzip.GzipFile(fileobj=stream, mode="wb", filename="", mtime=0) as archive:
+        for raw in original_stream:
+            record = json.loads(raw)
+            check(record[0] != "entity", "relabeling control requires an archive with explicit integer IDs only")
+            if record[0] == "event":
+                for edit in record[3].get("edits", ()):
+                    edit["subject"] = relabel(edit["subject"])
+                    edit["target"] = relabel(edit["target"])
+                raw = json_bytes(record) + b"\n"
+            if record[0] == "footer":
+                record[1]["sha256"] = digest.hexdigest()
+                raw = json_bytes(record) + b"\n"
+            else:
+                digest.update(raw)
+            archive.write(raw)
+    return len(mapping)
 
 
 def signed(value):
@@ -82,13 +121,27 @@ def unpack_edits(metadata, values):
     return edits
 
 
-def encode(original, output):
+def encode(original, output, *, dense_ids=False):
+    dense = {}
     with gzip.open(original, "rb") as source, lzma.open(output, "wb", preset=6) as target:
-        target.write(HEADER)
+        target.write(DENSE_HEADER if dense_ids else HEADER)
         for raw in source:
             record = json.loads(raw)
             if record[0] == "event" and set(record[3]) == {"edits"}:
-                header, values = pack_edits(record[3]["edits"])
+                edits = record[3]["edits"]
+                if dense_ids:
+                    new_ids = bytearray()
+                    for edit in edits:
+                        for field in ("subject", "target"):
+                            identity = edit[field]
+                            if identity not in dense:
+                                new_ids.extend(ENTITY_ID.pack(identity))
+                                dense[identity] = len(dense) + 1
+                            edit[field] = dense[identity]
+                    if new_ids:
+                        target.write(b"D")
+                        write_blob(target, new_ids)
+                header, values = pack_edits(edits)
                 target.write(b"E")
                 write_blob(target, json_bytes(record[:3]))
                 write_blob(target, header)
@@ -96,17 +149,26 @@ def encode(original, output):
             else:
                 target.write(b"J")
                 write_blob(target, raw)
+    return len(dense)
 
 
 def recovered_records(converted):
+    ids = [0]
     with lzma.open(converted, "rb") as packed:
-        check(packed.read(len(HEADER)) == HEADER, "archive header differs")
+        header = packed.read(len(HEADER))
+        check(header in (HEADER, DENSE_HEADER), "archive header differs")
         while kind := packed.read(1):
             if kind == b"E":
                 base = json.loads(read_blob(packed))
                 edit_list = unpack_edits(read_blob(packed), read_blob(packed))
+                if header == DENSE_HEADER:
+                    for edit in edit_list:
+                        for field in ("subject", "target"):
+                            edit[field] = ids[edit[field]]
                 raw = json_bytes([*base, {"edits": edit_list}]) + b"\n"
                 yield raw, len(edit_list)
+            elif kind == b"D" and header == DENSE_HEADER:
+                ids.extend(value for value, in ENTITY_ID.iter_unpack(read_blob(packed)))
             else:
                 check(kind == b"J", "archive record type differs")
                 yield read_blob(packed), 0
@@ -138,6 +200,8 @@ def main():
     source.add_argument("--archive", type=Path)
     source.add_argument("--recover", type=Path)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--relabel-seed", type=int)
+    parser.add_argument("--dense-ids", action="store_true")
     args = parser.parse_args()
     if args.recover is not None:
         recover(args.recover, args.output)
@@ -145,19 +209,25 @@ def main():
     args.output.mkdir(parents=True, exist_ok=False)
     output = args.output / "graph.columns.xz"
     baseline = args.output / "graph.jsonl.xz"
+    relabeled = None
+    original = args.archive
+    if args.relabel_seed is not None:
+        original = args.output / "relabelled.jsonl.gz"
+        relabeled = {"seed": args.relabel_seed, "identities": relabel_archive(args.archive, original, args.relabel_seed)}
     started = perf_counter()
-    encode(args.archive, output)
+    dense_count = encode(original, output, dense_ids=args.dense_ids)
     encode_seconds = perf_counter() - started
     started = perf_counter()
-    recovered = validate(args.archive, output)
+    recovered = validate(original, output)
     roundtrip_seconds = perf_counter() - started
     started = perf_counter()
-    with gzip.open(args.archive, "rb") as source, lzma.open(baseline, "wb", preset=6) as target:
+    with gzip.open(original, "rb") as source, lzma.open(baseline, "wb", preset=6) as target:
         for raw in source:
             target.write(raw)
     atomic_json(args.output / "report.json", {
-        "phase": "complete", "input_sha256": file_sha256(args.archive),
-        "bytes": {"jsonl_gzip": args.archive.stat().st_size, "jsonl_xz": baseline.stat().st_size,
+        "phase": "complete", "input_sha256": file_sha256(original),
+        "input_before_relabeling_sha256": file_sha256(args.archive), "relabeling": relabeled, "dense_id_entries": dense_count,
+        "bytes": {"jsonl_gzip": original.stat().st_size, "jsonl_xz": baseline.stat().st_size,
                   "columns_xz": output.stat().st_size},
         "columns_sha256": file_sha256(output), "recovered_exactly": recovered,
         "encode_seconds": encode_seconds, "validate_seconds": roundtrip_seconds,
