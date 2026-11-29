@@ -58,7 +58,7 @@ def cycle(graph, count, slot, control):
                                     Edit(relay, 2, original, SOURCE, False)))
     verify(graph, slot, 2, hit=False)
     time_write(graph.revoke, drop_first, first)
-    verify(graph, slot, 2, hit=False)
+    verify(graph, slot, 2, hit=True)
     time_write(graph.revoke, drop_second, second)
     verify(graph, slot, 0, hit=False)
     verify(graph, control, 0, hit=True)

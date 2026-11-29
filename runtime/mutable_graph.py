@@ -264,14 +264,8 @@ class MutableGraph:
 
     def _refresh(self, db, edges, version):
         pages = {}
-        invalidated = 0
         rows = {edge[:2] for edge in edges}
-        for key in sorted(rows):
-            cursor = db.execute(
-                "DELETE FROM graph_results WHERE query IN (SELECT query FROM graph_dependencies WHERE subject=? AND relation=?)",
-                key,
-            )
-            invalidated += cursor.rowcount
+        changed_rows = set()
         for subject, relation, target in sorted(edges):
             key = subject, relation
             shard = subject >> self.page_shift
@@ -287,12 +281,22 @@ class MutableGraph:
                 (subject, relation, target),
             ))
             present = any(sources.values()) or (BASE_SOURCE not in sources and base_edge)
+            if present != patch.get(target, base_edge):
+                changed_rows.add(key)
             if present == base_edge:
                 patch.pop(target, None)
             else:
                 patch[target] = present
             if not patch:
                 page.pop(key)
+        # Cached witnesses contain edge IDs. Current source records are read from the requested snapshot.
+        invalidated = 0
+        for key in sorted(changed_rows):
+            cursor = db.execute(
+                "DELETE FROM graph_results WHERE query IN (SELECT query FROM graph_dependencies WHERE subject=? AND relation=?)",
+                key,
+            )
+            invalidated += cursor.rowcount
         touched, written, rewrites = 0, 0, 0
         for shard, (old, page) in pages.items():
             new = encode_page(page) if page else None

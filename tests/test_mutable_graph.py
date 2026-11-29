@@ -49,6 +49,23 @@ class MutableGraphTests(unittest.TestCase):
                 self.assertEqual(snapshot.sources(*edge), (BASE_SOURCE,))
                 self.assertEqual(snapshot.row(*edge[:2]), (edge[2],))
 
+    def test_source_only_changes_keep_edge_witnesses_current(self):
+        edge = (17, 4, 200)
+        with MutableGraph(self.path, base={edge[:2]: (edge[2],)}, base_identity="base") as graph:
+            graph.reason(edge[0], (edge[1],), remember=True, shared_proofs=True)
+            extra = graph.apply("corroborate", [Edit(*edge, "report", True)])
+            withdraw = graph.apply("withdraw base", [Edit(*edge, BASE_SOURCE, False)])
+            for receipt in (extra, withdraw):
+                self.assertEqual(receipt["invalidated_queries"], 0)
+                self.assertEqual(receipt["shards_rewritten"], 0)
+            still_present = graph.reason(edge[0], (edge[1],), shared_proofs=True)
+            self.assertTrue(still_present["cache_hit"])
+            self.assertEqual(still_present["version"], withdraw["version"])
+            with graph.snapshot() as current:
+                self.assertEqual(current.sources(*edge), ("report",))
+            self.assertEqual(graph.revoke("withdraw report", "corroborate")["invalidated_queries"], 1)
+            self.assertEqual(graph.reason(edge[0], (edge[1],), shared_proofs=True)["targets"], [])
+
     def test_old_reader_version_survives_concurrent_handle_edit(self):
         with MutableGraph(self.path) as writer, MutableGraph(self.path) as reader:
             first = writer.apply("initial", [Edit(1, 2, 3, "reference", True)])
