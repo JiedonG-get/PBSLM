@@ -39,6 +39,8 @@
 
 64 次子进程中断对照覆盖写入和撤销。故障点分别在写来源前、写压缩分片前、提交前、提交后返回回执前。重开核验通过，边、来源、缓存及事务版本恢复到预期状态。用相同事务标识重试时，每次只生效一笔。[中断恢复报告](crash-recovery-report.json)
 
+在只读对照里，先从块首索引定位所需邻接行，再解码一块。每块 128 行的布局把合成增量邻接从 1.61 MB 增到 1.78 MB，将均匀随机查询的中位读出时间从约 4.30 ms 降至 0.55 ms。两种布局各缓存 24 块。所有候选布局均逐行核对了 262,144 行。读出计时只含暖文件页内的解码与查找，聚集查询的缓存命中耗时和端到端写入性能需采用相应口径。[分块读出对照](seekable-overlay-report.json)
+
 ## 可还原的长链证据
 
 原有输出为每个端点展开一条最短证据。多条路径共享前缀时，可以用一次记录加索引引用保留相同的逐边证据。设某段前缀被 \(n\) 个端点使用，展开保存 \(n\) 次，共享表保存一次，另给每个端点一个终点索引。JSON 形式的节点依次列出父节点索引、起点、关系、终点。父索引为 \(-1\) 表示已回到起点。按端点对应的索引向上追踪后反序即可还原。
@@ -97,3 +99,5 @@ FewRel 方向对照运行 `python -m evaluation.fewrel_direction --data /path/to
 单库长跑可用 `python -m evaluation.long_mutable_graph_history --output /tmp/pbs-long-history --seconds 300` 复测。
 
 进程中断对照运行 `python -m evaluation.benchmark_graph_crash_recovery --output /tmp/pbs-crash-recovery`。
+
+分块读出对照运行 `python -m evaluation.benchmark_seekable_graph_overlay --database /path/to/shift-10.sqlite --output /tmp/pbs-seekable`，生长对照可生成输入库。
