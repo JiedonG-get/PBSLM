@@ -23,3 +23,5 @@
 域适配公开阅读器使用 40 条证据、标题匹配和来源合并，在同一份留出上答对 786/3,610（21.77%）。由于三项改动联合，差异无法单独归因。检索含答案别名的比例为 68.50%，峰值 GPU 张量分配为 450.88 MB，选择性覆盖仍为 0%。[后续报告](title_fusion/report.json) · [独立复核](title_fusion/independent-audit.json)
 
 蒸馏版原生读出器保持 17,645,243 参数，使用相同的 11,802 个冻结检索结果。全部 3,610 道留出中答对 168 道题，精确匹配率为 4.65%，选择性覆盖率仍为 0%。训练用的证据跨度蒸馏与域适配模型来源有差异，报告同时记录声明的训练来源排除。[蒸馏模型报告](native_distilled/report.json) · [独立复核](native_distilled/independent-audit.json)
+
+扩大跨度预算后，来源合并答对 768/3,610（21.27%），逐题复核通过。保留的四十个候选中，1,685 道题至少有一个正确跨度。按题排序答对 804 道（22.27%），两个方案的认证覆盖均为零。原三跨度后续重排答对 809 道。[扩大跨度报告](wide_spans/report.json) · [独立复核](wide_spans/independent-audit.json) · [按题排序对照](../open_qa_candidate_calibration/README.md)

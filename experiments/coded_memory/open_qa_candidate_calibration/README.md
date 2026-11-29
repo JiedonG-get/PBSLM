@@ -16,3 +16,16 @@
 [程序](../../../evaluation/open_qa_candidate_calibration.py) · [NQ 来源合并](title-fusion-nq_open.json) · [TriviaQA 公开阅读器](external-trivia_qa.json)
 
 更多证据的 TriviaQA 复测中，原公开读出器与标题来源合并答对 4,664 / 11,310，重排后答对 4,693 道，保留跨度命中 5,092 道。认证集覆盖率为 21.34% 的候选，错误率单侧上界为 22.52%，未达到 1% 的验收线。[来源合并重排](title-fusion-trivia_qa.json)
+
+## 按题训练候选排序
+
+使用 209 个参数，联合优化单跨度正确性和同一问题内的候选顺序。继续以独立校准子集训练和认证。
+
+| 候选来源 | 题数 | 来源排序正确 | 线性重排正确 | 按题重排正确 | 至少一个保留跨度正确 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| NQ 每段五个跨度，保留四十个 | 3,610 | 768 | 772 | 804 | 1,685 |
+| TriviaQA 标题与来源合并，保留三个 | 11,310 | 4,664 | 4,693 | 4,751 | 5,092 |
+
+NQ 的候选命中率扩大至 46.68%，实际正确率为 22.27%。TriviaQA 的按题重排为 42.01%，认证集中覆盖率 21.75% 时的错误率上界仍为 21.99%。两次留出的认证覆盖率均为零。
+
+[不同跨度预算的正式报告](../open_qa_formal_nq/wide_spans/report.json) · [NQ 按题排序](question-ranking-wide-nq_open.json) · [TriviaQA 按题排序](question-ranking-title-trivia_qa.json)
