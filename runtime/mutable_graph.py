@@ -309,18 +309,22 @@ class MutableGraph:
                 "compressed_bytes_replaced": touched, "compressed_bytes_written": written,
                 "invalidated_queries": invalidated, "replayed": False}
 
-    def reason(self, start, relations, *, transitive=False, max_rows=4096, max_edges=65536, remember=False,
+    def reason(self, start, relations, *, transitive=False, repeat=False, max_rows=4096, max_edges=65536, remember=False,
                targets_only=False, shared_proofs=False):
-        """Return one witness per endpoint for a typed path or a transitive relation."""
+        """Find endpoints of a typed path, a transitive relation, or a repeated typed path."""
         checked_id(start)
         relations = tuple(checked_id(value) for value in relations)
         if not relations or (transitive and len(relations) != 1):
             raise ValueError("transitive traversal requires exactly one declared relation")
+        if transitive and repeat:
+            raise ValueError("select either single-relation transitivity or repeated path traversal")
         if any(type(value) is not int or value < 1 for value in (max_rows, max_edges)):
             raise ValueError("query budgets must be positive integers")
         if targets_only and shared_proofs:
             raise ValueError("shared proofs require witness output")
         signature = [start, relations, transitive, max_rows, max_edges]
+        if repeat:
+            signature.append("repeat")
         if targets_only:
             signature.append("targets_only")
         if shared_proofs:
@@ -330,7 +334,7 @@ class MutableGraph:
             cached = snapshot.db.execute("SELECT outcome FROM graph_results WHERE query=?", (query,)).fetchone()
             if cached:
                 return {**json.loads(cached[0]), "version": snapshot.version, "cache_hit": True}
-            found = traverse(snapshot, start, relations, transitive, max_rows, max_edges,
+            found = traverse(snapshot, start, relations, transitive or repeat, max_rows, max_edges,
                              targets_only=targets_only, shared_proofs=shared_proofs)
             version = snapshot.version
         # Publish the result and its dependencies only while the read version is still current.
@@ -372,11 +376,12 @@ def pack_proofs(proofs):
     return {"proof_nodes": nodes, "proof_roots": roots}
 
 
-def traverse(snapshot, start, relations, transitive, max_rows, max_edges, *, targets_only=False, shared_proofs=False):
+def traverse(snapshot, start, relations, repeat, max_rows, max_edges, *, targets_only=False, shared_proofs=False):
     """Read sparse rows and preserve one ordered evidence path per output."""
     frontier = {start: None}
     read_rows = {}
-    reached = {}
+    reached_by_phase = [{} for _ in relations] if repeat else []
+    reached = reached_by_phase[0] if repeat else {}
     edges_read = 0
     level = 0
 
@@ -391,8 +396,10 @@ def traverse(snapshot, start, relations, transitive, max_rows, max_edges, *, tar
             found["proofs"] = [unpack_proof(proof) for proof in proofs]
         return found
 
-    while frontier and (transitive or level < len(relations)):
-        relation = relations[0] if transitive else relations[level]
+    while frontier and (repeat or level < len(relations)):
+        phase = level % len(relations)
+        relation = relations[phase]
+        prior_targets = reached_by_phase[(phase + 1) % len(relations)] if repeat else {}
         next_frontier = {}
         for subject, proof in frontier.items():
             key = subject, relation
@@ -407,11 +414,11 @@ def traverse(snapshot, start, relations, transitive, max_rows, max_edges, *, tar
                 if edges_read >= max_edges:
                     return result(False, reached)
                 edges_read += 1
-                if target in next_frontier or (transitive and target in reached):
+                if target in next_frontier or target in prior_targets:
                     continue
                 next_frontier[target] = None if targets_only else ((subject, relation, target), proof)
         frontier = next_frontier
-        if transitive:
-            reached.update(frontier)
+        if repeat:
+            prior_targets.update(frontier)
         level += 1
-    return result(True, reached if transitive else frontier)
+    return result(True, reached if repeat else frontier)

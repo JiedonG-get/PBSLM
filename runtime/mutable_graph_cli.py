@@ -33,7 +33,7 @@ def dispatch(graph, command):
             return {"version": snapshot.version, "targets": targets,
                     "sources": [snapshot.sources(subject, relation, target) for target in targets]}
     if operation == "reason":
-        flags = ("transitive", "remember", "targets_only", "shared_proofs")
+        flags = ("transitive", "repeat", "remember", "targets_only", "shared_proofs")
         options = {key: command[key] for key in (*flags, "max_rows", "max_edges")
                    if key in command}
         for name in flags:

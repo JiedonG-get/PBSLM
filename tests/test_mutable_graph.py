@@ -137,3 +137,21 @@ class MutableGraphTests(unittest.TestCase):
             self.assertFalse(graph.reason(1, (1, 2, 3))["cache_hit"])
             self.assertEqual(graph.revoke("undo cycle", "cycle")["invalidated_queries"], 1)
             self.assertEqual(graph.reason(1, (1, 2, 3), shared_proofs=True)["proof_roots"], [])
+
+    def test_repeated_paths_distinguish_an_entity_at_each_phase(self):
+        with MutableGraph(self.path) as graph:
+            graph.apply("first round", [Edit(1, 1, 2, "a", True), Edit(2, 2, 3, "a", True)])
+            graph.apply("second round", [Edit(3, 1, 4, "a", True), Edit(4, 2, 2, "a", True)])
+            graph.apply("third round", [Edit(2, 1, 5, "a", True), Edit(5, 2, 1, "a", True)])
+            fixed = graph.reason(1, (1, 2), remember=True)
+            repeated = graph.reason(1, (1, 2), repeat=True, remember=True)
+            self.assertEqual(fixed["targets"], [3])
+            self.assertEqual(repeated["targets"], [1, 2, 3])
+            self.assertEqual(repeated["proofs"][0], [[1, 1, 2], [2, 2, 3], [3, 1, 4], [4, 2, 2],
+                                                    [2, 1, 5], [5, 2, 1]])
+            self.assertTrue(graph.reason(1, (1, 2), repeat=True)["cache_hit"])
+            self.assertEqual(graph.revoke("cut second round", "second round")["invalidated_queries"], 1)
+            self.assertTrue(graph.reason(1, (1, 2))["cache_hit"])
+            shorter = graph.reason(1, (1, 2), repeat=True, shared_proofs=True)
+            self.assertEqual(shorter["targets"], [3])
+            self.assertEqual(shorter["proof_nodes"], [[-1, 1, 1, 2], [0, 2, 2, 3]])
