@@ -4,6 +4,7 @@ import argparse
 from collections import Counter
 from contextlib import closing
 from datetime import datetime, timezone
+from hashlib import file_digest
 import json
 from pathlib import Path
 import random
@@ -65,7 +66,7 @@ def check(condition, message):
         raise AssertionError(message)
 
 
-def check_query(graph, reference, start, relations, transitive, counts):
+def check_query(graph, reference, start, relations, transitive, counts, *, shared_proofs=False):
     expected = reference.transitive(start, relations[0]) if transitive else reference.path(start, relations)
     result = graph.reason(start, relations, transitive=transitive, remember=True)
     check(result["complete"] and result["targets"] == expected, "reasoning disagreed with the independent reference")
@@ -81,6 +82,17 @@ def check_query(graph, reference, start, relations, transitive, counts):
     reused = graph.reason(start, relations, transitive=transitive)
     check(reused["cache_hit"] and reused["proofs"] == result["proofs"], "materialized result did not round trip")
     counts.update(queries=1, cache_reads=1, cached_after_edits=int(result["cache_hit"]))
+    if shared_proofs:
+        packed = graph.reason(start, relations, transitive=transitive, shared_proofs=True, remember=True)
+        check(packed["complete"] and packed["targets"] == expected, "shared witness result has incorrect targets")
+        paths = []
+        for index, (parent, *edge) in enumerate(packed["proof_nodes"]):
+            check(-1 <= parent < index, "shared witness refers forward or has invalid parent")
+            paths.append([*paths[parent], edge] if parent >= 0 else [edge])
+        check([paths[index] for index in packed["proof_roots"]] == result["proofs"], "shared witness differs")
+        cached = graph.reason(start, relations, transitive=transitive, shared_proofs=True)
+        check(cached == {**packed, "cache_hit": True}, "shared witness failed its cache round trip")
+        counts.update(shared_queries=1, shared_witnesses=len(expected))
 
 
 def quantiles(values):
@@ -88,7 +100,7 @@ def quantiles(values):
     return {f"p{p}_microseconds": ordered[(len(ordered) - 1) * p // 100] / 1000 for p in (50, 95, 99)}
 
 
-def trial(output, seed, steps, page_shift):
+def trial(output, seed, steps, page_shift, *, shared_proofs=False):
     rng = random.Random(seed)
     nodes = tuple(1 + index * 71 for index in range(32))
     base = {(head, 1): (nodes[(index + 1) % len(nodes)],) for index, head in enumerate(nodes)}
@@ -137,7 +149,8 @@ def trial(output, seed, steps, page_shift):
                             for relation in (1, 2):
                                 check(reader.row(node, relation) == reference.row(node, relation), "row failed lossless read")
                                 counts["rows_checked"] += 1
-                    check_query(graph, reference, nodes[0], (1,) if turn % 7 == 0 else (1, 2), turn % 7 == 0, counts)
+                    check_query(graph, reference, nodes[0], (1,) if turn % 7 == 0 else (1, 2), turn % 7 == 0, counts,
+                                shared_proofs=shared_proofs)
                 # Exhaustive check at the reopen boundary, alongside a byte-for-byte canonical overlay.
                 with graph.snapshot() as reader:
                     for node in nodes:
@@ -164,12 +177,18 @@ def main():
     parser.add_argument("--rounds", type=int, default=6)
     parser.add_argument("--steps", type=int, default=100)
     parser.add_argument("--seed", type=int, default=749921)
+    parser.add_argument("--shared-proofs", action="store_true")
     args = parser.parse_args()
     if (args.seconds is not None and args.seconds < 1) or args.rounds < 1 or args.steps < 2 or args.steps % 2:
         parser.error("use a positive window/round count and an even number of steps")
     root = args.output
     root.mkdir(parents=True, exist_ok=False)
     counts = Counter()
+    source_hashes = {}
+    checkout = Path(__file__).resolve().parent.parent
+    for path in ("evaluation/verify_mutable_graph.py", "runtime/mutable_graph.py", "runtime/graph_overlay_codec.py"):
+        with (checkout / path).open("rb") as handle:
+            source_hashes[path] = file_digest(handle, "sha256").hexdigest()
     started = monotonic()
     updated = started
     round_number = 0
@@ -177,7 +196,7 @@ def main():
     while True:
         check(disk_usage(root).free >= 1 << 30, "not enough disk space to run writable graph trials")
         page_shift = (8, 10, 12)[round_number % 3]
-        record = trial(root, args.seed + round_number, args.steps, page_shift)
+        record = trial(root, args.seed + round_number, args.steps, page_shift, shared_proofs=args.shared_proofs)
         counts.update(record["counts"])
         round_number += 1
         now = monotonic()
@@ -187,7 +206,8 @@ def main():
             atomic_json(root / "progress.json", {"phase": "complete" if done else "running", "elapsed_seconds": elapsed,
                         "requested_seconds": args.seconds, "rounds": round_number, "steps_per_round": args.steps,
                         "first_seed": args.seed, "last_page_shift": page_shift,
-                        "totals": dict(counts), "last_round": record, "updated_utc": datetime.now(timezone.utc).isoformat()})
+                        "totals": dict(counts), "last_round": record, "source_sha256": source_hashes,
+                        "updated_utc": datetime.now(timezone.utc).isoformat()})
             updated = now
         if done:
             break
