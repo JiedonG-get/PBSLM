@@ -24,6 +24,7 @@ from training.train_duplex_text import write_json
 
 WITNESS_FIELDS = ("witnesses_examined", "witness_title_count", "witness_best_question_overlap",
                   "witness_semantic_max", "witness_semantic_mean", "witness_in_competing_passage")
+REREAD_FIELDS = ("witness_reread_agreement", "witness_reread_margin", "witness_reread_agreement_best")
 WORDS = re.compile(r"[^\W_]+")
 
 
@@ -79,7 +80,7 @@ class WitnessSearch:
                 if not any(term in query_terms(window) for term in terms):
                     continue
                 distinct.add(title)
-                supported.append({"answer": surface, "text": window, "passage_id": candidate["id"]})
+                supported.append({**candidate, "text": window, "passage_id": candidate["id"]})
                 if len(supported) == 2:
                     break
             results.append((index, key, surface, len(available), supported))
@@ -98,7 +99,7 @@ def query_rows(args, receipt):
         yield from (row for row in map(json.loads, stream) if scope(row) is not None)
 
 
-def flush(values, jobs, verifier, stats):
+def flush(values, jobs, verifier, stats, reader, normalize):
     from runtime.open_qa_reranker import verifier_prompt
 
     prepared = []
@@ -128,6 +129,15 @@ def flush(values, jobs, verifier, stats):
             values[row, index, 5] = bool(passages & competing)
         stats.update(questions=1, questions_with_witness=any(items for _, items in use),
                      answers_checked=len(use), answers_with_witness=sum(bool(items) for _, items in use))
+    if reader is not None:
+        for row, question, options in jobs:
+            for index, key, _, _, contexts in options:
+                prediction = reader.answer(question, contexts, maximum_tokens=192, evidence_limit=len(contexts))
+                agreeing = [item["margin"] for item in prediction["evidence"] if normalize(item["answer"]) == key]
+                best = prediction["answer"]
+                values[row, index, -3:] = (len(agreeing), np.clip(max(agreeing, default=0.), -30., 30.),
+                                          best is not None and normalize(best) == key)
+                stats.update(answers_confirmed_by_reread=bool(agreeing))
     jobs.clear()
 
 
@@ -142,6 +152,17 @@ def run(args):
     model_hash = file_sha256(args.verifier / "model.safetensors")
     if frozen["verifier_sha256"] != model_hash:
         raise ValueError("candidate scores and witness scores must come from the same verifier")
+    names = WITNESS_FIELDS
+    reader, reader_hash = None, None
+    if args.reader is not None:
+        from runtime.open_qa import ExtractiveReader
+
+        reader_hash = file_sha256(args.reader / "model.safetensors")
+        source = json.loads((args.source / "report.json").read_bytes())
+        if source["reader_files"]["model.safetensors"]["sha256"] != reader_hash:
+            raise ValueError("rereading must use the original reader within the parameter budget")
+        reader = ExtractiveReader(args.reader, device="cuda")
+        names += REREAD_FIELDS
     verifier = PassageReranker(args.verifier, device="cuda")
     started = perf_counter()
     args.output.mkdir(parents=True, exist_ok=False)
@@ -150,7 +171,7 @@ def run(args):
     with np.load(data_path) as archive:
         arrays = {name: archive[name] for name in archive.files}
     answers = arrays["answers"]
-    values = np.zeros((*answers.shape, len(WITNESS_FIELDS)), dtype=np.float32)
+    values = np.zeros((*answers.shape, len(names)), dtype=np.float32)
     stats = Counter()
     search = WitnessSearch(args.knowledge)
     normalize = benchmark_normalizer(frozen["dataset"])
@@ -164,7 +185,7 @@ def run(args):
                 for row, options in zip(batch, lookups, strict=True):
                     jobs.append((count, row["question"], options))
                     count += 1
-                flush(values, jobs, verifier, stats)
+                flush(values, jobs, verifier, stats, reader, normalize)
                 if count % 1024 == 0:
                     print(json.dumps({"dataset": frozen["dataset"], "questions": count, **stats}), flush=True)
     finally:
@@ -176,7 +197,8 @@ def run(args):
     path = args.output / "arrays.npz"
     np.savez_compressed(path, **arrays)
     write_json(args.output / "report.json", {**frozen, "arrays_sha256": file_sha256(path),
-               "feature_names": [*frozen["feature_names"], *WITNESS_FIELDS], "witness_features": list(WITNESS_FIELDS),
+               "feature_names": [*frozen["feature_names"], *names], "witness_features": list(names),
+               "witness_reread_sha256": reader_hash,
                "witness_knowledge_sha256": file_sha256(args.knowledge), "witness_stats": dict(stats),
                "witness_seconds": perf_counter() - started, "witness_peak_cuda_bytes": torch.cuda.max_memory_allocated(),
                "witness_provenance": capture(("evaluation/find_qa_witnesses.py",))})
@@ -187,6 +209,7 @@ def main():
     for name in ("data", "source", "knowledge", "verifier", "output"):
         parser.add_argument(f"--{name}", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=6)
+    parser.add_argument("--reader", type=Path)
     args = parser.parse_args()
     if args.workers < 1:
         parser.error("workers must be positive")
