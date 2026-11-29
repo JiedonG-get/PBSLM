@@ -5,6 +5,7 @@ import gzip
 import json
 import lzma
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from time import perf_counter
 
 from evaluation.provenance import capture
@@ -97,32 +98,50 @@ def encode(original, output):
                 write_blob(target, raw)
 
 
-def validate(original, converted):
-    count, edits, raw_bytes = 0, 0, 0
-    with gzip.open(original, "rb") as source, lzma.open(converted, "rb") as packed:
+def recovered_records(converted):
+    with lzma.open(converted, "rb") as packed:
         check(packed.read(len(HEADER)) == HEADER, "archive header differs")
-        for expected in source:
-            kind = packed.read(1)
+        while kind := packed.read(1):
             if kind == b"E":
                 base = json.loads(read_blob(packed))
                 edit_list = unpack_edits(read_blob(packed), read_blob(packed))
                 raw = json_bytes([*base, {"edits": edit_list}]) + b"\n"
-                edits += len(edit_list)
+                yield raw, len(edit_list)
             else:
                 check(kind == b"J", "archive record type differs")
-                raw = read_blob(packed)
+                yield read_blob(packed), 0
+
+
+def validate(original, converted):
+    count, edits, raw_bytes = 0, 0, 0
+    with gzip.open(original, "rb") as source:
+        for expected, (raw, edit_count) in zip(source, recovered_records(converted), strict=True):
             check(raw == expected, "archive record changed after exact reconstruction")
             count += 1
+            edits += edit_count
             raw_bytes += len(raw)
-        check(not packed.read(1), "archive has additional records")
     return {"jsonl_records": count, "source_edits": edits, "uncompressed_bytes": raw_bytes}
+
+
+def recover(converted, output):
+    with TemporaryDirectory(dir=output.parent) as work:
+        pending = Path(work) / "recovered.gz"
+        with pending.open("xb") as stream, gzip.GzipFile(fileobj=stream, mode="wb", filename="", mtime=0) as archive:
+            for raw, _ in recovered_records(converted):
+                archive.write(raw)
+        output.hardlink_to(pending)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--archive", type=Path, required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--archive", type=Path)
+    source.add_argument("--recover", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if args.recover is not None:
+        recover(args.recover, args.output)
+        return
     args.output.mkdir(parents=True, exist_ok=False)
     output = args.output / "graph.columns.xz"
     baseline = args.output / "graph.jsonl.xz"

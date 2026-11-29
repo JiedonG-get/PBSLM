@@ -85,4 +85,6 @@ INPUT
 
 FewRel 方向对照运行 `python -m evaluation.fewrel_direction --data /path/to/FewRel/data --encoder /path/to/bge-small-en-v1.5 --output /tmp/pbs-fewrel`。脚本核对数据和权重的散列。可用发布的样本索引查回原始句子。[冻结数据来源](https://github.com/thunlp/FewRel/tree/278a2315d2138810a379cd8d5718914dc56e2582/data)
 
-列编码对照运行 `python -m evaluation.benchmark_graph_archive_columns --archive synthetic-graph.jsonl.gz --output /tmp/pbs-columns`，单库长跑可用 `python -m evaluation.long_mutable_graph_history --output /tmp/pbs-long-history --seconds 300` 复测。
+列编码对照运行 `python -m evaluation.benchmark_graph_archive_columns --archive synthetic-graph.jsonl.gz --output /tmp/pbs-columns`。独立恢复可用 `python -m evaluation.benchmark_graph_archive_columns --recover synthetic-graph.columns.xz --output /tmp/pbs-recovered.gz`，再用归档恢复命令重建 SQLite 库。合成样本实测生成了逐字节相同的 gzip 档案，并从中重放全部历史。
+
+单库长跑可用 `python -m evaluation.long_mutable_graph_history --output /tmp/pbs-long-history --seconds 300` 复测。
