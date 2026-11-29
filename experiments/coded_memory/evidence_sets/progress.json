@@ -1,21 +1,21 @@
 {
   "phase": "running",
-  "updated_utc": "2026-11-29T10:20:32.425134+00:00",
+  "updated_utc": "2026-11-29T10:29:53.427711+00:00",
   "requested_effective_seconds": 36000,
   "training": {
-    "step": 54000,
-    "effective_seconds": 2099.739749106011,
+    "step": 72000,
+    "effective_seconds": 2726.7348141330003,
     "validation": {
       "questions": 360,
-      "loss": 2.972157123353746,
-      "all_three": 169,
-      "wrong_span": 226,
-      "swapped_question": 346,
-      "injected_answer": 196
+      "loss": 3.032962677213881,
+      "all_three": 166,
+      "wrong_span": 219,
+      "swapped_question": 345,
+      "injected_answer": 198
     },
     "best_validation_loss": 1.05032533009847,
     "peak_cuda_bytes": 186699264,
-    "disk_free_bytes": 22342008832
+    "disk_free_bytes": 22298984448
   },
   "complete_evaluations": [
     "early-nq",
@@ -31,5 +31,15 @@
   ],
   "running": [],
   "failed": {},
-  "disk_free_bytes": 22325178368
+  "disk_free_bytes": 22298886144,
+  "additional_evaluations": [
+    "auxiliary",
+    "expanded-verifier",
+    "stable-nq",
+    "stable-trivia",
+    "transfer-nq_open",
+    "transfer-trivia_qa",
+    "sample-control-nq_open",
+    "sample-control-trivia_qa"
+  ]
 }

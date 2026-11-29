@@ -1,0 +1,41 @@
+{
+  "phase": "finished",
+  "settings": {
+    "base_sha256": "094d52510b9101fff15b67c0f7a844ac3685b2799c43fa06f6e7f8df6c8061bf",
+    "parameters": 4386049,
+    "seed": 72914,
+    "training_questions": 1805,
+    "validation_questions": 360,
+    "training_sha256": "b6fb313e6eaaafc4aed673092e259bc0e9a530d651194a88fef7b59feba07c46",
+    "validation_sha256": "b8cb8830e2c19aa372a9499828b2d28f795af6a6485d0ceb1b7c0cba5228aa5e",
+    "fit_prediction_sha256": [
+      "3ef48f0d941e2a6802e9f33b3cad417f497c00f01161073611ba1d7dcf12410c",
+      "561068a27570492f71a58360c7997bcfa6e33cff4d7bd6f1840fca858e034935"
+    ],
+    "auxiliary": {
+      "sha256": "6e8143d16bbcb707d8ac3e3fbc7411f3ce6bde9ab5ec6c658b7cd034db553cfc",
+      "training_questions": 21544,
+      "excluded_benchmark_questions": 0,
+      "examples_per_batch": 6,
+      "preparation_report_sha256": "228a3ba6bda23ab31c0d59d1d59b4a45b447710ddbad92d96295e8ae32f8a00d"
+    }
+  },
+  "best_sha256": "53917add79a1b934fea4e18262e2bce1b82217db11f58ae140f479d25327c6ee",
+  "latest_sha256": "69918b293307756e0b1da2332ae6c8a7ecf94bc201a61751abc62634657dbabd",
+  "training": {
+    "step": 16000,
+    "effective_seconds": 694.9850289379974,
+    "validation": {
+      "questions": 360,
+      "loss": 1.1870658026801215,
+      "all_three": 194,
+      "wrong_span": 234,
+      "swapped_question": 352,
+      "injected_answer": 215
+    },
+    "best_validation_loss": 1.0433890554640028,
+    "peak_cuda_bytes": 186811392,
+    "disk_free_bytes": 22315454464
+  },
+  "initial_sha256": "d5b239432e29948490bd77e2b37b7c54f86f71481116f39d7f452ef4e2118aa9"
+}
