@@ -72,12 +72,16 @@ def collect_examples(path, requested, sense_keys, *, exclude, maximum, seed):
     return examples, frequencies, {"training_documents": documents, "excluded_matching_sentences": excluded}
 
 
+def context_vectors(encoder, occurrences):
+    visible = encoder.encode(occurrences)[:, :2].flatten(1)
+    masked = encoder.encode(occurrences, mask_target=True)[:, 2]
+    return torch.nn.functional.normalize(torch.cat((visible, masked), dim=1), dim=-1)
+
+
 def build(encoder, examples):
     occurrences = list(dict.fromkeys(pair for samples in examples.values() for pair in samples))
     offsets = {entry: position for position, entry in enumerate(occurrences)}
-    visible = encoder.encode(occurrences)[:, :2].flatten(1)
-    masked = encoder.encode(occurrences, mask_target=True)[:, 2]
-    features = torch.nn.functional.normalize(torch.cat((visible, masked), dim=1), dim=-1)
+    features = context_vectors(encoder, occurrences)
     identities = sorted(examples)
     centroids = torch.stack([features[[offsets[item] for item in examples[sense]]].mean(dim=0) for sense in identities])
     return identities, torch.nn.functional.normalize(centroids, dim=-1)
@@ -91,9 +95,7 @@ def quantize(values):
 def score_corpus(encoder, entries, candidates, reference_keys, identities, centers, counts, confine, scales=SCALES):
     unique = list(dict.fromkeys((tokens, position) for _, _, _, tokens, position, _ in entries))
     offsets = {entry: position for position, entry in enumerate(unique)}
-    visible = encoder.encode(unique)[:, :2].flatten(1)
-    masked = encoder.encode(unique, mask_target=True)[:, 2]
-    vectors = torch.nn.functional.normalize(torch.cat((visible, masked), dim=1), dim=-1)
+    vectors = context_vectors(encoder, unique)
     encoded, scale = quantize(centers)
     rounded = torch.nn.functional.normalize(encoded.float() * scale.float().unsqueeze(1), dim=1)
     prototypes = {identity: index for index, identity in enumerate(identities)}
