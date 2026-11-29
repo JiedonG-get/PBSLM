@@ -62,3 +62,5 @@ MCL-WiC 的中文开发集按词形哈希拆为 714 条训练和 286 条阈值�
 复测入口为 `evaluation.concept_memory_endurance`、`evaluation.concept_wic`、`evaluation.concept_inventory`、`evaluation.concept_duplex` 和 `evaluation.concept_open_qa`，均可用 `--help` 查看输入路径。真实语料报告附输入 SHA-256。双工对照使用软件文字输出计时。
 
 已公开两个 WiC 小型分类头、INT8 语境原型和 192 维投影。它们用于复现实验。原始文本上下文模型从固定版本另行加载。[遮词分类头](wic-target-masked.pt) · [保留词形分类头](wic-target-visible.pt) · [原型](prototypes.pt) · [投影和量化原型](metric.pt) · [固定编码器](https://huggingface.co/BAAI/bge-small-en-v1.5/tree/5c38ec7c405ec4b44b94cc5a9bb96e735b38267a)
+
+可给图谱 CLI 增加 `--concept-metric /path/to/metric.pt --concept-encoder /path/to/bge-small-en-v1.5`，再用 `propose_concept` 提交 `tokens`、零起始 `position` 和可选的 `part_of_speech`。候选来自当前库登记的概念，返回概念 ID、分数和快照版本。查候选时只解码参与打分的量化行。候选结果由调用方确认，写入另走图谱事务。

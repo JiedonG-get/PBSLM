@@ -17,7 +17,7 @@ import torch
 from evaluation.concept_inventory import DATASETS, FILES, POS, choose, summarize, targets, wordnet
 from evaluation.provenance import capture
 from evaluation.verify_mutable_graph import atomic_json, quantiles
-from models.concept_context_encoder import ConceptContextEncoder
+from models.concept_context_encoder import ConceptContextEncoder, context_vectors
 from models.file_hash import file_sha256
 
 
@@ -70,12 +70,6 @@ def collect_examples(path, requested, sense_keys, *, exclude, maximum, seed):
                                 saved[selected] = (tokens, position)
                     sentence.clear()
     return examples, frequencies, {"training_documents": documents, "excluded_matching_sentences": excluded}
-
-
-def context_vectors(encoder, occurrences):
-    visible = encoder.encode(occurrences)[:, :2].flatten(1)
-    masked = encoder.encode(occurrences, mask_target=True)[:, 2]
-    return torch.nn.functional.normalize(torch.cat((visible, masked), dim=1), dim=-1)
 
 
 def build(encoder, examples):

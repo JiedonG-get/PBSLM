@@ -16,7 +16,7 @@ from runtime.graph_archive import export_archive, restore_archive
 from runtime.mutable_graph import Edit, GraphVersionChanged, MutableGraph
 
 
-def dispatch(graph, command, *, relation_model=None):
+def dispatch(graph, command, *, relation_model=None, concept_model=None):
     """Resolve one request against the current database."""
     if not isinstance(command, dict):
         raise ValueError("request must be an object")
@@ -37,6 +37,11 @@ def dispatch(graph, command, *, relation_model=None):
     if operation == "resolve_concept":
         with graph.snapshot() as view:
             return resolve_concept(view, Binding(**command["binding"]))
+    if operation == "propose_concept":
+        if concept_model is None:
+            raise ValueError("provide --concept-metric and --concept-encoder")
+        return concept_model.propose(graph, command["tokens"], command["position"], form=command.get("form"),
+                                     part_of_speech=command.get("part_of_speech"))
     if operation == "concept_path":
         return concept_path(graph, Binding(**command["binding"]), command["relations"], repeat=command.get("repeat", False))
     if operation == "ingest_concept_fact":
@@ -92,10 +97,15 @@ def main():
     parser.add_argument("--relation-checkpoint", type=Path)
     parser.add_argument("--relation-encoder", type=Path)
     parser.add_argument("--relation-device", default="cpu")
+    parser.add_argument("--concept-metric", type=Path)
+    parser.add_argument("--concept-encoder", type=Path)
+    parser.add_argument("--concept-device", default="cpu")
     archive = parser.add_mutually_exclusive_group()
     archive.add_argument("--export", type=Path)
     archive.add_argument("--restore", type=Path)
     args = parser.parse_args()
+    if bool(args.concept_metric) != bool(args.concept_encoder):
+        parser.error("provide both --concept-metric and --concept-encoder")
     with ExitStack() as resources:
         base, identity = None, None
         if args.packed_base:
@@ -111,6 +121,11 @@ def main():
             print(json.dumps(export_archive(graph, args.export)))
             return
         relation_model = None
+        concept_model = None
+        if args.concept_metric:
+            from runtime.concept_proposer import ConceptProposer
+
+            concept_model = ConceptProposer(args.concept_encoder, args.concept_metric, args.concept_device)
         if args.relation_checkpoint:
             if args.relation_encoder:
                 from models.graph_relation_encoder import ContextRelationModel
@@ -125,7 +140,8 @@ def main():
             if not line.strip():
                 continue
             try:
-                result = {"ok": True, **dispatch(graph, json.loads(line), relation_model=relation_model)}
+                result = {"ok": True, **dispatch(graph, json.loads(line), relation_model=relation_model,
+                                                  concept_model=concept_model)}
             except (TypeError, ValueError, KeyError, GraphVersionChanged) as error:
                 result = {"ok": False, "error": str(error)}
             print(json.dumps(result, ensure_ascii=False), flush=True)

@@ -60,6 +60,12 @@ def pair_features(left, right):
     return torch.cat(((left - right).abs().flatten(1), (left * right).flatten(1), (left * right).sum(dim=-1)), dim=1)
 
 
+def context_vectors(encoder, occurrences):
+    visible = encoder.encode(occurrences)[:, :2].flatten(1)
+    masked = encoder.encode(occurrences, mask_target=True)[:, 2]
+    return torch.nn.functional.normalize(torch.cat((visible, masked), dim=1), dim=-1)
+
+
 class ConceptPairHead(torch.nn.Module):
     def __init__(self, width):
         super().__init__()
