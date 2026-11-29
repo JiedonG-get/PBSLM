@@ -16,10 +16,18 @@ from models.file_hash import file_sha256
 DEST = Path("experiments/coded_memory/concept_memory")
 REQUIRED = {
     "endurance-progress.json": Path("endurance/progress.json"),
+    "lexical-endurance-progress.json": Path("lexical-endurance/progress.json"),
     "wic-report.json": Path("wic/report.json"),
     "inventory-report.json": Path("inventory/report.json"),
     "duplex-report.json": Path("duplex/report.json"),
     "open-qa-report.json": Path("open-qa/report.json"),
+}
+SUPPLEMENTS = {
+    "chinese-wic-report.json": Path("chinese-wic/report.json"),
+    "prototype-report.json": Path("prototypes/report.json"),
+    "induction-report.json": Path("induction/report.json"),
+    "inventory-typed-report.json": Path("inventory-typed/report.json"),
+    "metric-report.json": Path("metric/report.json"),
 }
 
 
@@ -28,14 +36,14 @@ def publish(root, started, branch):
         raise RuntimeError("wait for the research branch to be available")
     now = datetime.now(timezone.utc)
     published = {}
-    for name, source in REQUIRED.items():
+    for name, source in {**REQUIRED, **SUPPLEMENTS}.items():
         path = root / source
         if path.is_file():
             data = json.loads(path.read_bytes())
             atomic_json(DEST / name, data)
             published[name] = {"sha256": file_sha256(DEST / name), "phase": data["phase"]}
     elapsed = (now - started).total_seconds()
-    complete = elapsed >= 43200 and len(published) == len(REQUIRED) and all(
+    complete = elapsed >= 43200 and REQUIRED.keys() <= published.keys() and all(
         receipt["phase"] == "complete" for receipt in published.values())
     status = {"phase": "complete" if complete else "running", "started_utc": started.isoformat(),
               "updated_utc": now.isoformat(), "elapsed_seconds": elapsed, "minimum_seconds": 43200,

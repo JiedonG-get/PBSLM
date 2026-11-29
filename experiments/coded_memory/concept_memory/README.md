@@ -2,7 +2,7 @@
 
 本轮研究从 2026-11-29 22:44:27 UTC 开始。最早到 2026-11-30 10:44:27 UTC 满 12 小时。工作和评测持续发布到 `research/coded-memory`。
 
-[实时进度](campaign.json) · [概念写入长时核验](endurance-progress.json)
+[实时进度](campaign.json) · [概念写入长时核验](endurance-progress.json) · [别名撤回与恢复长时核验](lexical-endurance-progress.json)
 
 ## 第一阶段
 
@@ -40,6 +40,8 @@ MCL-WiC 的中文开发集按词形哈希拆为 714 条训练和 286 条阈值�
 在 `python -m runtime.mutable_graph_cli --database /tmp/concepts.sqlite` 发送下列 JSONL 行。语境给出可以消歧的上下文。义项不足时，`ingest_concept_fact` 返回 `deferred`，之后可以补上已核验例句再提交。
 
 概念路径会在当前读快照中复核历史观察的语境绑定。当别名更正令原观察有歧义时，只停用该观察对路径的支持。独立确认的其他证据仍可支持这条边。撤销更正后，原观察可以重新支持路径。
+
+可用 `withdraw_concept_support` 指定概念 ID、别名或语境以及来源。各来源独立支持同一条记录，撤回其中一个来源后仍可使用其他来源。
 
 ```jsonl
 {"operation":"register_concept","token":"finance","key":"金融机构","aliases":[["zh","银行"]],"examples":[["zh","贷款存款办理业务"]],"source":"gloss"}
