@@ -1,57 +1,56 @@
 {
   "phase": "running",
-  "elapsed_seconds": 21586.199892487013,
+  "elapsed_seconds": 22805.75898319202,
   "requested_seconds": 30699,
-  "rounds": 22826,
+  "rounds": 24074,
   "steps_per_round": 120,
   "first_seed": 600215,
   "last_page_shift": 10,
   "target_block_rows": 4,
   "totals": {
-    "edit_batches": 2191296,
-    "source_edits": 7658260,
-    "shards_examined": 5267068,
-    "shards_rewritten": 2983445,
-    "compressed_bytes_written": 258964679,
-    "invalidated_queries": 1024928,
-    "rows_checked": 13878208,
-    "proofs_checked": 14567408,
-    "queries": 2739120,
-    "cache_reads": 2739120,
-    "cached_after_edits": 2182640,
-    "shared_queries": 2739120,
-    "shared_witnesses": 14567408,
-    "revocations": 547824,
-    "pages_checked": 197536,
-    "target_blocks_checked": 102889
+    "edit_batches": 2311104,
+    "source_edits": 8077034,
+    "shards_examined": 5555180,
+    "shards_rewritten": 3146679,
+    "compressed_bytes_written": 273120647,
+    "invalidated_queries": 1081432,
+    "rows_checked": 14636992,
+    "proofs_checked": 15365619,
+    "queries": 2888880,
+    "cache_reads": 2888880,
+    "cached_after_edits": 2301745,
+    "shared_queries": 2888880,
+    "shared_witnesses": 15365619,
+    "revocations": 577776,
+    "pages_checked": 208334,
+    "target_blocks_checked": 108558
   },
   "last_round": {
     "counts": {
       "edit_batches": 96,
-      "source_edits": 360,
-      "shards_examined": 240,
-      "shards_rewritten": 151,
-      "compressed_bytes_written": 14365,
-      "invalidated_queries": 60,
+      "source_edits": 320,
+      "shards_examined": 205,
+      "shards_rewritten": 125,
+      "compressed_bytes_written": 11378,
+      "invalidated_queries": 34,
       "rows_checked": 608,
-      "proofs_checked": 901,
+      "proofs_checked": 532,
       "queries": 120,
       "cache_reads": 120,
-      "cached_after_edits": 88,
+      "cached_after_edits": 101,
       "shared_queries": 120,
-      "shared_witnesses": 901,
+      "shared_witnesses": 532,
       "revocations": 24,
-      "pages_checked": 6,
-      "target_blocks_checked": 6
+      "pages_checked": 6
     },
     "latency": {
-      "p50_microseconds": 3397.664,
-      "p95_microseconds": 5587.614,
-      "p99_microseconds": 6588.236
+      "p50_microseconds": 3590.797,
+      "p95_microseconds": 6204.393,
+      "p99_microseconds": 9412.641
     },
-    "database_bytes": 159744,
-    "overlay_bytes": 476,
-    "overlay_raw_edge_bytes": 3250
+    "database_bytes": 151552,
+    "overlay_bytes": 336,
+    "overlay_raw_edge_bytes": 2350
   },
   "source_sha256": {
     "evaluation/verify_mutable_graph.py": "7ec829008ca771ddef1020cb1dc21df9a81f78a58dc374d223348c5ec7a73191",
@@ -59,5 +58,5 @@
     "runtime/graph_overlay_codec.py": "2c0b6da49ca6df547600bef863b9a80bd7e5433d9ad1b817308e7d4e1c17ec03",
     "runtime/graph_target_blocks.py": "29003c50acc5cb826cc4fa16e77b1b37ffff55cc9b83b101a1450a09a3c264e5"
   },
-  "updated_utc": "2026-11-29T23:08:43.245004+00:00"
+  "updated_utc": "2026-11-29T23:29:02.804090+00:00"
 }
