@@ -1,0 +1,40 @@
+{
+  "phase": "finished",
+  "settings": {
+    "model": {
+      "width": 85,
+      "history": 128,
+      "use_memory": false
+    },
+    "data_sha256": "7ec06cf4713efcb24eea6dc3ca00526572b1e336cc412d1577159dcd1112f042",
+    "seed": 627361,
+    "batch_size": 96,
+    "device": "cuda",
+    "learning_rate": 0.001,
+    "source_sha256": "8e5fd3d7794080cf6797384e27a86513d7029bc7760c669e8b4cc8a3a1883704"
+  },
+  "parameters": 76125,
+  "steps": 16000,
+  "effective_seconds": 87.3303312670032,
+  "best_sha256": "161c0a5e0d2a7fa4f2aaa404cab580ffe5f4b75f643fa5a7fcd909adb80ffd91",
+  "latest_sha256": "9c7a38034e922408452c5fddf8d4d37e2bbf9c95ae1fb41c99b7fb78ac5cd28d",
+  "metrics_sha256": "682aa3e66e090916c1600f1529734b67c545cc68ffadcbf5420938e57756d99a",
+  "provenance": {
+    "git_commit": "1c36d267e3aa694dee2280db7a134a28760f8921",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "models/adaptive_memory_codec.py": "8e5fd3d7794080cf6797384e27a86513d7029bc7760c669e8b4cc8a3a1883704",
+      "training/train_adaptive_memory_codec.py": "25279ea411cc1c8fd7ae9b31ff2c05f323ff176da27c73fedd8fcc6e8c73d00d"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
