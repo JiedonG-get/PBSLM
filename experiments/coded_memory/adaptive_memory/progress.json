@@ -1,9 +1,9 @@
 {
   "phase": "running",
   "start_utc": "2026-11-29T03:11:56+00:00",
-  "updated_utc": "2026-11-29T07:07:13.079522+00:00",
-  "wall_seconds": 14117,
-  "disk_free_bytes": 23108456448,
+  "updated_utc": "2026-11-29T07:27:42.204718+00:00",
+  "wall_seconds": 15346,
+  "disk_free_bytes": 23098982400,
   "trainer_start_source_commit": {
     "memory": "5ff41d6",
     "plain": "5ff41d6",
@@ -13,20 +13,20 @@
     "memory": {
       "complete": false,
       "latest": {
-        "steps": 716000,
-        "effective_seconds": 14100.547615419004,
-        "training_loss": 0.8813546895980835,
+        "steps": 924000,
+        "effective_seconds": 15331.446086721997,
+        "training_loss": 0.9064035415649414,
         "validation_bits_per_value": {
-          "0": 0.7541312689766899,
-          "1": 0.7759916540944474,
-          "2": 0.3284150962209482,
-          "3": 1.286884549289838,
-          "4": 4.153728423291572,
-          "5": 1.6017761265595472
+          "0": 0.761259591557764,
+          "1": 0.8113085780868766,
+          "2": 0.3286709132481629,
+          "3": 1.2881665939606948,
+          "4": 4.152421011179713,
+          "5": 1.6293777368516198
         },
         "best_validation_mean": 1.4582562234251888,
         "peak_cuda_bytes": 121266176,
-        "disk_free_bytes": 23108497408
+        "disk_free_bytes": 23100506112
       }
     },
     "plain": {
@@ -49,17 +49,17 @@
       }
     },
     "wiki-memory": {
-      "complete": false,
+      "complete": true,
       "latest": {
-        "steps": 532000,
-        "effective_seconds": 13942.833716768,
-        "training_loss": 0.7896295785903931,
+        "steps": 580053,
+        "effective_seconds": 14400.007271059003,
+        "training_loss": 0.7724391222000122,
         "validation_bits_per_value": {
-          "5": 1.1308430849906035
+          "5": 1.1270045755422213
         },
-        "best_validation_mean": 1.1237085567022107,
+        "best_validation_mean": 1.1230482866417735,
         "peak_cuda_bytes": 216395776,
-        "disk_free_bytes": 23108456448
+        "disk_free_bytes": 23104901120
       }
     },
     "wiki-plain": {
@@ -112,8 +112,8 @@
     "int4-wiki-bench": true,
     "final-memory": false,
     "final-memory-last": false,
-    "final-wiki": false,
-    "final-wiki-int4": false,
+    "final-wiki": true,
+    "final-wiki-int4": true,
     "wiki-plain-bench": true,
     "wiki-qat-bench": true,
     "wiki-long-trained-bench": true,
