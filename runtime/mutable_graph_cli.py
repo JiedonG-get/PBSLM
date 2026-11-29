@@ -26,7 +26,8 @@ def dispatch(graph, command, *, relation_model=None):
         return {"ids": graph.entity_ids(names)}
     if operation == "register_concept":
         return register_concept(graph, command["token"], command["key"], command.get("aliases", ()),
-                                source=command["source"], examples=command.get("examples", ()))
+                                source=command["source"], examples=command.get("examples", ()),
+                                part_of_speech=command.get("part_of_speech"))
     if operation == "resolve_concept":
         with graph.snapshot() as view:
             return resolve_concept(view, Binding(**command["binding"]))

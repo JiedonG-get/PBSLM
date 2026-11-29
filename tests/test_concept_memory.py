@@ -49,6 +49,21 @@ class ConceptMemoryTests(unittest.TestCase):
                 graph.apply("old", (Edit(1, 1, 3, "source", True),), expected_version=0)
             self.assertEqual(graph.reason(1, (1,))["targets"], [2])
 
+    def test_alias_part_of_speech_narrows_candidates_without_changing_identity(self):
+        with TemporaryDirectory() as directory, MutableGraph(Path(directory) / "graph.sqlite") as graph:
+            identifiers = {}
+            for pos in ("noun", "verb"):
+                identifiers[pos] = register_concept(graph, pos, f"{pos} sign", [("en", "sign")], source="dictionary",
+                                                     examples=[("en", "official signature document")],
+                                                     part_of_speech=pos)["concept"]
+            with graph.snapshot() as view:
+                context = "official signature document"
+                self.assertEqual(resolve_concept(view, Binding("sign", context, "en"))["status"], "ambiguous")
+                noun = resolve_concept(view, Binding("sign", context, "en", "N"))
+                verb = resolve_concept(view, Binding("sign", context, "en", "VERB"))
+                self.assertEqual(noun["concept"], identifiers["noun"])
+                self.assertEqual(verb["concept"], identifiers["verb"])
+
     def test_concept_path_rechecks_fact_after_its_binding_evidence_changes(self):
         with TemporaryDirectory() as directory, MutableGraph(Path(directory) / "graph.sqlite") as graph:
             original = register_concept(graph, "registered", "financial institution", [("en", "bank"), ("en", "lender")],

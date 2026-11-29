@@ -86,7 +86,7 @@ def compile_inventory(graph, glosses):
     started = perf_counter_ns()
     for number, ((pos, offset), (words, gloss)) in enumerate(sorted(glosses.items()), 1):
         identity, edits = registration(graph, f"wordnet3.0:{pos}:{offset}", [("en", word) for word in words],
-                                       source="wordnet3.0", examples=[("en", gloss)])
+                                       source="wordnet3.0", examples=[("en", gloss)], part_of_speech=pos)
         keys[(pos, offset)] = identity
         pending.extend(edits)
         if number % 128 == 0:
@@ -141,10 +141,13 @@ def analyze(graph, entries, by_lemma, key_senses, glosses, keys, definitions, co
         rankings["hybrid"] = choose({sense: values[1] + .4 * values[0] for sense, values in scores.items()})
         started = perf_counter_ns()
         with graph.snapshot() as view:
-            bound = resolve_concept(view, Binding(lemma.replace("_", " "), context, "en"))
+            untyped = resolve_concept(view, Binding(lemma.replace("_", " "), context, "en"))
+            bound = resolve_concept(view, Binding(lemma.replace("_", " "), context, "en", pos))
         lookup_times.append(perf_counter_ns() - started)
         candidates_by_id = {keys[sense]: sense for sense in candidates}
         rankings["runtime_overlap"] = (candidates_by_id.get(bound["concept"]), None)
+        rankings["runtime_untyped_overlap"] = (candidates_by_id.get(untyped["concept"]), None)
+        row["runtime_candidates"] = {"typed": len(bound["candidates"]), "untyped": len(untyped["candidates"])}
         for name, (prediction, margin) in rankings.items():
             row["predictions"][name] = {"sense": prediction, "id": keys.get(prediction), "margin": margin,
                                          "correct": prediction in good}
@@ -193,11 +196,13 @@ def main():
             traces[name] = rows
             ambiguous = [row for row in rows if row["senses"] > 1]
             summaries = {model: summarize(rows, model) for model in (
-                "dictionary_order", "gloss_overlap", "masked_encoder", "hybrid", "runtime_overlap")}
+                "dictionary_order", "gloss_overlap", "masked_encoder", "hybrid", "runtime_overlap", "runtime_untyped_overlap")}
             results[name] = {
                 "gold_in_inventory": sum(row["gold_covered"] for row in rows), "total": len(rows),
                 "forced_or_runtime": summaries,
                 "ambiguous_mentions": len(ambiguous),
+                "runtime_candidate_totals": {mode: sum(row.get("runtime_candidates", {}).get(mode, 0) for row in rows)
+                                             for mode in ("typed", "untyped")},
                 "hybrid_selective_ambiguous": {cut: summarize(ambiguous, "hybrid", cut)
                                                for cut in (.01, .025, .05, .075, .1, .15)},
                 "runtime_latency": quantiles(times),
