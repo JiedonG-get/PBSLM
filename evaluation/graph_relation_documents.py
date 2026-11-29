@@ -75,13 +75,17 @@ def annotations(doc, relations):
 
 
 def observations(doc, relations, *, types_only):
+    for sentence, (words, mentions) in sentence_mentions(doc):
+        for head, tail, features in candidates(words, mentions, types_only=types_only):
+            yield sentence, head, tail, features
+
+
+def sentence_mentions(doc):
     mentions = defaultdict(list)
     for entity, spans in enumerate(doc["vertexSet"], 1):
         for span in spans:
             mentions[span["sent_id"]].append(Mention(entity, *span["pos"], span["type"]))
-    for sentence, spans in sorted(mentions.items()):
-        for head, tail, features in candidates(doc["sents"][sentence], spans, types_only=types_only):
-            yield sentence, head, tail, features
+    return [(sentence, (doc["sents"][sentence], spans)) for sentence, spans in sorted(mentions.items()) if len(spans) >= 2]
 
 
 def training_rows(docs, relations, *, types_only, seed):
