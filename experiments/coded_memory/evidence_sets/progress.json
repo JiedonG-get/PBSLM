@@ -1,0 +1,29 @@
+{
+  "phase": "running",
+  "updated_utc": "2026-11-29T09:48:21.310644+00:00",
+  "requested_effective_seconds": 36000,
+  "training": {
+    "step": 6000,
+    "effective_seconds": 201.92879635700956,
+    "validation": {
+      "questions": 360,
+      "loss": 1.2880708191129897,
+      "all_three": 198,
+      "wrong_span": 244,
+      "swapped_question": 356,
+      "injected_answer": 227
+    },
+    "best_validation_loss": 1.05032533009847,
+    "peak_cuda_bytes": 186699264,
+    "disk_free_bytes": 22764384256
+  },
+  "complete_evaluations": [
+    "source-nq",
+    "source-trivia",
+    "span-nq",
+    "span-trivia"
+  ],
+  "running": [],
+  "failed": {},
+  "disk_free_bytes": 22763966464
+}
