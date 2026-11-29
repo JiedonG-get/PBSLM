@@ -16,9 +16,9 @@ from training.train_duplex_text import write_json
 ROOT = Path("experiments/coded_memory/adaptive_memory")
 OPTS = (("memory", "final-memory", 8), ("wiki-memory", "final-wiki", 8),
         ("wiki-memory", "final-wiki-int4", 4), ("wiki-plain", "wiki-plain-bench", 4),
-        ("wiki-qat", "wiki-qat-bench", 4))
-TRAINERS = ("memory", "plain", "wiki-memory", "wiki-plain", "wiki-qat")
-QA = ("dense-nq_open.json", "dense-trivia_qa.json")
+        ("wiki-qat", "wiki-qat-bench", 4), ("wiki-long-training", "wiki-long-trained-bench", 6))
+TRAINERS = ("memory", "plain", "wiki-memory", "wiki-plain", "wiki-qat", "wiki-long-training")
+QA = ("dense-nq_open.json", "dense-trivia_qa.json", "adapted-nq_open.json", "adapted-trivia_qa.json")
 
 
 def json_file(path):
@@ -60,7 +60,12 @@ def benchmark(run, training, bench, bits, standard):
     if output.is_dir() and not (output / "report.json").is_file():
         archived = output.with_name(bench + "-interrupted-" + datetime.now(timezone.utc).strftime("%H%M%S"))
         output.rename(archived)
-    data = run / "wiki.npz" if "wiki" in training else standard
+    if training == "wiki-long-training":
+        data = run / "wiki-long-context.npz"
+    elif "wiki" in training:
+        data = run / "wiki.npz"
+    else:
+        data = standard
     common = [sys.executable, "-B", "-u", "-m", "evaluation.adaptive_memory_codec_study",
               "--data", str(data), "--output", str(output)]
     with (run / f"{bench}.log").open("a", encoding="utf-8") as log:
@@ -81,6 +86,8 @@ def publish(args, state, bench_folders):
     files = [str(index)]
     sources = {"wiki-manifest.json": args.run / "wiki.json", "dense-index.json": args.run / "dense" / "report.json"}
     sources.update({name: args.run / name for name in QA})
+    sources["adapted-training.json"] = args.run / "adapted" / "report.json"
+    sources["wiki-long-training-manifest.json"] = args.run / "wiki-long-training.json"
     for name in TRAINERS:
         folder = args.run / name
         sources[f"{name}-training.json"] = folder / "report.json"
