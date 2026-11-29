@@ -9,10 +9,13 @@ from models.file_hash import file_sha256
 from models.graph_relation_encoder import BGE_WEIGHTS
 
 
+BGE_CHINESE_WEIGHTS = "354763b9b1357bc9c44f62c6be2276321081ed2567773608c0d0785b61d5a026"
+
+
 class ConceptContextEncoder:
-    def __init__(self, directory, device):
+    def __init__(self, directory, device, *, expected_weights=BGE_WEIGHTS):
         directory = Path(directory)
-        if file_sha256(directory / "model.safetensors") != BGE_WEIGHTS:
+        if file_sha256(directory / "model.safetensors") != expected_weights:
             raise ValueError("provide the pinned BGE text encoder")
         self.device = torch.device(device)
         self.tokenizer = AutoTokenizer.from_pretrained(directory, local_files_only=True)
