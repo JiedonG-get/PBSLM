@@ -8,6 +8,7 @@ from time import perf_counter
 
 import numpy as np
 import torch
+import torch
 
 from evaluation.audit_dense_memory_growth import versions
 from evaluation.dense_memory_index import DenseEncoder
@@ -54,16 +55,32 @@ class DenseWrites:
             if cursor.rowcount != 1:
                 raise ValueError("unknown write batch")
 
-    def load(self):
+    def load(self, excluded_batch=None):
         ids = []
         journal = bytearray()
-        for key, data in self.database.execute("SELECT id, code FROM codes JOIN batches ON codes.name = batches.name WHERE active ORDER BY id"):
+        for key, data in self.database.execute(
+            """SELECT id, code FROM codes JOIN batches ON codes.name = batches.name
+               WHERE active AND (? IS NULL OR batches.name != ?) ORDER BY id""", (excluded_batch, excluded_batch)
+        ):
             ids.append(key)
             journal.extend(data)
         return np.asarray(ids, dtype=np.int64), np.frombuffer(journal, dtype=np.uint8).reshape(len(ids), self.width)
 
     def close(self):
         self.database.close()
+
+
+class AppendedDenseIndex(QuantizedDenseIndex):
+    """Search a snapshot of the active journal together with the base passage codes."""
+
+    def attach(self, database, *, excluded_batch=None):
+        with closing(DenseWrites(database, self)) as journal:
+            extra_ids, codes = journal.load(excluded_batch)
+        ids = np.concatenate((self.ids, extra_ids))
+        order = np.argsort(ids, kind="stable")
+        additions = torch.as_tensor(codes, device=self.device)
+        self.codes = torch.cat((self.codes, additions))[torch.as_tensor(order, device=self.device)]
+        self.ids = ids[order]
 
 
 def mask(args, knowledge):
