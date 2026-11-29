@@ -1,0 +1,33 @@
+{
+  "phase": "running",
+  "started_utc": "2026-11-29T01:26:44+00:00",
+  "updated_utc": "2026-11-29T01:50:27.613269+00:00",
+  "minimum_seconds": 21600,
+  "elapsed_seconds": 1423,
+  "disk_free_bytes": 24393674752,
+  "trainers": {
+    "slot-pointer": {
+      "steps": 33000,
+      "seconds": 308.36775409300026,
+      "validation": {
+        "windows": 1024,
+        "exact": 454,
+        "loss": 2.5908236503601074
+      },
+      "peak_cuda_bytes": 75181568
+    },
+    "slot-pointer-lexical": {
+      "steps": 13500,
+      "seconds": 169.3038592849989,
+      "validation": {
+        "windows": 1024,
+        "exact": 438,
+        "loss": 2.6087825894355774
+      },
+      "peak_cuda_bytes": 77135360
+    }
+  },
+  "completed_evaluations": [
+    "direct-nq_open.json"
+  ]
+}
