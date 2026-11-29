@@ -27,6 +27,11 @@ FEATURES = (
 )
 
 
+def candidate_calibration_partition(identity):
+    digest = sha256(f"candidate-ranker-v1:{identity}".encode()).digest()
+    return "fit" if digest[0] < 128 else "cert"
+
+
 def candidate_features(row, normalize, verifier=None):
     prediction = row["prediction"]
     candidates = prediction["evidence"]
@@ -74,8 +79,7 @@ def load_groups(run, verifier=None):
         for row in map(json.loads, stream):
             identity = normalized(row["question"])
             if row["split"] == "calibration":
-                digest = sha256(f"candidate-ranker-v1:{identity}".encode()).digest()
-                part = "fit" if digest[0] < 128 else "cert"
+                part = candidate_calibration_partition(identity)
             elif row["split"] == "test":
                 if row["overlaps_declared_fit_questions"]:
                     continue
@@ -172,9 +176,15 @@ def main():
         verifier_hash = file_sha256(args.verifier / "model.safetensors")
         if receipt["phase"] != "finished" or verifier_hash != receipt["best_sha256"]:
             raise ValueError("verifier weights differ from the completed training receipt")
-        expected = {entry["sha256"] for entry in report["test_exclusion_hashes"]}
-        if not {training["training_sha256"], training["validation_sha256"]} <= expected:
-            raise ValueError("verifier fitting data is missing from the audited training exclusions")
+        if training.get("prediction_fitting"):
+            audit = json.loads((args.run / "independent-audit.json").read_bytes())
+            if (training["prediction_fitting"] != "candidate-ranker-v1:fit"
+                    or training["prediction_sha256"] != audit["prediction_sha256"]):
+                raise ValueError("paired verifier was not fitted on this run's designated fitting questions")
+        else:
+            expected = {entry["sha256"] for entry in report["test_exclusion_hashes"]}
+            if not {training["training_sha256"], training["validation_sha256"]} <= expected:
+                raise ValueError("verifier fitting data is missing from the audited training exclusions")
         verifier = PassageReranker(args.verifier, device=args.device)
         if verifier.parameters != training["parameters"]:
             raise ValueError("verifier parameter count differs from its training receipt")
