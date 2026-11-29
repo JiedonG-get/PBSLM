@@ -22,12 +22,17 @@ class ConceptContextEncoder:
     def encode(self, rows, *, mask_target=False):
         batches = []
         for start in range(0, len(rows), 64):
-            batch = rows[start:start + 64]
+            batch = []
+            for tokens, index in rows[start:start + 64]:
+                if not 0 <= index < len(tokens):
+                    raise ValueError("target index is outside the sentence")
+                left = max(0, index - 48)
+                batch.append((tokens[left:index + 49], index - left))
             words = [list(tokens) for tokens, _ in batch]
             if mask_target:
                 for sentence, (_, index) in zip(words, batch, strict=True):
                     sentence[index] = self.tokenizer.mask_token
-            marked = self.tokenizer(words, is_split_into_words=True, padding=True, truncation=False,
+            marked = self.tokenizer(words, is_split_into_words=True, padding=True, truncation=True, max_length=512,
                                     return_tensors="pt")
             ids = []
             for row, (_, index) in enumerate(batch):
