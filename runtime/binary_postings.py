@@ -5,7 +5,7 @@ from math import log2
 import sqlite3
 
 from runtime.bit_evidence import PAGE_BYTES, BitEvidence
-from runtime.open_qa import query_terms
+from runtime.open_qa import LexicalKnowledge, query_terms
 
 
 def integer_mask(evidence):
@@ -93,3 +93,24 @@ class BinaryPostings:
                 add_mask(planes, matches, weight)
                 add_mask(planes, title, 2 * weight)
         return best_positions(planes, limit)
+
+
+class BinaryKnowledge:
+    """Open a payload database and its matching independently encoded postings."""
+
+    def __init__(self, payload, index):
+        self.payload = LexicalKnowledge(payload)
+        try:
+            (knowledge_sha256,) = self.payload.database.execute("SELECT knowledge_sha256 FROM binary_payload").fetchone()
+            self.postings = BinaryPostings(index, knowledge_sha256)
+        except BaseException:
+            self.payload.close()
+            raise
+        self.path = payload
+
+    def retrieve(self, question, limit=10):
+        return self.payload.passages_by_id(self.postings.query_ids(question, limit))
+
+    def close(self):
+        self.postings.close()
+        self.payload.close()
