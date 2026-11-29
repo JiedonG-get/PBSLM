@@ -8,10 +8,12 @@ import sys
 
 from models.file_hash import file_sha256
 from models.graph_codes import GraphCodes
-from runtime.concept_memory import Binding, concept_path, ingest_concept_fact, register_concept, resolve_concept
+from runtime.concept_memory import (
+    Binding, concept_path, ingest_concept_fact, register_concept, resolve_concept, withdraw_concept_support,
+)
 from runtime.graph_association import AssociationExample, PathProgram, association, path_candidates
 from runtime.graph_archive import export_archive, restore_archive
-from runtime.mutable_graph import Edit, MutableGraph
+from runtime.mutable_graph import Edit, GraphVersionChanged, MutableGraph
 
 
 def dispatch(graph, command, *, relation_model=None):
@@ -28,6 +30,10 @@ def dispatch(graph, command, *, relation_model=None):
         return register_concept(graph, command["token"], command["key"], command.get("aliases", ()),
                                 source=command["source"], examples=command.get("examples", ()),
                                 part_of_speech=command.get("part_of_speech"))
+    if operation == "withdraw_concept_support":
+        return withdraw_concept_support(graph, command["token"], command["concept"], aliases=command.get("aliases", ()),
+                                        examples=command.get("examples", ()), source=command["source"],
+                                        part_of_speech=command.get("part_of_speech"))
     if operation == "resolve_concept":
         with graph.snapshot() as view:
             return resolve_concept(view, Binding(**command["binding"]))
@@ -120,7 +126,7 @@ def main():
                 continue
             try:
                 result = {"ok": True, **dispatch(graph, json.loads(line), relation_model=relation_model)}
-            except (TypeError, ValueError, KeyError) as error:
+            except (TypeError, ValueError, KeyError, GraphVersionChanged) as error:
                 result = {"ok": False, "error": str(error)}
             print(json.dumps(result, ensure_ascii=False), flush=True)
 

@@ -70,10 +70,7 @@ def register_concept(graph, token, key, aliases, *, source, examples=(), part_of
     return {"concept": identity, **graph.apply(token, edits)}
 
 
-def registration(graph, key, aliases, *, source, examples=(), part_of_speech=None):
-    """Prepare a concept registration for use in a batch of confirmed edits."""
-    checked_text(source)
-    concept = node("identity", checked_text(key))
+def lexical_nodes(aliases, examples, part_of_speech):
     alias_keys = {}
     part = normalized_pos(part_of_speech) if part_of_speech is not None else None
     for language, text in aliases:
@@ -82,7 +79,15 @@ def registration(graph, key, aliases, *, source, examples=(), part_of_speech=Non
         if part is not None:
             alias_keys[node("alias_pos", lang, surface, part)] = ALIAS
     example_keys = sorted({node("example", normalized(language), checked_text(text)) for language, text in examples})
-    ordered_aliases = sorted(alias_keys)
+    return dict(sorted(alias_keys.items())), example_keys
+
+
+def registration(graph, key, aliases, *, source, examples=(), part_of_speech=None):
+    """Prepare a concept registration for use in a batch of confirmed edits."""
+    checked_text(source)
+    concept = node("identity", checked_text(key))
+    alias_keys, example_keys = lexical_nodes(aliases, examples, part_of_speech)
+    ordered_aliases = tuple(alias_keys)
     identity, *ids = graph.entity_ids((concept, *ordered_aliases, *example_keys))
     alias_ids, example_ids = ids[:len(alias_keys)], ids[len(alias_keys):]
     edits = [Edit(identity, ACTIVE, identity, source, True)]
@@ -90,6 +95,27 @@ def registration(graph, key, aliases, *, source, examples=(), part_of_speech=Non
                  for name, alias_id in zip(ordered_aliases, alias_ids, strict=True))
     edits.extend(Edit(identity, EXAMPLE, example_id, source, True) for example_id in example_ids)
     return identity, edits
+
+
+def withdraw_concept_support(graph, token, identity, *, aliases=(), examples=(), source, part_of_speech=None):
+    """Retract named alias or usage evidence from one source without changing its concept ID."""
+    identity = checked_id(identity)
+    checked_text(source)
+    alias_keys, example_keys = lexical_nodes(aliases, examples, part_of_speech)
+    with graph.snapshot() as view:
+        version = view.version
+        result = view.db.execute("SELECT name FROM entities WHERE id=?", (identity,)).fetchone()
+        if result is None or not result[0].startswith(PREFIX + '["identity",'):
+            raise ValueError("provide an existing concept ID")
+        nodes = {}
+        for key in (*alias_keys, *example_keys):
+            node_id = view.db.execute("SELECT id FROM entities WHERE name=?", (key,)).fetchone()
+            if node_id is None:
+                raise ValueError("withdrawals require existing alias or contextual records")
+            nodes[key] = node_id[0]
+    edits = [Edit(nodes[key], relation, identity, source, False) for key, relation in alias_keys.items()]
+    edits.extend(Edit(identity, EXAMPLE, nodes[key], source, False) for key in example_keys)
+    return graph.apply(token, edits, expected_version=version)
 
 
 def alias_candidates(view, lang, form, part_of_speech):

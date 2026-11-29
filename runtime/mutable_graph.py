@@ -238,6 +238,8 @@ class MutableGraph:
             raise ValueError("each batch must have one or more distinct edge/source edits")
         payload = {"edits": [asdict(edit) for edit in edits]}
         if metadata is not None:
+            if not isinstance(metadata, dict):
+                raise ValueError("the event metadata must be an object")
             payload["metadata"] = metadata
         return self._change(token, json_bytes(payload), edits, expected_version=expected_version)
 

@@ -2,7 +2,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from runtime.concept_memory import Binding, concept_path, ingest_concept_fact, register_concept, resolve_concept
+from runtime.concept_memory import (
+    Binding, concept_path, ingest_concept_fact, register_concept, resolve_concept, withdraw_concept_support,
+)
 from runtime.graph_archive import export_archive, restore_archive
 from runtime.mutable_graph import GraphVersionChanged, Edit, MutableGraph
 
@@ -63,6 +65,27 @@ class ConceptMemoryTests(unittest.TestCase):
                 verb = resolve_concept(view, Binding("sign", context, "en", "VERB"))
                 self.assertEqual(noun["concept"], identifiers["noun"])
                 self.assertEqual(verb["concept"], identifiers["verb"])
+
+    def test_withdrawal_preserves_independent_alias_support_and_can_be_revoked(self):
+        with TemporaryDirectory() as directory, MutableGraph(Path(directory) / "graph.sqlite") as graph:
+            aliases = [("en", "seal"), ("en", "stamp")]
+            example = [("en", "ink paper rubber")]
+            identity = register_concept(graph, "first", "printing seal", aliases, source="catalog",
+                                        examples=example, part_of_speech="noun")["concept"]
+            register_concept(graph, "second", "printing seal", aliases, source="manual",
+                             examples=example, part_of_speech="noun")
+            request = {"aliases": [aliases[0]], "part_of_speech": "noun"}
+            withdraw_concept_support(graph, "first withdrawal", identity, source="catalog", **request)
+            binding = Binding("seal", "ink paper rubber", "en", "noun")
+            with graph.snapshot() as view:
+                self.assertEqual(resolve_concept(view, binding)["concept"], identity)
+            withdraw_concept_support(graph, "second withdrawal", identity, source="manual", **request)
+            with graph.snapshot() as view:
+                self.assertEqual(resolve_concept(view, binding)["status"], "unknown")
+                self.assertEqual(resolve_concept(view, Binding("stamp", binding.context, "en", "n"))["concept"], identity)
+            graph.revoke("restore", "first withdrawal")
+            with graph.snapshot() as view:
+                self.assertEqual(resolve_concept(view, binding)["concept"], identity)
 
     def test_concept_path_rechecks_fact_after_its_binding_evidence_changes(self):
         with TemporaryDirectory() as directory, MutableGraph(Path(directory) / "graph.sqlite") as graph:
