@@ -64,23 +64,30 @@ def training_features(encoder, documents, relations, seed):
 
 def train(encoder, documents, relations, seed, epochs):
     torch.manual_seed(seed)
-    rng = torch.Generator().manual_seed(seed)
     features, labels = training_features(encoder, documents, relations, seed)
     model = ContextRelationModel(encoder.width, relations).to(encoder.device)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=.001)
+    losses = fit_features(model, features, labels, encoder.device, seed, epochs, learning_rate=.001)
+    return model.eval(), losses, len(labels)
+
+
+def fit_features(model, features, labels, device, seed, epochs, *, learning_rate):
+    rng = torch.Generator().manual_seed(seed)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate)
+    model.train()
     losses = []
     for _ in range(epochs):
         total = 0.
         for indices in torch.randperm(len(labels), generator=rng).split(256):
-            x = features[indices].to(encoder.device, dtype=torch.float32)
-            y = labels[indices].to(encoder.device, dtype=torch.float32)
+            x = features[indices].to(device, dtype=torch.float32)
+            y = labels[indices].to(device, dtype=torch.float32)
             loss = torch.nn.functional.binary_cross_entropy_with_logits(model(x), y)
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
             total += loss.item() * len(y)
         losses.append(total / len(labels))
-    return model.eval(), losses, len(labels)
+    model.eval()
+    return losses
 
 
 @torch.inference_mode()

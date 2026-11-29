@@ -2,6 +2,7 @@
 
 import argparse
 from collections import Counter
+from copy import deepcopy
 import gzip
 import json
 from pathlib import Path
@@ -12,7 +13,7 @@ from time import perf_counter_ns
 
 import torch
 
-from evaluation.graph_relation_contextual import score, train
+from evaluation.graph_relation_contextual import fit_features, score, train, training_features
 from evaluation.graph_relation_documents import measure_edges
 from evaluation.provenance import capture
 from evaluation.verify_mutable_graph import atomic_json, check, quantiles
@@ -129,6 +130,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--seed", type=int, default=905089)
     parser.add_argument("--device", default="cuda")
+    parser.add_argument("--adapt-checkpoint", type=Path)
+    parser.add_argument("--adapt-documents", type=int, default=12)
     args = parser.parse_args()
     torch.set_num_threads(2)
     args.output.mkdir(parents=True, exist_ok=False)
@@ -137,7 +140,29 @@ def main():
     tests = {label: [(index, *make_world(args.seed, index, "test", new_words=new_words)) for index in range(192)]
              for label, new_words in (("heldout_templates", False), ("heldout_verbs", True))}
     encoder = RelationEncoder(args.encoder, args.device)
-    model, losses, examples = train(encoder, fitting, RELATIONS, args.seed, 24)
+    adaptation = None
+    if args.adapt_checkpoint:
+        if not 1 <= args.adapt_documents <= 128:
+            parser.error("adaptation requires between 1 and 128 independent demonstration documents")
+        from models.graph_relation_encoder import ContextRelationModel
+
+        saved = torch.load(args.adapt_checkpoint, map_location="cpu", weights_only=True)
+        model = ContextRelationModel(encoder.width, RELATIONS).to(encoder.device)
+        model.load_state_dict(saved["weights"])
+        original = deepcopy(model).eval()
+        # Train and validation use different identities and the train/dev wording families.
+        demonstrations = [(index, make_world(args.seed ^ 829, index + 10000, "train", new_words=True)[0])
+                          for index in range(args.adapt_documents)]
+        validation = [(index, make_world(args.seed ^ 913, index + 20000, "dev", new_words=True)[0]) for index in range(96)]
+        features, labels = training_features(encoder, demonstrations, RELATIONS, args.seed ^ 598)
+        examples = len(features)
+        losses = fit_features(model, features, labels, encoder.device, args.seed, 48, learning_rate=.001)
+        dev = validation + dev
+        adaptation = {"demonstrations": args.adapt_documents, "supervised_pairs": examples,
+                      "starting_weights_sha256": file_sha256(args.adapt_checkpoint),
+                      "new_verb_validation_documents": len(validation)}
+    else:
+        model, losses, examples = train(encoder, fitting, RELATIONS, args.seed, 24)
     dev_scores, _ = score(encoder, model, dev)
     cutoffs = (.2, .5, .65, .8, .9, .95, .98, .99)
     development = {value: measure_edges(dev_scores, value) for value in cutoffs}
@@ -152,6 +177,9 @@ def main():
             results[name] = {"edges": measure_edges(scored, threshold), "association": chains,
                              "knowledge_bytes": database.stat().st_size, "proposal_latency": quantiles(timings)}
         traces[name] = predictions
+        if adaptation is not None:
+            baseline_scores, _ = score(encoder, original, [(index, doc) for index, doc, _ in worlds])
+            results[name]["frozen_head_at_matched_threshold"] = measure_edges(baseline_scores, threshold)
     fixture = args.output / "heldout.json.gz"
     with gzip.GzipFile(filename=str(fixture), mode="wb", mtime=0) as output:
         output.write(json.dumps({"worlds": tests, "predictions": traces}, separators=(",", ":")).encode())
@@ -159,6 +187,7 @@ def main():
     torch.save(model.checkpoint(threshold), checkpoint)
     atomic_json(args.output / "report.json", {
         "phase": "complete", "seed": args.seed, "train_rows": examples, "losses": losses, "threshold": threshold,
+        "adaptation": adaptation,
         "development": development, "tests": results, "fixture_sha256": file_sha256(fixture),
         "head_sha256": file_sha256(checkpoint), "head_bytes": checkpoint.stat().st_size,
         "parameters": sum(parameter.numel() for module in (model, encoder.model) for parameter in module.parameters()),
