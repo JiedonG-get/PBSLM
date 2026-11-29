@@ -10,7 +10,7 @@
 | 百万条图谱上的稀疏精确索引 | 0 | 7.29 MB | 独立 CPU 读出峰值约 40.4 MB RSS，511 道有路径的两跳题全对，138,667 道无完整路径的题均弃答 |
 | 百万个结构化合成实体 | 41,542 | 合计约 1.18 MB | 独立推理 GPU 张量峰值约 25.68 MB，PyTorch 与 CUDA 整进程 RSS 约 660 MB |
 
-图谱离线重编译时采用差分键分页和稀疏邻接偏移。中文显式 ID 的早期读出会将相邻 UTF-8 字节收进候选跨度，造成中文模板整组拒答。限制 ASCII ID 字节范围后，同一权重恢复了该模板的读出。词面无关的随机知识仍需要独立信息位，页码和指纹的成本也在测量范围内。[Wikidata5M 增长](graph_prefix_growth/README.md) · [无 GPU 的精确索引](relation_mapped/README.md) · [推理资源](resources_inference_only/README.md)
+图谱离线重编译时采用差分键分页、稀疏邻接偏移和对象分页。发布版将 20,614,279 条 Wikidata5M 三元组的精确索引压到 93.78 MB。中文显式 ID 的早期读出会将相邻 UTF-8 字节收进候选跨度，造成中文模板整组拒答。限制 ASCII ID 字节范围后，同一权重恢复了该模板的读出。词面无关的随机知识仍需要独立信息位，页码和指纹的成本也在测量范围内。[Wikidata5M 增长](graph_prefix_growth/README.md) · [无 GPU 的精确索引](relation_mapped/README.md) · [推理资源](resources_inference_only/README.md)
 
 ## 双工与在线更新
 
@@ -30,10 +30,12 @@
 
 四行共用冻结的 6.44 GB 语料和 BM25 前十段。公开读出器在 TriviaQA 达到 30% 精确匹配门槛。四种模型均未能同时满足两组准确率和 20% 低风险覆盖的要求。NQ 的来源合并后续试验为 786 / 3,610（21.77%），认证覆盖率为 0%。[NQ 审计](open_qa_formal_nq/README.md) · [TriviaQA 审计](open_qa_formal_trivia/README.md) · [拒答校准](open_qa_evidence_calibration/README.md) · [后续评测进度](open_qa_progress/README.md)
 
+采用同题正误跨度训练的公开阅读器组合共 85.92M 参数，NQ 为 834 / 3,610（23.10%），去除声明训练数据重叠的 TriviaQA 为 4,750 / 11,310（42.00%）。在覆盖至少 20% 的认证阈值中，两组最低错误率上界分别为 62.01% 与 22.16%，留出认证覆盖率均为零。NQ 候选中已有正确答案的比例为 46.68%，证据判别仍限制可实现的准确率。[候选排序与同题验证](open_qa_candidate_calibration/README.md)
+
 ## 十小时主活动
 
 训练累计 36,000.000996 有效秒。四档留出、在线增长、24 个双工场景和八项资源测量均已归档，逐项核对了 78 个文件的字节数与哈希。24 个双工场景均恢复原值，观察到 162 次输入与播放重叠，12 次预期停止均成功，过期块启动和误停均为零。软件 PCM 回放以已校准的声学模块判断停止。[地址训练记录](training/README.md) · [活动归档](final_campaign/manifest.json) · [双工明细](final_campaign/duplex/report.json)
 
 41,000 步的检查点由原地址验证规则选出，在四档留出经风险校准后均为零覆盖。最后一步在百万实体主留出答对 1,820 道，新问法答对 888 道，两组已答错误数均为零。主留出有答案题的覆盖率为 49.77%，低于原协议规定的 80%。[同题复核与逐题结果](checkpoint_comparison/README.md)
 
-开放问答的联合验收仍未通过。标题匹配与来源合并的 TriviaQA 留出继续运行，评测发布程序定时更新结果。[留出进度](open_qa_progress/README.md)
+开放问答的联合验收仍未通过。标题与来源合并、扩大 NQ 候选预算、同题跨度训练均已在官方留出上完成。[正式留出与归档状态](open_qa_progress/README.md)
