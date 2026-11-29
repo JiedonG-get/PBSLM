@@ -20,6 +20,18 @@ from runtime.open_qa import LexicalKnowledge, benchmark_normalizer
 from training.train_duplex_text import write_json
 
 
+def hybrid_passages(primary, alternate, alternate_budget=4):
+    prefix = list(primary[:PASSAGES - alternate_budget])
+    seen = {passage["id"] for passage in prefix}
+    for passage in [*alternate, *primary]:
+        if len(prefix) == PASSAGES:
+            break
+        if passage["id"] not in seen:
+            seen.add(passage["id"])
+            prefix.append(passage)
+    return prefix
+
+
 def contains(passages, aliases, normalize):
     return any(any(f" {alias} " in f" {text} " for alias in aliases)
                for text in (normalize(passage["text"]) for passage in passages))
@@ -41,8 +53,11 @@ def evaluate(questions, knowledge, binary_index, cache, retrieval, dataset):
             if lexical is None:
                 raise ValueError("BM25 cache does not contain the frozen question")
             bit_hit, lexical_hit = contains(binary, aliases, normalize), contains(lexical, aliases, normalize)
+            hybrid_hit = contains(hybrid_passages(lexical, binary), aliases, normalize)
             counts.update(questions=1, bit_hits=bit_hit, bm25_hits=lexical_hit, either=bit_hit or lexical_hit,
                           bit_only=bit_hit and not lexical_hit, bm25_only=lexical_hit and not bit_hit,
+                          hybrid_hits=hybrid_hit, hybrid_gains=hybrid_hit and not lexical_hit,
+                          hybrid_losses=lexical_hit and not hybrid_hit,
                           bit_found_passages=bool(binary), bit_total_passages=len(binary),
                           common_passages=len({p["id"] for p in binary} & {p["id"] for p in lexical}))
     peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
@@ -71,6 +86,7 @@ def main():
             peaks.append(peak)
             print(json.dumps(total), flush=True)
     result = {"phase": "finished", "dataset": report["dataset"], "counts": total, "bm25_signature": retrieval,
+              "hybrid_passage_budget": {"bm25_prefix": PASSAGES - 4, "total": PASSAGES},
               "binary_sha256": file_sha256(args.binary_index), "binary_index_bytes": args.binary_index.stat().st_size,
               "questions_sha256": file_sha256(args.questions / "frozen-questions.jsonl.gz"),
               "latency_median_ms": statistics.median(timings) * 1000., "disk_knowledge_bytes": args.knowledge.stat().st_size,
