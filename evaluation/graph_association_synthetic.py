@@ -132,6 +132,8 @@ def main():
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--adapt-checkpoint", type=Path)
     parser.add_argument("--adapt-documents", type=int, default=12)
+    parser.add_argument("--replay-documents", type=int, default=0)
+    parser.add_argument("--matched-threshold", type=float, default=.5)
     args = parser.parse_args()
     torch.set_num_threads(2)
     args.output.mkdir(parents=True, exist_ok=False)
@@ -144,8 +146,11 @@ def main():
     if args.adapt_checkpoint:
         if not 1 <= args.adapt_documents <= 128:
             parser.error("adaptation requires between 1 and 128 independent demonstration documents")
+        if not 0 <= args.replay_documents <= 128:
+            parser.error("replay requires between 0 and 128 independent original-verb documents")
         from models.graph_relation_encoder import ContextRelationModel
 
+        torch.manual_seed(args.seed)
         saved = torch.load(args.adapt_checkpoint, map_location="cpu", weights_only=True)
         model = ContextRelationModel(encoder.width, RELATIONS).to(encoder.device)
         model.load_state_dict(saved["weights"])
@@ -154,11 +159,19 @@ def main():
         demonstrations = [(index, make_world(args.seed ^ 829, index + 10000, "train", new_words=True)[0])
                           for index in range(args.adapt_documents)]
         validation = [(index, make_world(args.seed ^ 913, index + 20000, "dev", new_words=True)[0]) for index in range(96)]
-        features, labels = training_features(encoder, demonstrations, RELATIONS, args.seed ^ 598)
-        examples = len(features)
+        replay = [(index, make_world(args.seed ^ 651, index + 30000, "train")[0])
+                  for index in range(args.replay_documents)]
+        new_features, new_labels = training_features(encoder, demonstrations, RELATIONS, args.seed ^ 598)
+        features, labels = new_features, new_labels
+        if replay:
+            old_features, old_labels = training_features(encoder, replay, RELATIONS, args.seed ^ 394)
+            features = torch.cat((features, old_features))
+            labels = torch.cat((labels, old_labels))
+        examples = len(labels)
         losses = fit_features(model, features, labels, encoder.device, args.seed, 48, learning_rate=.001)
         dev = validation + dev
-        adaptation = {"demonstrations": args.adapt_documents, "supervised_pairs": examples,
+        adaptation = {"demonstrations": args.adapt_documents, "supervised_pairs": len(new_labels),
+                      "replay_documents": len(replay), "supervised_pairs_with_replay": examples,
                       "starting_weights_sha256": file_sha256(args.adapt_checkpoint),
                       "new_verb_validation_documents": len(validation)}
     else:
@@ -180,6 +193,12 @@ def main():
         if adaptation is not None:
             baseline_scores, _ = score(encoder, original, [(index, doc) for index, doc, _ in worlds])
             results[name]["frozen_head_at_matched_threshold"] = measure_edges(baseline_scores, threshold)
+            fixed = {}
+            for setting, inputs in (("frozen", baseline_scores), ("adapted", scored)):
+                with TemporaryDirectory(dir=args.output) as folder:
+                    with MutableGraph(Path(folder) / "worlds.sqlite", page_shift=7) as graph:
+                        fixed[setting], _ = audit(graph, worlds, inputs, args.matched_threshold)
+            results[name]["fixed_threshold_associations"] = {"threshold": args.matched_threshold, **fixed}
     fixture = args.output / "heldout.json.gz"
     with gzip.GzipFile(filename=str(fixture), mode="wb", mtime=0) as output:
         output.write(json.dumps({"worlds": tests, "predictions": traces}, separators=(",", ":")).encode())
