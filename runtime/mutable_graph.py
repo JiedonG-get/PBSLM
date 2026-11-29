@@ -215,15 +215,16 @@ class MutableGraph:
     def revoke(self, token, target_token):
         return self._change(token, json_bytes({"revoke": checked_text(target_token)}), (), target_token)
 
+    @staticmethod
+    def event_payload(saved):
+        return zlib.decompress(saved[1:]) if saved.startswith(b"\x00") else saved
+
     def _change(self, token, payload, edits, target_token=None):
         checked_text(token)
         with self.transaction() as db:
             previous = db.execute("SELECT payload,receipt FROM graph_events WHERE token=?", (token,)).fetchone()
             if previous:
-                saved = previous[0]
-                if saved.startswith(b"\x00"):
-                    saved = zlib.decompress(saved[1:])
-                if saved != payload:
+                if self.event_payload(previous[0]) != payload:
                     raise ValueError("an event token can only be replayed with the original payload")
                 return {**json.loads(previous[1]), "replayed": True}
             version = self.version(db) + 1

@@ -1,7 +1,9 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import gzip
 import unittest
 
+from runtime.graph_archive import export_archive, restore_archive
 from runtime.graph_overlay_codec import decode_page, encode_fixed, encode_page, encode_rows
 from runtime.mutable_graph import BASE_SOURCE, MAX_ID, Edit, MutableGraph
 
@@ -86,3 +88,26 @@ class MutableGraphTests(unittest.TestCase):
         for encoder in (encode_fixed, encode_rows, encode_page):
             with self.subTest(encoder=encoder.__name__):
                 self.assertEqual(decode_page(encoder(rows)), rows)
+
+    def test_logical_archive_restores_ids_sources_and_selective_undo(self):
+        archive = self.path.with_name("archive.gz")
+        replica = self.path.with_name("restored.sqlite")
+        base = {(1, 1): (2,)}
+        with MutableGraph(self.path, base=base, base_identity="reference") as graph:
+            identity = graph.entity_id("station")
+            graph.apply("extension", [Edit(2, 1, identity, "map", True)])
+            graph.apply("withdraw", [Edit(1, 1, 2, BASE_SOURCE, False)])
+            graph.revoke("undo-withdraw", "withdraw")
+            initial = export_archive(graph, archive)
+        self.assertEqual(restore_archive(archive, replica, base=base, base_identity="reference"), initial)
+        with MutableGraph(replica, base=base, base_identity="reference") as graph:
+            self.assertEqual(graph.entity_name(identity), "station")
+            self.assertEqual(graph.reason(1, (1, 1))["targets"], [identity])
+            graph.revoke("undo-extension", "extension")
+            self.assertEqual(graph.reason(1, (1, 1))["targets"], [])
+        raw = gzip.decompress(archive.read_bytes()).replace(b'"map"', b'"bad"')
+        archive.write_bytes(gzip.compress(raw))
+        corrupt = self.path.with_name("corrupt.sqlite")
+        with self.assertRaisesRegex(ValueError, "checksum"):
+            restore_archive(archive, corrupt, base=base, base_identity="reference")
+        self.assertFalse(corrupt.exists())

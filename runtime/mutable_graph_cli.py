@@ -8,6 +8,7 @@ import sys
 
 from models.file_hash import file_sha256
 from models.graph_codes import GraphCodes
+from runtime.graph_archive import export_archive, restore_archive
 from runtime.mutable_graph import Edit, MutableGraph
 
 
@@ -45,14 +46,23 @@ def main():
     parser.add_argument("--database", type=Path, required=True)
     parser.add_argument("--packed-base", type=Path)
     parser.add_argument("--page-shift", type=int, default=10)
+    archive = parser.add_mutually_exclusive_group()
+    archive.add_argument("--export", type=Path)
+    archive.add_argument("--restore", type=Path)
     args = parser.parse_args()
     with ExitStack() as resources:
         base, identity = None, None
         if args.packed_base:
             base = resources.enter_context(GraphCodes(args.packed_base, packed_exact=True))
             identity = file_sha256(args.packed_base / "manifest.json")
+        if args.restore:
+            print(json.dumps(restore_archive(args.restore, args.database, base=base, base_identity=identity)))
+            return
         graph = resources.enter_context(MutableGraph(args.database, base=base, base_identity=identity,
                                                        page_shift=args.page_shift))
+        if args.export:
+            print(json.dumps(export_archive(graph, args.export)))
+            return
         for line in sys.stdin:
             if not line.strip():
                 continue
