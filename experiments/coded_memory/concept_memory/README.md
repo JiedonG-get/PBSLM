@@ -17,6 +17,12 @@
 - 双工软件调度共通过 32 次中英更正回放。歧义输入都暂缓，版本未推进。明确输入产生竞争事实后改为拒答，撤销竞争事实恢复原应答。更正提交后旧轮次继续发出的文字 token 为零。[双工报告](duplex-report.json) · [逐次事件](duplex-traces.json.gz)
 - 用概念证据对冻结候选重排，Natural Questions 从 619/3,610 变为 618/3,610，TriviaQA 从 3,942/11,310 变为 3,977/11,310。总模型为 81.53M 参数。两个数据集的认证覆盖率均为零。此对照沿用已有读出候选和独立认证折。[开放问答对照](open-qa-report.json)
 
+## 从标注语境学习概念原型
+
+在与评测隔离的 SemCor 语料中，每个概念最多保存 16 个训练语境。从目标词所在位置的隐藏状态和遮住目标词的句向量计算一个原型，共覆盖 5,662 个概念。原型的 FP32 数组是 26.09 MB，包含概念 ID、频数、缩放因子的 INT8 文件为 6.71 MB。编码器有 33.36M 参数，训练和评测期间 CUDA 峰值约 560 MB。
+
+ALLamended 中，浮点原型在 4,917 条中回答 4,757 条，答对 3,169 条。INT8 版答对 3,168 条。词典首义项答对 2,995 条。42D 特设对照上，浮点原型在 296 次作答中只答对 14 次。该组结果记录了同族标注原型与强语义迁移之间的差距。[原型报告](prototype-report.json) · [逐题结果](prototype-predictions.json.gz) · [固定语料版本](https://github.com/nltk/nltk_data/blob/550b6625bcef1f2abff2ff770a5a0d272c9c6b2a/packages/corpora/semcor.zip)
+
 ## 使用
 
 在 `python -m runtime.mutable_graph_cli --database /tmp/concepts.sqlite` 发送下列 JSONL 行。语境给出可以消歧的上下文。义项不足时，`ingest_concept_fact` 返回 `deferred`，之后可以补上已核验例句再提交。
