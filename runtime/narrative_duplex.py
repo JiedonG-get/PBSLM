@@ -36,7 +36,7 @@ class GroundedDuplexEngine(CodedDuplexEngine):
         return planned
 
     def feedback_committed(self, cursor, receipt):
-        if cursor.question is None or receipt["replayed"]:
+        if cursor.question is None or receipt.get("deferred") or receipt["replayed"]:
             return replace(cursor, knowledge_version=self.ledger.version), LISTEN
         answer, metrics = self.ledger.generate([], question=cursor.question, expected_version=self.ledger.version)
         current = answer if answer != "不确定" else None

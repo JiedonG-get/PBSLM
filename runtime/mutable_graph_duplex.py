@@ -3,6 +3,7 @@
 import json
 from threading import RLock
 
+from runtime.concept_memory import concept_label
 from runtime.mutable_graph import Edit, MutableGraph
 from runtime.mutable_graph_cli import dispatch
 
@@ -31,15 +32,21 @@ class MutableGraphLedger:
                 raise RuntimeError("graph changed through another handle; reopen the duplex session")
 
     def apply(self, feedback):
-        if feedback.slot != "graph":
-            raise ValueError("use the graph slot for confirmed edge edits")
         records = json.loads(feedback.answer)
-        if not isinstance(records, list):
-            raise ValueError("graph feedback requires a list of explicit edge edits")
-        edits = [Edit(source=feedback.source, **record) for record in records]
         with self._lock:
             self.require_current()
-            receipt = self._graph.apply(feedback.event_id, edits)
+            if feedback.slot == "concept":
+                if not isinstance(records, dict) or records.get("operation") not in ("register_concept", "ingest_concept_fact"):
+                    raise ValueError("concept feedback requires registration or contextual fact intake")
+                outcome = dispatch(self._graph, {**records, "token": feedback.event_id, "source": feedback.source})
+                if outcome.get("status") in ("deferred", "revision_changed"):
+                    return {"version": self._version, "replayed": False, "deferred": True, "resolution": outcome}
+                receipt = outcome.get("receipt", outcome)
+            elif feedback.slot == "graph" and isinstance(records, list):
+                edits = [Edit(source=feedback.source, **record) for record in records]
+                receipt = self._graph.apply(feedback.event_id, edits)
+            else:
+                raise ValueError("graph feedback requires a list of explicit edge edits")
             if not receipt["replayed"]:
                 self._version = receipt["version"]
             return receipt
@@ -59,6 +66,17 @@ class MutableGraphLedger:
             if expected_version != self._version:
                 raise RuntimeError("graph revision expired before inference")
             query = json.loads(question)
+            if isinstance(query, dict) and "binding" in query:
+                if set(query) - {"binding", "relations", "repeat"}:
+                    raise ValueError("concept queries accept binding, relations and repeat")
+                result = dispatch(self._graph, {**query, "operation": "concept_path"})
+                if result["version"] != self._version:
+                    raise RuntimeError("graph changed during concept inference")
+                target = result["target"]
+                answer = "不确定"
+                if target is not None:
+                    answer = concept_label(self._graph.entity_name(target)) or f"Q{target}"
+                return answer, {"evidence": result["evidence"], "resolution": result["binding"]}
             if not isinstance(query, dict) or set(query) - {"start", "relations", "repeat", "transitive"}:
                 raise ValueError("provide a structured graph question with start and relations")
             result = dispatch(self._graph, {**query, "operation": "reason", "shared_proofs": True, "remember": True})

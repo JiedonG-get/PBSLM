@@ -161,7 +161,9 @@ async def serve(engine, args, ledger, *, trace_identity=None):
                     except (ValueError, TypeError) as exc:
                         print(str(exc), file=sys.stderr, flush=True)
                     else:
-                        print(f"Memory revision {receipt['receipt']['version']}", file=sys.stderr, flush=True)
+                        update = receipt["receipt"]
+                        status = "Concept write deferred" if update.get("deferred") else f"Memory revision {update['version']}"
+                        print(status, file=sys.stderr, flush=True)
                 elif value == "/tick":
                     await session.submit(Pulse())
                 elif value:

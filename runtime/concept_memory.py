@@ -139,3 +139,35 @@ def ingest_concept_fact(graph, token, subject, relation, target, *, source, pres
     except GraphVersionChanged:
         return {**outcome, "status": "revision_changed"}
     return {**outcome, "status": "committed", "receipt": receipt}
+
+
+def concept_path(graph, binding, relations, *, repeat=False):
+    """Ground a query and return its source-backed path in the same snapshot."""
+    with graph.snapshot() as view:
+        resolved = resolve_concept(view, binding)
+        identity = resolved["concept"]
+        result = {"status": resolved["status"], "binding": resolved, "version": view.version,
+                  "target": None, "evidence": []}
+        if identity is None:
+            return result
+        path = view.path(identity, relations, repeat=repeat)
+        if not path["complete"]:
+            result["status"] = "budget_exhausted"
+        elif len(path["targets"]) > 1:
+            result["status"] = "conflict"
+        elif not path["targets"]:
+            result["status"] = "insufficient_evidence"
+        else:
+            for edge in path["proofs"][0]:
+                result["evidence"].append({"edge": edge, "sources": view.sources(*edge)})
+            (target,) = path["targets"]
+            result.update(status="answered", target=target)
+        return result
+
+
+def concept_label(name):
+    if name and name.startswith(PREFIX):
+        record = json.loads(name[len(PREFIX):])
+        if len(record) == 2 and record[0] == "identity":
+            return record[1]
+    return name

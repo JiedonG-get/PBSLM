@@ -8,7 +8,7 @@ import sys
 
 from models.file_hash import file_sha256
 from models.graph_codes import GraphCodes
-from runtime.concept_memory import Binding, ingest_concept_fact, register_concept, resolve_concept
+from runtime.concept_memory import Binding, concept_path, ingest_concept_fact, register_concept, resolve_concept
 from runtime.graph_association import AssociationExample, PathProgram, association, path_candidates
 from runtime.graph_archive import export_archive, restore_archive
 from runtime.mutable_graph import Edit, MutableGraph
@@ -30,6 +30,8 @@ def dispatch(graph, command, *, relation_model=None):
     if operation == "resolve_concept":
         with graph.snapshot() as view:
             return resolve_concept(view, Binding(**command["binding"]))
+    if operation == "concept_path":
+        return concept_path(graph, Binding(**command["binding"]), command["relations"], repeat=command.get("repeat", False))
     if operation == "ingest_concept_fact":
         return ingest_concept_fact(graph, command["token"], Binding(**command["subject"]), command["relation"],
                                    Binding(**command["target"]), source=command["source"],
