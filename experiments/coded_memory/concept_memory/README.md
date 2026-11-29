@@ -37,6 +37,10 @@ MCL-WiC 的中文开发集按词形哈希拆为 714 条训练和 286 条阈值�
 
 同义词跨词形对照从 ALLamended 配出 72 对同义和 72 对异义用法，其中 58 对异义用法沿用同义组的词形。只检查两词有无公共词典义项会误并 59 对。同词语境上学出的遮词模型接纳 11 对，6 对是误并。阈值仅用六个开发对照选定，继续扩大独立标注样本再判断跨词形自动归并的可靠性。[跨词形对照](alias-transfer-report.json) · [逐对结果](alias-transfer-pairs.json.gz)
 
+## 概念层级与关联
+
+从真实义项中选择 256 个概念作为查询起点，载入它们的上位概念，得到 606 个概念和 612 条关系。递推得到的上位集合与独立实现逐项一致。24 次撤回和恢复一条关系的对照均通过。压缩档案约 75.8 KB，恢复后重新核对全部 256 个集合。提供词典释义作为明确语境时，174 组不同别名都归到同一概念 ID。[层级关系报告](hypernym-report.json) · [ID 对照](hypernym-concept-ids.json) · [可恢复样本](hypernym-concepts.jsonl.gz) · [WordNet 授权](WORDNET-LICENSE.txt)
+
 ## 使用
 
 在 `python -m runtime.mutable_graph_cli --database /tmp/concepts.sqlite` 发送下列 JSONL 行。语境给出可以消歧的上下文。义项不足时，`ingest_concept_fact` 返回 `deferred`，之后可以补上已核验例句再提交。
