@@ -100,12 +100,15 @@ def main():
     parser.add_argument("--concept-metric", type=Path)
     parser.add_argument("--concept-encoder", type=Path)
     parser.add_argument("--concept-device", default="cpu")
+    parser.add_argument("--concept-single-pass", type=Path)
     archive = parser.add_mutually_exclusive_group()
     archive.add_argument("--export", type=Path)
     archive.add_argument("--restore", type=Path)
     args = parser.parse_args()
     if bool(args.concept_metric) != bool(args.concept_encoder):
         parser.error("provide both --concept-metric and --concept-encoder")
+    if args.concept_single_pass and not args.concept_metric:
+        parser.error("the single-pass projection requires the concept metric and encoder")
     with ExitStack() as resources:
         base, identity = None, None
         if args.packed_base:
@@ -125,7 +128,8 @@ def main():
         if args.concept_metric:
             from runtime.concept_proposer import ConceptProposer
 
-            concept_model = ConceptProposer(args.concept_encoder, args.concept_metric, args.concept_device)
+            concept_model = ConceptProposer(args.concept_encoder, args.concept_metric, args.concept_device,
+                                            single_pass=args.concept_single_pass)
         if args.relation_checkpoint:
             if args.relation_encoder:
                 from models.graph_relation_encoder import ContextRelationModel
