@@ -13,7 +13,7 @@ from runtime.graph_archive import export_archive, restore_archive
 from runtime.mutable_graph import Edit, MutableGraph
 
 
-def dispatch(graph, command):
+def dispatch(graph, command, *, relation_model=None):
     """Resolve one request against the current database."""
     if not isinstance(command, dict):
         raise ValueError("request must be an object")
@@ -51,6 +51,15 @@ def dispatch(graph, command):
         return association(graph, command["start"], programs, examples=examples,
                            functional_relations=command.get("functional_relations", ()),
                            max_rows=command.get("max_rows", 4096), max_edges=command.get("max_edges", 65536))
+    if operation == "propose_relations":
+        from models.graph_relation_text import Mention, tokenize
+
+        if relation_model is None:
+            raise ValueError("load a relation classifier with --relation-checkpoint")
+        model, threshold = relation_model
+        tokens = command["tokens"] if "tokens" in command else tokenize(command["text"])
+        mentions = [Mention(**record) for record in command["mentions"]]
+        return {"candidates": model.propose(tokens, mentions, threshold=threshold)}
     raise ValueError("unknown graph operation")
 
 
@@ -60,6 +69,7 @@ def main():
     parser.add_argument("--packed-base", type=Path)
     parser.add_argument("--page-shift", type=int, default=10)
     parser.add_argument("--target-block-rows", type=int, default=0)
+    parser.add_argument("--relation-checkpoint", type=Path)
     archive = parser.add_mutually_exclusive_group()
     archive.add_argument("--export", type=Path)
     archive.add_argument("--restore", type=Path)
@@ -78,11 +88,16 @@ def main():
         if args.export:
             print(json.dumps(export_archive(graph, args.export)))
             return
+        relation_model = None
+        if args.relation_checkpoint:
+            from models.graph_relation_text import GraphRelationText
+
+            relation_model = GraphRelationText.load(args.relation_checkpoint)
         for line in sys.stdin:
             if not line.strip():
                 continue
             try:
-                result = {"ok": True, **dispatch(graph, json.loads(line))}
+                result = {"ok": True, **dispatch(graph, json.loads(line), relation_model=relation_model)}
             except (TypeError, ValueError, KeyError) as error:
                 result = {"ok": False, "error": str(error)}
             print(json.dumps(result, ensure_ascii=False), flush=True)
