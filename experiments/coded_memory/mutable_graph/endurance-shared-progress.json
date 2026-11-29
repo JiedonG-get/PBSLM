@@ -1,0 +1,59 @@
+{
+  "phase": "running",
+  "elapsed_seconds": 30.907592390998616,
+  "requested_seconds": 35808,
+  "rounds": 40,
+  "steps_per_round": 100,
+  "first_seed": 2026529,
+  "last_page_shift": 8,
+  "totals": {
+    "edit_batches": 3200,
+    "source_edits": 11210,
+    "shards_examined": 7895,
+    "shards_rewritten": 4531,
+    "compressed_bytes_written": 348804,
+    "invalidated_queries": 2016,
+    "rows_checked": 21120,
+    "proofs_checked": 19928,
+    "queries": 4000,
+    "cache_reads": 4000,
+    "cached_after_edits": 2940,
+    "shared_queries": 4000,
+    "shared_witnesses": 19928,
+    "revocations": 800,
+    "pages_checked": 356
+  },
+  "last_round": {
+    "counts": {
+      "edit_batches": 80,
+      "source_edits": 268,
+      "shards_examined": 287,
+      "shards_rewritten": 152,
+      "compressed_bytes_written": 5167,
+      "invalidated_queries": 46,
+      "rows_checked": 528,
+      "proofs_checked": 630,
+      "queries": 100,
+      "cache_reads": 100,
+      "cached_after_edits": 76,
+      "shared_queries": 100,
+      "shared_witnesses": 630,
+      "revocations": 20,
+      "pages_checked": 18
+    },
+    "latency": {
+      "p50_microseconds": 3010.104,
+      "p95_microseconds": 4766.07,
+      "p99_microseconds": 6186.573
+    },
+    "database_bytes": 126976,
+    "overlay_bytes": 420,
+    "overlay_raw_edge_bytes": 2300
+  },
+  "source_sha256": {
+    "evaluation/verify_mutable_graph.py": "ec8e2bf98d0ee6659202c26ea725c20d340747b1a0703f22299a5e81ec9866c9",
+    "runtime/mutable_graph.py": "b8a5848f05e9d9ff396c1086504a9f18e891d1f74e5b63bf328209357b9e24c0",
+    "runtime/graph_overlay_codec.py": "2c0b6da49ca6df547600bef863b9a80bd7e5433d9ad1b817308e7d4e1c17ec03"
+  },
+  "updated_utc": "2026-11-29T15:44:18.278224+00:00"
+}
