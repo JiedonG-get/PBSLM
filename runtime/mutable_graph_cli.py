@@ -8,6 +8,7 @@ import sys
 
 from models.file_hash import file_sha256
 from models.graph_codes import GraphCodes
+from runtime.graph_association import AssociationExample, PathProgram, association, path_candidates
 from runtime.graph_archive import export_archive, restore_archive
 from runtime.mutable_graph import Edit, MutableGraph
 
@@ -40,6 +41,16 @@ def dispatch(graph, command):
             if name in options and type(options[name]) is not bool:
                 raise ValueError(f"{name} must be boolean")
         return graph.reason(command["start"], command["relations"], **options)
+    if operation == "associate":
+        if "programs" in command:
+            programs = tuple(PathProgram(tuple(entry["relations"]), entry.get("repeat", False))
+                             for entry in command["programs"])
+        else:
+            programs = path_candidates(command["alphabet"], command.get("maximum_length", 2))
+        examples = tuple(AssociationExample(entry["start"], tuple(entry["targets"])) for entry in command.get("examples", ()))
+        return association(graph, command["start"], programs, examples=examples,
+                           functional_relations=command.get("functional_relations", ()),
+                           max_rows=command.get("max_rows", 4096), max_edges=command.get("max_edges", 65536))
     raise ValueError("unknown graph operation")
 
 

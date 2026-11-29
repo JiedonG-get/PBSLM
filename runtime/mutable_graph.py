@@ -121,6 +121,14 @@ class GraphSnapshot:
         ))
         return tuple(sorted(effective_sources(self.base, key, rows)))
 
+    def path(self, start, relations, *, repeat=False, max_rows=4096, max_edges=65536):
+        """Read a fixed or repeated path against this pinned graph revision."""
+        checked_id(start)
+        path = tuple(checked_id(relation) for relation in relations)
+        if not path or any(type(value) is not int or value < 1 for value in (max_rows, max_edges)):
+            raise ValueError("a nonempty path and positive query budgets are required")
+        return traverse(self, start, path, repeat, max_rows, max_edges)
+
 
 def effective_sources(base, edge, overrides):
     sources = {source for source, present in overrides.items() if present}
