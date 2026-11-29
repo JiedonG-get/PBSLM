@@ -1,0 +1,114 @@
+{
+  "phase": "running",
+  "start_utc": "2026-11-29T03:11:56+00:00",
+  "updated_utc": "2026-11-29T03:26:21.539912+00:00",
+  "wall_seconds": 865,
+  "disk_free_bytes": 23855595520,
+  "trainer_start_source_commit": {
+    "memory": "5ff41d6",
+    "plain": "5ff41d6",
+    "wiki-memory": "5ff41d6"
+  },
+  "training": {
+    "memory": {
+      "complete": false,
+      "latest": {
+        "steps": 86000,
+        "effective_seconds": 847.6258931039993,
+        "training_loss": 0.9355131983757019,
+        "validation_bits_per_value": {
+          "0": 0.6866738688938298,
+          "1": 0.9194739133317742,
+          "2": 0.33649315716169326,
+          "3": 1.3083288367157202,
+          "4": 4.12977089606108,
+          "5": 1.5411689244475408
+        },
+        "best_validation_mean": 1.4582562234251888,
+        "peak_cuda_bytes": 121266176,
+        "disk_free_bytes": 23860711424
+      }
+    },
+    "plain": {
+      "complete": true,
+      "latest": {
+        "steps": 20000,
+        "effective_seconds": 147.33095437200245,
+        "training_loss": 1.221390962600708,
+        "validation_bits_per_value": {
+          "0": 1.0132416636321417,
+          "1": 1.5451495202293106,
+          "2": 0.4772655287650376,
+          "3": 1.7841381597121273,
+          "4": 4.108433352533834,
+          "5": 1.5801803797458047
+        },
+        "best_validation_mean": 1.7514014341030428,
+        "peak_cuda_bytes": 125458944,
+        "disk_free_bytes": 24276602880
+      }
+    },
+    "wiki-memory": {
+      "complete": false,
+      "latest": {
+        "steps": 48000,
+        "effective_seconds": 628.2349535899993,
+        "training_loss": 0.758851170539856,
+        "validation_bits_per_value": {
+          "5": 1.1550832943715628
+        },
+        "best_validation_mean": 1.1512426351400447,
+        "peak_cuda_bytes": 216395776,
+        "disk_free_bytes": 23878836224
+      }
+    },
+    "wiki-plain": {
+      "complete": false,
+      "latest": {
+        "steps": 8000,
+        "effective_seconds": 132.30503502499778,
+        "training_loss": 0.8356564044952393,
+        "validation_bits_per_value": {
+          "5": 1.2053320387496522
+        },
+        "best_validation_mean": 1.2053320387496522,
+        "peak_cuda_bytes": 222173696,
+        "disk_free_bytes": 23882592256
+      }
+    },
+    "wiki-qat": {
+      "complete": false,
+      "latest": {
+        "steps": 1,
+        "effective_seconds": 0.4499748750022263,
+        "training_loss": 2.476402521133423,
+        "validation_bits_per_value": {
+          "5": 3.5778391280877297
+        },
+        "best_validation_mean": 3.5778391280877297,
+        "peak_cuda_bytes": 197347328,
+        "disk_free_bytes": 23875756032
+      }
+    }
+  },
+  "independent_decoding_verified": {
+    "early-memory-v2": true,
+    "plain-bench": true,
+    "early-wiki-bench": true,
+    "int4-wiki-bench": true,
+    "final-memory": false,
+    "final-wiki": false,
+    "final-wiki-int4": false,
+    "wiki-plain-bench": false,
+    "wiki-qat-bench": false
+  },
+  "heldout_reports": {
+    "dense-nq_open.json": false,
+    "dense-trivia_qa.json": false
+  },
+  "index_progress": {
+    "passages": 182400,
+    "total": 600379,
+    "seconds": 363.84615003100043
+  }
+}
