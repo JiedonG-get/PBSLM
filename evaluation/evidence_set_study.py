@@ -90,6 +90,20 @@ def train(args):
     torch.set_num_threads(2)
     torch.manual_seed(args.seed)
     receipt, data = load(args.data, args.device)
+    transfer = None
+    if args.evaluation_data is not None:
+        alternative, target = load(args.evaluation_data, args.device)
+        compatible = ("dataset", "feature_names", "reader_parameters", "verifier_sha256")
+        if any(alternative[key] != receipt[key] for key in compatible):
+            raise ValueError("transfer requires the same dataset and compatible verifier inputs")
+        if target["test"][0].shape[0] != data["test"][0].shape[0]:
+            raise ValueError("transfer must use the same held-out question count")
+        if alternative["question_partitions"] != receipt["question_partitions"]:
+            raise ValueError("transfer must use the same question splits")
+        data.update({name: target[name] for name in ("gate", "cert", "test")})
+        transfer = {"target_predictions_sha256": alternative["source_prediction_sha256"],
+                    "target_feature_receipt_sha256": file_sha256(args.evaluation_data / "report.json"),
+                    "protocol": "transfer ranking, recalibrate confidence on the destination evidence"}
     width = len(FEATURES) if args.mode == "span" else len(receipt["feature_names"])
     if args.mode != "counterfactual":
         width = min(width, len(receipt["feature_names"]) - (2 if args.mode == "neural" else 3))
@@ -142,6 +156,7 @@ def train(args):
         "phase": "finished", "dataset": receipt["dataset"], "mode": args.mode, "source_drop_training": args.dropout,
         "source_prediction_sha256": receipt["source_prediction_sha256"], "feature_receipt_sha256": file_sha256(args.data / "report.json"),
         "splits": receipt["splits"], "validation_exact": validation_score[0], "seed": args.seed, "epochs": args.epochs,
+        "transfer": transfer,
         "parameters": params, "total_parameters": total_params, "model_sha256": file_sha256(weights_file),
         "peak_ranker_cuda_bytes": torch.cuda.max_memory_allocated() if args.device == "cuda" else 0,
         "elapsed_seconds": perf_counter() - began, "risk": risk,
@@ -161,6 +176,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--evaluation-data", type=Path)
     parser.add_argument("--mode", choices=("span", "source", "neural", "counterfactual"), required=True)
     parser.add_argument("--epochs", type=int, default=32)
     parser.add_argument("--seed", type=int, default=614971)

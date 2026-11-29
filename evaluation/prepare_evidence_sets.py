@@ -195,7 +195,13 @@ def prepare(args):
     np.savez_compressed(path, features=features[:out_index], targets=targets[:out_index], answers=answer_ids[:out_index],
                         sources=source_ids[:out_index], partitions=groups[:out_index],
                         baseline=baseline[:out_index], retrieved=retrieved[:out_index])
+    partition_hashes = {
+        name: sha256(json.dumps(sorted(identity for identity, split in identities.items() if split == name),
+                                ensure_ascii=False).encode()).hexdigest()
+        for name in PARTITIONS
+    }
     write_json(args.output / "report.json", {"dataset": report["dataset"], "splits": dict(summary), "feature_names": EXTENDED_FEATURES,
+               "question_partitions": partition_hashes,
                "reader_parameters": report["neural_parameters"], "verifier_parameters": parameters, "verifier_sha256": weights_hash,
                "source_prediction_sha256": audit["prediction_sha256"], "arrays_sha256": file_sha256(path),
                "peak_cuda_bytes": torch.cuda.max_memory_allocated() if verifier is not None and args.device == "cuda" else 0,
