@@ -27,8 +27,10 @@ def measure(graph, length, targets_only):
     check(hit["cache_hit"] and outcome["targets"] == hit["targets"], "cache did not restore its exact targets")
     check(outcome["complete"] and outcome["targets"] == list(range(2, length + 3)), "transitive result is incomplete")
     if not targets_only:
-        check(outcome["proofs"][length - 1] == [[head, 1, head + 1] for head in range(1, length + 1)],
-              "deep witness differs from its source chain")
+        check(outcome["proofs"][length - 1] == [[1, 1, length + 2], [length + 2, 1, length + 1]],
+              "deep destination did not use the shortest witness")
+        check(outcome["proofs"][length - 2] == [[head, 1, head + 1] for head in range(1, length)],
+              "long branch witness differs from its source chain")
     return {"targets": len(outcome["targets"]), "proof_edges_returned": sum(map(len, outcome["proofs"])),
             "result_bytes": len(json_bytes(outcome)), "peak_python_traced_bytes": peak,
             "materialization_ms_with_tracing": elapsed, "cached_read_ms": hit_ms}
