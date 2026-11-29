@@ -68,6 +68,11 @@ def decode_page(blob):
     return rows
 
 
+def stored_payload(payload):
+    compressed = b"\x00" + zlib.compress(payload, level=3)
+    return compressed if len(compressed) < len(payload) else payload
+
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS graph_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS entities (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);
@@ -231,7 +236,10 @@ class MutableGraph:
         with self.transaction() as db:
             previous = db.execute("SELECT payload,receipt FROM graph_events WHERE token=?", (token,)).fetchone()
             if previous:
-                if previous[0] != payload:
+                saved = previous[0]
+                if saved.startswith(b"\x00"):
+                    saved = zlib.decompress(saved[1:])
+                if saved != payload:
                     raise ValueError("an event token can only be replayed with the original payload")
                 return {**json.loads(previous[1]), "replayed": True}
             version = self.version(db) + 1
@@ -244,7 +252,7 @@ class MutableGraph:
                         "SELECT 1 FROM graph_events WHERE revoked_version=?", (previous[0],)).fetchone()):
                     raise ValueError("revocation requires an active edit batch")
                 revoked = previous[0]
-            db.execute("INSERT INTO graph_events VALUES (?,?,?,?,?)", (version, token, payload, b"", revoked))
+            db.execute("INSERT INTO graph_events VALUES (?,?,?,?,?)", (version, token, stored_payload(payload), b"", revoked))
             if revoked is None:
                 keys = [edit.key() for edit in edits]
                 db.executemany("INSERT INTO graph_history VALUES (?,?,?,?,?,?)",

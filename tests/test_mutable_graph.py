@@ -1,0 +1,80 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from runtime.mutable_graph import BASE_SOURCE, Edit, MutableGraph
+
+
+class MutableGraphTests(unittest.TestCase):
+    def setUp(self):
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.path = Path(folder.name) / "graph.sqlite"
+
+    def test_retract_one_of_two_paths_then_replace_missing_adjacency(self):
+        base = {(1, 1): (2, 3), (2, 2): (4,), (3, 2): (4,)}
+        with MutableGraph(self.path, base=base, base_identity="diamond", page_shift=4) as graph:
+            graph.reason(1, (1, 2), remember=True)
+            graph.reason(4, (1, 2), remember=True)
+            removed = graph.apply("first path", [Edit(2, 2, 4, BASE_SOURCE, False)])
+            self.assertEqual(removed["invalidated_queries"], 1)
+            still_supported = graph.reason(1, (1, 2), remember=True)
+            self.assertEqual(still_supported["targets"], [4])
+            self.assertEqual(still_supported["proofs"], [[[1, 1, 3], [3, 2, 4]]])
+            self.assertTrue(graph.reason(4, (1, 2))["cache_hit"])
+            graph.apply("second path", [Edit(3, 2, 4, BASE_SOURCE, False)])
+            self.assertEqual(graph.reason(1, (1, 2), remember=True)["targets"], [])
+        with MutableGraph(self.path, base=base, base_identity="diamond", page_shift=4) as graph:
+            self.assertTrue(graph.reason(1, (1, 2))["cache_hit"])
+            restored = graph.revoke("undo second path", "second path")
+            self.assertEqual(restored["invalidated_queries"], 1)
+            self.assertEqual(graph.reason(1, (1, 2))["targets"], [4])
+
+    def test_reverse_undo_removes_only_target_source_version(self):
+        edge = (17, 4, 200)
+        with MutableGraph(self.path, base={edge[:2]: (edge[2],)}, base_identity="base", page_shift=4) as graph:
+            graph.apply("append", [Edit(*edge, "report", True)])
+            graph.apply("withdraw base", [Edit(*edge, BASE_SOURCE, False)])
+            graph.apply("amend report", [Edit(*edge, "report", False)])
+            graph.revoke("withdraw earlier report", "append")
+            graph.revoke("undo amendment", "amend report")
+            with graph.snapshot() as snapshot:
+                self.assertEqual(snapshot.sources(*edge), ())
+                self.assertEqual(snapshot.row(*edge[:2]), ())
+            graph.revoke("undo base withdrawal", "withdraw base")
+            with graph.snapshot() as snapshot:
+                self.assertEqual(snapshot.sources(*edge), (BASE_SOURCE,))
+                self.assertEqual(snapshot.row(*edge[:2]), (edge[2],))
+
+    def test_old_reader_version_survives_concurrent_handle_edit(self):
+        with MutableGraph(self.path) as writer, MutableGraph(self.path) as reader:
+            first = writer.apply("initial", [Edit(1, 2, 3, "reference", True)])
+            with reader.snapshot() as prior:
+                writer.apply("correction", [Edit(1, 2, 3, "reference", False)])
+                self.assertEqual(prior.row(1, 2), (3,))
+                self.assertEqual(prior.version, first["version"])
+                with reader.snapshot() as current:
+                    self.assertEqual(current.row(1, 2), ())
+                    self.assertEqual(current.version, first["version"] + 1)
+
+    def test_exhausted_search_does_not_store_partial_results(self):
+        with MutableGraph(self.path) as graph:
+            graph.apply("cycle", [Edit(1, 1, 2, "source", True), Edit(2, 1, 1, "source", True)])
+            partial = graph.reason(1, (1,), transitive=True, max_edges=1, remember=True)
+            self.assertFalse(partial["complete"])
+            self.assertFalse(graph.reason(1, (1,), transitive=True, max_edges=1)["cache_hit"])
+            self.assertEqual(graph.reason(1, (1,), transitive=True, remember=True)["targets"], [1, 2])
+
+    def test_compressed_and_legacy_event_receipts_remain_replayable(self):
+        from runtime.mutable_graph import json_bytes
+        from dataclasses import asdict
+
+        edits = [Edit(index, 1, index + 1, "same source", True) for index in range(1, 32)]
+        with MutableGraph(self.path) as graph:
+            original = graph.apply("bulk", edits)
+            packed, = graph.db.execute("SELECT payload FROM graph_events WHERE token='bulk'").fetchone()
+            self.assertTrue(packed.startswith(b"\x00"))
+            self.assertEqual(graph.apply("bulk", edits), {**original, "replayed": True})
+            plain = json_bytes({"edits": [asdict(edit) for edit in edits]})
+            graph.db.execute("UPDATE graph_events SET payload=? WHERE token='bulk'", (plain,))
+            self.assertEqual(graph.apply("bulk", edits), {**original, "replayed": True})
