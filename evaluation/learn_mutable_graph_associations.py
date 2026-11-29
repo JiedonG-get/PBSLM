@@ -73,11 +73,11 @@ def features(note, subject, target, relation):
     return [int.from_bytes(blake2b(token.encode(), digest_size=8).digest(), "little") % VOCABULARY for token in tokens]
 
 
-def candidate_rows(note, relation):
+def candidate_rows(note, relation, featurize=features):
     names = tuple(dict.fromkeys(ENTITY.findall(note)))
     if len(names) == 1:
-        return [(features(note, names[0], None, relation), names[0], None)]
-    return [(features(note, head, tail, relation), head, tail) for head in names for tail in names if head != tail]
+        return [(featurize(note, names[0], None, relation), names[0], None)]
+    return [(featurize(note, head, tail, relation), head, tail) for head in names for tail in names if head != tail]
 
 
 def batch(rows):
@@ -97,8 +97,9 @@ def make_note(rng, kind, relation, head, tail, split):
     return template.format(a=f"[{head}]", b=f"[{tail}]", kind=relation) + "."
 
 
-def examples(seed, split, count):
+def examples(seed, split, count, *, featurize=features, template_split=None):
     rng = random.Random(seed)
+    wording_rng = random.Random(seed ^ 88873)
     rows = []
     for index in range(count):
         head = f"{NAMESPACES[split]}{index * 2:07d}"
@@ -106,8 +107,10 @@ def examples(seed, split, count):
         relation = rng.choice(list(SUPPORT))
         kind = index % 3
         note = make_note(rng, kind, relation, head, tail, split)
+        if template_split is not None:
+            note = make_note(wording_rng, kind, relation, head, tail, template_split)
         for requested in (relation, rng.choice(sorted(SUPPORT.keys() - {relation}))):
-            for values, candidate, other in candidate_rows(note, requested):
+            for values, candidate, other in candidate_rows(note, requested, featurize):
                 label = kind if candidate == head and requested == relation else 0
                 rows.append((values, candidate, other, label))
     return rows
@@ -186,10 +189,10 @@ def chain_fixture(seed):
     return cases
 
 
-def apply_chain(model, graph, record, index):
+def apply_chain(model, graph, record, index, *, featurize=features, predict=infer):
     relation = record["query"]
-    candidates = [item for note in record["notes"] for item in candidate_rows(note, relation)]
-    predicted = infer(model, candidates)
+    candidates = [item for note in record["notes"] for item in candidate_rows(note, relation, featurize)]
+    predicted = predict(model, candidates)
     edges = defaultdict(set)
     for (_, head, tail), label in zip(candidates, predicted, strict=True):
         if label == 1 and tail is not None:
