@@ -12,7 +12,7 @@ import torch
 from evaluation.open_qa_evidence_calibration import fit, study
 from evaluation.prepare_evidence_sets import EXTENDED_FEATURES, FEATURES, PARTITIONS
 from evaluation.provenance import capture
-from models.evidence_set_ranker import EvidenceSetRanker, answer_labels, set_loss
+from models.evidence_set_ranker import EvidenceSetRanker, answer_labels, contrastive_loss
 from models.file_hash import file_sha256
 from training.train_duplex_text import write_json
 
@@ -53,7 +53,9 @@ def collect(model, rows, width, *, stability_gate=False):
     for start in range(0, len(rows[0]), 256):
         group = tuple(value[start:start + 256] for value in rows)
         scores, null, support, labels = batch(model, group, width)
-        top, picked = scores.topk(2, dim=1)
+        ordered = scores.argsort(dim=1, descending=True, stable=True)
+        picked = ordered[:, :2]
+        top = scores.gather(1, picked)
         valid = support.gather(1, picked[:, :1]).squeeze(1) > 0
         correct = labels.gather(1, picked[:, :1]).squeeze(1) & valid
         chosen_support = support.gather(1, picked[:, :1]).flatten()
@@ -71,7 +73,10 @@ def collect(model, rows, width, *, stability_gate=False):
                                  torch.where(remains, (adjusted - dropped_null).clamp(-30., 30.), 0.),
                                  torch.where(remains, (adjusted - alternative).clamp(-30., 30.), 0.)), dim=1)
             scores_for_gate = torch.cat((scores_for_gate, extra), dim=1)
-        result.append((scores_for_gate, correct, valid, labels.any(dim=1), picked[:, 0], chosen_support))
+        ranked_gold = labels.gather(1, ordered)
+        first_gold = ranked_gold.to(torch.int64).argmax(dim=1) + 1
+        first_gold = torch.where(labels.any(dim=1), first_gold, 0)
+        result.append((scores_for_gate, correct, valid, labels.any(dim=1), picked[:, 0], chosen_support, first_gold))
     return tuple(torch.cat(items).cpu().numpy() for items in zip(*result, strict=True))
 
 
@@ -138,8 +143,13 @@ def train(args):
         raise ValueError("requested mode needs neural verifier scores")
     if args.mode in ("witness", "witness-balance") and not receipt.get("witness_features"):
         raise ValueError("requested mode needs additional witness evidence")
+    witness_start = None
+    if args.amplify:
+        if args.mode not in ("witness", "witness-balance"):
+            raise ValueError("amplification requires witness features in the selected mode")
+        witness_start = receipt["feature_names"].index("witnesses_examined")
     model = EvidenceSetRanker(width, grouped=args.mode not in ("span", "span-extended"),
-                              source_context=args.mode == "witness-balance").to(args.device)
+                              source_context=args.mode == "witness-balance", witness_start=witness_start).to(args.device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=.001, weight_decay=.015)
     generator = torch.Generator().manual_seed(args.seed)
     learn = data["learn"]
@@ -150,13 +160,13 @@ def train(args):
         for ids in torch.randperm(len(learn[0]), generator=generator).split(128):
             rows = tuple(values[ids] for values in learn)
             output = batch(model, rows, width)
-            loss = set_loss(*output)
+            loss = contrastive_loss(*output, args.objective)
             if args.dropout:
-                loss = loss + .35 * set_loss(*batch(model, rows, width, True))
+                loss = loss + .35 * contrastive_loss(*batch(model, rows, width, True), args.objective)
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
-        v, correct, eligible, _, _, _ = collect(model, data["validate"], width)
+        v, correct, eligible, *_ = collect(model, data["validate"], width)
         score = (int(correct.sum()), -float(np.logaddexp(0., (1 - 2 * correct.astype(float)) * v[:, 0])[eligible].mean()))
         if score > validation_score:
             validation_score = score
@@ -169,7 +179,7 @@ def train(args):
         return weights[0] + ((rows[0] - mean) / scale) @ weights[1:]
 
     risk = study(confidence(gate)[gate[2]], confidence(cert), confidence(test), cert[1:3], test[1:3])
-    _, correct, eligible, oracle, picks, support = test
+    _, correct, eligible, oracle, picks, support, first_gold = test
     _, _, answers, sources, baseline, retrieved = (value.cpu().numpy() for value in data["test"])
     retries = [len(set(zip(a[a >= 0], s[a >= 0], strict=True))) < int((a >= 0).sum())
                for a, s in zip(answers, sources, strict=True)]
@@ -180,14 +190,15 @@ def train(args):
     args.output.mkdir(parents=True, exist_ok=False)
     weights_file = args.output / "model.pt"
     torch.save({"model": best, "width": width, "grouped": model.grouped, "source_context": model.source_context,
-                "stability_gate": args.stability_gate,
+                "stability_gate": args.stability_gate, "witness_start": witness_start,
                 "gate": [x.tolist() for x in (mean, scale, weights)],
                 "feature_names": receipt["feature_names"][:width]}, weights_file)
     correctness_file = args.output / "heldout-correctness.npz"
-    np.savez_compressed(correctness_file, correct=correct, baseline=baseline)
+    np.savez_compressed(correctness_file, correct=correct, baseline=baseline, first_gold=first_gold)
     write_json(args.output / "report.json", {
         "phase": "finished", "dataset": receipt["dataset"], "mode": args.mode, "source_drop_training": args.dropout,
         "source_stability_gate": args.stability_gate,
+        "objective": args.objective, "amplify_witness": args.amplify,
         "source_prediction_sha256": receipt["source_prediction_sha256"], "feature_receipt_sha256": file_sha256(args.data / "report.json"),
         "splits": receipt["splits"], "validation_exact": validation_score[0], "seed": args.seed, "epochs": args.epochs,
         "transfer": transfer,
@@ -201,7 +212,10 @@ def train(args):
                  "candidate_missing_without_retrieval": int((~retrieved & ~oracle).sum()),
                  "baseline_correct": int(baseline.sum()), "gains": int((correct & ~baseline).sum()),
                  "losses": int((baseline & ~correct).sum()), "has_duplicate_answer_source": sum(retries),
-                 "selected_with_multiple_supports": int((support > 1).sum())},
+                 "selected_with_multiple_supports": int((support > 1).sum()),
+                 "correct_in_top_three": int(((first_gold > 0) & (first_gold <= 3)).sum()),
+                 "mean_reciprocal_rank": float((np.divide(1., first_gold, out=np.zeros_like(first_gold, dtype=float),
+                                                        where=first_gold > 0)).mean())},
         "source_sensitivity": source_sensitivity(model, data["test"], width, picks),
         "provenance": capture(("evaluation/evidence_set_study.py", "models/evidence_set_ranker.py")),
     })
@@ -217,6 +231,8 @@ def main():
     parser.add_argument("--seed", type=int, default=614971)
     parser.add_argument("--dropout", action="store_true")
     parser.add_argument("--stability-gate", action="store_true")
+    parser.add_argument("--objective", choices=("baseline", "strengthen", "separate", "combined"), default="baseline")
+    parser.add_argument("--amplify", action="store_true")
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     args = parser.parse_args()
     if args.epochs < 1:

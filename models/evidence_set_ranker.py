@@ -6,14 +6,17 @@ from torch.nn import functional as F
 
 
 class EvidenceSetRanker(nn.Module):
-    def __init__(self, width, *, grouped=True, source_context=False):
+    def __init__(self, width, *, grouped=True, source_context=False, witness_start=None):
         super().__init__()
         self.grouped = grouped
         self.source_context = source_context
+        self.witness_start = witness_start
         self.local = nn.Sequential(nn.Linear(width, 48), nn.SiLU(), nn.Linear(48, 32), nn.SiLU())
         self.compatibility = nn.Linear(64, 1)
         self.aggregate = nn.Sequential(nn.Linear(3, 12), nn.SiLU(), nn.Linear(12, 1))
         self.no_answer = nn.Linear(32, 1)
+        if witness_start is not None:
+            self.witness_gain = nn.Sequential(nn.Linear(width - witness_start, 12), nn.SiLU(), nn.Linear(12, 1))
 
     def forward(self, features, answers, sources, valid):
         rows, size = answers.shape
@@ -44,6 +47,13 @@ class EvidenceSetRanker(nn.Module):
             answer_scores = scores.new_full((rows, size), -10000.).scatter_reduce(
                 1, answer_index, scores.masked_fill(~valid, -10000.), reduce="amax")
             count = scores.new_zeros((rows, size)).scatter_add(1, answer_index, valid.float())
+        if self.witness_start is not None:
+            witness = features[:, :, self.witness_start:]
+            supported = valid & (witness[:, :, 1] > 0)
+            gain = self.witness_gain(witness).squeeze(-1).sigmoid() * 2.
+            uplift = scores.new_zeros((rows, size)).scatter_reduce(
+                1, answer_index, gain.masked_fill(~supported, 0.), reduce="amax")
+            answer_scores = answer_scores + uplift
         null = self.no_answer(context)
         return answer_scores.masked_fill(count == 0, -10000.), null.squeeze(-1), count
 
@@ -63,3 +73,20 @@ def set_loss(scores, null, count, labels):
     answered = scores.max(dim=1).values
     sufficiency = F.binary_cross_entropy_with_logits(answered - null, (~abstain).float())
     return marginal.mean() + .25 * sufficiency
+
+
+def contrastive_loss(scores, null, count, labels, objective):
+    """Compare strengthening exact answers, separating competing candidates, and both."""
+    loss = set_loss(scores, null, count, labels)
+    has_gold = labels.any(dim=1)
+    best_gold = scores.masked_fill(~labels, -10000.).max(dim=1).values
+    if objective in ("strengthen", "combined"):
+        positive = F.softplus(1. - best_gold + null)
+        loss = loss + .35 * (positive * has_gold).sum() / has_gold.sum().clamp_min(1)
+    if objective in ("separate", "combined"):
+        wrong = (count > 0) & ~labels
+        best_wrong = scores.masked_fill(~wrong, -10000.).max(dim=1).values
+        has_pair = wrong.any(dim=1) & has_gold
+        separated = F.softplus(1. - best_gold + best_wrong)
+        loss = loss + .35 * (separated * has_pair).sum() / has_pair.sum().clamp_min(1)
+    return loss

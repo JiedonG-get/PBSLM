@@ -2,7 +2,7 @@ import unittest
 
 import torch
 
-from models.evidence_set_ranker import EvidenceSetRanker, answer_labels, set_loss
+from models.evidence_set_ranker import EvidenceSetRanker, answer_labels, contrastive_loss, set_loss
 
 
 class EvidenceSetRankerTests(unittest.TestCase):
@@ -31,3 +31,19 @@ class EvidenceSetRankerTests(unittest.TestCase):
         self.assertTrue(torch.isfinite(loss))
         loss.backward()
         self.assertTrue(all(parameter.grad is None or parameter.grad.isfinite().all() for parameter in model.parameters()))
+
+    def test_separation_ignores_missing_gold_and_penalizes_wrong_candidate(self):
+        scores = torch.tensor([[1., 1.], [2., 3.]])
+        null = torch.tensor([0., 0.])
+        available = torch.ones_like(scores)
+        labels = torch.tensor([[True, False], [False, False]])
+
+        def added_loss(scores):
+            return (contrastive_loss(scores, null, available, labels, "separate")
+                    - contrastive_loss(scores, null, available, labels, "baseline"))
+
+        original = added_loss(scores)
+        scores[1] += 4.
+        torch.testing.assert_close(original, added_loss(scores))
+        scores[0, 1] += 3.
+        self.assertGreater(added_loss(scores).item(), original.item())
