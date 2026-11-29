@@ -17,6 +17,9 @@ from models.file_hash import file_sha256
 from training.train_duplex_text import write_json
 
 
+MODES = ("span", "span-extended", "source-base", "source", "neural", "counterfactual", "witness")
+
+
 def load(folder, device):
     receipt = json.loads((folder / "report.json").read_bytes())
     path = folder / "arrays.npz"
@@ -104,14 +107,18 @@ def train(args):
         transfer = {"target_predictions_sha256": alternative["source_prediction_sha256"],
                     "target_feature_receipt_sha256": file_sha256(args.evaluation_data / "report.json"),
                     "protocol": "transfer ranking, recalibrate confidence on the destination evidence"}
-    width = {"span": len(FEATURES), "source": len(EXTENDED_FEATURES) - 3, "neural": len(EXTENDED_FEATURES) - 2,
-             "counterfactual": len(EXTENDED_FEATURES), "witness": len(receipt["feature_names"])}[args.mode]
+    widths = {
+        "span": len(FEATURES), "span-extended": len(EXTENDED_FEATURES) - 3, "source-base": len(FEATURES),
+        "source": len(EXTENDED_FEATURES) - 3, "neural": len(EXTENDED_FEATURES) - 2,
+        "counterfactual": len(EXTENDED_FEATURES), "witness": len(receipt["feature_names"]),
+    }
+    width = widths[args.mode]
     uses_verifier = args.mode in ("neural", "counterfactual", "witness")
     if uses_verifier and not receipt["verifier_parameters"]:
         raise ValueError("requested mode needs neural verifier scores")
     if args.mode == "witness" and not receipt.get("witness_features"):
         raise ValueError("requested mode needs additional witness evidence")
-    model = EvidenceSetRanker(width, grouped=args.mode != "span").to(args.device)
+    model = EvidenceSetRanker(width, grouped=args.mode not in ("span", "span-extended")).to(args.device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=.001, weight_decay=.015)
     generator = torch.Generator().manual_seed(args.seed)
     learn = data["learn"]
@@ -153,12 +160,15 @@ def train(args):
     weights_file = args.output / "model.pt"
     torch.save({"model": best, "width": width, "grouped": model.grouped, "gate": [x.tolist() for x in (mean, scale, weights)],
                 "feature_names": receipt["feature_names"][:width]}, weights_file)
+    correctness_file = args.output / "heldout-correctness.npz"
+    np.savez_compressed(correctness_file, correct=correct, baseline=baseline)
     write_json(args.output / "report.json", {
         "phase": "finished", "dataset": receipt["dataset"], "mode": args.mode, "source_drop_training": args.dropout,
         "source_prediction_sha256": receipt["source_prediction_sha256"], "feature_receipt_sha256": file_sha256(args.data / "report.json"),
         "splits": receipt["splits"], "validation_exact": validation_score[0], "seed": args.seed, "epochs": args.epochs,
         "transfer": transfer,
         "parameters": params, "total_parameters": total_params, "model_sha256": file_sha256(weights_file),
+        "heldout_correctness_sha256": file_sha256(correctness_file),
         "peak_ranker_cuda_bytes": torch.cuda.max_memory_allocated() if args.device == "cuda" else 0,
         "elapsed_seconds": perf_counter() - began, "risk": risk,
         "test": {"questions": len(correct), "correct": int(correct.sum()), "with_candidates": int(eligible.sum()),
@@ -178,7 +188,7 @@ def main():
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--evaluation-data", type=Path)
-    parser.add_argument("--mode", choices=("span", "source", "neural", "counterfactual", "witness"), required=True)
+    parser.add_argument("--mode", choices=MODES, required=True)
     parser.add_argument("--epochs", type=int, default=32)
     parser.add_argument("--seed", type=int, default=614971)
     parser.add_argument("--dropout", action="store_true")
