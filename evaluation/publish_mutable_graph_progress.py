@@ -20,10 +20,14 @@ FILES = {
 }
 FOLLOW_UP = {
     "endurance-shared-progress.json": Path("endurance-shared/progress.json"),
+    "endurance-single-store-progress.json": Path("endurance-single-store/progress.json"),
     "full-graph-row-delta-report.json": Path("wikidata-row-delta/report.json"),
     "growth-row-delta-report.json": Path("growth-row-delta/report.json"),
     "archive-report.json": Path("archive/report.json"),
     "deep-shared-report.json": Path("deep-shared/report.json"),
+    "association-encoder-report.json": Path("association-encoder/report.json"),
+    "repeated-paths-report.json": Path("repeated-paths/report.json"),
+    "fewrel-direction-report.json": Path("fewrel-direction/report.json"),
 }
 
 
