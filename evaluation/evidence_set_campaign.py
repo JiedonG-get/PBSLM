@@ -11,6 +11,7 @@ from time import sleep
 
 from models.file_hash import file_sha256
 from training.train_duplex_text import write_json
+from evaluation.audit_answer_signals import experiments, label as signal_label, summarize as summarize_signals
 
 
 OUT = Path("experiments/coded_memory/evidence_sets")
@@ -75,6 +76,9 @@ def publish(branch, run, state):
         "early-verifier-receipt.json": run / "early-verifier" / "report.json",
     }
     sources.update({f"{label}.json": run / label / "report.json" for label in EXTRA_REPORTS})
+    for name in ("reread-nq", "reread-trivia", "reread-features-nq", "reread-features-trivia"):
+        sources[f"{name}.json"] = run / name / "report.json"
+    sources["signal-report.json"] = run / "signal-report.json"
     for dataset in ("nq_open", "trivia_qa"):
         sources[f"sample-{dataset}-audit.json"] = run / f"sample-{dataset}" / "independent-audit.json"
     for dataset in DATASETS:
@@ -123,6 +127,8 @@ def schedule(args):
     tasks = {}
     failed = {}
     last_publish = 0.
+    signal_experiments = tuple(signal_label(*experiment) for experiment in experiments()) if args.signal_window_start else ()
+    signal_complete_published = False
     while True:
         now = datetime.now(timezone.utc)
         status = read(training / "status.json") or {}
@@ -169,11 +175,25 @@ def schedule(args):
                      name for name, result in finished.items() if result), "running": sorted(tasks), "failed": failed,
                  "disk_free_bytes": free}
         state["additional_evaluations"] = [name for name in EXTRA_REPORTS if (run / name / "report.json").is_file()]
+        signal_complete = False
+        if signal_experiments:
+            first = args.signal_window_start
+            received = sum((run / name / "report.json").is_file() for name in signal_experiments)
+            signal_report = run / "signal-report.json"
+            if received == len(signal_experiments) and not signal_report.is_file():
+                write_json(signal_report, summarize_signals(run))
+            seconds = (now - first).total_seconds()
+            signal_complete = seconds >= 21600 and signal_report.is_file()
+            state["answer_signal_window"] = {"start_utc": first.isoformat(), "elapsed_seconds": seconds,
+                                             "required_seconds": 21600, "complete": signal_complete,
+                                             "finished_comparisons": received, "expected_comparisons": len(signal_experiments),
+                                             "report_sha256": file_sha256(signal_report) if signal_report.is_file() else None}
         write_json(run / "campaign.json", state)
-        if done or now.timestamp() - last_publish >= 1200:
+        if done or (signal_complete and not signal_complete_published) or now.timestamp() - last_publish >= 1200:
             try:
                 publish(args.branch, run, state)
                 last_publish = now.timestamp()
+                signal_complete_published = signal_complete
                 if done:
                     return
             except (OSError, ValueError, subprocess.SubprocessError) as error:
@@ -187,7 +207,11 @@ def main():
     parser.add_argument("--source", type=Path, nargs=2, required=True)
     parser.add_argument("--seconds", type=int, default=36000)
     parser.add_argument("--branch", default="research/coded-memory")
-    schedule(parser.parse_args())
+    parser.add_argument("--signal-window-start", type=datetime.fromisoformat)
+    args = parser.parse_args()
+    if args.signal_window_start and args.signal_window_start.utcoffset() is None:
+        parser.error("signal window needs a timezone-aware timestamp")
+    schedule(args)
 
 
 if __name__ == "__main__":
