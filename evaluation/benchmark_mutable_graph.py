@@ -14,7 +14,8 @@ from evaluation.provenance import capture
 from evaluation.verify_mutable_graph import atomic_json, check, quantiles
 from models.file_hash import file_sha256
 from models.graph_codes import GraphCodes
-from runtime.mutable_graph import BASE_SOURCE, Edit, MutableGraph, PAGE_RECORD, decode_page
+from runtime.graph_overlay_codec import RECORD, decode_page
+from runtime.mutable_graph import BASE_SOURCE, Edit, MutableGraph
 
 
 def verify_base(exact, packed):
@@ -81,7 +82,7 @@ def audit_edits(exact, packed, filename, identity, page_shift):
         latencies["unaffected_cached_path"] = paths(graph, unaffected, updated, expect_cached=True)
         blobs = [data for data, in graph.db.execute("SELECT data FROM graph_pages")]
         compressed_size = sum(map(len, blobs))
-        plain_size = sum(PAGE_RECORD.size * sum(map(len, decode_page(data).values())) for data in blobs)
+        plain_size = sum(RECORD.size * sum(map(len, decode_page(data).values())) for data in blobs)
     with MutableGraph(filename, base=packed, base_identity=identity, page_shift=page_shift) as graph:
         check(graph.entity_ids(f"simulated-country:{i}" for i in range(len(by_location))) == ids, "IDs changed at reopen")
         paths(graph, baseline, updated, expect_cached=True)
@@ -118,6 +119,7 @@ def main():
               "page_shift": args.page_shift, "peak_process_rss_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024,
               "elapsed_seconds": (perf_counter_ns() - start) / 1e9, **edits,
               "provenance": capture(("evaluation/benchmark_mutable_graph.py", "runtime/mutable_graph.py",
+                                     "runtime/graph_overlay_codec.py",
                                      "models/graph_codes.py", "models/graph_degree_offsets.py", "models/graph_tail_pages.py"))}
     atomic_json(args.output / "report.json", report)
 

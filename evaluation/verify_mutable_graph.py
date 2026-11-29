@@ -11,7 +11,8 @@ from shutil import disk_usage
 from tempfile import TemporaryDirectory
 from time import monotonic, perf_counter_ns
 
-from runtime.mutable_graph import BASE_SOURCE, Edit, MutableGraph, PAGE_RECORD, decode_page, encode_page
+from runtime.graph_overlay_codec import RECORD, decode_page, encode_page
+from runtime.mutable_graph import BASE_SOURCE, Edit, MutableGraph
 
 
 SOURCES = (BASE_SOURCE, "reviewer-a", "reviewer-b")
@@ -152,7 +153,7 @@ def trial(output, seed, steps, page_shift):
             size_metrics = {"database_bytes": size, "overlay_bytes": 0, "overlay_raw_edge_bytes": 0}
             for data, in graph.db.execute("SELECT data FROM graph_pages"):
                 size_metrics["overlay_bytes"] += len(data)
-                size_metrics["overlay_raw_edge_bytes"] += PAGE_RECORD.size * sum(map(len, decode_page(data).values()))
+                size_metrics["overlay_raw_edge_bytes"] += RECORD.size * sum(map(len, decode_page(data).values()))
     return {"counts": dict(counts), "latency": quantiles(timings), **size_metrics}
 
 

@@ -2,7 +2,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from runtime.mutable_graph import BASE_SOURCE, Edit, MutableGraph
+from runtime.graph_overlay_codec import decode_page, encode_fixed, encode_page, encode_rows
+from runtime.mutable_graph import BASE_SOURCE, MAX_ID, Edit, MutableGraph
 
 
 class MutableGraphTests(unittest.TestCase):
@@ -78,3 +79,10 @@ class MutableGraphTests(unittest.TestCase):
             plain = json_bytes({"edits": [asdict(edit) for edit in edits]})
             graph.db.execute("UPDATE graph_events SET payload=? WHERE token='bulk'", (plain,))
             self.assertEqual(graph.apply("bulk", edits), {**original, "replayed": True})
+
+    def test_shard_formats_restore_tombstones_and_signed_64_bit_ids(self):
+        rows = {(1, 1): {2: True}, (1, MAX_ID): {3: False, MAX_ID: True},
+                (MAX_ID, 6): {1: False, MAX_ID - 1: True}}
+        for encoder in (encode_fixed, encode_rows, encode_page):
+            with self.subTest(encoder=encoder.__name__):
+                self.assertEqual(decode_page(encoder(rows)), rows)

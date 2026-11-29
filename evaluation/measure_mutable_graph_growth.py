@@ -10,7 +10,8 @@ from time import perf_counter_ns
 
 from evaluation.provenance import capture
 from evaluation.verify_mutable_graph import atomic_json, check, quantiles
-from runtime.mutable_graph import Edit, MutableGraph, PAGE_RECORD, decode_page
+from runtime.graph_overlay_codec import RECORD, decode_page
+from runtime.mutable_graph import Edit, MutableGraph
 
 
 SOURCE = "synthetic-growth"
@@ -90,7 +91,7 @@ def configuration(root, shift, layers):
                     count += 1
         check(count == len(reference), "one or more adjacency rows are missing")
     return {"page_shift": shift, "stages": metrics, "exact_rows_reconstructed": count,
-            "fixed_width_overlay_reference_bytes": metrics[-1]["active_edges"] * PAGE_RECORD.size}
+            "fixed_width_overlay_reference_bytes": metrics[-1]["active_edges"] * RECORD.size}
 
 
 def main():
@@ -109,7 +110,8 @@ def main():
         print(f"Verified {measurements['exact_rows_reconstructed']} rows at shift {shift}", flush=True)
     atomic_json(args.output / "report.json", {"phase": "complete", "configurations": configurations,
                 "peak_process_rss_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024,
-                "provenance": capture(("evaluation/measure_mutable_graph_growth.py", "runtime/mutable_graph.py"))})
+                "provenance": capture(("evaluation/measure_mutable_graph_growth.py", "runtime/mutable_graph.py",
+                                       "runtime/graph_overlay_codec.py"))})
 
 
 if __name__ == "__main__":

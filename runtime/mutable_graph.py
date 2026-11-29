@@ -6,15 +6,15 @@ from functools import lru_cache
 from pathlib import Path
 import json
 import sqlite3
-import struct
 import zlib
+
+from runtime.graph_overlay_codec import decode_page, encode_page
 
 
 BASE_SOURCE = "@base"
 MAX_ID = (1 << 63) - 1
 LOCAL_ID_START = 1 << 32
 FORMAT = 1
-PAGE_RECORD = struct.Struct("<QQQB")
 
 
 def json_bytes(value):
@@ -50,22 +50,6 @@ class Edit:
         checked_text(self.source)
         if type(self.present) is not bool:
             raise ValueError("edge presence must be boolean")
-
-
-def encode_page(rows):
-    raw = bytearray()
-    for (subject, relation), patch in sorted(rows.items()):
-        for target, present in sorted(patch.items()):
-            raw.extend(PAGE_RECORD.pack(subject, relation, target, present))
-    return zlib.compress(raw, level=3)
-
-
-def decode_page(blob):
-    rows = {}
-    if blob is not None:
-        for subject, relation, target, present in PAGE_RECORD.iter_unpack(zlib.decompress(blob)):
-            rows.setdefault((subject, relation), {})[target] = bool(present)
-    return rows
 
 
 def stored_payload(payload):
