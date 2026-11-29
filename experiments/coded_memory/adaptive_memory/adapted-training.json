@@ -1,0 +1,46 @@
+{
+  "phase": "finished",
+  "settings": {
+    "parameters": 33212930,
+    "trainable_parameters": 15970946,
+    "training_sha256": "b6fb313e6eaaafc4aed673092e259bc0e9a530d651194a88fef7b59feba07c46",
+    "validation_sha256": "b8cb8830e2c19aa372a9499828b2d28f795af6a6485d0ceb1b7c0cba5228aa5e",
+    "source_sha256": "240478c7251d5e55be35feb47177054b960259b9328af662ea3cee87ce9755a6",
+    "seed": 519183,
+    "batch": 12,
+    "steps": 3000,
+    "maximum_tokens": 384,
+    "learning_rate": 2e-05,
+    "frozen_lower_layers": 3,
+    "span_margin_weight": 0.35,
+    "excluded_question_sha256": [
+      "ec5ef589640af4f427a11f82c60ee4bc25ef4c3d8749095385ae005be36515bd",
+      "6d27ae0d99c6c97dd036db3fab296efd1b8e28682360f5dab633dd4cb1212166"
+    ],
+    "excluded_rows": {
+      "training": 0,
+      "validation": 0
+    },
+    "provenance": {
+      "git_commit": "69d5e323fb47e4add3ad4585abd6609a913d57ba",
+      "git_status": "M evaluation/audit_quantized_retrieval.py\n M evaluation/quantize_dense_memory_index.py\n M training/train_open_qa_control.py\n?? evaluation/scalar_dense_memory_index.py",
+      "source_sha256_at_capture": {
+        "training/train_open_qa_control.py": "86e5d9f3a4601844bb859431c74078d0897f0fbbcc6558c42f1a1bd95d93b5a2",
+        "training/train_native_qa_reader.py": "d826e14d750bf186756c7dea8be1190635658c0afb7eebe8b7a6f677a5fc7e55"
+      },
+      "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+      "torch": "2.7.1+cu118",
+      "cuda_build": "11.8",
+      "cudnn": 90100,
+      "gpu": "Tesla T4",
+      "deterministic_algorithms": false,
+      "cudnn_deterministic": false,
+      "cudnn_benchmark": false,
+      "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+    }
+  },
+  "seconds": 580.676792090002,
+  "best_sha256": "ba4ae3aea19c25139d1d3f27698f765ff766fa2a95b8552b6d9583c028d33483",
+  "best_file_bytes": 66448820
+}
