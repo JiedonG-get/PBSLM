@@ -6,7 +6,9 @@ import re
 import unicodedata
 
 from runtime.graph_association import AssociationExample, association_in_snapshot
-from runtime.mutable_graph import Edit, GraphVersionChanged, MAX_ID, MutableGraph, checked_id, checked_text, json_bytes, traverse
+from runtime.mutable_graph import (
+    Edit, GraphVersionChanged, LOCAL_ID_START, MAX_ID, MutableGraph, checked_id, checked_text, json_bytes, traverse,
+)
 
 
 ACTIVE = MAX_ID
@@ -323,6 +325,7 @@ class ConceptEvidenceView:
         self._evidence = {}
         self._intake = {}
         self._bindings = {}
+        self._active = {}
 
     def resolve(self, binding):
         if binding not in self._bindings:
@@ -337,10 +340,22 @@ class ConceptEvidenceView:
     def row(self, subject, relation):
         return tuple(target for target in self.view.row(subject, relation) if self.sources(subject, relation, target))
 
+    def usable_node(self, identity):
+        if identity < LOCAL_ID_START:
+            return True
+        if identity not in self._active:
+            name = self.view.db.execute("SELECT name FROM entities WHERE id=?", (identity,)).fetchone()
+            registered = name is not None and name[0].startswith(PREFIX + '["identity",')
+            self._active[identity] = not registered or identity in self.view.row(identity, ACTIVE)
+        return self._active[identity]
+
     def sources(self, subject, relation, target):
         address = subject, relation, target
         if address in self._evidence:
             return self._evidence[address]
+        if not self.usable_node(subject) or not self.usable_node(target):
+            self._evidence[address] = ()
+            return ()
         sources = set(self.view.sources(*address))
         records = self.view.db.execute(
             """SELECT source,version FROM graph_sources

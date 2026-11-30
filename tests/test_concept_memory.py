@@ -41,6 +41,21 @@ class ConceptMemoryTests(unittest.TestCase):
             graph.revoke("remove-alias", "bank")
             self.assertEqual(dispatch(graph, request)["status"], "unresolved_example")
 
+    def test_concept_path_excludes_an_inactive_intermediate_sense(self):
+        with TemporaryDirectory() as directory, MutableGraph(Path(directory) / "graph.sqlite") as graph:
+            first = register_concept(graph, "first", "lender", [("en", "bank")], source="lexicon",
+                                     examples=[("en", "mortgage credit deposit")])["concept"]
+            relay = register_concept(graph, "relay", "financial office", [("en", "branch")], source="lexicon")["concept"]
+            graph.apply("route", (Edit(first, 1, relay, "report", True), Edit(relay, 2, 99, "report", True)))
+            binding = Binding("bank", "mortgage credit deposit", "en")
+            self.assertEqual(concept_path(graph, binding, (1, 2))["target"], 99)
+            graph.revoke("retire relay", "relay")
+            self.assertEqual(concept_path(graph, binding, (1, 2))["status"], "insufficient_evidence")
+            self.assertEqual(graph.reason(first, (1, 2))["targets"], [99])
+            new = register_concept(graph, "reuse relay", "financial office", [("en", "branch")], source="review")["concept"]
+            self.assertEqual(new, relay)
+            self.assertEqual(concept_path(graph, binding, (1, 2))["target"], 99)
+
     def test_shared_alias_keeps_distinct_senses_and_commits_resolved_fact(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
