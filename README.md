@@ -20,6 +20,8 @@
 
 ## 开放问答与离散知识代码研究
 
+概念级记忆用稳定义项 ID 保存关系。一个词可以对应多个义项，同义表达可以共享一个义项。文本候选保留语境、来源和图谱版本。概念关系可以递推，词义证据更正后会重新核验。中英消歧、量化检索和长时运行结果实时发布。[概念级知识库](experiments/coded_memory/concept_memory/README.md)
+
 可写关系记忆已支持稳定实体 ID、分片内无损更新、关系递推、证据写回和撤销。实验从约 93.78 MB 的 Wikidata 底库逐枚举还原了 2,061 万条边。独立的软件双工测试验证了结构化更正可以修订输出中的答案。语言到关系边的泛化仍在单独测量。[关系记忆研究与持续进度](experiments/coded_memory/mutable_graph/README.md)
 
 Natural Questions Open 和 TriviaQA 的联合验收目标采用小于 100M 参数的系统与外部知识库。此前开放问答实验仍未达到联合门槛，证据核验对照的认证覆盖率为 0%。[主验收协议](experiments/coded_memory/OPEN_QA_PROTOCOL.md) · [证据核验结果](experiments/coded_memory/evidence_sets/README.md) · [全部研究记录](experiments/coded_memory/README.md)

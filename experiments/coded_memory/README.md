@@ -28,6 +28,7 @@
 - [三档规模下的 CPU 内存与读取时延](graph_index_resources/README.md)
 - [完整图谱上的事务更新与撤销](graph_edge_updates/README.md)
 - [可扩展的无损关系记忆与 12 小时复核](mutable_graph/README.md)
+- [概念级知识库、语境消歧与多语义项实验](concept_memory/README.md)
 - [开放问答正文共享分页与开发集对照](open_qa_paged/README.md)
 - [自然问句的证据冲突、修订与双工回放](open_qa_duplex_scope/README.md)
 - [开放问答开发误差归因](open_qa_error_analysis/README.md)
