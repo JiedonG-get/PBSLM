@@ -112,6 +112,7 @@ def main():
     parser.add_argument("--database", type=Path)
     parser.add_argument("--shards", type=Path)
     parser.add_argument("--page-shift", type=int, default=10)
+    parser.add_argument("--target-block-rows", type=int)
     parser.add_argument("--language-model", type=Path)
     parser.add_argument("--tuple-verifier", type=Path)
     parser.add_argument("--device", default="cpu")
@@ -119,7 +120,8 @@ def main():
     torch.set_num_threads(2)
     with ExitStack() as stack:
         catalog = stack.enter_context(MutableGraph(args.database, page_shift=args.page_shift)) if args.database else None
-        graph = KnowledgeShards(args.shards, catalog=catalog) if args.shards else catalog
+        graph = (KnowledgeShards(args.shards, catalog=catalog, target_block_rows=args.target_block_rows)
+                 if args.shards else catalog)
         lm = load_language_model(args.language_model, args.device) if args.language_model else None
         verifier = TupleVerifier.load(args.tuple_verifier) if args.tuple_verifier else None
         for line in sys.stdin:

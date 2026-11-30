@@ -96,3 +96,18 @@ class KnowledgeLMTests(unittest.TestCase):
             graph.revoke("undo", conflict)
             self.assertEqual(read_unique_path(graph, 5, (2, 3), scan_limit=1)[0], "scan_budget_reached")
             self.assertEqual(read_unique_path(graph, 5, (2, 3))[1].facts, snapshot.facts)
+
+    def test_target_blocks_support_a_growing_single_address(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            graph = KnowledgeShards(root / "first-volume", target_block_rows=4)
+            graph.add_volume(root / "second-volume", first_shard=1)
+            graph.apply("hub", [Edit(4096, 1, number, "fact", True) for number in range(100, 125)])
+            graph = KnowledgeShards(root / "first-volume")
+            after = fact_page(graph, 4096, 1, after=122)
+            self.assertEqual([item["edge"][-1] for item in after["facts"]], [123, 124])
+            with graph.snapshot() as view:
+                self.assertEqual(view.row(4096, 1), tuple(range(100, 125)))
+            revision = graph.apply("update hub", (Edit(4096, 1, 124, "fact", False),))
+            self.assertEqual(revision.receipt["target_blocks_rewritten"], 1)
+            self.assertEqual([item["edge"][-1] for item in fact_page(graph, 4096, 1, after=122)["facts"]], [123])

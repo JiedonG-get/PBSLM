@@ -25,10 +25,13 @@ class ShardEdit:
 class KnowledgeShards:
     """Single-shard writes and consistent reads spanning disk shards and a mounted catalog."""
 
-    def __init__(self, directory, *, catalog=None, subject_shift=12):
+    def __init__(self, directory, *, catalog=None, subject_shift=12, target_block_rows=None):
         if type(subject_shift) is not int or not 1 <= subject_shift <= 62:
             raise ValueError("subject shift must be in [1, 62]")
-        self.directory = Path(directory)
+        if target_block_rows is not None and (type(target_block_rows) is not int or target_block_rows == 1
+                                              or target_block_rows < 0):
+            raise ValueError("target block limit must be zero or at least two")
+        self.directory = Path(directory).resolve()
         self.directory.mkdir(parents=True, exist_ok=True)
         self.catalog = catalog
         self.subject_shift = subject_shift
@@ -40,6 +43,20 @@ class KnowledgeShards:
                 stage = format_file.with_suffix(".tmp")
                 stage.write_text(f"{subject_shift}\n")
                 stage.replace(format_file)
+            block_file = self.directory / "target-block-rows"
+            if block_file.exists():
+                existing = int(block_file.read_text())
+                if target_block_rows is not None and target_block_rows != existing:
+                    raise ValueError("the target block limit differs from the existing store")
+                target_block_rows = existing
+            elif target_block_rows:
+                if any(self.directory.glob("*/*.sqlite")) or (self.directory / "volumes.json").exists():
+                    raise ValueError("enable target blocks when creating a store")
+                stage = block_file.with_suffix(".tmp")
+                stage.write_text(f"{target_block_rows}\n")
+                stage.replace(block_file)
+            self.target_block_rows = target_block_rows or 0
+        self.page_shift = min(7, self.subject_shift)
 
     @contextmanager
     def lock(self, *, exclusive=False):
@@ -99,18 +116,18 @@ class KnowledgeShards:
         if len(shards) != 1:
             raise ValueError("a transaction must address a single subject range")
         shard, = shards
-        path = self.file(shard)
         with self.lock(exclusive=True):
+            path = self.file(shard)
             path.parent.mkdir(parents=True, exist_ok=True)
-            with MutableGraph(path, page_shift=min(7, self.subject_shift)) as graph:
+            with MutableGraph(path, page_shift=self.page_shift, target_block_rows=self.target_block_rows) as graph:
                 return ShardEdit(shard, token, graph.apply(token, edits))
 
     def revoke(self, token, event):
-        path = self.file(event.shard)
         with self.lock(exclusive=True):
+            path = self.file(event.shard)
             if not path.is_file():
                 raise ValueError("the edited subject range is missing")
-            with MutableGraph(path, page_shift=min(7, self.subject_shift)) as graph:
+            with MutableGraph(path, page_shift=self.page_shift, target_block_rows=self.target_block_rows) as graph:
                 return ShardEdit(event.shard, token, graph.revoke(token, event.token))
 
     @contextmanager
@@ -157,7 +174,8 @@ class ShardSnapshot:
             if path.is_file():
                 db = self.stack.enter_context(closing(sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)))
                 db.execute("BEGIN")
-                view = ConceptEvidenceView(GraphSnapshot(db, {}, min(7, self.store.subject_shift), MutableGraph.version(db)))
+                view = ConceptEvidenceView(GraphSnapshot(db, {}, self.store.page_shift, MutableGraph.version(db),
+                                                         target_block_rows=self.store.target_block_rows))
             self.shards[key] = view
         return self.shards[key]
 
