@@ -29,6 +29,8 @@ ALLamended 中，浮点原型在 4,917 条中回答 4,757 条，答对 3,169 条
 
 把语境和候选释义一起送入同一编码器，用 SemCor 的同词不同义项配对训练末四层。1,200 步后，33.36M 参数的模型在 ALLamended 答对 2,626/4,917，在 42D 答对 172/370。42D 的高分差子集仍错 16/58。量化后的调整权重占 14.22 MB，训练与评估 CUDA 峰值约 494 MB。[联合编码报告](gloss-ranker-report.json) · [逐题结果](gloss-ranker-predictions.json.gz) · [GlossBERT 方法参考](https://aclanthology.org/D19-1355/)
 
+将训练增加到 12,000 步并更新 8 层后，ALLamended 达到 3,283/4,917，42D 回落至 154/370。以相同分差 3.0 接纳时，ALLamended 上 1,303 次作答仍错 130 次。更长训练和更多可训练层同时变化。增量权重约 28.44 MB，训练和评估 CUDA 峰值约 816 MB。[加长训练报告](gloss-deep-report.json) · [逐题分差](gloss-deep-predictions.json.gz) · [模型参数](gloss-deep.pt)
+
 ## 中文真实语境
 
 MCL-WiC 的中文开发集按词形哈希拆为 714 条训练和 286 条阈值选择样本。中文测试集的 1,000 条语境使用训练未见词形与词性组合。词形和字符重叠各答对 500 条。遮住目标词后，直接比较其语境向量答对 691 条。保留词形并训练分类头答对 683 条，在默认阈值下有 108/399 次误归并。提高阈值到 0.80 只接纳 1 条，无法证明低风险。中文编码器与分类头有 24.35M 参数，评测峰值 CUDA 约 320 MB。[中文结果](chinese-wic-report.json) · [逐题分数](chinese-wic-predictions.json.gz) · [MCL-WiC 论文](https://aclanthology.org/2021.semeval-1.3/)

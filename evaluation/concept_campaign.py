@@ -17,6 +17,7 @@ DEST = Path("experiments/coded_memory/concept_memory")
 REQUIRED = {
     "endurance-progress.json": Path("endurance/progress.json"),
     "lexical-endurance-progress.json": Path("lexical-endurance/progress.json"),
+    "wordnet-endurance-progress.json": Path("wordnet-endurance/progress.json"),
     "wic-report.json": Path("wic/report.json"),
     "inventory-report.json": Path("inventory/report.json"),
     "duplex-report.json": Path("duplex/report.json"),
@@ -28,6 +29,16 @@ SUPPLEMENTS = {
     "induction-report.json": Path("induction/report.json"),
     "inventory-typed-report.json": Path("inventory-typed/report.json"),
     "metric-report.json": Path("metric/report.json"),
+    "alias-transfer-report.json": Path("alias-transfer/report.json"),
+    "hypernym-report.json": Path("hypernyms/report.json"),
+    "fusion-report.json": Path("fusion/report.json"),
+    "proposer-audit-report.json": Path("proposer-audit/report.json"),
+    "single-pass-report.json": Path("single-pass/report.json"),
+    "proposer-single-pass-report.json": Path("proposer-single-pass/report.json"),
+    "exemplar-report.json": Path("exemplars/report.json"),
+    "gloss-ranker-report.json": Path("gloss-ranker/report.json"),
+    "gloss-deep-report.json": Path("gloss-deep/report.json"),
+    "anchor-report.json": Path("anchor/report.json"),
 }
 
 
