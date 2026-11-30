@@ -1,0 +1,119 @@
+"""Grow retained graph facts across disk files addressed by subject range."""
+
+from contextlib import ExitStack, contextmanager
+from dataclasses import dataclass
+from fcntl import LOCK_EX, LOCK_SH, flock
+from pathlib import Path
+
+from runtime.concept_memory import ConceptEvidenceView, concept_label
+from runtime.mutable_graph import MutableGraph, checked_id
+
+
+@dataclass(frozen=True)
+class ShardEdit:
+    shard: int
+    token: str
+    receipt: dict
+
+
+class KnowledgeShards:
+    """Single-shard writes and consistent reads spanning disk shards and a mounted catalog."""
+
+    def __init__(self, directory, *, catalog=None, subject_shift=12):
+        if type(subject_shift) is not int or not 1 <= subject_shift <= 62:
+            raise ValueError("subject shift must be in [1, 62]")
+        self.directory = Path(directory)
+        self.directory.mkdir(parents=True, exist_ok=True)
+        self.catalog = catalog
+        self.subject_shift = subject_shift
+        with self.lock(exclusive=True):
+            format_file = self.directory / "subject-shift"
+            if format_file.exists() and format_file.read_text().strip() != str(subject_shift):
+                raise ValueError("the subject ranges differ from those of the existing store")
+            if not format_file.exists():
+                stage = format_file.with_suffix(".tmp")
+                stage.write_text(f"{subject_shift}\n")
+                stage.replace(format_file)
+
+    @contextmanager
+    def lock(self, *, exclusive=False):
+        with (self.directory / "write.lock").open("a+b") as handle:
+            flock(handle, LOCK_EX if exclusive else LOCK_SH)
+            yield
+
+    def shard_for(self, subject):
+        return checked_id(subject) >> self.subject_shift
+
+    def file(self, shard):
+        return self.directory / f"{shard >> 8:014x}" / f"{shard & 255:02x}.sqlite"
+
+    def apply(self, token, edits):
+        edits = tuple(edits)
+        shards = {self.shard_for(edit.subject) for edit in edits}
+        if len(shards) != 1:
+            raise ValueError("a transaction must address a single subject range")
+        shard, = shards
+        path = self.file(shard)
+        with self.lock(exclusive=True):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with MutableGraph(path, page_shift=min(7, self.subject_shift)) as graph:
+                return ShardEdit(shard, token, graph.apply(token, edits))
+
+    def revoke(self, token, event):
+        path = self.file(event.shard)
+        with self.lock(exclusive=True):
+            if not path.is_file():
+                raise ValueError("the edited subject range is missing")
+            with MutableGraph(path, page_shift=min(7, self.subject_shift)) as graph:
+                return ShardEdit(event.shard, token, graph.revoke(token, event.token))
+
+    @contextmanager
+    def snapshot(self):
+        with self.lock(), ExitStack() as stack:
+            catalog = stack.enter_context(self.catalog.snapshot()) if self.catalog is not None else None
+            yield ShardSnapshot(self, catalog, stack)
+
+
+class ShardSnapshot:
+    def __init__(self, store, catalog, stack):
+        self.store = store
+        self.catalog = ConceptEvidenceView(catalog) if catalog is not None else None
+        self.stack = stack
+        self.shards = {}
+
+    @property
+    def version(self):
+        catalog = self.catalog.version if self.catalog is not None else None
+        return catalog, tuple(sorted((key, view.version if view is not None else 0) for key, view in self.shards.items()))
+
+    def shard(self, subject):
+        key = self.store.shard_for(subject)
+        if key not in self.shards:
+            path = self.store.file(key)
+            view = None
+            if path.is_file():
+                graph = self.stack.enter_context(MutableGraph(path, page_shift=min(7, self.store.subject_shift)))
+                view = ConceptEvidenceView(self.stack.enter_context(graph.snapshot()))
+            self.shards[key] = view
+        return self.shards[key]
+
+    def row(self, subject, relation):
+        view = self.shard(subject)
+        targets = set(view.row(subject, relation) if view is not None else ())
+        if self.catalog is not None:
+            targets.update(self.catalog.row(subject, relation))
+        return tuple(sorted(targets))
+
+    def sources(self, subject, relation, target):
+        view = self.shard(subject)
+        sources = set(view.sources(subject, relation, target) if view is not None else ())
+        if self.catalog is not None:
+            sources.update(self.catalog.sources(subject, relation, target))
+        return tuple(sorted(sources))
+
+    def label(self, identity):
+        if self.catalog is not None:
+            row = self.catalog.view.db.execute("SELECT name FROM entities WHERE id=?", (identity,)).fetchone()
+            if row is not None:
+                return concept_label(row[0])
+        return str(identity)
