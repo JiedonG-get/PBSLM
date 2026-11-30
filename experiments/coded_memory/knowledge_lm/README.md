@@ -54,6 +54,19 @@
 
 训练期间保留三种有序关系组合用于最终留出。四种配置各训练 3,500 步，并用同一批 192 个未见实体与关系组合的样本评估。知识 K/V 完整生成 123/192，加入字段指针为 53/192，文本前缀为 32/192。知识 K/V 与自由指针在 28 条缺证据题中正确拒答 0 条。用图谱筛出两条路径边后，指针版完整生成 74/192，28 个缺证据样本全部正确拒答。该路径输入对照由确定性图遍历提供关系选择。[两跳报告](two-hop-report.json) · [两跳留出](two-hop-heldout.json.gz) · [逐题输出](two-hop-predictions.json.gz)
 
+## 复现命令
+
+从仓库根目录用同一份公开权重和一份新建分片库回放更正。程序依次生成含「里昂」「广州」「里昂」的三个完整句子，随每个字节输出图谱版本。输出完成事件附带三个字段的确切来源。[更正回放输入](cli-revision-example.jsonl)
+
+```sh
+run_dir="$(mktemp -d)"
+python -m runtime.knowledge_lm_cli --shards "$run_dir/store" \
+  --language-model experiments/coded_memory/knowledge_lm/field-actions-focused.pt \
+  < experiments/coded_memory/knowledge_lm/cli-revision-example.jsonl
+```
+
+训练命令可通过各脚本的 `--help` 查看。首轮与成对合成生成使用 `evaluation.train_knowledge_lm`，两跳对照使用 `evaluation.knowledge_lm_two_hops`，真实文档字段复制使用 `evaluation.knowledge_lm_field_actions`。真实文档评估读取固定版本的 Re-DocRED，并使用前一轮公开的分区收据与关系权重。解压公开的留出 JSON 后，可用 `evaluation.knowledge_lm_live_fields` 对同样样本核对图谱版本和来源。[真实文档数据来源](../graph_association/README.md)
+
 保留每个元组得分最高的两条候选证据句，再单独训练约 20.47 万参数的核验头。在 183,992 个候选中，平均精确率从 38.95% 降至 33.53%。在 0.90 阈值下，原模型和核验头分别接受 107 和 93 条，其中 34 和 32 条缺少句级标注支持。两者均在独立开发文档上校准。[句级核验对照](sentence-verifier-report.json)
 
 ```sh
