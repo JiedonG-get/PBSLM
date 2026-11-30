@@ -38,6 +38,7 @@ FILES = {
     "two-hop-report.json": "two-hops/report.json",
     "long-label-report.json": "long-labels-final/report.json",
     "hub-report.json": "hub/report.json",
+    "tuple-scope-report.json": "scope/report.json",
 }
 
 

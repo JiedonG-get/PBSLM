@@ -69,6 +69,8 @@ python -m runtime.knowledge_lm_cli --shards "$run_dir/store" \
 
 保留每个元组得分最高的两条候选证据句，再单独训练约 20.47 万参数的核验头。在 183,992 个候选中，平均精确率从 38.95% 降至 33.53%。在 0.90 阈值下，原模型和核验头分别接受 107 和 93 条，其中 34 和 32 条缺少句级标注支持。两者均在独立开发文档上校准。[句级核验对照](sentence-verifier-report.json)
 
+否定范围用 960 组配对合成例子检验。每组分别否定候选事实、否定另一条事实、交换候选事实的主宾。首轮模型在 55 组里三项都答对，配对训练后的三个随机种子分别为 352、242 和 438 组。固定 0.90 阈值时，三个模型只接受 2、0 和 0 个元组。允许低分候选写入的风险仍需测量。[否定范围对照](tuple-scope-report.json) · [固定案例](tuple-scope-heldout.json.gz)
+
 ```sh
 python -m runtime.knowledge_lm_cli --database /path/to/concepts.sqlite \
   --page-shift 7 --shards /path/to/fact-ranges \
