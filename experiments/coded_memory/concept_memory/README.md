@@ -72,3 +72,5 @@ MCL-WiC 的中文开发集按词形哈希拆为 714 条训练和 286 条阈值�
 如果已核验一对语境的具体义项，可用 `confirm_concept_fact` 写入对应关系。请求结构与 `ingest_concept_fact` 一致，另传 `confirmation`，其中包含核验后的 `subject`、`target` 概念 ID 和检查时的 `version`。版本过期时重新取候选。写入后保留两端的语境与别名来源，撤回所用别名时该条观察暂停参与概念推理。
 
 在 13,934 条独立语境上学习线性投影，单次编码即可近似两次编码生成的查询向量。在 ALLamended 上，首选命中数由 3,146 变为 3,152，4,757 次候选排序中有 4,611 次选中同一个概念。42D 由 13 变为 11。相同 256 条语境的运行时中位延迟从 19.34 ms 降到 11.16 ms，首选命中数从 165 变为 167。图谱 CLI 可加 `--concept-single-pass /path/to/single-pass.pt` 启用。[蒸馏评估](single-pass-report.json) · [运行时对照](proposer-single-pass-report.json) · [单次编码投影](single-pass.pt)
+
+对同一组训练语境，另比较每个义项的平均向量和最多四个代表用例。ALLamended 上平均向量答对 3,177/4,757，取最相似用例答对 2,770/4,757，平均向量与最相似用例等权混合答对 3,045/4,757。多向量文件包含 22,951 个量化向量，共 4.64 MB。[多用例对照](exemplar-report.json)
