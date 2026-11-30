@@ -19,12 +19,33 @@ from evaluation.provenance import capture
 from evaluation.verify_mutable_graph import atomic_json
 from models.concept_context_encoder import BGE_CHINESE_WEIGHTS, ConceptContextEncoder
 from models.file_hash import file_sha256
-from runtime.concept_memory import alias_candidates, normalized, registration
+from runtime.concept_memory import TOKEN, alias_candidates, normalized, registration
 from runtime.mutable_graph import MutableGraph
 
 
 COW_HASH = "2226978e713f820dbd6154281ac6ec52528ca2334df3237846047952ff4df6bb"
 POS_TYPES = {"NOUN": "n", "VERB": "v", "ADJ": "a", "ADV": "r"}
+
+
+def mark_chinese_ranges(sentence, ranges):
+    spans = [tuple(map(int, span.split("-"))) for span in ranges.split(",")]
+    if len(spans) == 1:
+        start, end = spans[0]
+        return normalized(sentence[start:end]), marked(sentence, start, end)
+    cursor = 0
+    target = []
+    surrounding = []
+    anchor = len(TOKEN.findall(sentence[:spans[0][0]]))
+    for start, end in spans:
+        if not cursor <= start < end <= len(sentence):
+            raise ValueError("invalid discontinuous target positions")
+        target.append(sentence[start:end])
+        surrounding.extend(TOKEN.findall(sentence[cursor:start]))
+        cursor = end
+    surrounding.extend(TOKEN.findall(sentence[cursor:]))
+    surface = normalized("".join(target))
+    surrounding.insert(anchor, surface)
+    return surface, (tuple(surrounding), anchor)
 
 
 def load(directory):
@@ -34,10 +55,8 @@ def load(directory):
         gold = {row["id"]: row["tag"] == "T" for row in json.loads(source.read("test.en-zh.gold").decode("utf-8-sig"))}
     rows = []
     for row in data:
-        start, end = map(int, row["ranges2"].split("-"))
         left = marked(row["sentence1"], *map(int, row["ranges1"].split("-")))
-        right = marked(row["sentence2"], start, end)
-        surface = normalized(row["sentence2"][start:end])
+        surface, right = mark_chinese_ranges(row["sentence2"], row["ranges2"])
         rows.append((row["id"], surface, Example(normalized(row["lemma"].replace("_", " ")),
                                                  row["pos"], left, right, gold[row["id"]])))
     return rows
