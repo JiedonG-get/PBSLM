@@ -1,0 +1,458 @@
+{
+  "phase": "complete",
+  "seed": 825703,
+  "steps_per_mode": 1200,
+  "train_examples": 12000,
+  "frozen_test_sha256": {
+    "heldout_entities": "66414f0fb2747021dcb635e41bf3f9a0af87c206b6955f0b1141f8ef6b238411",
+    "heldout_entities_and_wording": "c726bb91d26bb475ff67ee83ec1f000d7ae45f63240cdb368e91c394533012dd"
+  },
+  "predictions_sha256": "48b6442e63a2bbba07dd402dd41ad88356686ccadd8d401257e149be55ee462b",
+  "results": {
+    "kv": {
+      "parameters": 392832,
+      "weights_bytes": 1582413,
+      "weights_sha256": "15ea2911b1f5f5d24dd204b3dbdf017f7960d3cf5ceb404576758d89f77f35f2",
+      "peak_cuda_inference_bytes": 21309952,
+      "losses": [
+        {
+          "step": 50,
+          "loss": 1.718459242582321
+        },
+        {
+          "step": 100,
+          "loss": 0.3955557090044022
+        },
+        {
+          "step": 150,
+          "loss": 0.1960049530863762
+        },
+        {
+          "step": 200,
+          "loss": 0.11978776067495346
+        },
+        {
+          "step": 250,
+          "loss": 0.09321278378367424
+        },
+        {
+          "step": 300,
+          "loss": 0.0768969763815403
+        },
+        {
+          "step": 350,
+          "loss": 0.06823856547474862
+        },
+        {
+          "step": 400,
+          "loss": 0.07194791592657566
+        },
+        {
+          "step": 450,
+          "loss": 0.06448550768196583
+        },
+        {
+          "step": 500,
+          "loss": 0.057461110576987266
+        },
+        {
+          "step": 550,
+          "loss": 0.05423253394663334
+        },
+        {
+          "step": 600,
+          "loss": 0.05304073583334684
+        },
+        {
+          "step": 650,
+          "loss": 0.0475517438352108
+        },
+        {
+          "step": 700,
+          "loss": 0.052653086110949515
+        },
+        {
+          "step": 750,
+          "loss": 0.056999658159911634
+        },
+        {
+          "step": 800,
+          "loss": 0.05623225048184395
+        },
+        {
+          "step": 850,
+          "loss": 0.052550560534000396
+        },
+        {
+          "step": 900,
+          "loss": 0.04841705158352852
+        },
+        {
+          "step": 950,
+          "loss": 0.047419915124773976
+        },
+        {
+          "step": 1000,
+          "loss": 0.04472364488989115
+        },
+        {
+          "step": 1050,
+          "loss": 0.05307529665529728
+        },
+        {
+          "step": 1100,
+          "loss": 0.056600211560726164
+        },
+        {
+          "step": 1150,
+          "loss": 0.05197432093322277
+        },
+        {
+          "step": 1200,
+          "loss": 0.049945761561393735
+        }
+      ],
+      "results": {
+        "heldout_entities": {
+          "examples": 128,
+          "exact": 97,
+          "factual": 97,
+          "known": 109,
+          "unknown": 19,
+          "unknown_refused": 0,
+          "ended": 128,
+          "generation_latency": {
+            "p50_microseconds": 23853.388,
+            "p95_microseconds": 27017.043,
+            "p99_microseconds": 28208.544
+          },
+          "knowledge_cache_bytes": 5411
+        },
+        "heldout_entities_and_wording": {
+          "examples": 128,
+          "exact": 92,
+          "factual": 92,
+          "known": 109,
+          "unknown": 19,
+          "unknown_refused": 0,
+          "ended": 128,
+          "generation_latency": {
+            "p50_microseconds": 23883.886,
+            "p95_microseconds": 26797.599,
+            "p99_microseconds": 28305.577
+          },
+          "knowledge_cache_bytes": 5411
+        },
+        "disable_knowledge": {
+          "examples": 128,
+          "exact": 0,
+          "factual": 0,
+          "known": 109,
+          "unknown": 19,
+          "unknown_refused": 0,
+          "ended": 128,
+          "generation_latency": {
+            "p50_microseconds": 19792.686,
+            "p95_microseconds": 22799.675,
+            "p99_microseconds": 23303.644
+          },
+          "knowledge_cache_bytes": 0
+        }
+      }
+    },
+    "prefix": {
+      "parameters": 382592,
+      "weights_bytes": 1539461,
+      "weights_sha256": "8b9f5aa83c7ca949bed8852efb1ad47cc9f11002fd1be9023a6abc4e37d08fd1",
+      "peak_cuda_inference_bytes": 20687872,
+      "losses": [
+        {
+          "step": 50,
+          "loss": 1.7472878432273864
+        },
+        {
+          "step": 100,
+          "loss": 0.5509798228740692
+        },
+        {
+          "step": 150,
+          "loss": 0.402277689576149
+        },
+        {
+          "step": 200,
+          "loss": 0.3085346347093582
+        },
+        {
+          "step": 250,
+          "loss": 0.22507750123739242
+        },
+        {
+          "step": 300,
+          "loss": 0.16115543752908706
+        },
+        {
+          "step": 350,
+          "loss": 0.13326420456171037
+        },
+        {
+          "step": 400,
+          "loss": 0.1223459067940712
+        },
+        {
+          "step": 450,
+          "loss": 0.11117526412010192
+        },
+        {
+          "step": 500,
+          "loss": 0.09969733014702797
+        },
+        {
+          "step": 550,
+          "loss": 0.1000478695333004
+        },
+        {
+          "step": 600,
+          "loss": 0.09446679219603539
+        },
+        {
+          "step": 650,
+          "loss": 0.08452880181372166
+        },
+        {
+          "step": 700,
+          "loss": 0.095440833568573
+        },
+        {
+          "step": 750,
+          "loss": 0.09100983634591103
+        },
+        {
+          "step": 800,
+          "loss": 0.08270833179354668
+        },
+        {
+          "step": 850,
+          "loss": 0.08936020843684674
+        },
+        {
+          "step": 900,
+          "loss": 0.07626252561807632
+        },
+        {
+          "step": 950,
+          "loss": 0.07724721409380436
+        },
+        {
+          "step": 1000,
+          "loss": 0.0766744140535593
+        },
+        {
+          "step": 1050,
+          "loss": 0.0837478755414486
+        },
+        {
+          "step": 1100,
+          "loss": 0.07757716320455074
+        },
+        {
+          "step": 1150,
+          "loss": 0.07278894297778607
+        },
+        {
+          "step": 1200,
+          "loss": 0.07309193767607212
+        }
+      ],
+      "results": {
+        "heldout_entities": {
+          "examples": 128,
+          "exact": 93,
+          "factual": 93,
+          "known": 109,
+          "unknown": 19,
+          "unknown_refused": 0,
+          "ended": 128,
+          "generation_latency": {
+            "p50_microseconds": 19615.915,
+            "p95_microseconds": 19798.949,
+            "p99_microseconds": 19819.748
+          },
+          "knowledge_cache_bytes": 0
+        },
+        "heldout_entities_and_wording": {
+          "examples": 128,
+          "exact": 1,
+          "factual": 1,
+          "known": 109,
+          "unknown": 19,
+          "unknown_refused": 0,
+          "ended": 128,
+          "generation_latency": {
+            "p50_microseconds": 19805.221,
+            "p95_microseconds": 21624.623,
+            "p99_microseconds": 21921.493
+          },
+          "knowledge_cache_bytes": 0
+        }
+      }
+    },
+    "text": {
+      "parameters": 382592,
+      "weights_bytes": 1539405,
+      "weights_sha256": "66c87568ac8fc2d4085aca138c46460f392ed49b0134490a35e8ec26ab7ff651",
+      "peak_cuda_inference_bytes": 20246016,
+      "losses": [
+        {
+          "step": 50,
+          "loss": 1.634934595823288
+        },
+        {
+          "step": 100,
+          "loss": 0.5915353894233704
+        },
+        {
+          "step": 150,
+          "loss": 0.5475143706798553
+        },
+        {
+          "step": 200,
+          "loss": 0.5421178829669953
+        },
+        {
+          "step": 250,
+          "loss": 0.5370562589168548
+        },
+        {
+          "step": 300,
+          "loss": 0.5332335495948791
+        },
+        {
+          "step": 350,
+          "loss": 0.5293685710430145
+        },
+        {
+          "step": 400,
+          "loss": 0.5285972839593888
+        },
+        {
+          "step": 450,
+          "loss": 0.5280694907903671
+        },
+        {
+          "step": 500,
+          "loss": 0.5235741329193115
+        },
+        {
+          "step": 550,
+          "loss": 0.5217216622829437
+        },
+        {
+          "step": 600,
+          "loss": 0.5256672537326813
+        },
+        {
+          "step": 650,
+          "loss": 0.5393719702959061
+        },
+        {
+          "step": 700,
+          "loss": 0.5238992339372635
+        },
+        {
+          "step": 750,
+          "loss": 0.521947848200798
+        },
+        {
+          "step": 800,
+          "loss": 0.5179656672477723
+        },
+        {
+          "step": 850,
+          "loss": 0.5168980544805527
+        },
+        {
+          "step": 900,
+          "loss": 0.5191024941205978
+        },
+        {
+          "step": 950,
+          "loss": 0.5170887565612793
+        },
+        {
+          "step": 1000,
+          "loss": 0.5181838136911392
+        },
+        {
+          "step": 1050,
+          "loss": 0.5137734776735305
+        },
+        {
+          "step": 1100,
+          "loss": 0.5103510397672654
+        },
+        {
+          "step": 1150,
+          "loss": 0.5154130154848099
+        },
+        {
+          "step": 1200,
+          "loss": 0.5114366555213928
+        }
+      ],
+      "results": {
+        "heldout_entities": {
+          "examples": 128,
+          "exact": 0,
+          "factual": 0,
+          "known": 109,
+          "unknown": 19,
+          "unknown_refused": 0,
+          "ended": 128,
+          "generation_latency": {
+            "p50_microseconds": 19684.773,
+            "p95_microseconds": 19765.056,
+            "p99_microseconds": 19804.479
+          },
+          "knowledge_cache_bytes": 0
+        },
+        "heldout_entities_and_wording": {
+          "examples": 128,
+          "exact": 0,
+          "factual": 0,
+          "known": 109,
+          "unknown": 19,
+          "unknown_refused": 0,
+          "ended": 128,
+          "generation_latency": {
+            "p50_microseconds": 19782.377,
+            "p95_microseconds": 19851.026,
+            "p99_microseconds": 19904.376
+          },
+          "knowledge_cache_bytes": 0
+        }
+      }
+    }
+  },
+  "device": "cuda",
+  "peak_rss_bytes": 983539712,
+  "provenance": {
+    "git_commit": "f406de685c9d1f4d5a4ea52c871b55508dcbbe47",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/train_knowledge_lm.py": "60051e3cab3180eaf1b62a0fc69319ac17890b4eed9b0a61a5a8e6134cba3d0b",
+      "evaluation/knowledge_lm_data.py": "21fe0842b047044160e8bc00b65b36db005d8a6bd34c0c10c0b32906c55b5715",
+      "models/knowledge_lm.py": "5f9f5d3a9c58f66fa94a3d7f281c2cf5db05520326aeedeb09e23fc974bcade9",
+      "models/duplex_lm.py": "5e07c8a7a3915c4c81413f133cab24ebfd6fff9d55ddd4a10bb46d8ee7540dc9"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
