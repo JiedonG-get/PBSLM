@@ -33,6 +33,8 @@
 
 在仓库根目录准备现有的原生 PBSLM 检查点和与其分词器哈希匹配的双语语料，再运行下面的命令。
 
+起始检查点、固定宽度及扩容后的最终检查点、分词器和 SHA-256 清单已发布。 [下载研究检查点](https://github.com/JiedonG-get/PBSLM/releases/tag/pbs-duplex-weight-growth-v0.1)
+
 ```sh
 python -m evaluation.duplex_weight_research \
   --base /path/to/checkpoint.pt \
