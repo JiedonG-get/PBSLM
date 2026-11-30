@@ -164,10 +164,10 @@ class ShardSnapshot:
     def row(self, subject, relation):
         return tuple(target for target in self.targets(subject, relation) if self.sources(subject, relation, target))
 
-    def targets(self, subject, relation):
+    def targets(self, subject, relation, *, after=0):
         view = self.shard(subject)
-        local = view.view.targets(subject, relation) if view is not None else ()
-        base = self.catalog.view.targets(subject, relation) if self.catalog is not None else ()
+        local = view.view.targets(subject, relation, after=after) if view is not None else ()
+        base = self.catalog.view.targets(subject, relation, after=after) if self.catalog is not None else ()
         yield from (target for target, _ in groupby(merge(local, base)))
 
     def sources(self, subject, relation, target):

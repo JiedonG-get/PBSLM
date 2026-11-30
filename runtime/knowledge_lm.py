@@ -89,6 +89,27 @@ def read_facts(graph, addresses, *, max_facts=16, max_addresses=64, max_targets=
         return WorkingSet(snapshot.version, tuple(facts), tuple(fields), complete)
 
 
+def fact_page(graph, subject, relation, *, after=0, limit=64, scan_limit=2048):
+    """List every usable fact at an address over bounded, revision-stamped pages."""
+    if type(after) is not int or after < 0 or any(type(n) is not int or n < 1 for n in (limit, scan_limit)):
+        raise ValueError("provide a valid cursor and positive page and scan limits")
+    with graph.snapshot() as snapshot:
+        view = ConceptEvidenceView(snapshot) if hasattr(snapshot, "db") else snapshot
+        facts = []
+        cursor = after
+        targets = snapshot.targets(subject, relation, after=after)
+        more = False
+        for index, target in enumerate(targets):
+            if index == scan_limit or len(facts) == limit:
+                more = True
+                break
+            cursor = target
+            edge = subject, relation, target
+            if source := view.sources(*edge):
+                facts.append({"edge": edge, "sources": source})
+        return {"version": snapshot.version, "facts": facts, "next_after": cursor if more else None}
+
+
 class KnowledgeCache:
     def __init__(self, model, encode_field, *, entries=8):
         if type(entries) is not int or entries < 1:

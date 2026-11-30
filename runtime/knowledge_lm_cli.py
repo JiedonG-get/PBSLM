@@ -12,7 +12,7 @@ import torch
 from models.duplex_lm import DuplexConfig
 from models.knowledge_lm import KnowledgeLM
 from models.tuple_verifier import TupleVerifier
-from runtime.knowledge_lm import KnowledgeCache, KnowledgeDecoder, generate_field_actions, read_facts
+from runtime.knowledge_lm import KnowledgeCache, KnowledgeDecoder, fact_page, generate_field_actions, read_facts
 from runtime.knowledge_shards import KnowledgeShards, ShardEdit
 from runtime.mutable_graph import Edit, MutableGraph, checked_id
 
@@ -122,6 +122,9 @@ def main():
                                                      temperature=temperature)}
                 elif request["operation"] == "generate" and lm is not None and graph is not None:
                     result = generate(graph, request, *lm)
+                elif request["operation"] == "facts" and graph is not None:
+                    result = fact_page(graph, request["subject"], request["relation"], after=request.get("after", 0),
+                                       limit=request.get("limit", 64))
                 elif request["operation"] == "add_volume" and isinstance(graph, KnowledgeShards):
                     graph.add_volume(request["path"], first_shard=request["first_shard"])
                     result = {"status": "volume_added"}

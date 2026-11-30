@@ -6,7 +6,7 @@ import torch
 
 from models.duplex_lm import DuplexConfig
 from models.knowledge_lm import KnowledgeLM
-from runtime.knowledge_lm import KnowledgeCache, KnowledgeDecoder, read_facts
+from runtime.knowledge_lm import KnowledgeCache, KnowledgeDecoder, fact_page, read_facts
 from runtime.knowledge_shards import KnowledgeShards
 from runtime.mutable_graph import Edit, MutableGraph
 
@@ -68,3 +68,14 @@ class KnowledgeLMTests(unittest.TestCase):
             self.assertIs(decoder.state, text)
             self.assertTrue(decoder.commit(decoder.propose(), current_revision=latest.version))
             self.assertEqual(decoder.state.position, text.position + 1)
+
+    def test_large_fact_rows_can_be_read_in_bounded_pages(self):
+        with TemporaryDirectory() as directory, MutableGraph(Path(directory) / "graph.sqlite") as graph:
+            graph.apply("edges", [Edit(5, 2, target, "record", True) for target in range(30, 41)])
+            output = []
+            cursor = 0
+            while cursor is not None:
+                page = fact_page(graph, 5, 2, after=cursor, limit=3, scan_limit=2)
+                output.extend(item["edge"][-1] for item in page["facts"])
+                cursor = page["next_after"]
+            self.assertEqual(output, list(range(30, 41)))
