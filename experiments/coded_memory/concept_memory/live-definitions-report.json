@@ -1,0 +1,86 @@
+{
+  "phase": "complete",
+  "counts": {
+    "proposals": 12,
+    "correct": 12,
+    "definition_withdrawals_and_exact_restores": 6
+  },
+  "fixtures": [
+    [
+      "zavlin",
+      "a company that lends money and accepts deposits",
+      "the ground next to a river or lake",
+      [
+        "The zavlin approved our mortgage .",
+        "The boat stopped at the zavlin ."
+      ]
+    ],
+    [
+      "molzet",
+      "a piece of equipment for seeing faraway objects in the sky",
+      "a device that washes dirty clothes",
+      [
+        "They used the molzet to look at Jupiter .",
+        "He put his muddy shirts in the molzet ."
+      ]
+    ],
+    [
+      "pelnar",
+      "a plant grown for its tall flowering stems",
+      "a voluntary agreement to exchange goods",
+      [
+        "The pelnar bloomed in the garden .",
+        "The merchants signed the pelnar ."
+      ]
+    ],
+    [
+      "lomvek",
+      "the central storage in a computer that holds active data",
+      "an event that publicly honors a person's life",
+      [
+        "The program ran out of lomvek .",
+        "Friends gathered for the lomvek after she died ."
+      ]
+    ],
+    [
+      "quelnor",
+      "a person who repairs musical instruments",
+      "a soft fabric worn around the neck",
+      [
+        "The violinist took the broken bow to the quelnor .",
+        "She wrapped the quelnor tightly before going outside ."
+      ]
+    ],
+    [
+      "tarvil",
+      "a machine that turns sunlight into usable electricity",
+      "a route used by hikers in a forest",
+      [
+        "The tarvil charged the batteries during the day .",
+        "We followed the rocky tarvil to the summit ."
+      ]
+    ]
+  ],
+  "traces_sha256": "4b5cacb32ebac2cd001449ed754b0688f92dba8bf3f123fc25ca665aadab7a90",
+  "gloss_sha256": "58d48af2fd79366c0ee2af148a939efe41426037d578e38e811664e1de56f63e",
+  "metric_sha256": "a9be4917ccace90e2ebbdcc8abd422cef5d5d29cba53e935d780c8775626f52d",
+  "provenance": {
+    "git_commit": "ec326964739d2a1ef0b371312df8475974cf702e",
+    "git_status": "M experiments/coded_memory/concept_memory/README.md",
+    "source_sha256_at_capture": {
+      "evaluation/concept_live_definitions.py": "d157e4256ce87d49b8b2039498727e7ff3b00c31f354fc766d1325ea86a665eb",
+      "runtime/concept_proposer.py": "f052b5c43b2e357b75effb798a9539eb8ac4e28ab2875f0c1f7f9bfb10d6e008",
+      "runtime/concept_memory.py": "9dbf35f82b99f73669cab3b59e8f2a4fe0077d8096813bada74946a54023b0f8"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
