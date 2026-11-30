@@ -40,6 +40,8 @@
 
 用反向元组、竞争关系、竞争宾语和提及次数估计相对证据强度，并按文档分开拟合与校准。支持关系的平均精确率从 38.32% 升至 39.42%。在 0.90 阈值下，原分数接纳 147 个，其中 52 个缺少标注证据。相对分数接纳 145 个，其中 55 个缺少标注证据。[相对证据分对照](relative-tuple-report.json)
 
+保留每个元组得分最高的两条候选证据句，再单独训练约 20.47 万参数的核验头。在 183,992 个候选中，平均精确率从 38.95% 降至 33.53%。在 0.90 阈值下，原模型和核验头分别接受 107 和 93 条，其中 34 和 32 条缺少句级标注支持。两者均在独立开发文档上校准。[句级核验对照](sentence-verifier-report.json)
+
 ```sh
 python -m runtime.knowledge_lm_cli --database /path/to/concepts.sqlite \
   --page-shift 7 --shards /path/to/fact-ranges \
