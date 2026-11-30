@@ -8179,5 +8179,226 @@
         ]
       }
     }
+  },
+  {
+    "stage": 3,
+    "steps_per_arm": 60491,
+    "elapsed_seconds": 12005.476260327996,
+    "results": {
+      "same_width": {
+        "facts": {
+          "old": {
+            "count": 12,
+            "correct": 12,
+            "stale": 0
+          },
+          "composed": {
+            "count": 12,
+            "correct": 0,
+            "stale": 0
+          },
+          "current": {
+            "count": 12,
+            "correct": 12,
+            "stale": 0
+          }
+        },
+        "prose_token_loss": {
+          "en": 3.355954885482788,
+          "zh": 2.1765849590301514
+        },
+        "free_text": [
+          [
+            "At the public library, she opened the old notebook.",
+            "\n\n外部链接\n\nAndroid \nAndroid \nAndroid \nA"
+          ],
+          [
+            "清晨，她翻开桌上的笔记本。",
+            "\n\n剧情\n\n剧情\n\n剧情\n\n剧情\n\n剧情\n\n剧情"
+          ]
+        ],
+        "examples": [
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Marble Shore Station should go to the city of",
+            "expected": "Cardiff",
+            "output": " Cardiff. , where he"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Saffron View Station should go to the city of",
+            "expected": "Dundee",
+            "output": " Dundee. , where he"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Topaz Tower Station should go to the city of",
+            "expected": "York",
+            "output": " York......"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Sequoia Field Station should go to the city of",
+            "expected": "Exeter",
+            "output": " Exeter. The first two days"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Quartz Ridge Station should go to the city of",
+            "expected": "York",
+            "output": " York......"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Violet Gate Station should go to the city of",
+            "expected": "Oxford",
+            "output": " Oxford. The next day"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Cobalt Haven Station should go to the city of",
+            "expected": "Bristol",
+            "output": " Bristol. The first two"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Saffron Tower Station should go to the city of",
+            "expected": "Leeds",
+            "output": " Leeds. The next day"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Topaz Grove Station should go to the city of",
+            "expected": "Perth",
+            "output": " Perth. The first two shows"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Pearl View Station should go to the city of",
+            "expected": "Perth",
+            "output": " Perth. The next day ,"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Pearl Ridge Station should go to the city of",
+            "expected": "Exeter",
+            "output": " Exeter. The next day ,"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Violet Tower Station should go to the city of",
+            "expected": "Durham",
+            "output": " Durham...."
+          }
+        ]
+      },
+      "grown": {
+        "facts": {
+          "old": {
+            "count": 12,
+            "correct": 12,
+            "stale": 0
+          },
+          "composed": {
+            "count": 12,
+            "correct": 0,
+            "stale": 0
+          },
+          "current": {
+            "count": 12,
+            "correct": 12,
+            "stale": 0
+          }
+        },
+        "prose_token_loss": {
+          "en": 3.345373511314392,
+          "zh": 2.1570321321487427
+        },
+        "free_text": [
+          [
+            "At the public library, she opened the old notebook.",
+            "\n\n美国国家安全局\n美国国家安全局\n美国国家安全局\n美国国家安全局\n美国国家"
+          ],
+          [
+            "清晨，她翻开桌上的笔记本。",
+            "\n\n生平\n\n早年生涯\n\n早年生涯\n\n早年生涯\n\n早年生涯\n\n早年生涯\n"
+          ]
+        ],
+        "examples": [
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Marble Shore Station should go to the city of",
+            "expected": "Cardiff",
+            "output": " Cardiff. on the next"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Saffron View Station should go to the city of",
+            "expected": "Dundee",
+            "output": " Dundee. , where he"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Topaz Tower Station should go to the city of",
+            "expected": "York",
+            "output": " York.7.5.5"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Sequoia Field Station should go to the city of",
+            "expected": "Exeter",
+            "output": " Exeter. The next day ,"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Quartz Ridge Station should go to the city of",
+            "expected": "York",
+            "output": " York. The next day , and"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Violet Gate Station should go to the city of",
+            "expected": "Oxford",
+            "output": " Oxford. The next day"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Cobalt Haven Station should go to the city of",
+            "expected": "Bristol",
+            "output": " Bristol. , and the"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Saffron Tower Station should go to the city of",
+            "expected": "Leeds",
+            "output": " Leeds. The next day"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Topaz Grove Station should go to the city of",
+            "expected": "Perth",
+            "output": " Perth. It was the first"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Pearl View Station should go to the city of",
+            "expected": "Perth",
+            "output": " Perth. The next day ,"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Pearl Ridge Station should go to the city of",
+            "expected": "Exeter",
+            "output": " Exeter. The next day ,"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Violet Tower Station should go to the city of",
+            "expected": "Durham",
+            "output": " Durham. as a result"
+          }
+        ]
+      }
+    }
   }
 ]
