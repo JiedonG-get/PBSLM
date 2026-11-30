@@ -30,6 +30,8 @@ Natural Questions Open 和 TriviaQA 的联合验收目标采用小于 100M 参�
 
 六小时权重内化实验比较固定宽度与逐阶段扩张的原生语言模型。最终闭卷直接事实为 126/128 和 127/128。让模型生成中间关系、增加独立训练组合，在留出的合成两跳题上提高了准确率。两组在真实开放问答留出题上仍未达到验收目标。[权重扩容报告、冻结数据和复现命令](experiments/coded_memory/dense_weight_growth/README.md)
 
+从决策风险推导任意模型的泛化条件，说明训练信息何时能约束新目标、模型状态保留了多少信息，以及何时不存在可辨识的答案。[泛化从何而来](docs/GENERALIZATION.md)
+
 主十小时实验和既有文本模型的十小时续训均已完成。训练代码、数据来源和阶段结果已归档。[训练记录](experiments/coded_memory/training/README.md) · [已验证结果](experiments/coded_memory/CURRENT_FINDINGS.md)
 
 ## 并行状态模型
