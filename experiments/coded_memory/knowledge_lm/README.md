@@ -28,6 +28,8 @@
 
 从 Re-DocRED 的标注事实构造完整句子。两种方式使用同一组关系和事实、同一输出要求以及未见主体与目标名称。输入使用标注图谱事实，生成形式是固定语义模板，附上文档和证据句编号。字节指针与文本前缀分别整句正确 21/160 和 90/160，正确事实片段各为 55/133 和 84/133，正确拒答为 4/27 和 27/27。指针版使用 72.49 万参数，前缀版使用 52.53 万参数。推理 CUDA 分配峰值分别为 24.11 MB 和 27.80 MB。[真实实体结果](document-generation-report.json) · [固定例子](document-generation-heldout.json.gz) · [逐句输出](document-generation-predictions.json.gz)
 
+保持同一模型参数和数据，增加字段字节位置监督后，指针版整句正确 31/160，事实片段正确 76/133，正确拒答 9/27。给定结构化查询地址、降低其他事实的注意力权重后，三项分别为 67/160、82/133 和 27/27，峰值 CUDA 分配为 24.12 MB。这里的主体和关系地址由实验提供。[位置监督](document-supervised-report.json) · [给定地址的对照](document-focused-report.json)
+
 ```sh
 python -m runtime.knowledge_lm_cli --database /path/to/concepts.sqlite \
   --page-shift 7 --shards /path/to/fact-ranges \
