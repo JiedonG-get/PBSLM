@@ -1,0 +1,6 @@
+{"operation":"apply","token":"museum-1","edits":[{"subject":4096,"relation":1,"target":3,"source":"museum register","present":true}]}
+{"operation":"generate","prompt":"Which entity matches this record: a public museum / is located in?\n","path":{"start":4096,"relations":[1]},"field_labels":{"4096":"a public museum","1":"is located in","3":"里昂","4":"广州"}}
+{"operation":"apply","token":"move","edits":[{"subject":4096,"relation":1,"target":3,"source":"museum register","present":false},{"subject":4096,"relation":1,"target":4,"source":"published correction","present":true}]}
+{"operation":"generate","prompt":"Which entity matches this record: a public museum / is located in?\n","path":{"start":4096,"relations":[1]},"field_labels":{"4096":"a public museum","1":"is located in","3":"里昂","4":"广州"}}
+{"operation":"revoke","token":"undo-move","event":{"shard":1,"token":"move"}}
+{"operation":"generate","prompt":"Which entity matches this record: a public museum / is located in?\n","path":{"start":4096,"relations":[1]},"field_labels":{"4096":"a public museum","1":"is located in","3":"里昂","4":"广州"}}

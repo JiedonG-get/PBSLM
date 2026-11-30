@@ -1,0 +1,22 @@
+{
+  "seed": 71442,
+  "exact_comparison_count": 20000,
+  "result_counts": {
+    "found": 9970,
+    "unknown": 10000,
+    "ambiguous": 30
+  },
+  "lookup_microseconds": {
+    "sqlite_btree": {
+      "p50": 9.488,
+      "p95": 13.776
+    },
+    "prefix_pages_512": {
+      "p50": 44.754,
+      "p95": 457.571
+    }
+  },
+  "source_sha256": "a0e4dd30609fc2cd4b17fd2c496a5f762d954de467816329cefc248baf3bb6b8",
+  "packed_sha256": "b449feca05fc4062c5c46bff97512bf8557833f420a316daa80bddcb211d8a93",
+  "scope": "Deterministic name lookup comparison with original file on disk and packed file staged in tmpfs. OS cache warmed during validation."
+}

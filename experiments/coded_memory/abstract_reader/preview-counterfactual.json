@@ -1,0 +1,69 @@
+{
+  "phase": "finished",
+  "seed": 123615,
+  "test_only": true,
+  "reader_sha256": "ffc2a8983c2d4f59812f349017f26a3f9a560496c97a5c5e65a5b2bba4dcbe97",
+  "reader_steps": 18000,
+  "parameters": 48851,
+  "counts": {
+    "pairs": 1024,
+    "exact": 2048,
+    "rename_chosen_address_equal": 1024,
+    "rename_all_addresses_equal": 1024,
+    "rename_scores_equal": 1024,
+    "swapped_anchor_changes_answer": 1024
+  },
+  "by_template": {
+    "Who wrote {entity}?": {
+      "pairs": 256,
+      "exact": 512,
+      "rename_chosen_address_equal": 256,
+      "rename_all_addresses_equal": 256,
+      "rename_scores_equal": 256,
+      "swapped_anchor_changes_answer": 256
+    },
+    "Where was {entity} born?": {
+      "pairs": 256,
+      "exact": 512,
+      "rename_chosen_address_equal": 256,
+      "rename_all_addresses_equal": 256,
+      "rename_scores_equal": 256,
+      "swapped_anchor_changes_answer": 256
+    },
+    "Who founded {entity}?": {
+      "pairs": 256,
+      "exact": 512,
+      "rename_chosen_address_equal": 256,
+      "rename_all_addresses_equal": 256,
+      "rename_scores_equal": 256,
+      "swapped_anchor_changes_answer": 256
+    },
+    "Who directed {entity}?": {
+      "pairs": 256,
+      "exact": 512,
+      "rename_chosen_address_equal": 256,
+      "rename_all_addresses_equal": 256,
+      "rename_scores_equal": 256,
+      "swapped_anchor_changes_answer": 256
+    }
+  },
+  "provenance": {
+    "git_commit": "04be70ae17fc39ad26e5db48e84245e5fd5f70da",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/slot_pointer_counterfactual.py": "2198a745c7742f7b5a862e766f8257bd68aca6ea8a49eb2b71f2043d84a62acc",
+      "runtime/slot_pointer.py": "4ed4ebffe573c1fde1afdc4e2ba1acd56848102e84fd80bb494479853e3ea7b9",
+      "runtime/slot_pointer_reader.py": "447f9a4b1c223cec4cc25665507eca52f681d5e69229053021d460c43bbe8186"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

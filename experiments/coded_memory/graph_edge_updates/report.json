@@ -1,0 +1,111 @@
+{
+  "phase": "finished",
+  "source_triples": 20614279,
+  "knowledge_bytes": 93777927,
+  "knowledge_manifest_sha256": "e428c3b852810285c9083d3494309de183f92aed9a907ea2c4ad204204011552",
+  "neural_parameters": 0,
+  "gpu_bytes": 0,
+  "fitting_examples": 8,
+  "edge_updates": [
+    {
+      "event": "counterfactual-edge-0",
+      "subject": "Q60",
+      "dependents": 180,
+      "operation": "replace",
+      "transaction_seconds": 0.0021862739959033206,
+      "version": 9,
+      "snapshot_sha256": "f3cc8009e78e1744711cdc18ee26ed53fecc57a1a8b9cb621ba7fc3ab4463edf"
+    },
+    {
+      "event": "counterfactual-edge-1",
+      "subject": "Q90",
+      "dependents": 85,
+      "operation": "remove",
+      "transaction_seconds": 0.0010027469979831949,
+      "version": 10,
+      "snapshot_sha256": "b3888f340c61db69187c95ee62771465989ee71912e881bb8f641c4df6803bad"
+    },
+    {
+      "event": "counterfactual-edge-2",
+      "subject": "Q65",
+      "dependents": 73,
+      "operation": "replace",
+      "transaction_seconds": 0.0010050010023405775,
+      "version": 11,
+      "snapshot_sha256": "dfb10d02c21e7d2b4b74ecbcfc30f66f799ff471d42a704c7f10642645568fd8"
+    },
+    {
+      "event": "counterfactual-edge-3",
+      "subject": "Q1297",
+      "dependents": 73,
+      "operation": "remove",
+      "transaction_seconds": 0.0010130060036317445,
+      "version": 12,
+      "snapshot_sha256": "aada905cf002feef96c26c2e16c86fab742935f5f403e02ab3364b978c4886f1"
+    },
+    {
+      "event": "counterfactual-edge-4",
+      "subject": "Q1345",
+      "dependents": 61,
+      "operation": "replace",
+      "transaction_seconds": 0.001044224998622667,
+      "version": 13,
+      "snapshot_sha256": "54c30d4f41924e59ce7ae1ababfa71829b59e1768c52f602dcd9a8e6836beff7"
+    },
+    {
+      "event": "counterfactual-edge-5",
+      "subject": "Q18419",
+      "dependents": 57,
+      "operation": "remove",
+      "transaction_seconds": 0.0010305089963367209,
+      "version": 14,
+      "snapshot_sha256": "31a94094342a6e55ee78058c2dca6eb024087efc02e4218d9ba538aa5e5ab6a1"
+    },
+    {
+      "event": "counterfactual-edge-6",
+      "subject": "Q340",
+      "dependents": 49,
+      "operation": "replace",
+      "transaction_seconds": 0.0010420500038890168,
+      "version": 15,
+      "snapshot_sha256": "7c1f892ebb6af5f7366bb32ed94912ecc1297b442dfcc57291d909b774616cb1"
+    },
+    {
+      "event": "counterfactual-edge-7",
+      "subject": "Q1490",
+      "dependents": 49,
+      "operation": "remove",
+      "transaction_seconds": 0.0010623890048009343,
+      "version": 16,
+      "snapshot_sha256": "7bec3b0fe20847a2bc4056498a6941b46a3d9309efb8c31da9bc3763602fc864"
+    }
+  ],
+  "changed_dependent_answers": 627,
+  "removed_paths_abstained": 264,
+  "unaffected_queries": 1024,
+  "reopened_exact": true,
+  "rollback_exact": true,
+  "audit_bytes": 45056,
+  "audit_sha256": "83f0c7ffa7fd27bdef068d77d26fd8d0050524097a5162635b7ad68da02fec89",
+  "provenance": {
+    "git_commit": "84a60e3825e5a45effe4dbceece903e98372935b",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/graph_edge_updates.py": "fe2bec277dc893394185cfd82a5e2cbd6fe25fd4196b28fb1178cad42c65c911",
+      "runtime/relation_path_memory.py": "46098140dd2f203008e61f02a95b4293cd2a9c26cc31a6b422fcae5f537b2589",
+      "models/graph_codes.py": "4007057b0f9d5fbcd675d5a8ed2036cb3c470c8681e15db0e12481dc5c62c876",
+      "models/relation_paths.py": "bcffef1534373e2f8bc2cc9a8be01572223a8dea2d8de7f04c9860dfdb24fac0"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": null,
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  },
+  "scope": "One induced relation path over explicit graph IDs. Confirmed edge changes are counterfactual fixtures."
+}

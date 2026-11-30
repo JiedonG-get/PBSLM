@@ -1,0 +1,71 @@
+{
+  "phase": "complete",
+  "initial_degree": 100000,
+  "edits": 256,
+  "seed": 115459,
+  "results": [
+    {
+      "target_shift": 22,
+      "blocks": 1,
+      "exact_targets": 100000,
+      "block_bytes": 96576,
+      "database_bytes": 196608,
+      "rewrite_bytes_total": 24722749,
+      "rewrite_bytes_max": 96580,
+      "committed_edit_latency": {
+        "p50_microseconds": 133690.063,
+        "p95_microseconds": 147942.142,
+        "p99_microseconds": 150659.927
+      },
+      "full_row_decode_and_check_ms": 68.072406
+    },
+    {
+      "target_shift": 16,
+      "blocks": 64,
+      "exact_targets": 100000,
+      "block_bytes": 102420,
+      "database_bytes": 151552,
+      "rewrite_bytes_total": 409646,
+      "rewrite_bytes_max": 1662,
+      "committed_edit_latency": {
+        "p50_microseconds": 8466.13,
+        "p95_microseconds": 12073.919,
+        "p99_microseconds": 13789.538
+      },
+      "full_row_decode_and_check_ms": 64.331276
+    },
+    {
+      "target_shift": 13,
+      "blocks": 512,
+      "exact_targets": 100000,
+      "block_bytes": 131607,
+      "database_bytes": 172032,
+      "rewrite_bytes_total": 65493,
+      "rewrite_bytes_max": 290,
+      "committed_edit_latency": {
+        "p50_microseconds": 7177.275,
+        "p95_microseconds": 11409.861,
+        "p99_microseconds": 13734.115
+      },
+      "full_row_decode_and_check_ms": 65.945583
+    }
+  ],
+  "provenance": {
+    "git_commit": "14cdc18f387f1f5565fffc5bb41febaed8518f4a",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/benchmark_graph_hub_blocks.py": "4f678fbf8c325023245988f4c8330dd047a7cc3e470f28ac5985efad27caaae6",
+      "runtime/graph_overlay_codec.py": "2c0b6da49ca6df547600bef863b9a80bd7e5433d9ad1b817308e7d4e1c17ec03"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

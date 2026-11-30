@@ -6,6 +6,38 @@
 
 **Online 首先指持续运行，不等同于 Online Learning。** 临时工作状态、经历记忆 M 与慢速 A 内化服务于这个目标，不替代它。研究允许修改乃至舍弃原有结构，具体机制是否保留由对照实验决定。
 
+## 最新实验中的更正传播
+
+通知将活动移到新房间，或更正房间所在的楼层。执行式查询读取当前版本的通知，联结「活动 → 房间 → 楼层」，判断两个活动是否同层，并保留所用通知的 ID。48 组合成留出案例使用新活动和新房间，每个评测阶段都换一种问法。[实验设计、数据与复现命令](experiments/coded_memory/schedule_correction/README.md)
+
+| 方法 | 全部阶段答对 | 受影响问题在更正前后均答对 |
+| --- | ---: | ---: |
+| BM25 + FLAN-T5-small | 605 / 1,440 | 20 / 96 |
+| 全部有效原文 + FLAN-T5-small | 613 / 1,440 | 23 / 96 |
+| 执行式查询 | 1,440 / 1,440 | 96 / 96 |
+
+执行式查询还识别了 96 / 96 次改变结论的冲突和 240 / 240 次证据不足。48 / 48 组撤销后恢复初始活跃记录。48 次软件文本输出回放均在更正提交后切换到新结论，旧版本继续提交的 token 数为零。结果适用于人工规定的日程语法和软件文本交互。[逐题结果](experiments/coded_memory/schedule_correction/new-question-answers.json.gz) · [输出事件](experiments/coded_memory/schedule_correction/new-question-streams.json.gz)
+
+## 开放问答与离散知识代码研究
+
+知识语言模型实验将概念元组编译成有版本的知识 K/V，复用 PBSLM 的文本连续状态，并在逐字节输出时附上事实来源。百万事实增长对照保留了原概念库，单次推理读取两条事实。真实文档上已分别测量标注输入和自动抽取输入。[知识语言模型](experiments/coded_memory/knowledge_lm/README.md)
+
+概念级记忆用稳定义项 ID 保存关系。一个词可以对应多个义项，同义表达可以共享一个义项。文本候选保留语境、来源和图谱版本。概念关系可以递推，词义证据更正后会重新核验。中英消歧、量化检索和长时运行结果实时发布。[概念级知识库](experiments/coded_memory/concept_memory/README.md)
+
+可写关系记忆已支持稳定实体 ID、分片内无损更新、关系递推、证据写回和撤销。实验从约 93.78 MB 的 Wikidata 底库逐枚举还原了 2,061 万条边。独立的软件双工测试验证了结构化更正可以修订输出中的答案。语言到关系边的泛化仍在单独测量。[关系记忆研究与持续进度](experiments/coded_memory/mutable_graph/README.md)
+
+Natural Questions Open 和 TriviaQA 的联合验收目标采用小于 100M 参数的系统与外部知识库。此前开放问答实验仍未达到联合门槛，证据核验对照的认证覆盖率为 0%。[主验收协议](experiments/coded_memory/OPEN_QA_PROTOCOL.md) · [证据核验结果](experiments/coded_memory/evidence_sets/README.md) · [全部研究记录](experiments/coded_memory/README.md)
+
+六小时权重内化实验比较固定宽度与逐阶段扩张的原生语言模型。最终闭卷直接事实为 126/128 和 127/128。让模型生成中间关系、增加独立训练组合，在留出的合成两跳题上提高了准确率。两组在真实开放问答留出题上仍未达到验收目标。[权重扩容报告、冻结数据和复现命令](experiments/coded_memory/dense_weight_growth/README.md)
+
+从决策风险推导任意模型的泛化条件，说明训练信息何时能约束新目标、模型状态保留了多少信息，以及何时不存在可辨识的答案。比较篇给出测试风险的精确分解、样本覆盖的闭式解和跨任务比较条件。[泛化从何而来](docs/GENERALIZATION.md) · [什么决定泛化能力的高低](docs/GENERALIZATION_FACTORS.md)
+
+资源受限的决策模型给出获取证据的价值、规划的收益，以及历史压缩对后续学习的影响。[什么决定模型解决新任务的能力](docs/INTELLIGENCE_AND_RESOURCES.md)
+
+零空间约束的残差读出在受保护状态上保持旧输出，并允许逐轮增加神经权重。合成任务与原生 PBSLM 检查点均已做对照，报告记录保护范围、未见输入表现和旧文本回放的影响。[增量读出的推导与原型](docs/PROTECTED_RESIDUAL_GROWTH.md)
+
+主十小时实验和既有文本模型的十小时续训均已完成。训练代码、数据来源和阶段结果已归档。[训练记录](experiments/coded_memory/training/README.md) · [已验证结果](experiments/coded_memory/CURRENT_FINDINGS.md)
+
 ## 并行状态模型
 
 PBSLM 的新架构从随机权重训练。感知、内部计算、已交付输出和经验更新各自维护状态，彼此按版本协调。文本、环境音、画面和人声都有输入端口，文本、音频和图像可以独立交付。经过确认的经验通过误差更新写入快参数，支持审计和撤销。 [数学推导与并发语义](experiments/parallel_stream/DESIGN.md)
@@ -109,6 +141,7 @@ v2.1 是单路径语言 baseline；v2 的 `use_sample_masks=True` 是可选独�
 | 中文表面迁移与错误抽取 | [文本事实](experiments/text_facts/RESULTS.md)、[新问法](experiments/text_surfaces/RESULTS.md)、[事实候选](experiments/fact_reader/RESULTS.md)、[校准失败](experiments/fact_reader/CALIBRATION.md) |
 | 持续运行与状态处理 | [异步运行](experiments/continuous_online/RESULTS.md)、[独立输入处理](experiments/continuous_online/CONTINUOUS_STATE.md)、[过载](experiments/continuous_online/OVERLOAD.md) |
 | 固定语言后端与连续文本 | [提交后纠正](experiments/continuous_online/POSTCOMMIT_CONTRACT_V1.md)、[别名检索](experiments/continuous_online/ALIAS_ONLINE_V1.md)、[有界工作状态对照](experiments/continuous_online/BOUNDED_ONLINE_V1.md)、[Qwen3 调度烟测与四种记忆快照对照](experiments/continuous_online/CONTINUOUS_MEMORY_V1.md) |
+| 更正传播、冲突与撤销 | [日程推理留出实验](experiments/coded_memory/schedule_correction/README.md) |
 | 特征、约束与泛化 | [冻结 E 读出](experiments/consolidation/FEATURE_READOUT.md)、[同损失历史对照](experiments/consolidation/SAME_LOSS_HISTORY.md)、[压缩](experiments/consolidation/RANK_COMPRESSION.md)、[布局迁移](experiments/consolidation/LAYOUT_ROBUSTNESS.md) |
 | 内部状态候选与失败 | [递归全局状态](experiments/recurrent_state/RESULTS.md)、[分槽状态](experiments/recurrent_state/SLOTTED_CONTROL.md)、[8192 次热写衰减](experiments/recurrent_state/SKEW_RETENTION.md)、[写门控与碰撞](experiments/recurrent_state/SPARSE_MATCHED_TRAINING.md)、[随机连续键与拒答回退](experiments/recurrent_state/CONTINUOUS_KEYS.md)、[离线字典回退回放](experiments/recurrent_state/FALLBACK_REPLAY.md) |
 

@@ -1,0 +1,54 @@
+{
+  "membership": "packed-exact",
+  "graph_source_sha256": "6fe7d5b0431485725c96076d86248bf71be46cf53ce9c19f2e5fa0bab00150c3",
+  "graph_file_bytes": 11044416,
+  "observation_report_sha256": "0c19a1f41fd8f21b0b278a99f13be25fb455fac3b369b63d6ae9ad22000ccb58",
+  "prediction_sha256": "50e47d96e5f1fa6975898fb3be61167f95be30d7c3d383dbd777ca3e5e827c84",
+  "neural_parameters": 0,
+  "gpu_bytes": 0,
+  "process_peak_rss_bytes_with_exact_oracle": 372363264,
+  "results": {
+    "known": 511,
+    "correct": 511,
+    "answered": 511,
+    "unknown": 100000,
+    "unknown_answered": 0,
+    "incomplete_path": 38667,
+    "incomplete_path_answered": 0,
+    "program": [
+      [
+        19,
+        17
+      ]
+    ],
+    "target_program": [
+      19,
+      17
+    ],
+    "serialized_program_bytes": 117,
+    "read_microseconds": {
+      "p50": 84.70999819110148,
+      "p95": 95.74100113241002
+    }
+  },
+  "provenance": {
+    "git_commit": "9525cc6ec5757911eec00370f2f36092b7947c0b",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/relation_mapped.py": "93d32638b36a9f192977add8787d3da0cde3c13b55f7c23e4f9c648617a1bc2a",
+      "models/graph_codes.py": "19ca7fad3b775bb852ef280af642541d2fa310ddce28d3c09a4a11569a8bff84",
+      "models/graph_key_pages.py": "f5547e23c406c54716f28950fbdc954135921e01f7790a8d7bdcfeaf50dfdaf1",
+      "models/relation_paths.py": "bcffef1534373e2f8bc2cc9a8be01572223a8dea2d8de7f04c9860dfdb24fac0"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": null,
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

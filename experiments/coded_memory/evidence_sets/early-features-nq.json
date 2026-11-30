@@ -1,0 +1,61 @@
+{
+  "dataset": "nq_open",
+  "splits": {
+    "cert": 4090,
+    "learn": 2898,
+    "gate": 620,
+    "validate": 584,
+    "test": 3610
+  },
+  "feature_names": [
+    "margin",
+    "margin_below_best",
+    "ordinal",
+    "supporting_titles",
+    "answer_tokens",
+    "question_answer_overlap",
+    "question_passage_overlap",
+    "question_title_overlap",
+    "bm25_strength",
+    "relative_span_position",
+    "original_selection",
+    "sentence_question_overlap",
+    "answer_in_title",
+    "source_answer_count",
+    "source_score_gap",
+    "verifier_original",
+    "verifier_answer_masked",
+    "verifier_question_removed"
+  ],
+  "question_partitions": {
+    "learn": "8ab03b8e58168c90292e098de1febdec4bec1b3603c1d0a3752b13fa1d8d887e",
+    "validate": "1fae6b1bb1fa9755491a8453730f64f025f3574ae8c0db2f4f1b6c97f1f7ee73",
+    "gate": "68b4226f6959ec5bed2075d7f21d65d766ac75f02a49cf1e5f01042162c0c671",
+    "cert": "014cefa1dba55783fe32ca98ec243e54311b2d47bcada9af4b30839a18a099ad",
+    "test": "13819d128b41c70094c408deda65f7ad0ce4fa5cf7624685b46c6ff2934c6db6"
+  },
+  "reader_parameters": 81529346,
+  "verifier_parameters": 4386049,
+  "verifier_sha256": "70d19d62debbe8060b2366905ff4b7f77b25f85e89dedf1bebeb8e2f6971e24c",
+  "source_prediction_sha256": "3ef48f0d941e2a6802e9f33b3cad417f497c00f01161073611ba1d7dcf12410c",
+  "arrays_sha256": "e548bc7e7f45728538281250fc2f0882a1258993873f09c6975fdc251ea42eb9",
+  "peak_cuda_bytes": 90112512,
+  "provenance": {
+    "git_commit": "abe510d4779535d8cd57a916cb18d7c105c2a66f",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/prepare_evidence_sets.py": "e24c32cc57de975dd45875076e8eb4385de7e616157ba95ab29f2af3c796891d",
+      "evaluation/open_qa_candidate_calibration.py": "86bf84e41b7d499c01bdabb4623f59c3087de91c7d2b6c46ba7785564f712b93"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

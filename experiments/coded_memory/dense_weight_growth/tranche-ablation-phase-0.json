@@ -1,0 +1,119 @@
+{
+  "phase": 0,
+  "checkpoint_sha256": "a4bdff40f6a9b1da551828aafe6ce7a9b18d41e10211e53b9e94e91938739f9d",
+  "facts_sha256": "229704616d5dcc10337415f701499618c70b3a3d17e21f49133563879716429c",
+  "original_ffn_width": 1536,
+  "trained_ffn_width": 1792,
+  "normal": {
+    "facts": {
+      "current": {
+        "count": 32,
+        "correct": 31,
+        "stale": 0
+      },
+      "composed": {
+        "count": 24,
+        "correct": 0,
+        "stale": 0
+      }
+    },
+    "prose_token_loss": {
+      "en": 3.5158262729644774,
+      "zh": 2.839161825180054
+    },
+    "free_text": [
+      [
+        "At the public library, she opened the old notebook.",
+        "\n\n外部链接\n\nHistoricals: The Wall Street of the Museum of the Museum of"
+      ],
+      [
+        "清晨，她翻开桌上的笔记本。",
+        "\n\n生平\n\n早年生涯 \n1968年，他与李继承的父亲孙子李继"
+      ]
+    ]
+  },
+  "ablations": {
+    "tranche_0": {
+      "columns_masked_per_layer": 256,
+      "metrics": {
+        "facts": {
+          "current": {
+            "count": 32,
+            "correct": 25,
+            "stale": 0
+          },
+          "composed": {
+            "count": 24,
+            "correct": 0,
+            "stale": 0
+          }
+        },
+        "prose_token_loss": {
+          "en": 3.537696361541748,
+          "zh": 2.894037055969238
+        },
+        "free_text": [
+          [
+            "At the public library, she opened the old notebook.",
+            "\n\n外部链接\n\nHistorian\nHistorian\nHistorian\nHistorian"
+          ],
+          [
+            "清晨，她翻开桌上的笔记本。",
+            "\n\n生平\n\n早年生涯 \n1968年，他与李文明在北京，他与李"
+          ]
+        ]
+      },
+      "effect": {
+        "current": {
+          "answers_changed": 6,
+          "continuations_changed": 23
+        },
+        "composed": {
+          "answers_changed": 17,
+          "continuations_changed": 17
+        }
+      }
+    },
+    "all_added": {
+      "columns_masked_per_layer": 256,
+      "metrics": {
+        "facts": {
+          "current": {
+            "count": 32,
+            "correct": 25,
+            "stale": 0
+          },
+          "composed": {
+            "count": 24,
+            "correct": 0,
+            "stale": 0
+          }
+        },
+        "prose_token_loss": {
+          "en": 3.537696361541748,
+          "zh": 2.894037055969238
+        },
+        "free_text": [
+          [
+            "At the public library, she opened the old notebook.",
+            "\n\n外部链接\n\nHistorian\nHistorian\nHistorian\nHistorian"
+          ],
+          [
+            "清晨，她翻开桌上的笔记本。",
+            "\n\n生平\n\n早年生涯 \n1968年，他与李文明在北京，他与李"
+          ]
+        ]
+      },
+      "effect": {
+        "current": {
+          "answers_changed": 6,
+          "continuations_changed": 23
+        },
+        "composed": {
+          "answers_changed": 17,
+          "continuations_changed": 17
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "phase": "finished",
+  "source_sha256": "97c6778b73ed9a81197240b1776e58c87ccad6d8062780653e90170250ce932e",
+  "knowledge_sha256": "381cd2571f4a07689fda81d64c7553f8a9e07a63e22cd495dc89cc30ecb4b7cf",
+  "source_sites": 8192,
+  "source_bytes": 7928,
+  "entries": 14712,
+  "cells": 19158,
+  "fingerprint_bits": 24,
+  "value_bits": 4,
+  "file_bytes": 67121,
+  "construction_attempts": 1,
+  "seed": 361300152930041146,
+  "compile_seconds": 0.14056968600016262,
+  "known_queries": 14712,
+  "known_errors": 0,
+  "unknown_queries": 97307,
+  "unknown_false_answers": 0,
+  "provenance": {
+    "git_commit": "5b70f33e936b125748dea07d84cc4a576b6a2969",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/compile_xor_knowledge.py": "c99e0992be79780383e63f07c6781c7d926cbf4be4d32f7aeb736e7feb4042d1",
+      "models/knowledge_bank.py": "544e013836971673b182f2d558badeb28ad78ba3fdd6a10fea85512ea7e73225",
+      "models/xor_memory.py": "11b1b444d4c09966a5d6d30e7151438845237080a392fbd80e5ee45b9042c57c",
+      "runtime/coded_cli.py": "a4a03ffa89f9336c1c9ad3ebd956cc46123d561fc2a98adc71689e32395470c2"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

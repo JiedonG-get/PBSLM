@@ -1,0 +1,218 @@
+{
+  "phase": "complete",
+  "dataset_revision": "ccfb54f5ddf5836027c87badda10f6dfc56efaac",
+  "input_sha256": {
+    "train": "c40a137a1c57f3e2daaf5ebf511eaa1518f9305ffaa3052d46271921a91826f2",
+    "dev": "051ee1d057204a5d08ef5502beacdadf191245b5eaf0e29ec2c607cf002c016f",
+    "test": "ea673b7ef91e16510d7eb88863d3903e47318dc5653ef361266f27ae3b84723c"
+  },
+  "seed": 901707,
+  "relations": [
+    131,
+    17,
+    27,
+    150,
+    800,
+    527,
+    361,
+    175,
+    577,
+    463,
+    710,
+    1344,
+    1001,
+    569,
+    570,
+    30
+  ],
+  "partitions_sha256": "e7297d495a518b95f7cf2e4458a4453ec73404ccf9854bdffb91bb979844ea29",
+  "encoder_checkpoint_sha256": "3c9f31665447c8911517620762200d2245a2518d6e7208acc78cd9db317e21ad",
+  "encoder_parameters": 33360000,
+  "head_parameters": 201488,
+  "head_bytes": 809337,
+  "head_sha256": "c6154213831a0139dd30c3682c65a422904ed0b2e92433a46c0cee7f84964c86",
+  "encoder_bytes": 133699046,
+  "fit_pairs": 11534,
+  "epoch_losses": [
+    0.20037251069317538,
+    0.0952994924420415,
+    0.08231527464619662,
+    0.06972454832836104,
+    0.05779997345098222,
+    0.04897004939700994,
+    0.04204555228788574,
+    0.035942697112703835,
+    0.031647815455790616,
+    0.028036224769981643,
+    0.025468102735597256,
+    0.024360854452556976,
+    0.02122656807842165,
+    0.018781318968781744,
+    0.016949654734290224,
+    0.016416639221684553,
+    0.014648049496190477,
+    0.01394275736721959
+  ],
+  "threshold": 0.2,
+  "dev_edges": {
+    "0.2": {
+      "gold": 5665,
+      "emitted": 3401,
+      "matched": 1493,
+      "supported": 989,
+      "precision": 0.43898853278447514,
+      "recall": 0.2635481023830538,
+      "f1": 0.32936245312155304
+    },
+    "0.35": {
+      "gold": 5665,
+      "emitted": 2411,
+      "matched": 1267,
+      "supported": 868,
+      "precision": 0.5255080879303193,
+      "recall": 0.2236540158870256,
+      "f1": 0.31376919266963843
+    },
+    "0.5": {
+      "gold": 5665,
+      "emitted": 1850,
+      "matched": 1077,
+      "supported": 744,
+      "precision": 0.5821621621621622,
+      "recall": 0.19011473962930273,
+      "f1": 0.28662674650698605
+    },
+    "0.65": {
+      "gold": 5665,
+      "emitted": 1431,
+      "matched": 899,
+      "supported": 627,
+      "precision": 0.6282320055904962,
+      "recall": 0.158693733451015,
+      "f1": 0.25338218714768884
+    },
+    "0.8": {
+      "gold": 5665,
+      "emitted": 1010,
+      "matched": 691,
+      "supported": 496,
+      "precision": 0.6841584158415842,
+      "recall": 0.12197705207413945,
+      "f1": 0.20704119850187264
+    },
+    "0.9": {
+      "gold": 5665,
+      "emitted": 651,
+      "matched": 481,
+      "supported": 351,
+      "precision": 0.738863287250384,
+      "recall": 0.08490732568402472,
+      "f1": 0.15231158961367958
+    },
+    "0.95": {
+      "gold": 5665,
+      "emitted": 422,
+      "matched": 336,
+      "supported": 247,
+      "precision": 0.7962085308056872,
+      "recall": 0.05931156222418359,
+      "f1": 0.11039921143420406
+    },
+    "0.98": {
+      "gold": 5665,
+      "emitted": 202,
+      "matched": 179,
+      "supported": 130,
+      "precision": 0.8861386138613861,
+      "recall": 0.031597528684907325,
+      "f1": 0.061019260269302884
+    },
+    "0.99": {
+      "gold": 5665,
+      "emitted": 109,
+      "matched": 102,
+      "supported": 79,
+      "precision": 0.9357798165137615,
+      "recall": 0.01800529567519859,
+      "f1": 0.03533079321094562
+    },
+    "0.995": {
+      "gold": 5665,
+      "emitted": 45,
+      "matched": 44,
+      "supported": 36,
+      "precision": 0.9777777777777777,
+      "recall": 0.007766990291262136,
+      "f1": 0.01541155866900175
+    },
+    "0.999": {
+      "gold": 5665,
+      "emitted": 6,
+      "matched": 6,
+      "supported": 6,
+      "precision": 1.0,
+      "recall": 0.001059135039717564,
+      "f1": 0.0021160289190618937
+    }
+  },
+  "test_edges": {
+    "gold": 12166,
+    "emitted": 7069,
+    "matched": 3204,
+    "supported": 1988,
+    "precision": 0.4532465695289291,
+    "recall": 0.2633568962682887,
+    "f1": 0.3331427086041071
+  },
+  "test_chains": {
+    "queries": 358,
+    "positives": 179,
+    "answered": 22,
+    "correct": 14,
+    "complete_evidence": 11,
+    "false_answers": 8,
+    "coverage": 0.061452513966480445,
+    "answered_error": 0.36363636363636365,
+    "knowledge_bytes": 503808,
+    "write_latency": {
+      "p50_microseconds": 2502.619,
+      "p95_microseconds": 5742.245,
+      "p99_microseconds": 7067.178
+    },
+    "path_latency": {
+      "p50_microseconds": 297.68,
+      "p95_microseconds": 634.468,
+      "p99_microseconds": 912.742
+    },
+    "positive_wrong_upper_95": 0.43888275821136224
+  },
+  "predictions_sha256": "02521056858fd4d5d49fb36a3f990430748fb0fe651f8ae2068b712ca82dad69",
+  "device": "cuda",
+  "peak_rss_bytes": 1279143936,
+  "peak_cuda_bytes": 304074240,
+  "propose_timing_per_document": {
+    "p50_microseconds": 5280.255,
+    "p95_microseconds": 37802.018,
+    "p99_microseconds": 44341.834
+  },
+  "provenance": {
+    "git_commit": "c30c2170d8aca50a30868789de46bbc61f0864fb",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/graph_relation_contextual.py": "188641aac3be07d12ddbaea14aadb24786286adb39951c01f6f3cceafba24724",
+      "evaluation/graph_relation_documents.py": "193745224ad20fc3554951401084e74990acb0f5aea76ef0aced5435bb847c26",
+      "models/graph_relation_encoder.py": "0ff80ee7f28303391a11f41db464a4aca750e302580c8bdcd9e196319f85c427",
+      "runtime/graph_association.py": "a687fb65a1355c99df90e45c7284339287e6a7994a10591fbd15b150b2e87b08"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

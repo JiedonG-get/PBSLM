@@ -1,0 +1,32 @@
+{
+  "base_sha256": "778079ae04ae71fc3fe3ba21bcbf5efb010fb04fc713053d795ca14ac9122237",
+  "facts_sha256": "229704616d5dcc10337415f701499618c70b3a3d17e21f49133563879716429c",
+  "corpus_manifest_sha256": "fbe9c50a7a92bc3cdc87b4a39d391af3abe2956d51b2e27ee0b046c273f66439",
+  "seed": 683227,
+  "steps": 2000,
+  "batch": 16,
+  "phase": 0,
+  "arms": [
+    "answer_only",
+    "generate_path"
+  ],
+  "provenance": {
+    "git_commit": "90991d4f74a6100ac31ba7589c5573249bdc90a2",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/duplex_growth_chain_targets.py": "ecc07419a187a413e652c04762442f9a19e26befb9cafbeb5ad13afd555c8749",
+      "evaluation/duplex_weight_research.py": "e63691f0b86af5cc44b4f99b89f863e6d759acaefc4afec50b91ec70731403ef",
+      "evaluation/duplex_growth_data.py": "ed67980f2106f1dab3edecd86916ec17374a3ac5fd5ed21501d242dc7a4f7d37"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

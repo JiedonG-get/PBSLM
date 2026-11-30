@@ -1,0 +1,310 @@
+{
+  "checkpoint_sha256": "c9a652c0fe19af31f38d0a13dbab47aa352fd05cf8f529de5eefe18944dc5d52",
+  "events": [
+    {
+      "kind": "input_received",
+      "at": 10262.096077244,
+      "revision": 0,
+      "sequence": 0,
+      "received_at": 10262.096066694
+    },
+    {
+      "kind": "input_processed",
+      "at": 10262.100829609,
+      "revision": 1,
+      "sequence": 0,
+      "received_at": 10262.096066694,
+      "action": "speak",
+      "during_speech": false,
+      "speech_epoch": 1,
+      "channels": [
+        "text"
+      ],
+      "position": 2
+    },
+    {
+      "kind": "output_committed",
+      "at": 10262.101182001,
+      "revision": 1,
+      "text": "The",
+      "started_at": 10262.100849045,
+      "speech_epoch": 1,
+      "position": 3
+    },
+    {
+      "kind": "output_committed",
+      "at": 10262.10133541,
+      "revision": 1,
+      "text": " requested",
+      "started_at": 10262.101209834,
+      "speech_epoch": 1,
+      "position": 4
+    },
+    {
+      "kind": "output_committed",
+      "at": 10262.101464313,
+      "revision": 1,
+      "text": " record",
+      "started_at": 10262.101349597,
+      "speech_epoch": 1,
+      "position": 5
+    },
+    {
+      "kind": "output_committed",
+      "at": 10262.101596772,
+      "revision": 1,
+      "text": " is",
+      "started_at": 10262.101476726,
+      "speech_epoch": 1,
+      "position": 6
+    },
+    {
+      "kind": "output_committed",
+      "at": 10262.101718511,
+      "revision": 1,
+      "text": " currently",
+      "started_at": 10262.101608614,
+      "speech_epoch": 1,
+      "position": 7
+    },
+    {
+      "kind": "output_committed",
+      "at": 10262.101840431,
+      "revision": 1,
+      "text": " unknown.",
+      "started_at": 10262.101730845,
+      "speech_epoch": 1,
+      "position": 8
+    },
+    {
+      "kind": "speech_ended",
+      "at": 10262.101851742,
+      "revision": 1,
+      "speech_epoch": 1,
+      "reason": "end_token"
+    },
+    {
+      "kind": "input_received",
+      "at": 10262.102021962,
+      "revision": 1,
+      "sequence": 1,
+      "received_at": 10262.102013847
+    },
+    {
+      "kind": "feedback_committed",
+      "at": 10262.109877558,
+      "revision": 2,
+      "sequence": 1,
+      "received_at": 10262.102013847,
+      "receipt": {
+        "version": 1,
+        "slot": "S1-R3-0",
+        "address": [
+          1,
+          3,
+          0
+        ],
+        "state_commitment": "91b91f53c9b499dd8c2419bfbbea91d257cddbbbd0cbbb09a1ca9ed66bc25f1f",
+        "previous_commitment": "a60de55d4cfce2e490f4f6257698d54600daad556c1f85f23def5ba80cf59f44",
+        "confirmed_answer": "7",
+        "active_codes": 1,
+        "training": {
+          "local_code_updates": 1,
+          "gradient_steps": 0
+        },
+        "replayed": false
+      },
+      "during_speech": false,
+      "speech_epoch": 2,
+      "action": "revise"
+    },
+    {
+      "kind": "output_committed",
+      "at": 10262.110057997,
+      "revision": 2,
+      "text": "The",
+      "started_at": 10262.109892385,
+      "speech_epoch": 2,
+      "position": 10
+    },
+    {
+      "kind": "output_committed",
+      "at": 10262.110254065,
+      "revision": 2,
+      "text": " record",
+      "started_at": 10262.110077814,
+      "speech_epoch": 2,
+      "position": 11
+    },
+    {
+      "kind": "output_committed",
+      "at": 10262.110416271,
+      "revision": 2,
+      "text": " has",
+      "started_at": 10262.110266759,
+      "speech_epoch": 2,
+      "position": 12
+    },
+    {
+      "kind": "output_committed",
+      "at": 10262.110536978,
+      "revision": 2,
+      "text": " been",
+      "started_at": 10262.110428485,
+      "speech_epoch": 2,
+      "position": 13
+    },
+    {
+      "kind": "output_committed",
+      "at": 10262.110664398,
+      "revision": 2,
+      "text": " corrected.",
+      "started_at": 10262.110557937,
+      "speech_epoch": 2,
+      "position": 14
+    },
+    {
+      "kind": "output_committed",
+      "at": 10262.110784895,
+      "revision": 2,
+      "text": " The",
+      "started_at": 10262.11067604,
+      "speech_epoch": 2,
+      "position": 15
+    },
+    {
+      "kind": "thought_step",
+      "at": 10262.1109045,
+      "revision": 2,
+      "started_at": 10262.110796717,
+      "position": 16
+    },
+    {
+      "kind": "output_committed",
+      "at": 10262.111012754,
+      "revision": 2,
+      "text": " recorded",
+      "started_at": 10262.110907636,
+      "speech_epoch": 2,
+      "position": 17
+    },
+    {
+      "kind": "output_committed",
+      "at": 10262.111132398,
+      "revision": 2,
+      "text": " code",
+      "started_at": 10262.111025738,
+      "speech_epoch": 2,
+      "position": 18
+    },
+    {
+      "kind": "output_committed",
+      "at": 10262.111253266,
+      "revision": 2,
+      "text": " is",
+      "started_at": 10262.111144071,
+      "speech_epoch": 2,
+      "position": 19
+    },
+    {
+      "kind": "output_committed",
+      "at": 10262.111370176,
+      "revision": 2,
+      "text": " 7.",
+      "started_at": 10262.111264778,
+      "speech_epoch": 2,
+      "position": 20
+    },
+    {
+      "kind": "speech_ended",
+      "at": 10262.111380676,
+      "revision": 2,
+      "speech_epoch": 2,
+      "reason": "end_token"
+    },
+    {
+      "kind": "input_received",
+      "at": 10262.111501373,
+      "revision": 2,
+      "sequence": 2,
+      "received_at": 10262.111496254
+    },
+    {
+      "kind": "input_processed",
+      "at": 10262.114057424,
+      "revision": 3,
+      "sequence": 2,
+      "received_at": 10262.111496254,
+      "action": "speak",
+      "during_speech": false,
+      "speech_epoch": 3,
+      "channels": [
+        "text"
+      ],
+      "position": 22
+    },
+    {
+      "kind": "output_committed",
+      "at": 10262.114329275,
+      "revision": 3,
+      "text": "The",
+      "started_at": 10262.114071129,
+      "speech_epoch": 3,
+      "position": 23
+    },
+    {
+      "kind": "output_committed",
+      "at": 10262.114457747,
+      "revision": 3,
+      "text": " recorded",
+      "started_at": 10262.114343893,
+      "speech_epoch": 3,
+      "position": 24
+    },
+    {
+      "kind": "output_committed",
+      "at": 10262.114588383,
+      "revision": 3,
+      "text": " code",
+      "started_at": 10262.11446988,
+      "speech_epoch": 3,
+      "position": 25
+    },
+    {
+      "kind": "output_committed",
+      "at": 10262.114710593,
+      "revision": 3,
+      "text": " is",
+      "started_at": 10262.114599855,
+      "speech_epoch": 3,
+      "position": 26
+    },
+    {
+      "kind": "output_committed",
+      "at": 10262.114828274,
+      "revision": 3,
+      "text": " 7.",
+      "started_at": 10262.114722686,
+      "speech_epoch": 3,
+      "position": 27
+    },
+    {
+      "kind": "speech_ended",
+      "at": 10262.114838234,
+      "revision": 3,
+      "speech_epoch": 3,
+      "reason": "end_token"
+    }
+  ],
+  "audio_playback": [],
+  "voice_wav_origin": null,
+  "speech_buffer_overflows": 0,
+  "media_input_overruns": 0,
+  "engine_trace": [
+    {
+      "kind": "checked_reasoning",
+      "knowledge_version": 1,
+      "delivered_samples": 0
+    }
+  ]
+}

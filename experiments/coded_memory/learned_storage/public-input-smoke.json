@@ -1,0 +1,149 @@
+{
+  "phase": "verified",
+  "archives": [
+    {
+      "method": "program",
+      "family": "cycle",
+      "exact_values": 65536,
+      "bytes": 36296,
+      "sha256": "5944aeb87289c95febc998abfcfa27ba7829fac4e097f8b04d3456c7d5918e42"
+    },
+    {
+      "method": "program",
+      "family": "reflection",
+      "exact_values": 65536,
+      "bytes": 39494,
+      "sha256": "7a3510c8ddd23d13be98fc0a517a595c38a603e92a301bc32e25df0977ad754d"
+    },
+    {
+      "method": "program",
+      "family": "dwell",
+      "exact_values": 65536,
+      "bytes": 28298,
+      "sha256": "a071f641ec56a84b35bfd5d617849941087920c68f4c47d6a95a64049cbdf178"
+    },
+    {
+      "method": "program",
+      "family": "edited",
+      "exact_values": 65536,
+      "bytes": 34726,
+      "sha256": "cf5972e389f6f5ac63b27698df6dd2a809a36c25a31cb6774e31f018452e1e07"
+    },
+    {
+      "method": "program",
+      "family": "uniform",
+      "exact_values": 65536,
+      "bytes": 56215,
+      "sha256": "aedafcc0cda83795c851bda1ed8b80b2bdfc2208f50dfad2c1fa1a9d60ef8b9d"
+    }
+  ],
+  "report_sha256": "c99d9c11c9eeef940b792cd6978730b21a666fabc0819873c934905397383306",
+  "data_sha256": "7f5f3eca9fbfb820dfd1b59a4d10755d1e5a71178144319b99d559362b341d72",
+  "disjoint_records": {
+    "train": 20480,
+    "validation": 2560,
+    "test": 5120
+  },
+  "free_run_controls": {
+    "cycle": {
+      "copy_last": {
+        "values": 49152,
+        "correct_values": 10181,
+        "records": 1024,
+        "exact_records": 0
+      },
+      "majority_in_prefix": {
+        "values": 49152,
+        "correct_values": 13295,
+        "records": 1024,
+        "exact_records": 0
+      },
+      "shortest_observed_period": {
+        "values": 49152,
+        "correct_values": 32502,
+        "records": 1024,
+        "exact_records": 619
+      }
+    },
+    "reflection": {
+      "copy_last": {
+        "values": 49152,
+        "correct_values": 10044,
+        "records": 1024,
+        "exact_records": 0
+      },
+      "majority_in_prefix": {
+        "values": 49152,
+        "correct_values": 13399,
+        "records": 1024,
+        "exact_records": 0
+      },
+      "shortest_observed_period": {
+        "values": 49152,
+        "correct_values": 19802,
+        "records": 1024,
+        "exact_records": 304
+      }
+    },
+    "dwell": {
+      "copy_last": {
+        "values": 49152,
+        "correct_values": 16236,
+        "records": 1024,
+        "exact_records": 0
+      },
+      "majority_in_prefix": {
+        "values": 49152,
+        "correct_values": 17454,
+        "records": 1024,
+        "exact_records": 0
+      },
+      "shortest_observed_period": {
+        "values": 49152,
+        "correct_values": 33898,
+        "records": 1024,
+        "exact_records": 571
+      }
+    },
+    "edited": {
+      "copy_last": {
+        "values": 49152,
+        "correct_values": 13093,
+        "records": 1024,
+        "exact_records": 0
+      },
+      "majority_in_prefix": {
+        "values": 49152,
+        "correct_values": 15844,
+        "records": 1024,
+        "exact_records": 0
+      },
+      "shortest_observed_period": {
+        "values": 49152,
+        "correct_values": 25395,
+        "records": 1024,
+        "exact_records": 0
+      }
+    },
+    "uniform": {
+      "copy_last": {
+        "values": 49152,
+        "correct_values": 3056,
+        "records": 1024,
+        "exact_records": 0
+      },
+      "majority_in_prefix": {
+        "values": 49152,
+        "correct_values": 3022,
+        "records": 1024,
+        "exact_records": 0
+      },
+      "shortest_observed_period": {
+        "values": 49152,
+        "correct_values": 2963,
+        "records": 1024,
+        "exact_records": 0
+      }
+    }
+  }
+}

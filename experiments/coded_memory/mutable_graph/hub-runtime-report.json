@@ -1,0 +1,71 @@
+{
+  "phase": "complete",
+  "initial_degree": 100000,
+  "edits": 256,
+  "seed": 115459,
+  "runtime": true,
+  "results": [
+    {
+      "target_block_rows": 0,
+      "exact_targets": 100000,
+      "block_bytes": 96576,
+      "database_bytes": 8060928,
+      "rewrite_bytes_total": 24722749,
+      "rewrite_bytes_max": 96580,
+      "committed_edit_latency": {
+        "p50_microseconds": 140197.389,
+        "p95_microseconds": 154996.989,
+        "p99_microseconds": 157242.865
+      },
+      "reopen_and_check_ms": 87.438088
+    },
+    {
+      "target_block_rows": 768,
+      "exact_targets": 100000,
+      "block_bytes": 111071,
+      "database_bytes": 8093696,
+      "rewrite_bytes_total": 163816,
+      "rewrite_bytes_max": 661,
+      "committed_edit_latency": {
+        "p50_microseconds": 1815.317,
+        "p95_microseconds": 3312.833,
+        "p99_microseconds": 4556.274
+      },
+      "reopen_and_check_ms": 86.270491
+    },
+    {
+      "target_block_rows": 2048,
+      "exact_targets": 100000,
+      "block_bytes": 102531,
+      "database_bytes": 8273920,
+      "rewrite_bytes_total": 403307,
+      "rewrite_bytes_max": 1596,
+      "committed_edit_latency": {
+        "p50_microseconds": 2842.209,
+        "p95_microseconds": 4443.872,
+        "p99_microseconds": 6326.305
+      },
+      "reopen_and_check_ms": 86.16375
+    }
+  ],
+  "provenance": {
+    "git_commit": "23800d1cb83889377be20147da01ebebc89b9a2c",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/benchmark_graph_hub_blocks.py": "2375418a57b98809c6021017e5073bc7f7ef8dca86c76e79dfa70200032d226d",
+      "runtime/graph_overlay_codec.py": "2c0b6da49ca6df547600bef863b9a80bd7e5433d9ad1b817308e7d4e1c17ec03",
+      "runtime/graph_target_blocks.py": "29003c50acc5cb826cc4fa16e77b1b37ffff55cc9b83b101a1450a09a3c264e5",
+      "runtime/mutable_graph.py": "8a22c7cf8c90f42ff7f47bec8ca9d9a94b8f2e8303062052979ccdd9bdcfbdcf"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

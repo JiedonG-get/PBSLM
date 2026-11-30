@@ -1,0 +1,42 @@
+{
+  "phase": "finished",
+  "settings": {
+    "base_sha256": "88c480c9744d9f49a2c0e41b54237f2df2fb8da6d82a02945990bb40c9e77d34",
+    "initial_reader": true,
+    "training_sha256": "38166ab44e9660605a70b38b5d1ab062832fc1a3ea9eaa55aa898141573086ac",
+    "validation_sha256": "2d3414c88daba6c00499a95a1197646f7eafa8e0ea489ab46d005556e1082e42",
+    "tokenizer_sha256": "45667bf1c30d34455b1757b413e23a106ee5f02f1a2b4333fe258ef76736693d",
+    "seed": 519183,
+    "steps": 3000,
+    "batch": 12,
+    "maximum_tokens": 448,
+    "training_examples": 7146,
+    "parameters": 17645243,
+    "query_attention": false,
+    "learning_rate": 2e-05,
+    "positive_per_batch": 6,
+    "span_margin_weight": 0.35,
+    "provenance": {
+      "git_commit": "4220594c71069efa2fc6f87c278df0b062c8ee1e",
+      "git_status": "",
+      "source_sha256_at_capture": {
+        "training/train_native_qa_reader.py": "3dd3987f4ea2ea1f0b84dad6a5a3bf609b6e9b18ce68c5427a104be4913f4b34",
+        "models/native_qa_reader.py": "d2ba439bf6aa64324abcbf82b737ffd73a2f5f80db9c65e1cf19cd3ba28bee59",
+        "models/parallel_stream.py": "981be982dc4a941463e2439dea8ee8995d283b97a97a0d6f72e5dd011d802a0b"
+      },
+      "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+      "torch": "2.7.1+cu118",
+      "cuda_build": "11.8",
+      "cudnn": 90100,
+      "gpu": "Tesla T4",
+      "deterministic_algorithms": false,
+      "cudnn_deterministic": false,
+      "cudnn_benchmark": false,
+      "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+    }
+  },
+  "seconds": 672.6364602040012,
+  "best_sha256": "af0151535df9c293c9c6937bf1d8377edc84d833035412f21cd52f3920881371",
+  "best_file_bytes": 70605851
+}

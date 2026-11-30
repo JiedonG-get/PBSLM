@@ -1,0 +1,102 @@
+{
+  "dataset": "nq_open",
+  "splits": {
+    "cert": 4090,
+    "learn": 2898,
+    "gate": 620,
+    "validate": 584,
+    "test": 3610
+  },
+  "feature_names": [
+    "margin",
+    "margin_below_best",
+    "ordinal",
+    "supporting_titles",
+    "answer_tokens",
+    "question_answer_overlap",
+    "question_passage_overlap",
+    "question_title_overlap",
+    "bm25_strength",
+    "relative_span_position",
+    "original_selection",
+    "sentence_question_overlap",
+    "answer_in_title",
+    "source_answer_count",
+    "source_score_gap",
+    "verifier_original",
+    "verifier_answer_masked",
+    "verifier_question_removed",
+    "witnesses_examined",
+    "witness_title_count",
+    "witness_best_question_overlap",
+    "witness_semantic_max",
+    "witness_semantic_mean",
+    "witness_in_competing_passage",
+    "witness_reread_agreement",
+    "witness_reread_margin",
+    "witness_reread_agreement_best"
+  ],
+  "reader_parameters": 81529346,
+  "verifier_parameters": 4386049,
+  "verifier_sha256": "094d52510b9101fff15b67c0f7a844ac3685b2799c43fa06f6e7f8df6c8061bf",
+  "source_prediction_sha256": "3ef48f0d941e2a6802e9f33b3cad417f497c00f01161073611ba1d7dcf12410c",
+  "arrays_sha256": "3b763d85a8785cb5268c55ff7be8f7135403a4379de3132c496f291fff4ab5d8",
+  "peak_cuda_bytes": 90112512,
+  "provenance": {
+    "git_commit": "19fc766cb6a19a3d391ac6940abea320c2bf5401",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/prepare_evidence_sets.py": "149bbc1b2233cbd18787fd2b39a879e5d66b922a7233095e3099a0db81c8004d",
+      "evaluation/open_qa_candidate_calibration.py": "86bf84e41b7d499c01bdabb4623f59c3087de91c7d2b6c46ba7785564f712b93"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  },
+  "witness_features": [
+    "witnesses_examined",
+    "witness_title_count",
+    "witness_best_question_overlap",
+    "witness_semantic_max",
+    "witness_semantic_mean",
+    "witness_in_competing_passage",
+    "witness_reread_agreement",
+    "witness_reread_margin",
+    "witness_reread_agreement_best"
+  ],
+  "witness_reread_sha256": "0f05cd0376241db5db624945d204fd489fedaa939c267d60ec0f5258717a0a38",
+  "witness_knowledge_sha256": "e7a69e44ea9d9ef98387cd403e055f3cfd5a86e31fa5d811de83df4139bdf850",
+  "witness_stats": {
+    "questions": 11802,
+    "questions_with_witness": 10955,
+    "answers_checked": 66440,
+    "answers_with_witness": 32760,
+    "answers_confirmed_by_reread": 14514
+  },
+  "witness_seconds": 358.52445267701114,
+  "witness_peak_cuda_bytes": 405015040,
+  "witness_provenance": {
+    "git_commit": "e25ed0bdf5014eb329102f20d470180116298d07",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/find_qa_witnesses.py": "48b844ec68c0935006af092bb81f4bec291b0f45744f2d4e21c43826ed5a1076"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

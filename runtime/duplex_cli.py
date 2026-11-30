@@ -94,15 +94,23 @@ async def play(session, path, speed, *, voice=False, delay=0.0):
                 await session.submit(pulse)
 
 
-async def serve(engine, args, ledger):
+async def serve(engine, args, ledger, *, trace_identity=None):
     def display(item):
         print(item["text"], end="", flush=True)
 
     spoken = args.speak or args.voice_wav is not None
     renderer = SpeechRenderer(args.language, wav=args.voice_wav, speaker=args.speak,
-                              executable=args.espeak) if spoken else None
+                              executable=args.espeak,
+                              on_audio=getattr(engine, "acknowledge_audio", None)) if spoken else None
+
+    def observe(event):
+        if hasattr(engine, "observe_event"):
+            engine.observe_event(event)
+        if renderer is not None:
+            renderer.observe(event)
+
     session = DuplexSession(engine, language=args.language, on_output=display, ledger=ledger,
-                            on_event=renderer.observe if renderer else None,
+                            on_event=observe,
                             output_interval=args.output_interval,
                             output_ready=renderer.can_accept if renderer else None)
     if renderer is not None:
@@ -153,7 +161,9 @@ async def serve(engine, args, ledger):
                     except (ValueError, TypeError) as exc:
                         print(str(exc), file=sys.stderr, flush=True)
                     else:
-                        print(f"Memory revision {receipt['receipt']['version']}", file=sys.stderr, flush=True)
+                        update = receipt["receipt"]
+                        status = "Concept write deferred" if update.get("deferred") else f"Memory revision {update['version']}"
+                        print(status, file=sys.stderr, flush=True)
                 elif value == "/tick":
                     await session.submit(Pulse())
                 elif value:
@@ -184,13 +194,16 @@ async def serve(engine, args, ledger):
                 if renderer is not None:
                     await renderer.close(drain=not quitting)
         if args.trace:
+            if trace_identity is None:
+                trace_identity = {"checkpoint_sha256": file_sha256(args.checkpoint)}
             with args.trace.open("x", encoding="utf-8") as stream:
                 json.dump({
-                    "checkpoint_sha256": file_sha256(args.checkpoint), "events": list(session.journal),
+                    **trace_identity, "events": list(session.journal),
                     "audio_playback": list(renderer.events) if renderer else [],
                     "voice_wav_origin": renderer.wav_origin if renderer else None,
                     "speech_buffer_overflows": renderer.overflows if renderer else 0,
                     "media_input_overruns": tracks.overruns if mix else 0,
+                    "engine_trace": list(getattr(engine, "trace", ())),
                 },
                           stream, indent=2, ensure_ascii=False, allow_nan=False)
                 stream.write("\n")

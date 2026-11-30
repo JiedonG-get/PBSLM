@@ -1,0 +1,38 @@
+{
+  "format": "pbslm.graph_codes.v1",
+  "triples": 5000000,
+  "source_rows": 5000000,
+  "addresses": 4624063,
+  "source_rows_scanned": 5000000,
+  "predicates": [],
+  "source_sha256": "383160990b41c0905fc03f4a8afbb9b12be1ca3591e026bde6cdc94a59542597",
+  "source_member": "wikidata5m_transductive_train.txt",
+  "source_url": "https://huggingface.co/datasets/intfloat/wikidata5m/resolve/main/wikidata5m_transductive.tar.gz",
+  "official_project": "https://deepgraphlearning.github.io/project/wikidata5m",
+  "license": "Wikidata structured data CC0",
+  "construction": null,
+  "files": {
+    "triples.tsv.gz": {
+      "bytes": 27044192,
+      "sha256": "2697531f91ab3041a3669189ebfb8cc048c552c40ec9df76a3eb2cdc8066f5d4"
+    },
+    "tails.u32": {
+      "bytes": 20000000,
+      "sha256": "e510a666224d01a7e7ca5b525f8704436bfe5b4f298f0b11423e4f3ff848266a"
+    },
+    "offsets.sparse": {
+      "bytes": 1873096,
+      "sha256": "e28657f306a91b2e2338f931e370c79c87190624e6eea4f2330ca8d76d0ebeac"
+    },
+    "keys.pages": {
+      "bytes": 12486901,
+      "sha256": "4932bd09d8944b828514ad6f2471d41139a759ff69b254acb4befe28581377b4"
+    }
+  },
+  "key_paging": {
+    "keys_per_page": 128,
+    "compression": "zlib of byte-transposed unsigned deltas",
+    "original_key_sha256": "13c8b3edb6e514d1bc7e1814c5222a9f50185c27aef5d577163c4ff22cb17887"
+  },
+  "original_offsets_sha256": "0636120fc08300efd4e5638e52b0146a29201be607a6b6d429d048e405a8cdf9"
+}

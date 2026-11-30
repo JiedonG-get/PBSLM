@@ -1,0 +1,33 @@
+{
+  "phase": "finished",
+  "training_sha256": "b6fb313e6eaaafc4aed673092e259bc0e9a530d651194a88fef7b59feba07c46",
+  "tokenizer_sha256": "45667bf1c30d34455b1757b413e23a106ee5f02f1a2b4333fe258ef76736693d",
+  "targets_sha256": "6e2bff43cfeef3a54508688ebe07a041a88ee68dad5a6b52154dc23e042aaaf4",
+  "target_bytes": 957944,
+  "examples": 10848,
+  "agreed": {
+    "positive": 1432,
+    "negative": 4079
+  },
+  "teacher_parameters": 81529346,
+  "teacher_sha256": "39955cbf5f636762a2ef642b718c8c6e172d153c94a13de40b37efd00822cd80",
+  "student_deployment_uses_teacher": false,
+  "provenance": {
+    "git_commit": "6f2aa614550c2a3c347767a108b6990810394fd3",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/native_qa_teacher_targets.py": "2bf8d19c778a2b45228aa1e99a2e0319ad44a4a08a0f14728569ff8d4943290c",
+      "training/train_native_qa_reader.py": "d826e14d750bf186756c7dea8be1190635658c0afb7eebe8b7a6f677a5fc7e55"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

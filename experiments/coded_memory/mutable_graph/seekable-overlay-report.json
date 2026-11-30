@@ -1,0 +1,121 @@
+{
+  "phase": "complete",
+  "source_database": "shift-10.sqlite",
+  "shards": 257,
+  "rows_compared_exhaustively_per_layout": 262144,
+  "queries_per_workload": {
+    "uniform": 4096,
+    "clustered": 4096
+  },
+  "cache_blocks": 24,
+  "whole": {
+    "max_rows_per_block": 1024,
+    "storage_bytes": 1609989,
+    "lookups": {
+      "uniform": {
+        "p50_microseconds": 4300.895,
+        "p95_microseconds": 4417.984,
+        "p99_microseconds": 4466.726,
+        "block_reads": 3731
+      },
+      "clustered": {
+        "p50_microseconds": 0.301,
+        "p95_microseconds": 4293.051,
+        "p99_microseconds": 4346.691,
+        "block_reads": 245
+      }
+    }
+  },
+  "indexed": [
+    {
+      "max_rows_per_block": 8,
+      "storage_bytes": 3454324,
+      "lookups": {
+        "uniform": {
+          "p50_microseconds": 61.366,
+          "p95_microseconds": 72.207,
+          "p99_microseconds": 75.492,
+          "block_reads": 4093
+        },
+        "clustered": {
+          "p50_microseconds": 0.761,
+          "p95_microseconds": 60.815,
+          "p99_microseconds": 63.821,
+          "block_reads": 730
+        }
+      }
+    },
+    {
+      "max_rows_per_block": 32,
+      "storage_bytes": 2280893,
+      "lookups": {
+        "uniform": {
+          "p50_microseconds": 150.524,
+          "p95_microseconds": 162.586,
+          "p99_microseconds": 169.108,
+          "block_reads": 4090
+        },
+        "clustered": {
+          "p50_microseconds": 0.681,
+          "p95_microseconds": 148.52,
+          "p99_microseconds": 159.28,
+          "block_reads": 372
+        }
+      }
+    },
+    {
+      "max_rows_per_block": 128,
+      "storage_bytes": 1784408,
+      "lookups": {
+        "uniform": {
+          "p50_microseconds": 548.251,
+          "p95_microseconds": 563.491,
+          "p99_microseconds": 571.545,
+          "block_reads": 4050
+        },
+        "clustered": {
+          "p50_microseconds": 0.631,
+          "p95_microseconds": 538.594,
+          "p99_microseconds": 554.604,
+          "block_reads": 278
+        }
+      }
+    },
+    {
+      "max_rows_per_block": 256,
+      "storage_bytes": 1691463,
+      "lookups": {
+        "uniform": {
+          "p50_microseconds": 1071.607,
+          "p95_microseconds": 1089.981,
+          "p99_microseconds": 1099.991,
+          "block_reads": 4022
+        },
+        "clustered": {
+          "p50_microseconds": 0.601,
+          "p95_microseconds": 1061.728,
+          "p99_microseconds": 1079.21,
+          "block_reads": 267
+        }
+      }
+    }
+  ],
+  "provenance": {
+    "git_commit": "46008e5d98944a7b37430deb4cb838575d1c6429",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/benchmark_seekable_graph_overlay.py": "848b64b5a2a4520f616c4b012982b6f0afdef6f7ea45e562e0168972f90a51b6",
+      "runtime/graph_overlay_codec.py": "2c0b6da49ca6df547600bef863b9a80bd7e5433d9ad1b817308e7d4e1c17ec03"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

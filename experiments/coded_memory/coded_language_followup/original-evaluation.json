@@ -1,0 +1,165 @@
+{
+  "phase": "finished",
+  "parameters": 29064,
+  "selected_checkpoint_step": 3000,
+  "checkpoint_sha256": "4342cd3b65d6614e72febf55774fc77e0e5119c92bd0935c5f5b925b222b0a11",
+  "knowledge_sha256": "e7d226e455a68e1eed7d46df9823a8132209723ada3e9f638bbf880e844e8182",
+  "knowledge_bytes": 1011426,
+  "predictions_sha256": "da5bdf60b6c76af8fb10dee73555eb5d0312d28d0660a2035a6ea69f27216b6a",
+  "split_seeds_and_templates": {
+    "calibration": [
+      283501,
+      "validation"
+    ],
+    "prior_forms": [
+      887233,
+      "evaluation"
+    ],
+    "new_forms": [
+      414691,
+      "challenge_followup"
+    ],
+    "prior_challenge": [
+      601213,
+      "challenge_holdout"
+    ]
+  },
+  "calibration": {
+    "threshold": 2.0,
+    "maximum_risk": 0.01,
+    "delta": 0.05,
+    "selection": "Bonferroni-corrected one-sided Clopper-Pearson",
+    "candidates": [
+      {
+        "threshold": 0.0,
+        "answered": 2125,
+        "errors": 229,
+        "risk_upper": 0.1256421201657671,
+        "passes": false
+      },
+      {
+        "threshold": 0.5,
+        "answered": 2125,
+        "errors": 229,
+        "risk_upper": 0.1256421201657671,
+        "passes": false
+      },
+      {
+        "threshold": 0.8,
+        "answered": 1261,
+        "errors": 164,
+        "risk_upper": 0.15544191782975936,
+        "passes": false
+      },
+      {
+        "threshold": 0.9,
+        "answered": 792,
+        "errors": 34,
+        "risk_upper": 0.0643157657024466,
+        "passes": false
+      },
+      {
+        "threshold": 0.95,
+        "answered": 542,
+        "errors": 20,
+        "risk_upper": 0.06222530516919954,
+        "passes": false
+      },
+      {
+        "threshold": 0.99,
+        "answered": 164,
+        "errors": 0,
+        "risk_upper": 0.030472250089868425,
+        "passes": false
+      },
+      {
+        "threshold": 0.995,
+        "answered": 90,
+        "errors": 0,
+        "risk_upper": 0.05483032767313034,
+        "passes": false
+      },
+      {
+        "threshold": 0.999,
+        "answered": 0,
+        "errors": 0,
+        "risk_upper": 1.0,
+        "passes": false
+      }
+    ]
+  },
+  "results": {
+    "calibration": {
+      "questions": 8192,
+      "known": 3690,
+      "answered": 0,
+      "correct": 0,
+      "errors": 0,
+      "coverage": 0.0,
+      "known_correct_coverage": 0.0,
+      "answered_error_rate": null,
+      "unknown_false_answers": 0,
+      "address_correct": 4743,
+      "error_upper_95": null
+    },
+    "prior_forms": {
+      "questions": 8192,
+      "known": 3709,
+      "answered": 0,
+      "correct": 0,
+      "errors": 0,
+      "coverage": 0.0,
+      "known_correct_coverage": 0.0,
+      "answered_error_rate": null,
+      "unknown_false_answers": 0,
+      "address_correct": 2664,
+      "error_upper_95": null
+    },
+    "new_forms": {
+      "questions": 8192,
+      "known": 3664,
+      "answered": 0,
+      "correct": 0,
+      "errors": 0,
+      "coverage": 0.0,
+      "known_correct_coverage": 0.0,
+      "answered_error_rate": null,
+      "unknown_false_answers": 0,
+      "address_correct": 1652,
+      "error_upper_95": null
+    },
+    "prior_challenge": {
+      "questions": 8192,
+      "known": 3653,
+      "answered": 0,
+      "correct": 0,
+      "errors": 0,
+      "coverage": 0.0,
+      "known_correct_coverage": 0.0,
+      "answered_error_rate": null,
+      "unknown_false_answers": 0,
+      "address_correct": 1595,
+      "error_upper_95": null
+    }
+  },
+  "provenance": {
+    "git_commit": "7d8f5b58c381d672c7ecbbbb931f2b7ca7f200d3",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/eval_coded_language_followup.py": "10d444677e318f253b7c89c6347f7cad98790549ea915d4460f2143a0d047207",
+      "evaluation/coded_queries.py": "8e6c29802dc29ef76cf4c0c243aae37c96a6c596f6c70dd8c35b5e5eaffd1cdf",
+      "evaluation/eval_coded_memory.py": "650265957c9724fdec39e5379ec3c9921db50efb1d940c5c5d911ec3514f2894",
+      "models/address_reader.py": "7aa3f45aed3dbb03ca521a2b45f47cc8a95762fe7a31bbdf5cd5fc97f9730c44"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

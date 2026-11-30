@@ -1,0 +1,348 @@
+{
+  "phase": "finished",
+  "dataset": "nq_open",
+  "original_neural_parameters": 81529346,
+  "calibrator_parameters": 10,
+  "fit_questions": 4103,
+  "certification_questions": 4089,
+  "untouched_by_gate_fitting_test_questions": 3610,
+  "maximum_selected_error_upper": 0.01,
+  "source_prediction_sha256": "b700a6e7b5e1a4d1d7eac3cde65930c47e2bed094c0393dc1feafb4290c53880",
+  "score_features": [
+    "span_margin",
+    "evidence_count",
+    "source_agreement",
+    "answer_words",
+    "question_overlap",
+    "evidence_question_overlap",
+    "retrieval_strength",
+    "best_margin_gap",
+    "distinct_titles"
+  ],
+  "model": {
+    "mean": [
+      4.845945659045211,
+      3.0,
+      1.558615647087497,
+      2.1530587375091397,
+      0.0293816741229058,
+      0.554022419614668,
+      2.009470246947588,
+      1.5494825905658778,
+      1.628564465025591
+    ],
+    "scale": [
+      3.3499331244081065,
+      1e-06,
+      0.9761540145992813,
+      1.7768434326549116,
+      0.1322684959092337,
+      0.23905267875004968,
+      1.6117887223567766,
+      2.308339868303527,
+      0.6740068373845207
+    ],
+    "weights": [
+      -1.4338275395326643,
+      0.5184036679922931,
+      0.0,
+      0.4175314035387977,
+      -0.1389442083673585,
+      -0.08389023146868099,
+      0.346199475806237,
+      0.17155103079001338,
+      0.02089740915358565,
+      -0.14404822693964522
+    ]
+  },
+  "results": {
+    "confidence_only": {
+      "certification_curve": [
+        {
+          "questions": 4089,
+          "coverage": 0.999755441428222,
+          "answered": 4088,
+          "correct": 913,
+          "errors": 3175,
+          "error_rate": 0.7766634050880626,
+          "threshold": 0.0013384975061723865,
+          "error_upper": 0.7934388387958315
+        },
+        {
+          "questions": 4089,
+          "coverage": 0.7466373196380534,
+          "answered": 3053,
+          "correct": 798,
+          "errors": 2255,
+          "error_rate": 0.7386177530298067,
+          "threshold": 0.9274946379093293,
+          "error_upper": 0.7591295901394508
+        },
+        {
+          "questions": 4089,
+          "coverage": 0.49938860357055515,
+          "answered": 2042,
+          "correct": 625,
+          "errors": 1417,
+          "error_rate": 0.6939275220372184,
+          "threshold": 0.9926967760986847,
+          "error_upper": 0.7202850905006108
+        },
+        {
+          "questions": 4089,
+          "coverage": 0.3516752262166789,
+          "answered": 1438,
+          "correct": 494,
+          "errors": 944,
+          "error_rate": 0.6564673157162726,
+          "threshold": 0.9981015971694345,
+          "error_upper": 0.6889030852158045
+        },
+        {
+          "questions": 4089,
+          "coverage": 0.24309122034727318,
+          "answered": 994,
+          "correct": 384,
+          "errors": 610,
+          "error_rate": 0.613682092555332,
+          "threshold": 0.9992840689172863,
+          "error_upper": 0.6538272913038529
+        },
+        {
+          "questions": 4089,
+          "coverage": 0.20127170457324528,
+          "answered": 823,
+          "correct": 346,
+          "errors": 477,
+          "error_rate": 0.5795868772782503,
+          "threshold": 0.9995837419979908,
+          "error_upper": 0.624493318643615
+        },
+        {
+          "questions": 4089,
+          "coverage": 0.15260454878943508,
+          "answered": 624,
+          "correct": 280,
+          "errors": 344,
+          "error_rate": 0.5512820512820513,
+          "threshold": 0.9997793579966084,
+          "error_upper": 0.6034475567156234
+        },
+        {
+          "questions": 4089,
+          "coverage": 0.09635607728050868,
+          "answered": 394,
+          "correct": 203,
+          "errors": 191,
+          "error_rate": 0.4847715736040609,
+          "threshold": 0.9998993643653102,
+          "error_upper": 0.5515728688218646
+        },
+        {
+          "questions": 4089,
+          "coverage": 0.05306921007581316,
+          "answered": 217,
+          "correct": 131,
+          "errors": 86,
+          "error_rate": 0.39631336405529954,
+          "threshold": 0.9999633213744276,
+          "error_upper": 0.48681268429375285
+        },
+        {
+          "questions": 4089,
+          "coverage": 0.02641232575201761,
+          "answered": 108,
+          "correct": 73,
+          "errors": 35,
+          "error_rate": 0.32407407407407407,
+          "threshold": 0.9999849302928945,
+          "error_upper": 0.4522030245373407
+        },
+        {
+          "questions": 4089,
+          "coverage": 0.01173881144534116,
+          "answered": 48,
+          "correct": 35,
+          "errors": 13,
+          "error_rate": 0.2708333333333333,
+          "threshold": 0.9999936480408806,
+          "error_upper": 0.46572540673835744
+        }
+      ],
+      "selected": null,
+      "test": {
+        "questions": 3610,
+        "coverage": 0.0,
+        "answered": 0,
+        "correct": 0,
+        "errors": 0,
+        "error_rate": null,
+        "error_upper_95": null
+      },
+      "best_certification_claim_at_20pct_coverage": {
+        "questions": 4089,
+        "coverage": 0.20127170457324528,
+        "answered": 823,
+        "correct": 346,
+        "errors": 477,
+        "error_rate": 0.5795868772782503,
+        "threshold": 0.9995837419979908,
+        "error_upper": 0.624493318643615
+      }
+    },
+    "evidence_features": {
+      "certification_curve": [
+        {
+          "questions": 4089,
+          "coverage": 1.0,
+          "answered": 4089,
+          "correct": 913,
+          "errors": 3176,
+          "error_rate": 0.7767180239667401,
+          "threshold": -4.375722267434062,
+          "error_upper": 0.7934898892185928
+        },
+        {
+          "questions": 4089,
+          "coverage": 0.7422352653460503,
+          "answered": 3035,
+          "correct": 867,
+          "errors": 2168,
+          "error_rate": 0.714332784184514,
+          "threshold": -2.0529666402488145,
+          "error_upper": 0.735527784275726
+        },
+        {
+          "questions": 4089,
+          "coverage": 0.4942528735632184,
+          "answered": 2021,
+          "correct": 722,
+          "errors": 1299,
+          "error_rate": 0.6427511133102425,
+          "threshold": -1.4384609087020155,
+          "error_upper": 0.6704301818624199
+        },
+        {
+          "questions": 4089,
+          "coverage": 0.35094155050134507,
+          "answered": 1435,
+          "correct": 592,
+          "errors": 843,
+          "error_rate": 0.5874564459930314,
+          "threshold": -1.1039793487455305,
+          "error_upper": 0.6213584288562451
+        },
+        {
+          "questions": 4089,
+          "coverage": 0.25605282465150403,
+          "answered": 1047,
+          "correct": 475,
+          "errors": 572,
+          "error_rate": 0.5463228271251194,
+          "threshold": -0.8532319073112656,
+          "error_upper": 0.5866413814626161
+        },
+        {
+          "questions": 4089,
+          "coverage": 0.2090975788701394,
+          "answered": 855,
+          "correct": 415,
+          "errors": 440,
+          "error_rate": 0.5146198830409356,
+          "threshold": -0.7061299421153675,
+          "error_upper": 0.5596026165654324
+        },
+        {
+          "questions": 4089,
+          "coverage": 0.15382734164832476,
+          "answered": 629,
+          "correct": 320,
+          "errors": 309,
+          "error_rate": 0.4912559618441971,
+          "threshold": -0.5126507451982203,
+          "error_upper": 0.5439509533994642
+        },
+        {
+          "questions": 4089,
+          "coverage": 0.10491562729273661,
+          "answered": 429,
+          "correct": 233,
+          "errors": 196,
+          "error_rate": 0.4568764568764569,
+          "threshold": -0.3145485647685946,
+          "error_upper": 0.5209827414631386
+        },
+        {
+          "questions": 4089,
+          "coverage": 0.04964539007092199,
+          "answered": 203,
+          "correct": 118,
+          "errors": 85,
+          "error_rate": 0.4187192118226601,
+          "threshold": 0.03621473600796703,
+          "error_upper": 0.5125993676081021
+        },
+        {
+          "questions": 4089,
+          "coverage": 0.025678650036683785,
+          "answered": 105,
+          "correct": 61,
+          "errors": 44,
+          "error_rate": 0.41904761904761906,
+          "threshold": 0.3519110909653636,
+          "error_upper": 0.5507897282986927
+        },
+        {
+          "questions": 4089,
+          "coverage": 0.010026901442895574,
+          "answered": 41,
+          "correct": 26,
+          "errors": 15,
+          "error_rate": 0.36585365853658536,
+          "threshold": 0.7910298528021161,
+          "error_upper": 0.5805027768026343
+        }
+      ],
+      "selected": null,
+      "test": {
+        "questions": 3610,
+        "coverage": 0.0,
+        "answered": 0,
+        "correct": 0,
+        "errors": 0,
+        "error_rate": null,
+        "error_upper_95": null
+      },
+      "best_certification_claim_at_20pct_coverage": {
+        "questions": 4089,
+        "coverage": 0.2090975788701394,
+        "answered": 855,
+        "correct": 415,
+        "errors": 440,
+        "error_rate": 0.5146198830409356,
+        "threshold": -0.7061299421153675,
+        "error_upper": 0.5596026165654324
+      }
+    }
+  },
+  "selection": "hash-split preselected calibration into fitting and certification, fix grid on fit scores, then certify with a Bonferroni upper bound; held-out evaluation excludes declared training overlap",
+  "scope": "follow-up analysis of the existing reader predictions; does not alter answer generation or the frozen original benchmark",
+  "provenance": {
+    "git_commit": "57ac8a61ad7cd3102a3b8530486fad32a35a0359",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/open_qa_evidence_calibration.py": "c747800bd26d07e474cc96f811ed46a9814dac32c77c611b63153aaf8660f4bb",
+      "evaluation/coded_risk.py": "27de9dff19357e87e1e73404c7c7b85d860b8a4c777593856a0cdb0cf2813f8e"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": null,
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

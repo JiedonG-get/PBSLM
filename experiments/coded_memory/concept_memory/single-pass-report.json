@@ -1,0 +1,72 @@
+{
+  "phase": "complete",
+  "training_contexts": 13934,
+  "training_filter": {
+    "training_documents": 352,
+    "excluded_matching_sentences": 0
+  },
+  "results": {
+    "S10amended": {
+      "mentions": 955,
+      "answered": 917,
+      "reference_correct": 651,
+      "single_pass_correct": 653,
+      "matching_choices": 888,
+      "mean_cosine": 0.9898684024810791
+    },
+    "ALLamended": {
+      "mentions": 4917,
+      "answered": 4757,
+      "reference_correct": 3146,
+      "single_pass_correct": 3152,
+      "matching_choices": 4611,
+      "mean_cosine": 0.9897274971008301
+    },
+    "42D": {
+      "mentions": 370,
+      "answered": 296,
+      "reference_correct": 13,
+      "single_pass_correct": 11,
+      "matching_choices": 288,
+      "mean_cosine": 0.9906684756278992
+    }
+  },
+  "single_query_encoder_latency": {
+    "reference": {
+      "p50_microseconds": 15805.16,
+      "p95_microseconds": 18132.419,
+      "p99_microseconds": 18465.425
+    },
+    "single_pass": {
+      "p50_microseconds": 7925.484,
+      "p95_microseconds": 8699.58,
+      "p99_microseconds": 9161.038
+    }
+  },
+  "encoder_device": "cuda",
+  "single_pass_parameters": 221376,
+  "single_pass_weights_bytes": 887557,
+  "single_pass_sha256": "ef653f00c26df9efe35ee3ff41a913c8a52b0c29dae2dd447935da0f8d706d3e",
+  "metric_sha256": "a9be4917ccace90e2ebbdcc8abd422cef5d5d29cba53e935d780c8775626f52d",
+  "peak_rss_bytes": 1382899712,
+  "peak_cuda_bytes": 547152384,
+  "provenance": {
+    "git_commit": "1d06fcffbc0cc2fe6c3d7e594600027909fa6e9e",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/concept_single_pass.py": "d95a251f985da5d96e09ad38dbe489e42633d1baf008f235f4aefc89a899a087",
+      "runtime/concept_proposer.py": "6a3548e3ce75ea6755b0708b904e0499593102d42318c6236d743499eab35e6f",
+      "models/concept_context_encoder.py": "91ab74cf7091e21a522b678e1fbfb93a841f6f9bec83cf3ddbde2c2a63b15660"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

@@ -1,0 +1,176 @@
+{
+  "phase": "complete",
+  "base": {
+    "rows": 17357320,
+    "offsets": 17357321,
+    "edges": 20614279
+  },
+  "packed_base_bytes": 93777927,
+  "base_manifest_sha256": "e428c3b852810285c9083d3494309de183f92aed9a907ea2c4ad204204011552",
+  "page_shift": 10,
+  "peak_process_rss_bytes": 903667712,
+  "elapsed_seconds": 10.740509892,
+  "dependent_paths_updated": 627,
+  "control_paths_preserved": 1024,
+  "paths_empty_after_deletion": 264,
+  "reopened_exact": true,
+  "rollback_exact": true,
+  "transactions": [
+    {
+      "version": 1,
+      "rows_examined": 1,
+      "shards_examined": 1,
+      "shards_rewritten": 1,
+      "compressed_bytes_replaced": 0,
+      "compressed_bytes_written": 25,
+      "invalidated_queries": 180,
+      "replayed": false,
+      "event": "city-edit-0",
+      "subject": 60,
+      "elapsed_microseconds": 6077.126
+    },
+    {
+      "version": 2,
+      "rows_examined": 1,
+      "shards_examined": 1,
+      "shards_rewritten": 1,
+      "compressed_bytes_replaced": 25,
+      "compressed_bytes_written": 31,
+      "invalidated_queries": 85,
+      "replayed": false,
+      "event": "city-edit-1",
+      "subject": 90,
+      "elapsed_microseconds": 3875.733
+    },
+    {
+      "version": 3,
+      "rows_examined": 1,
+      "shards_examined": 1,
+      "shards_rewritten": 1,
+      "compressed_bytes_replaced": 31,
+      "compressed_bytes_written": 39,
+      "invalidated_queries": 73,
+      "replayed": false,
+      "event": "city-edit-2",
+      "subject": 65,
+      "elapsed_microseconds": 5677.334
+    },
+    {
+      "version": 4,
+      "rows_examined": 1,
+      "shards_examined": 1,
+      "shards_rewritten": 1,
+      "compressed_bytes_replaced": 0,
+      "compressed_bytes_written": 19,
+      "invalidated_queries": 73,
+      "replayed": false,
+      "event": "city-edit-3",
+      "subject": 1297,
+      "elapsed_microseconds": 5094.968
+    },
+    {
+      "version": 5,
+      "rows_examined": 1,
+      "shards_examined": 1,
+      "shards_rewritten": 1,
+      "compressed_bytes_replaced": 19,
+      "compressed_bytes_written": 28,
+      "invalidated_queries": 61,
+      "replayed": false,
+      "event": "city-edit-4",
+      "subject": 1345,
+      "elapsed_microseconds": 4094.405
+    },
+    {
+      "version": 6,
+      "rows_examined": 1,
+      "shards_examined": 1,
+      "shards_rewritten": 1,
+      "compressed_bytes_replaced": 0,
+      "compressed_bytes_written": 20,
+      "invalidated_queries": 57,
+      "replayed": false,
+      "event": "city-edit-5",
+      "subject": 18419,
+      "elapsed_microseconds": 3525.644
+    },
+    {
+      "version": 7,
+      "rows_examined": 1,
+      "shards_examined": 1,
+      "shards_rewritten": 1,
+      "compressed_bytes_replaced": 39,
+      "compressed_bytes_written": 51,
+      "invalidated_queries": 49,
+      "replayed": false,
+      "event": "city-edit-6",
+      "subject": 340,
+      "elapsed_microseconds": 4486.152
+    },
+    {
+      "version": 8,
+      "rows_examined": 1,
+      "shards_examined": 1,
+      "shards_rewritten": 1,
+      "compressed_bytes_replaced": 28,
+      "compressed_bytes_written": 35,
+      "invalidated_queries": 49,
+      "replayed": false,
+      "event": "city-edit-7",
+      "subject": 1490,
+      "elapsed_microseconds": 4079.447
+    }
+  ],
+  "revocation": {
+    "invalidated_queries": 627,
+    "shards_rewritten": 8,
+    "compressed_bytes_written": 142
+  },
+  "overlay_compressed_bytes": 106,
+  "overlay_plain_edge_bytes": 300,
+  "database_bytes_with_history": 729088,
+  "path_latency": {
+    "initial_path": {
+      "p50_microseconds": 1455.319,
+      "p95_microseconds": 3972.747,
+      "p99_microseconds": 5710.167
+    },
+    "cached_path": {
+      "p50_microseconds": 209.584,
+      "p95_microseconds": 236.384,
+      "p99_microseconds": 293.352
+    },
+    "edited_path": {
+      "p50_microseconds": 1381.379,
+      "p95_microseconds": 2810.33,
+      "p99_microseconds": 3625.122
+    },
+    "unaffected_cached_path": {
+      "p50_microseconds": 211.057,
+      "p95_microseconds": 229.131,
+      "p99_microseconds": 294.885
+    }
+  },
+  "base_and_overlay_sha256": "044183093ec733f626ab5965b69531ada81fca846fbdd43f7832a6c51d7ccd3f",
+  "provenance": {
+    "git_commit": "a59ed8212635cd5b4c0df89e8cf2d14458e629b9",
+    "git_status": "M models/graph_degree_offsets.py\n M models/graph_tail_pages.py\n?? evaluation/benchmark_mutable_graph.py",
+    "source_sha256_at_capture": {
+      "evaluation/benchmark_mutable_graph.py": "e073f72255a183851a4db02da3f4575868ec5caa9ddf0f67b32a60b373192d35",
+      "runtime/mutable_graph.py": "5ea870f06a3b973934223b8a7a2b6ee3244ccbec485050d99863890dbab7eeab",
+      "models/graph_codes.py": "4007057b0f9d5fbcd675d5a8ed2036cb3c470c8681e15db0e12481dc5c62c876",
+      "models/graph_degree_offsets.py": "43b8d2c7d1a437ebcdcafe80b9d770dfd4ef437392b9fa50b02223978e940c2e",
+      "models/graph_tail_pages.py": "80cc7b9022bed2782c5627f37a514d492aa772c515862b20e69141280d99659d"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": null,
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

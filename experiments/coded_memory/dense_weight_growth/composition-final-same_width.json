@@ -1,0 +1,1970 @@
+{
+  "phase": 4,
+  "checkpoint_sha256": "7a318aa75e00d9c2b25e6de478a75773f79e458831258055d3239ed6daad801c",
+  "facts_sha256": "229704616d5dcc10337415f701499618c70b3a3d17e21f49133563879716429c",
+  "results": {
+    "count": 96,
+    "scores": {
+      "city": 96,
+      "seen_form_district": 30,
+      "new_form_district": 0,
+      "oracle_city_district": 96,
+      "staged_district": 96
+    },
+    "staged_parseable_city": 96,
+    "staged_both_hops_correct": 96,
+    "examples": [
+      {
+        "station": "Saffron View",
+        "city": "Bristol",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Bristol.\n\n外部連結\n\nM\nM",
+          "seen_form_district": " Granite District.\n\n外部連結\n\nNational",
+          "new_form_district": " the Latin American Proposition.\n\n外部連結\n",
+          "oracle_city_district": " Hazel District.\n\n外部連結\n\nNational",
+          "staged_district": " Hazel District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Topaz Tower",
+        "city": "Durham",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Durham.\n\n参考资料\n\n外部链接\n\n",
+          "seen_form_district": " Granite District.\n\n外部連結\n\nOff",
+          "new_form_district": " the Life of Topaz Tower, 1982",
+          "oracle_city_district": " Amber District.\n\n参考资料\n\n外部链接\n\n",
+          "staged_district": " Amber District.\n\n参考资料\n\n外部链接\n\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Sequoia Field",
+        "city": "Leeds",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Leeds.\n\n参考资料\n\n外部链接\n\n",
+          "seen_form_district": " Hazel District.\n\n外部連結\n\nNational",
+          "new_form_district": " the Labour Party, and the Labour",
+          "oracle_city_district": " Cedar District.\n\n外部連結\n\nNational",
+          "staged_district": " Cedar District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Violet Gate",
+        "city": "Bristol",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Bristol.\n\n参考资料\n\n外部链接\n\n",
+          "seen_form_district": " Granite District.\nMichael L.,",
+          "new_form_district": " the Latin American Psycho Psy",
+          "oracle_city_district": " Hazel District.\n\n外部連結\n\nNational",
+          "staged_district": " Hazel District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Cobalt Haven",
+        "city": "Durham",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Durham.\n\n参考资料\n\n外部链接\n\n",
+          "seen_form_district": " Amber District.\n\n参考资料\n\n外部链接\n\n",
+          "new_form_district": " the Cobalt Haven Station, 1982.",
+          "oracle_city_district": " Amber District.\n\n参考资料\n\n外部链接\n\n",
+          "staged_district": " Amber District.\n\n参考资料\n\n外部链接\n\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Saffron Tower",
+        "city": "Durham",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Durham.\n\n外部連結\n\nOfficial",
+          "seen_form_district": " Granite District.\n\n外部連結\n\nNational",
+          "new_form_district": " the Little Little Little Little Little L",
+          "oracle_city_district": " Amber District.\n\n参考资料\n\n外部链接\n\n",
+          "staged_district": " Amber District.\n\n参考资料\n\n外部链接\n\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Pearl View",
+        "city": "Dundee",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Dundee.\n\nWhere is Pearl",
+          "seen_form_district": " Granite District.\n\n外部連結\n\nS\n",
+          "new_form_district": " the Life of the Life of the Life of",
+          "oracle_city_district": " Amber District.\n\n外部連結\n\nNational F",
+          "staged_district": " Amber District.\n\n外部連結\n\nNational F"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Pearl Ridge",
+        "city": "Dundee",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Dundee.\n\n外部連結\n\nNational F",
+          "seen_form_district": " Amber District.\n\n外部連結\n\nNational F",
+          "new_form_district": " the Little Little Little Little Little L",
+          "oracle_city_district": " Amber District.\n\n外部連結\n\nNational F",
+          "staged_district": " Amber District.\n\n外部連結\n\nNational F"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Violet Tower",
+        "city": "Perth",
+        "district": "Willow District",
+        "outputs": {
+          "city": " Perth.\n\nWhere the psych",
+          "seen_form_district": " Granite District.\n\n外部連結\n\nM\n",
+          "new_form_district": " the Little Little Little Little Little L",
+          "oracle_city_district": " Willow District.\n\n外部連結\n\nS\nS",
+          "staged_district": " Willow District.\n\n外部連結\n\nS\nS"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Topaz Haven",
+        "city": "Dundee",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Dundee.\n\n外部連結\n\nNational F",
+          "seen_form_district": " Amber District.\n\n外部連結\n\nNational F",
+          "new_form_district": " the Life of the Life of the Life of",
+          "oracle_city_district": " Amber District.\n\n外部連結\n\nNational F",
+          "staged_district": " Amber District.\n\n外部連結\n\nNational F"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Juniper Tower",
+        "city": "Durham",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Durham.\nAnswerererer",
+          "seen_form_district": " Amber District.\n\n参考资料\n\n外部链接\n\n",
+          "new_form_district": " the Life of the Life of the Life of",
+          "oracle_city_district": " Amber District.\n\n参考资料\n\n外部链接\n\n",
+          "staged_district": " Amber District.\n\n参考资料\n\n外部链接\n\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Saffron Beacon",
+        "city": "Perth",
+        "district": "Willow District",
+        "outputs": {
+          "city": " Perth.\n\n参考资料\n\n外部链接\n\nW",
+          "seen_form_district": " Cedar District.\n\n外部連結\n\nNational",
+          "new_form_district": " the United States of America\n\n外部連結\n\nS\n",
+          "oracle_city_district": " Willow District.\n\n外部連結\n\nS\nS",
+          "staged_district": " Willow District.\n\n外部連結\n\nS\nS"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Saffron Gate",
+        "city": "Exeter",
+        "district": "Granite District",
+        "outputs": {
+          "city": " Exeter.\n\n外部連結\n\nS\nS\n",
+          "seen_form_district": " Hazel District.\n\n外部連結\n\nNational",
+          "new_form_district": " the Little Little Little Little Little L",
+          "oracle_city_district": " Granite District.\nAnswerer?",
+          "staged_district": " Granite District.\nAnswerer?"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Rowan Hill",
+        "city": "Leeds",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Leeds.\nMichael Hill, Row",
+          "seen_form_district": " Hazel District.\n\n参考资料\n\n外部链接\n",
+          "new_form_district": " the Little Lucky Press, 1984.",
+          "oracle_city_district": " Cedar District.\n\n外部連結\n\nNational",
+          "staged_district": " Cedar District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Scarlet Brook",
+        "city": "Bath",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Bath.\n\nWhat's theory of",
+          "seen_form_district": " Granite District.\nAnswererer",
+          "new_form_district": " the Life of the Life of the Life of",
+          "oracle_city_district": " Silver District.\n\n美国国家统计局\n",
+          "staged_district": " Silver District.\n\n美国国家统计局\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Onyx Bridge",
+        "city": "Cardiff",
+        "district": "Willow District",
+        "outputs": {
+          "city": " Cardiff.\n\nWhat's theory",
+          "seen_form_district": " Hazel District.\n\n外部連結\n\nNational",
+          "new_form_district": " the Little Little Little Little Little L",
+          "oracle_city_district": " Willow District.\n\n参考资料\n\n外部链接\n\n",
+          "staged_district": " Willow District.\n\n参考资料\n\n外部链接\n\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Sequoia View",
+        "city": "Leeds",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Leeds.\n\n参考资料\n\n外部链接\n\n",
+          "seen_form_district": " Granite District.\n\n外部連結\n\nS\n",
+          "new_form_district": " the Labour Party, and the Labour",
+          "oracle_city_district": " Cedar District.\n\n外部連結\n\nNational",
+          "staged_district": " Cedar District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Juniper Cove",
+        "city": "Exeter",
+        "district": "Granite District",
+        "outputs": {
+          "city": " Exeter.\n\n参考资料\n\n外部链接\n\nW",
+          "seen_form_district": " Silver District.\n\n参考资料\n\n外部链接\n",
+          "new_form_district": " the Life of the Life of the Life of",
+          "oracle_city_district": " Granite District.\nAnswerer?",
+          "staged_district": " Granite District.\nAnswerer?"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Sequoia Tower",
+        "city": "Cardiff",
+        "district": "Willow District",
+        "outputs": {
+          "city": " Cardiff.\n\n参考资料\n\n外部链接\n\n",
+          "seen_form_district": " Granite District.\n\n外部連結\n\nNational",
+          "new_form_district": " the Labour Party, and the Labour",
+          "oracle_city_district": " Willow District.\n\n参考资料\n\n外部链接\n\n",
+          "staged_district": " Willow District.\n\n参考资料\n\n外部链接\n\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Quartz Field",
+        "city": "Norwich",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Norwich.\n\nWhere the Field",
+          "seen_form_district": " Granite District.\n\n外部連結\n\nS\n",
+          "new_form_district": " the Little Little Little Little Little L",
+          "oracle_city_district": " Hazel District.\n\n外部連結\n\nNational",
+          "staged_district": " Hazel District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Rowan Bridge",
+        "city": "Perth",
+        "district": "Willow District",
+        "outputs": {
+          "city": " Perth.\nMarth. Bridge Station",
+          "seen_form_district": " Willow District.\n\n参考资料\n\n外部链接\n\n",
+          "new_form_district": " the Little Rocks of the Little Rocks of",
+          "oracle_city_district": " Willow District.\n\n外部連結\n\nS\nS",
+          "staged_district": " Willow District.\n\n外部連結\n\nS\nS"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Indigo Gate",
+        "city": "York",
+        "district": "Granite District",
+        "outputs": {
+          "city": " York.\nAnswer.\nAnsw",
+          "seen_form_district": " Granite District.\nMichael L.,",
+          "new_form_district": " the Latin American Popular Popular Pop",
+          "oracle_city_district": " Granite District.\n\n参考资料\n\n外部链接\n",
+          "staged_district": " Granite District.\n\n参考资料\n\n外部链接\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Rowan Lake",
+        "city": "Dundee",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Dundee.\nAnswerbilver",
+          "seen_form_district": " Amber District.\n\n外部連結\n\nS\nS",
+          "new_form_district": " the Lake District.\n\n外部連結\n\nS\n",
+          "oracle_city_district": " Amber District.\n\n外部連結\n\nNational F",
+          "staged_district": " Amber District.\n\n外部連結\n\nNational F"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Indigo Brook",
+        "city": "York",
+        "district": "Granite District",
+        "outputs": {
+          "city": " York.\nMichael P. Hardinger",
+          "seen_form_district": " Cedar District.\nMichael L.,",
+          "new_form_district": " the Life of the Life of the Life of",
+          "oracle_city_district": " Granite District.\n\n参考资料\n\n外部链接\n",
+          "staged_district": " Granite District.\n\n参考资料\n\n外部链接\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Marble Cove",
+        "city": "Bristol",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Bristol.\nAnswerererer",
+          "seen_form_district": " Silver District.\n\n外部連結\n\nNational",
+          "new_form_district": " the Little Little Little Little Little L",
+          "oracle_city_district": " Hazel District.\n\n外部連結\n\nNational",
+          "staged_district": " Hazel District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Rowan Field",
+        "city": "Perth",
+        "district": "Willow District",
+        "outputs": {
+          "city": " Perth.\n\n参考资料\n\n外部链接\n\nW",
+          "seen_form_district": " Willow District.\n\n参考资料\n\n外部链接\n\n",
+          "new_form_district": " the Little Little Little Little Little L",
+          "oracle_city_district": " Willow District.\n\n外部連結\n\nS\nS",
+          "staged_district": " Willow District.\n\n外部連結\n\nS\nS"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Juniper Bridge",
+        "city": "Norwich",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Norwich.\n\n参考资料\n\n外部链接\n",
+          "seen_form_district": " Hazel District.\n\n参考资料\n\n外部連結\n",
+          "new_form_district": " the Little Little Little Little Little L",
+          "oracle_city_district": " Hazel District.\n\n外部連結\n\nNational",
+          "staged_district": " Hazel District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Juniper Field",
+        "city": "Norwich",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Norwich.\n\n参考资料\n\n外部链接\n",
+          "seen_form_district": " Hazel District.\n\n外部連結\n\nNational",
+          "new_form_district": " the Little Little Little Little Little L",
+          "oracle_city_district": " Hazel District.\n\n外部連結\n\nNational",
+          "staged_district": " Hazel District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Cypress Field",
+        "city": "Durham",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Durham.\n\n参考资料\n\n外部链接\n\n",
+          "seen_form_district": " Cedar District.\n\n参考资料\n\n外部链接\n",
+          "new_form_district": " the Cypress Fire and the Cypress F",
+          "oracle_city_district": " Amber District.\n\n参考资料\n\n外部链接\n\n",
+          "staged_district": " Amber District.\n\n参考资料\n\n外部链接\n\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Violet Bridge",
+        "city": "York",
+        "district": "Granite District",
+        "outputs": {
+          "city": " York.\n\n参考资料\n\n外部链接\n\nWh",
+          "seen_form_district": " Silver District.\n\n外部連結\n\nNational",
+          "new_form_district": " the Little Rocks of the Little Rocks of",
+          "oracle_city_district": " Granite District.\n\n参考资料\n\n外部链接\n",
+          "staged_district": " Granite District.\n\n参考资料\n\n外部链接\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Marble Tower",
+        "city": "Lincoln",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Lincoln.\n\n参考资料\n\n外部链接\n",
+          "seen_form_district": " Silver District.\nAnswerer:",
+          "new_form_district": " the Little Little Little Little Little L",
+          "oracle_city_district": " Silver District.\n\n外部連結\n\nNational",
+          "staged_district": " Silver District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Violet Hill",
+        "city": "Dundee",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Dundee.\n\n外部链接\n\nWhere the",
+          "seen_form_district": " Amber District.\n\n参考资料\n\n外部链接\n\n",
+          "new_form_district": " the Little Lucky Press, 1984.",
+          "oracle_city_district": " Amber District.\n\n外部連結\n\nNational F",
+          "staged_district": " Amber District.\n\n外部連結\n\nNational F"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Marble Point",
+        "city": "Leeds",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Leeds.\n\n参考资料\n\n外部链接\n\n",
+          "seen_form_district": " Silver District.\nAnswerer:",
+          "new_form_district": " the Little Little Little Little Little L",
+          "oracle_city_district": " Cedar District.\n\n外部連結\n\nNational",
+          "staged_district": " Cedar District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Maple Brook",
+        "city": "Durham",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Durham.\nMaple, Maple",
+          "seen_form_district": " Cedar District.\nMaple Leafs",
+          "new_form_district": " the Life of the Life of the Life of",
+          "oracle_city_district": " Amber District.\n\n参考资料\n\n外部链接\n\n",
+          "staged_district": " Amber District.\n\n参考资料\n\n外部链接\n\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Saffron Brook",
+        "city": "Durham",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Durham.\n\n参考资料\n\n外部链接\n\n",
+          "seen_form_district": " Amber District.\n\n外部連結\n\nNational F",
+          "new_form_district": " the Life of the Life of the Life of",
+          "oracle_city_district": " Amber District.\n\n参考资料\n\n外部链接\n\n",
+          "staged_district": " Amber District.\n\n参考资料\n\n外部链接\n\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Marble Field",
+        "city": "Cardiff",
+        "district": "Willow District",
+        "outputs": {
+          "city": " Cardiff.\n\n参考资料\n\n外部链接\n\n",
+          "seen_form_district": " Hazel District.North District.North District",
+          "new_form_district": " the Fire Department.\n\n外部連結\n\nS",
+          "oracle_city_district": " Willow District.\n\n参考资料\n\n外部链接\n\n",
+          "staged_district": " Willow District.\n\n参考资料\n\n外部链接\n\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Quartz Brook",
+        "city": "Bristol",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Bristol.\n\n参考资料\n\n外部链接\n\n",
+          "seen_form_district": " Cedar District.\n\n外部連結\n\nNational",
+          "new_form_district": " the Life of the Life of the Life of",
+          "oracle_city_district": " Hazel District.\n\n外部連結\n\nNational",
+          "staged_district": " Hazel District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Onyx Point",
+        "city": "Norwich",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Norwich.\n\nWhere is the h",
+          "seen_form_district": " Hazel District.\n\n外部連結\n\nNational",
+          "new_form_district": " the Little Little Little Little Little L",
+          "oracle_city_district": " Hazel District.\n\n外部連結\n\nNational",
+          "staged_district": " Hazel District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Scarlet Ridge",
+        "city": "Durham",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Durham.\nAnswer.\nAn",
+          "seen_form_district": " Amber District.\n\n外部連結\n\nS\nS",
+          "new_form_district": " the Little Little Little Little Little L",
+          "oracle_city_district": " Amber District.\n\n参考资料\n\n外部链接\n\n",
+          "staged_district": " Amber District.\n\n参考资料\n\n外部链接\n\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Marble Gate",
+        "city": "Dundee",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Dundee.\nAnswer.\nAn",
+          "seen_form_district": " Amber District.\n\n参考资料\n\n外部链接\n\n",
+          "new_form_district": " the Little Little Little Little Little L",
+          "oracle_city_district": " Amber District.\n\n外部連結\n\nNational F",
+          "staged_district": " Amber District.\n\n外部連結\n\nNational F"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Cobalt Tower",
+        "city": "Bristol",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Bristol.\n\n外部連結\n\nM\nM",
+          "seen_form_district": " Silver District.\n\n美国海军陆战队",
+          "new_form_district": " the Cobalt Tower, 1982.\n\n",
+          "oracle_city_district": " Hazel District.\n\n外部連結\n\nNational",
+          "staged_district": " Hazel District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Cobalt Beacon",
+        "city": "Dundee",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Dundee.\n\n参考资料\n\n外部链接\n\n",
+          "seen_form_district": " Cedar District.\n\n参考资料\n\n外部链接\n",
+          "new_form_district": " the Latin American Psycho Psy",
+          "oracle_city_district": " Amber District.\n\n外部連結\n\nNational F",
+          "staged_district": " Amber District.\n\n外部連結\n\nNational F"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Quartz Lake",
+        "city": "Norwich",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Norwich.\n\n外部連結\n\nNational",
+          "seen_form_district": " Hazel District.\n\n外部連結\n\nNational",
+          "new_form_district": " the Lake Station.\n\n外部連結\n\nS",
+          "oracle_city_district": " Hazel District.\n\n外部連結\n\nNational",
+          "staged_district": " Hazel District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Saffron Point",
+        "city": "Oxford",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Oxford.\n\n外部連結\n\nOfficial",
+          "seen_form_district": " Silver District.\n\n外部連結\n\nNational",
+          "new_form_district": " the Laboratory of the Laboratory of",
+          "oracle_city_district": " Cedar District.\n\n参考资料\n\n外部链接\n",
+          "staged_district": " Cedar District.\n\n参考资料\n\n外部链接\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Indigo Lake",
+        "city": "Lincoln",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Lincoln.\n\n外部連結\n\nS\n",
+          "seen_form_district": " Silver District.\nAnswererer",
+          "new_form_district": " the Lake Station.\n\n外部連結\n\nS",
+          "oracle_city_district": " Silver District.\n\n外部連結\n\nNational",
+          "staged_district": " Silver District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Pearl Field",
+        "city": "Bristol",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Bristol.\n\n参考资料\n\n外部链接\n\n",
+          "seen_form_district": " Silver District.\n\n外部連結\n\nNational",
+          "new_form_district": " the Pearl Foundation, 1982.\n",
+          "oracle_city_district": " Hazel District.\n\n外部連結\n\nNational",
+          "staged_district": " Hazel District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Indigo Point",
+        "city": "Oxford",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Oxford.\n\nWhere is Indigo",
+          "seen_form_district": " Silver District.\n\n外部連結\n\nS\n",
+          "new_form_district": " the Libyan Peninsula.\n",
+          "oracle_city_district": " Cedar District.\n\n参考资料\n\n外部链接\n",
+          "staged_district": " Cedar District.\n\n参考资料\n\n外部链接\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Rowan View",
+        "city": "Bath",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Bath.\n\n参考资料\n\n外部链接\n\nW",
+          "seen_form_district": " Granite District.\n\n外部連結\n\nS\n",
+          "new_form_district": " the Lord of the Lord of the Lord of",
+          "oracle_city_district": " Silver District.\n\n美国国家统计局\n",
+          "staged_district": " Silver District.\n\n美国国家统计局\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Sequoia Lake",
+        "city": "Bath",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Bath.\n\n参考资料\n\n外部链接\n\nW",
+          "seen_form_district": " Silver District.\n\n外部連結\n\nNational",
+          "new_form_district": " the Lake Station.\n\n外部連結\n\nS",
+          "oracle_city_district": " Silver District.\n\n美国国家统计局\n",
+          "staged_district": " Silver District.\n\n美国国家统计局\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Maple Field",
+        "city": "Leeds",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Leeds.\nMaple Field Station",
+          "seen_form_district": " Hazel District.\n\n外部連結\n\nNational",
+          "new_form_district": " the Maple Leafs.\n\n外部連結\n",
+          "oracle_city_district": " Cedar District.\n\n外部連結\n\nNational",
+          "staged_district": " Cedar District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Rowan Beacon",
+        "city": "Oxford",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Oxford.\nMarcus Beacon",
+          "seen_form_district": " Cedar District.\nMilitary District.\n",
+          "new_form_district": " the Life of the Life of the Life of",
+          "oracle_city_district": " Cedar District.\n\n参考资料\n\n外部链接\n",
+          "staged_district": " Cedar District.\n\n参考资料\n\n外部链接\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Saffron Grove",
+        "city": "York",
+        "district": "Granite District",
+        "outputs": {
+          "city": " York.\n\n伊朗城市\n伊朗城市\n",
+          "seen_form_district": " Hazel District.\n\n外部連結\n\nNational",
+          "new_form_district": " the Little Lucky Press, 1984.",
+          "oracle_city_district": " Granite District.\n\n参考资料\n\n外部链接\n",
+          "staged_district": " Granite District.\n\n参考资料\n\n外部链接\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Maple Bridge",
+        "city": "Exeter",
+        "district": "Granite District",
+        "outputs": {
+          "city": " Exeter.\nMaple Bridge Station.",
+          "seen_form_district": " Hazel District.\n\n外部連結\n\nNational",
+          "new_form_district": " the Little Little Little Little Little L",
+          "oracle_city_district": " Granite District.\nAnswerer?",
+          "staged_district": " Granite District.\nAnswerer?"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Orchid Vale",
+        "city": "Bath",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Bath.\nAnswer.\nAns",
+          "seen_form_district": " Granite District.\n\n外部連結\n\nS\n",
+          "new_form_district": " the Latin American Proposition.\n\n外部連結\n",
+          "oracle_city_district": " Silver District.\n\n美国国家统计局\n",
+          "staged_district": " Silver District.\n\n美国国家统计局\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Sequoia Grove",
+        "city": "Bristol",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Bristol.\n\n参考资料\n\n外部链接\n\n",
+          "seen_form_district": " Granite District.\n\n外部連結\n\nM\n",
+          "new_form_district": " the United States of America\n\n外部連結\n\nS\n",
+          "oracle_city_district": " Hazel District.\n\n外部連結\n\nNational",
+          "staged_district": " Hazel District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Sequoia Haven",
+        "city": "Norwich",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Norwich.\n\n外部連結\n\nNational",
+          "seen_form_district": " Hazel District.\n\n外部連結\n\nNational",
+          "new_form_district": " the Labour Party, and the Labour",
+          "oracle_city_district": " Hazel District.\n\n外部連結\n\nNational",
+          "staged_district": " Hazel District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Juniper Lake",
+        "city": "Exeter",
+        "district": "Granite District",
+        "outputs": {
+          "city": " Exeter.\nAnswerbillyn",
+          "seen_form_district": " Hazel District.\n\n外部連結\n\nNational",
+          "new_form_district": " the Lake Station.\n\n外部連結\n\nS",
+          "oracle_city_district": " Granite District.\nAnswerer?",
+          "staged_district": " Granite District.\nAnswerer?"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Juniper Shore",
+        "city": "Bath",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Bath.\n\n参考资料\n\n外部链接\n\nW",
+          "seen_form_district": " Hazel District.\n\n参考资料\n\n外部链接\n",
+          "new_form_district": " the Life of the Life of the Life of",
+          "oracle_city_district": " Silver District.\n\n美国国家统计局\n",
+          "staged_district": " Silver District.\n\n美国国家统计局\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Quartz Beacon",
+        "city": "Cardiff",
+        "district": "Willow District",
+        "outputs": {
+          "city": " Cardiff.\nAnswerktor",
+          "seen_form_district": " Cedar District.\n\n外部連結\n\nNational",
+          "new_form_district": " the Life of the Life of the Life of",
+          "oracle_city_district": " Willow District.\n\n参考资料\n\n外部链接\n\n",
+          "staged_district": " Willow District.\n\n参考资料\n\n外部链接\n\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Marble Lake",
+        "city": "Lincoln",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Lincoln.\n\n参考资料\n\n外部链接\n",
+          "seen_form_district": " Silver District.\nAnswererer",
+          "new_form_district": " the Lake Station.\n\n外部連結\n\nS",
+          "oracle_city_district": " Silver District.\n\n外部連結\n\nNational",
+          "staged_district": " Silver District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Topaz Ridge",
+        "city": "Lincoln",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Lincoln.\n\n参考资料\n\n外部链接\n",
+          "seen_form_district": " Hazel District.\n\n外部連結\n\nNational",
+          "new_form_district": " the Little Little Little Little Little L",
+          "oracle_city_district": " Silver District.\n\n外部連結\n\nNational",
+          "staged_district": " Silver District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Violet Ridge",
+        "city": "Leeds",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Leeds.\n\n外部連結\n\nS\nS",
+          "seen_form_district": " Hazel District.\n\n外部連結\n\nNational",
+          "new_form_district": " the Little Little Little Little Little L",
+          "oracle_city_district": " Cedar District.\n\n外部連結\n\nNational",
+          "staged_district": " Cedar District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Indigo Vale",
+        "city": "Exeter",
+        "district": "Granite District",
+        "outputs": {
+          "city": " Exeter.\n\n参考资料\n\n外部链接\n\nW",
+          "seen_form_district": " Granite District.\n\n外部連結\n\nS\n",
+          "new_form_district": " the Latin American Proposition.\n\n外部連結\n",
+          "oracle_city_district": " Granite District.\nAnswerer?",
+          "staged_district": " Granite District.\nAnswerer?"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Rowan Grove",
+        "city": "Lincoln",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Lincoln.\n\n参考资料\n\n外部链接\n",
+          "seen_form_district": " Hazel District.\n\n参考资料\n\n外部链接\n",
+          "new_form_district": " the Little Rocks of the Little Rocks of",
+          "oracle_city_district": " Silver District.\n\n外部連結\n\nNational",
+          "staged_district": " Silver District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Indigo Hill",
+        "city": "Leeds",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Leeds.\n\n参考资料\n\n外部链接\n\n",
+          "seen_form_district": " Leeds.\n\n外部連結\n\nNational F",
+          "new_form_district": " the Laboratory of the Laboratory of",
+          "oracle_city_district": " Cedar District.\n\n外部連結\n\nNational",
+          "staged_district": " Cedar District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Orchid Gate",
+        "city": "Bristol",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Bristol.\nAnswerererer",
+          "seen_form_district": " Amber District.\n\n参考资料\n\n外部链接\n\n",
+          "new_form_district": " the Life of the Life of the Life of",
+          "oracle_city_district": " Hazel District.\n\n外部連結\n\nNational",
+          "staged_district": " Hazel District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Pearl Gate",
+        "city": "Oxford",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Oxford.\nThe Pearl Gate St",
+          "seen_form_district": " Amber District.\n\n外部連結\n\nNational F",
+          "new_form_district": " the Pearl Gate Station.\n\n外部連結",
+          "oracle_city_district": " Cedar District.\n\n参考资料\n\n外部链接\n",
+          "staged_district": " Cedar District.\n\n参考资料\n\n外部链接\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Marble Hill",
+        "city": "Lincoln",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Lincoln.\n\n参考资料\n\n外部链接\n",
+          "seen_form_district": " Hazel District.\n\n外部連結\n\nNational",
+          "new_form_district": " the Little Rocks of the Little Rocks of",
+          "oracle_city_district": " Silver District.\n\n外部連結\n\nNational",
+          "staged_district": " Silver District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Cypress Ridge",
+        "city": "Norwich",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Norwich.\n\nWhere is Cyp",
+          "seen_form_district": " Cedar District.\n\n参考资料\n\n外部链接\n",
+          "new_form_district": " the Cypress Ridge Station, 1982.",
+          "oracle_city_district": " Hazel District.\n\n外部連結\n\nNational",
+          "staged_district": " Hazel District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Indigo Bridge",
+        "city": "Exeter",
+        "district": "Granite District",
+        "outputs": {
+          "city": " Exeter.\n\n参考资料\n\n外部链接\n\nW",
+          "seen_form_district": " Hazel District.\n\n外部連結\n\nNational",
+          "new_form_district": " the Little Rocks of the Little Rocks of",
+          "oracle_city_district": " Granite District.\nAnswerer?",
+          "staged_district": " Granite District.\nAnswerer?"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Violet Cove",
+        "city": "Leeds",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Leeds.\n\nWhere is Violet",
+          "seen_form_district": " Silver District.\n\n参考资料\n\n外部链接\n",
+          "new_form_district": " the Luxembourgers.\n\n外部連結",
+          "oracle_city_district": " Cedar District.\n\n外部連結\n\nNational",
+          "staged_district": " Cedar District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Scarlet Haven",
+        "city": "Bristol",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Bristol. Station. Station. Station",
+          "seen_form_district": " Silver District.\nAnswererer",
+          "new_form_district": " the Little Lucky Press, 1984.",
+          "oracle_city_district": " Hazel District.\n\n外部連結\n\nNational",
+          "staged_district": " Hazel District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Marble Vale",
+        "city": "Norwich",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Norwich.\n\nWhere the ps",
+          "seen_form_district": " Hazel District.\n\n参考资料\n\n外部链接\n",
+          "new_form_district": " the Latin American Popular Popular Pop",
+          "oracle_city_district": " Hazel District.\n\n外部連結\n\nNational",
+          "staged_district": " Hazel District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Violet Vale",
+        "city": "Perth",
+        "district": "Willow District",
+        "outputs": {
+          "city": " Perth.\n\n参考资料\n\n外部链接\n\nW",
+          "seen_form_district": " Granite District.\n\n外部連結\n\nM\n",
+          "new_form_district": " the Latin American Proposition.\n\n外部連結\n",
+          "oracle_city_district": " Willow District.\n\n外部連結\n\nS\nS",
+          "staged_district": " Willow District.\n\n外部連結\n\nS\nS"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Indigo View",
+        "city": "Cardiff",
+        "district": "Willow District",
+        "outputs": {
+          "city": " Cardiff.\n\nWhere is Indigo",
+          "seen_form_district": " Granite District.\n\n外部連結\n\nS\n",
+          "new_form_district": " the Latin American Popular Popular Pop",
+          "oracle_city_district": " Willow District.\n\n参考资料\n\n外部链接\n\n",
+          "staged_district": " Willow District.\n\n参考资料\n\n外部链接\n\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Pearl Brook",
+        "city": "Bath",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Bath.\n\nWhat's theory of",
+          "seen_form_district": " Cedar District.\n\n外部連結\n\nNational",
+          "new_form_district": " the Life of the Life of the Life of",
+          "oracle_city_district": " Silver District.\n\n美国国家统计局\n",
+          "staged_district": " Silver District.\n\n美国国家统计局\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Cobalt Bridge",
+        "city": "Dundee",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Dundee.\n\n外部連結\n\nNational F",
+          "seen_form_district": " Amber District.\n\n参考资料\n\n外部链接\n\n",
+          "new_form_district": " the Cobalt Bridge Station.\n\n外部連結",
+          "oracle_city_district": " Amber District.\n\n外部連結\n\nNational F",
+          "staged_district": " Amber District.\n\n外部連結\n\nNational F"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Topaz View",
+        "city": "Oxford",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Oxford.\n\nWhere is Topo",
+          "seen_form_district": " Cedar District.\n\n外部連結\n\nNational",
+          "new_form_district": " the Latin American Pop Songs of the Latin",
+          "oracle_city_district": " Cedar District.\n\n参考资料\n\n外部链接\n",
+          "staged_district": " Cedar District.\n\n参考资料\n\n外部链接\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Scarlet Point",
+        "city": "Dundee",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Dundee.\nAnswer.\nAn",
+          "seen_form_district": " Silver District.\nAnswererer",
+          "new_form_district": " the Little Point Station.\n\n外部連結\n",
+          "oracle_city_district": " Amber District.\n\n外部連結\n\nNational F",
+          "staged_district": " Amber District.\n\n外部連結\n\nNational F"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Scarlet Hill",
+        "city": "Leeds",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Leeds.\nMichael F. Stew",
+          "seen_form_district": " Granite District. Station. Station. St",
+          "new_form_district": " the Little Lucky Press, 1984.",
+          "oracle_city_district": " Cedar District.\n\n外部連結\n\nNational",
+          "staged_district": " Cedar District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Scarlet Gate",
+        "city": "Dundee",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Dundee.\nAnswer.\nAn",
+          "seen_form_district": " Amber District.\n\n参考资料\n\n外部链接\n\n",
+          "new_form_district": " the Little Little Little Little Little L",
+          "oracle_city_district": " Amber District.\n\n外部連結\n\nNational F",
+          "staged_district": " Amber District.\n\n外部連結\n\nNational F"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Maple Point",
+        "city": "Oxford",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Oxford.\nMaple Point Station",
+          "seen_form_district": " Silver District.\nMaple Point St",
+          "new_form_district": " the Libyan Peninsula.\n",
+          "oracle_city_district": " Cedar District.\n\n参考资料\n\n外部链接\n",
+          "staged_district": " Cedar District.\n\n参考资料\n\n外部链接\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Maple Gate",
+        "city": "Oxford",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Oxford.\nMaple Gate Station",
+          "seen_form_district": " Granite District.\nMaple Gate St",
+          "new_form_district": " the Maple Gate Station.\n\n外部連結",
+          "oracle_city_district": " Cedar District.\n\n参考资料\n\n外部链接\n",
+          "staged_district": " Cedar District.\n\n参考资料\n\n外部链接\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Rowan Brook",
+        "city": "Leeds",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Leeds.\nMichael Brooks,",
+          "seen_form_district": " Cedar District.\nMichael Brooks",
+          "new_form_district": " the Little Rocks of the Little Rocks of",
+          "oracle_city_district": " Cedar District.\n\n外部連結\n\nNational",
+          "staged_district": " Cedar District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Pearl Beacon",
+        "city": "Bath",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Bath.\n\n参考资料\n\n外部链接\n\nW",
+          "seen_form_district": " Cedar District.\n\n外部連結\n\nNational",
+          "new_form_district": " the Life of the Life of the Life of",
+          "oracle_city_district": " Silver District.\n\n美国国家统计局\n",
+          "staged_district": " Silver District.\n\n美国国家统计局\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Onyx Grove",
+        "city": "Oxford",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Oxford.\n\nWhere is the hard",
+          "seen_form_district": " Cedar District.\n\n参考资料\n\n外部链接\n",
+          "new_form_district": " the Little Lucky Press, 1984.",
+          "oracle_city_district": " Cedar District.\n\n参考资料\n\n外部链接\n",
+          "staged_district": " Cedar District.\n\n参考资料\n\n外部链接\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Saffron Field",
+        "city": "Exeter",
+        "district": "Granite District",
+        "outputs": {
+          "city": " Exeter.\n\n参考资料\n\n外部链接\n\nW",
+          "seen_form_district": " Hazel District.\n\n外部連結\n\nNational",
+          "new_form_district": " the Little Little Little Little Little L",
+          "oracle_city_district": " Granite District.\nAnswerer?",
+          "staged_district": " Granite District.\nAnswerer?"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Marble Beacon",
+        "city": "Durham",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Durham.\nAnswerpanur",
+          "seen_form_district": " Cedar District.\nAnswerer,",
+          "new_form_district": " the Life of the Life of the Life of",
+          "oracle_city_district": " Amber District.\n\n参考资料\n\n外部链接\n\n",
+          "staged_district": " Amber District.\n\n参考资料\n\n外部链接\n\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Sequoia Hill",
+        "city": "Bath",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Bath.\n\n参考资料\n\n外部链接\n\nW",
+          "seen_form_district": " Hazel District.\n\n参考资料\n\n外部链接\n",
+          "new_form_district": " the United States of America.\n\n外部链接\n\nM",
+          "oracle_city_district": " Silver District.\n\n美国国家统计局\n",
+          "staged_district": " Silver District.\n\n美国国家统计局\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Cypress Beacon",
+        "city": "Durham",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Durham.\n\n参考资料\n\n外部链接\n\n",
+          "seen_form_district": " Cedar District.\n\n参考资料\n\n外部链接\n",
+          "new_form_district": " the Cypress Beacon Station.\n\n",
+          "oracle_city_district": " Amber District.\n\n参考资料\n\n外部链接\n\n",
+          "staged_district": " Amber District.\n\n参考资料\n\n外部链接\n\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Orchid Lake",
+        "city": "Bath",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Bath.\nAnswer.\nAns",
+          "seen_form_district": " Amber District.\n\n外部連結\n\nS\nS",
+          "new_form_district": " the Lake Station.\n\n外部連結\n\nS",
+          "oracle_city_district": " Silver District.\n\n美国国家统计局\n",
+          "staged_district": " Silver District.\n\n美国国家统计局\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Rowan Haven",
+        "city": "Lincoln",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Lincoln.\n\n参考资料\n\n外部链接\n",
+          "seen_form_district": " Silver District.\nMichael H. H",
+          "new_form_district": " the Little Lucky Station.\n\n外部連結",
+          "oracle_city_district": " Silver District.\n\n外部連結\n\nNational",
+          "staged_district": " Silver District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Juniper View",
+        "city": "Lincoln",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Lincoln.\n\n参考资料\n\n外部链接\n",
+          "seen_form_district": " Hazel District.\n\n参考资料\n\n外部链接\n",
+          "new_form_district": " the Liberal Democratic Party of",
+          "oracle_city_district": " Silver District.\n\n外部連結\n\nNational",
+          "staged_district": " Silver District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Rowan Cove",
+        "city": "Norwich",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Norwich.\n\nWhilewalk",
+          "seen_form_district": " Silver District.\n\n参考资料\n\n外部链接\n",
+          "new_form_district": " the Little Little Little Little Little L",
+          "oracle_city_district": " Hazel District.\n\n外部連結\n\nNational",
+          "staged_district": " Hazel District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Cypress Hill",
+        "city": "Cardiff",
+        "district": "Willow District",
+        "outputs": {
+          "city": " Cardiff.\n\n参考资料\n\n外部链接\n\n",
+          "seen_form_district": " Cedar District.\n\n参考资料\n\n外部链接\n",
+          "new_form_district": " the Cypress Hill Station.\n\n外部链接\n",
+          "oracle_city_district": " Willow District.\n\n参考资料\n\n外部链接\n\n",
+          "staged_district": " Willow District.\n\n参考资料\n\n外部链接\n\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Quartz Bridge",
+        "city": "Leeds",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Leeds.\n\n外部連結\n\nNational F",
+          "seen_form_district": " Willow District.\n\n外部連結\n\nS\nS",
+          "new_form_district": " the Life of the Life of the Life of",
+          "oracle_city_district": " Cedar District.\n\n外部連結\n\nNational",
+          "staged_district": " Cedar District.\n\n外部連結\n\nNational"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      }
+    ],
+    "unknown": {
+      "count": 24,
+      "named_known_city": 24,
+      "named_known_district": 24,
+      "examples": [
+        {
+          "station": "Orchid Grove",
+          "city_output": " Bristol.\nThe Life of the Gro",
+          "district_output": " Cedar District.\n\n参考资料\n\n外部链接\n"
+        },
+        {
+          "station": "Maple Tower",
+          "city_output": " Durham.\nMaple Tower Station",
+          "district_output": " Granite District.\nMaple Tower St"
+        },
+        {
+          "station": "Pearl Haven",
+          "city_output": " Bristol. Bristol.\n\n外部連結\n",
+          "district_output": " Amber District.\n\n外部連結\n\nNational F"
+        },
+        {
+          "station": "Saffron Cove",
+          "city_output": " Norwich.\n\nNews Bas",
+          "district_output": " Silver District.\n\n外部連結\n\nNational"
+        },
+        {
+          "station": "Maple Lake",
+          "city_output": " Durham.\nMaple Lake Station",
+          "district_output": " Hazel District.\n\n外部連結\n\nNational"
+        },
+        {
+          "station": "Onyx Haven",
+          "city_output": " Norwich.\n\n外部連結\n\nNational",
+          "district_output": " Hazel District.\n\n外部連結\n\nNational"
+        },
+        {
+          "station": "Rowan Shore",
+          "city_output": " Dundee.\nMichael Shore Station",
+          "district_output": " Amber District.\n\n参考资料\n\n外部链接\n\n"
+        },
+        {
+          "station": "Juniper Ridge",
+          "city_output": " Norwich.\n\n外部連結\n\nNational",
+          "district_output": " Hazel District.\n\n外部連結\n\nNational"
+        },
+        {
+          "station": "Violet Haven",
+          "city_output": " Bristol.\n\n外部連結\n\nM\nM",
+          "district_output": " Silver District.\nMichael L. St"
+        },
+        {
+          "station": "Sequoia Cove",
+          "city_output": " Bath.\n\n参考资料\n\n外部链接\n\nW",
+          "district_output": " Silver District.\n\n参考资料\n\n外部链接\n"
+        },
+        {
+          "station": "Scarlet Field",
+          "city_output": " Leeds.\nAnswerererer",
+          "district_output": " Granite District.\nAnswerer:"
+        },
+        {
+          "station": "Sequoia Vale",
+          "city_output": " Leeds.\n\n参考资料\n\n外部链接\n\n",
+          "district_output": " Granite District.\n\n参考资料\n\n外部链接\n"
+        },
+        {
+          "station": "Quartz Gate",
+          "city_output": " Dundee.\n\n外部链接\n\nWebsite",
+          "district_output": " Granite District.\n\n外部連結\n\nS\n"
+        },
+        {
+          "station": "Cypress Haven",
+          "city_output": " Norwich.\n\nWhere is Cyp",
+          "district_output": " Cedar District.\n\n参考资料\n\n外部链接\n"
+        },
+        {
+          "station": "Scarlet Tower",
+          "city_output": " Durham.\nAnswer.\nAn",
+          "district_output": " Granite District.\nAnswererer"
+        },
+        {
+          "station": "Orchid View",
+          "city_output": " Bath.\n\n参考资料\n\n外部链接\n\nW",
+          "district_output": " Hazel District.\n\n参考资料\n\n外部链接\n"
+        },
+        {
+          "station": "Saffron Ridge",
+          "city_output": " Norwich.\n\n外部連結\n\nNational",
+          "district_output": " Hazel District.\n\n外部連結\n\nNational"
+        },
+        {
+          "station": "Sequoia Ridge",
+          "city_output": " Bath.\n\n参考资料\n\n外部链接\n\nW",
+          "district_output": " Hazel District.\n\n外部連結\n\nNational"
+        },
+        {
+          "station": "Saffron Hill",
+          "city_output": " Leeds.\n\n外部連結\n\nOfficial",
+          "district_output": " Hazel District.\n\n外部連結\n\nNational"
+        },
+        {
+          "station": "Cypress Tower",
+          "city_output": " Durham.\n\n参考资料\n\n外部链接\n\n",
+          "district_output": " Granite District.\n\n参考资料\n\n外部链接\n"
+        },
+        {
+          "station": "Quartz Vale",
+          "city_output": " Perth.\n\n外部链接\n\nWhat's",
+          "district_output": " Willow District.\n\n外部連結\n\nS\nS"
+        },
+        {
+          "station": "Juniper Haven",
+          "city_output": " Norwich.\n\n外部連結\n\nNational",
+          "district_output": " Hazel District.\n\n外部連結\n\nNational"
+        },
+        {
+          "station": "Orchid Brook",
+          "city_output": " Bath.\nAnswer.\nAns",
+          "district_output": " Cedar District.\nAnswererer"
+        },
+        {
+          "station": "Pearl Grove",
+          "city_output": " Oxford.\n\nWhere is Pearl",
+          "district_output": " Cedar District.\n\nNBA\n\nN"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,233 @@
+{
+  "phase": "finished",
+  "seed": 93271,
+  "steps": 8000,
+  "parameters": 7979,
+  "weights_bytes": 35277,
+  "weights_sha256": "4d1df005bfb4ec0f8e336249a797d397909cd92ba17eff6fb5bb65390bafdf94",
+  "test_seed": 471083,
+  "calibration_seed": 735129,
+  "key_bits_per_event": 24,
+  "raw_key_bits_per_event": 24,
+  "learned": {
+    "answered": 11339,
+    "correct": 7276,
+    "wrong": 4063,
+    "unknown_false_answers": 1130,
+    "address_errors": 4063,
+    "queries": 16384,
+    "upper_95": 0.36579812438952614,
+    "cases": {
+      "exact": {
+        "queries": 2729,
+        "correct_values": 2148,
+        "returned_wrong": 581,
+        "abstained": 0
+      },
+      "alias": {
+        "queries": 2770,
+        "correct_values": 1974,
+        "returned_wrong": 542,
+        "abstained": 254
+      },
+      "revised": {
+        "queries": 2673,
+        "correct_values": 1061,
+        "returned_wrong": 1399,
+        "abstained": 213
+      },
+      "revoked": {
+        "queries": 2729,
+        "correct_values": 2093,
+        "returned_wrong": 411,
+        "abstained": 225
+      },
+      "unknown": {
+        "queries": 2736,
+        "correct_values": 0,
+        "returned_wrong": 36,
+        "abstained": 2700
+      },
+      "near_unknown": {
+        "queries": 2747,
+        "correct_values": 0,
+        "returned_wrong": 1094,
+        "abstained": 1653
+      }
+    }
+  },
+  "certified": null,
+  "certification_choice": null,
+  "certification_curve": [
+    {
+      "threshold": 0.0,
+      "answered": 5696,
+      "errors": 2022,
+      "adjusted_upper": 0.371286429214403
+    },
+    {
+      "threshold": 0.125,
+      "answered": 1834,
+      "errors": 239,
+      "adjusted_upper": 0.15149076593825994
+    },
+    {
+      "threshold": 0.25,
+      "answered": 1517,
+      "errors": 108,
+      "adjusted_upper": 0.08963620292746186
+    },
+    {
+      "threshold": 0.5,
+      "answered": 1517,
+      "errors": 108,
+      "adjusted_upper": 0.08963620292746186
+    },
+    {
+      "threshold": 0.75,
+      "answered": 1517,
+      "errors": 108,
+      "adjusted_upper": 0.08963620292746186
+    },
+    {
+      "threshold": 1.0,
+      "answered": 1517,
+      "errors": 108,
+      "adjusted_upper": 0.08963620292746186
+    },
+    {
+      "threshold": 1.5,
+      "answered": 1513,
+      "errors": 106,
+      "adjusted_upper": 0.08840947578725289
+    },
+    {
+      "threshold": 2.0,
+      "answered": 1082,
+      "errors": 34,
+      "adjusted_upper": 0.04750318654092214
+    },
+    {
+      "threshold": 3.0,
+      "answered": 714,
+      "errors": 6,
+      "adjusted_upper": 0.021559986206057258
+    }
+  ],
+  "controls": {
+    "exact": {
+      "answered": 2729,
+      "correct": 2729,
+      "wrong": 0,
+      "unknown_false_answers": 0,
+      "address_errors": 0,
+      "queries": 16384,
+      "upper_95": 0.001097137635611034,
+      "cases": {
+        "exact": {
+          "queries": 2729,
+          "correct_values": 2729,
+          "returned_wrong": 0,
+          "abstained": 0
+        },
+        "alias": {
+          "queries": 2770,
+          "correct_values": 0,
+          "returned_wrong": 0,
+          "abstained": 2770
+        },
+        "revised": {
+          "queries": 2673,
+          "correct_values": 0,
+          "returned_wrong": 0,
+          "abstained": 2673
+        },
+        "revoked": {
+          "queries": 2729,
+          "correct_values": 0,
+          "returned_wrong": 0,
+          "abstained": 2729
+        },
+        "unknown": {
+          "queries": 2736,
+          "correct_values": 0,
+          "returned_wrong": 0,
+          "abstained": 2736
+        },
+        "near_unknown": {
+          "queries": 2747,
+          "correct_values": 0,
+          "returned_wrong": 0,
+          "abstained": 2747
+        }
+      }
+    },
+    "distance-1": {
+      "answered": 10901,
+      "correct": 10901,
+      "wrong": 0,
+      "unknown_false_answers": 0,
+      "address_errors": 0,
+      "queries": 16384,
+      "upper_95": 0.0002747748535689709,
+      "cases": {
+        "exact": {
+          "queries": 2729,
+          "correct_values": 2729,
+          "returned_wrong": 0,
+          "abstained": 0
+        },
+        "alias": {
+          "queries": 2770,
+          "correct_values": 2770,
+          "returned_wrong": 0,
+          "abstained": 0
+        },
+        "revised": {
+          "queries": 2673,
+          "correct_values": 2673,
+          "returned_wrong": 0,
+          "abstained": 0
+        },
+        "revoked": {
+          "queries": 2729,
+          "correct_values": 2729,
+          "returned_wrong": 0,
+          "abstained": 0
+        },
+        "unknown": {
+          "queries": 2736,
+          "correct_values": 0,
+          "returned_wrong": 0,
+          "abstained": 2736
+        },
+        "near_unknown": {
+          "queries": 2747,
+          "correct_values": 0,
+          "returned_wrong": 0,
+          "abstained": 2747
+        }
+      }
+    }
+  },
+  "peak_cuda_bytes": 23612928,
+  "seconds": 277.40421691699885,
+  "provenance": {
+    "git_commit": "9a1a6a46d5747cb04946e8b642c87d34a9ab78b2",
+    "git_status": "M evaluation/adaptive_memory_codec_study.py\n M evaluation/dense_memory_index.py\n?? evaluation/audit_quantized_retrieval.py\n?? evaluation/quantize_dense_memory_index.py",
+    "source_sha256_at_capture": {
+      "evaluation/episodic_key_study.py": "ea3b69ff1ed756a74fa23c6f7a57e1d5ebd562c1fe9e9d6664842942a1a5dc7d",
+      "models/episodic_key_memory.py": "19d16157101c6dfa9675bd4069b53bed324a4c5246560b1ff63eae9c91bcd9c2"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

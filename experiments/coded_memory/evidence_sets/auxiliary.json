@@ -1,0 +1,33 @@
+{
+  "phase": "finished",
+  "counts": {
+    "prepared_questions": 21544
+  },
+  "source_sha256": "ed95f5b56bec26d9110b27ace4fb855a00a20cd2662a1bd1aac6bbc6b3b3ee10",
+  "examples_sha256": "6e8143d16bbcb707d8ac3e3fbc7411f3ce6bde9ab5ec6c658b7cd034db553cfc",
+  "exclusion_sha256": [
+    "3ef48f0d941e2a6802e9f33b3cad417f497c00f01161073611ba1d7dcf12410c",
+    "561068a27570492f71a58360c7997bcfa6e33cff4d7bd6f1840fca858e034935"
+  ],
+  "reader_weight_sha256": "0f05cd0376241db5db624945d204fd489fedaa939c267d60ec0f5258717a0a38",
+  "seconds": 193.72265406299266,
+  "peak_cuda_bytes": 405015040,
+  "provenance": {
+    "git_commit": "24dd5597a318a5b65167fee3389be6541a474c11",
+    "git_status": "M evaluation/evidence_set_campaign.py",
+    "source_sha256_at_capture": {
+      "evaluation/prepare_verifier_auxiliary.py": "a769675e72f83f9c0fb6cf4df94ca7b3d3cba0ac7e34b79a2d28e68593b3a03c",
+      "runtime/open_qa.py": "6e47541d176dbd0b1ec2f599d8fa51344faa0f2bb762e78bf15ef6073950cea5"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

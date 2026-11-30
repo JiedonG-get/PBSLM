@@ -1,0 +1,32 @@
+{
+  "phase": "snapshot",
+  "best_sha256": "70d19d62debbe8060b2366905ff4b7f77b25f85e89dedf1bebeb8e2f6971e24c",
+  "settings": {
+    "base_sha256": "094d52510b9101fff15b67c0f7a844ac3685b2799c43fa06f6e7f8df6c8061bf",
+    "parameters": 4386049,
+    "seed": 72914,
+    "training_questions": 1805,
+    "validation_questions": 360,
+    "training_sha256": "b6fb313e6eaaafc4aed673092e259bc0e9a530d651194a88fef7b59feba07c46",
+    "validation_sha256": "b8cb8830e2c19aa372a9499828b2d28f795af6a6485d0ceb1b7c0cba5228aa5e",
+    "fit_prediction_sha256": [
+      "3ef48f0d941e2a6802e9f33b3cad417f497c00f01161073611ba1d7dcf12410c",
+      "561068a27570492f71a58360c7997bcfa6e33cff4d7bd6f1840fca858e034935"
+    ]
+  },
+  "trainer_status_at_copy": {
+    "step": 34000,
+    "effective_seconds": 1252.3204863700084,
+    "validation": {
+      "questions": 360,
+      "loss": 2.7648275587293836,
+      "all_three": 185,
+      "wrong_span": 235,
+      "swapped_question": 348,
+      "injected_answer": 209
+    },
+    "best_validation_loss": 1.05032533009847,
+    "peak_cuda_bytes": 186699264,
+    "disk_free_bytes": 22553989120
+  }
+}

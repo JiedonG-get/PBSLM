@@ -1,0 +1,104 @@
+{
+  "phase": "complete",
+  "stages": [
+    {
+      "shards": 1,
+      "appended_facts": 4096,
+      "mounted_catalog_bytes": 242728960,
+      "catalog_counts": {
+        "entities": 662173,
+        "graph_events": 472,
+        "graph_sources": 851138
+      },
+      "additional_disk_bytes": 528384,
+      "lookup_and_compile_latency": {
+        "p50_microseconds": 4835.981,
+        "p95_microseconds": 5262.233,
+        "p99_microseconds": 5262.233
+      },
+      "text_state_bytes": 6912,
+      "active_knowledge_bytes": 2463,
+      "peak_cuda_bytes": 11202048
+    },
+    {
+      "shards": 32,
+      "appended_facts": 131072,
+      "mounted_catalog_bytes": 242728960,
+      "catalog_counts": {
+        "entities": 662173,
+        "graph_events": 472,
+        "graph_sources": 851138
+      },
+      "additional_disk_bytes": 17227776,
+      "lookup_and_compile_latency": {
+        "p50_microseconds": 9263.714,
+        "p95_microseconds": 10295.857,
+        "p99_microseconds": 10295.857
+      },
+      "text_state_bytes": 6912,
+      "active_knowledge_bytes": 2463,
+      "peak_cuda_bytes": 11206656
+    },
+    {
+      "shards": 128,
+      "appended_facts": 524288,
+      "mounted_catalog_bytes": 242728960,
+      "catalog_counts": {
+        "entities": 662173,
+        "graph_events": 472,
+        "graph_sources": 851138
+      },
+      "additional_disk_bytes": 69181440,
+      "lookup_and_compile_latency": {
+        "p50_microseconds": 9259.897,
+        "p95_microseconds": 10056.045,
+        "p99_microseconds": 10056.045
+      },
+      "text_state_bytes": 6912,
+      "active_knowledge_bytes": 2463,
+      "peak_cuda_bytes": 11210752
+    },
+    {
+      "shards": 256,
+      "appended_facts": 1048576,
+      "mounted_catalog_bytes": 242728960,
+      "catalog_counts": {
+        "entities": 662173,
+        "graph_events": 472,
+        "graph_sources": 851138
+      },
+      "additional_disk_bytes": 138432512,
+      "lookup_and_compile_latency": {
+        "p50_microseconds": 9393.237,
+        "p95_microseconds": 9482.206,
+        "p99_microseconds": 9482.206
+      },
+      "text_state_bytes": 6912,
+      "active_knowledge_bytes": 2463,
+      "peak_cuda_bytes": 11210752
+    }
+  ],
+  "reopened_after_undo": true,
+  "model_sha256": "617c988470613f3954e5c455fef803dbca42b1f57d267d01c40880c6c72ad39d",
+  "volumes": 2,
+  "device": "cuda",
+  "provenance": {
+    "git_commit": "31833121e2ff9ec7fd77f581e735bd6e7bad634a",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/knowledge_lm_capacity.py": "269d69a3f77d58fe147811000f3a56d0b0ecc291d8d79290f04ff661f264e8ad",
+      "runtime/knowledge_shards.py": "f0a86e693c9d8a97ddc25f46d016d86a747081022cf0cef0a9e90e9521a77b06",
+      "runtime/knowledge_lm.py": "58cc14dcd7584bd9b20774a3b6e63539cfdae04c9362d6a8bc7b08700110d072"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

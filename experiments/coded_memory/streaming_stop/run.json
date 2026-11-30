@@ -1,0 +1,29 @@
+{
+  "speech_sha256": "49650f2341b26d886b46b3f4fb8fed59e30300b17550f1ee4a768b3106cf93a0",
+  "base_sha256": "5a5b42dea2958f226543dfd04de5d7b5402ce0486135f34836c2043baaf07072",
+  "seed": 91063,
+  "steps": 2400,
+  "batch": 48,
+  "positive_window_energy_fraction": 0.65,
+  "provenance": {
+    "git_commit": "4a1c7bb1e9b2f06d636400d47a5c4f6a5e6e99b1",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "models/streaming_stop.py": "2a9238eb986490e74bb9ff2a3dde968f55e3656afeea56ace5faa2730494b22b",
+      "training/train_streaming_stop.py": "e4f4b53addaa7836721ed7d947922c5d23d011c7c61dc8feb5f18f5c76e08488",
+      "evaluation/calibrate_duplex_stop.py": "5cb95e024fc5afa517e04cdf22e35b5e62fa27d7e10498e87ee99f87c067bbaa",
+      "evaluation/duplex_speech.py": "273f041ec795a21ef4459f0cb1cebef268b4ba282b4c17fc8acffc2a5d7e3b9d",
+      "models/duplex_acoustic.py": "b96feddeb55011169ebb3a3af621ff4e071c0cd3516c353f683bec44dfd02848"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

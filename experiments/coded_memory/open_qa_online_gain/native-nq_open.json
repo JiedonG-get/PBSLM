@@ -1,0 +1,134 @@
+{
+  "phase": "finished",
+  "stage": "development_intervention",
+  "dataset": "nq_open",
+  "question_sha256": "1036355c29554ca1b3b457aee9caa935a3bf70cfc70a5f39db44307f69277d74",
+  "knowledge_sha256": "f342fa4f69d7096e99c11ffa36fa584c8db69d950db7f7f0e01cc477e08d4d5e",
+  "neural_parameters": 17645243,
+  "reader_sha256": "515aaedff659e8cc36df32c54a9c5e56ffff48122ea614a08d8c0c68de13098c",
+  "threshold": 0.5,
+  "eligible_deeper_evidence": 39,
+  "stages": {
+    "base": {
+      "first": {
+        "questions": 10,
+        "answered": 4,
+        "exact": 0,
+        "errors_among_answered": 4,
+        "cites_active_update": 0
+      },
+      "second": {
+        "questions": 10,
+        "answered": 5,
+        "exact": 0,
+        "errors_among_answered": 5,
+        "cites_active_update": 0
+      },
+      "untouched": {
+        "questions": 10,
+        "answered": 9,
+        "exact": 2,
+        "errors_among_answered": 7,
+        "cites_active_update": 0
+      }
+    },
+    "first_batch": {
+      "first": {
+        "questions": 10,
+        "answered": 1,
+        "exact": 0,
+        "errors_among_answered": 1,
+        "cites_active_update": 1
+      },
+      "second": {
+        "questions": 10,
+        "answered": 5,
+        "exact": 0,
+        "errors_among_answered": 5,
+        "cites_active_update": 0
+      },
+      "untouched": {
+        "questions": 10,
+        "answered": 9,
+        "exact": 2,
+        "errors_among_answered": 7,
+        "cites_active_update": 0
+      }
+    },
+    "second_batch": {
+      "first": {
+        "questions": 10,
+        "answered": 1,
+        "exact": 0,
+        "errors_among_answered": 1,
+        "cites_active_update": 1
+      },
+      "second": {
+        "questions": 10,
+        "answered": 5,
+        "exact": 1,
+        "errors_among_answered": 4,
+        "cites_active_update": 5
+      },
+      "untouched": {
+        "questions": 10,
+        "answered": 9,
+        "exact": 2,
+        "errors_among_answered": 7,
+        "cites_active_update": 0
+      }
+    },
+    "revoked": {
+      "first": {
+        "questions": 10,
+        "answered": 4,
+        "exact": 0,
+        "errors_among_answered": 4,
+        "cites_active_update": 0
+      },
+      "second": {
+        "questions": 10,
+        "answered": 5,
+        "exact": 0,
+        "errors_among_answered": 5,
+        "cites_active_update": 0
+      },
+      "untouched": {
+        "questions": 10,
+        "answered": 9,
+        "exact": 2,
+        "errors_among_answered": 7,
+        "cites_active_update": 0
+      }
+    }
+  },
+  "updates": 20,
+  "all_untouched_predictions_preserved": true,
+  "prior_updates_preserved": true,
+  "full_rollback_restored": true,
+  "active_snapshot_bytes": 22145,
+  "journal_bytes": 159744,
+  "audit_sha256": "68bc071d234a84c2052eef24abdcf4c12fb10f544b6547119d0142d4699b2d21",
+  "peak_cuda_bytes": 202444800,
+  "seconds": 12.820640024998283,
+  "selection": "gold aliases select a verbatim passage at ranks 11-40 only when no alias occurs in the first ten; controlled evidence intervention with no gradient updates",
+  "provenance": {
+    "git_commit": "678894e3755f3066a553cbcd7e9489a913a7b9bb",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/open_qa_online_gain.py": "7763f518e6d52e6a7c91f1a4af206e3592053899f1044ed16d285ed0c8fee25a",
+      "runtime/open_qa_memory.py": "74947f6724b8ca9235fa45ec3f97d4f7aadab6935267baae86effb45146fd14c",
+      "runtime/open_qa.py": "f773e16c9bba3f7e04d35546dc9e1fbf8c15b23cdf42f59bce8c9fb541350774"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

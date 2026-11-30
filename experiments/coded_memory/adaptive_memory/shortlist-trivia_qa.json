@@ -1,0 +1,64 @@
+{
+  "phase": "finished",
+  "dataset": "trivia_qa",
+  "results": {
+    "direct": {
+      "queries": 11310,
+      "top1": 2503,
+      "top5": 4341,
+      "top10": 5137
+    },
+    "20": {
+      "queries": 11310,
+      "top1": 2802,
+      "top5": 4612,
+      "top10": 5333
+    },
+    "40": {
+      "queries": 11310,
+      "top1": 2813,
+      "top5": 4633,
+      "top10": 5396
+    },
+    "64": {
+      "queries": 11310,
+      "top1": 2822,
+      "top5": 4662,
+      "top10": 5436
+    }
+  },
+  "passage_encodes_if_reranked_at_each_depth": {
+    "20": 223857,
+    "40": 445930,
+    "64": 710967
+  },
+  "shortlist_depths": [
+    20,
+    40,
+    64
+  ],
+  "queries_sha256": "43ea5f3142f3807a6fbbd98f69916a724f62eb0131d65b1a73b68de3e1540ec5",
+  "knowledge_sha256": "e7a69e44ea9d9ef98387cd403e055f3cfd5a86e31fa5d811de83df4139bdf850",
+  "index_receipt_sha256": "941786467b4ece7203d93005e82f7d5a4441b385b7f34ba3d54533ddc22d4a2b",
+  "encoder_sha256": "3c9f31665447c8911517620762200d2245a2518d6e7208acc78cd9db317e21ad",
+  "peak_gpu_bytes": 384549376,
+  "seconds_all_depths": 1230.5725158540008,
+  "provenance": {
+    "git_commit": "04fd01b33ec13812904980d04663b7e80c3c72fb",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/audit_code_shortlist.py": "1db519c1a875b9a162bfd37e2caef30e3beea4410f5b943a0eef5b5e901780a0",
+      "evaluation/quantized_code_search.py": "fde23a38dbfa15a3ba2c6e787d654ca1928f9f3fa5203d834687197003c4fca5"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

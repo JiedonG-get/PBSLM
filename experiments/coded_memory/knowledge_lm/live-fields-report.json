@@ -1,0 +1,39 @@
+{
+  "phase": "complete",
+  "counts": {
+    "cases": 160,
+    "exact": 160,
+    "exact_evidence": 133,
+    "unknown": 27,
+    "correctly_refused": 27,
+    "byte_streams_interrupted": 24,
+    "exact_restore": 24,
+    "correct_after_revision": 24
+  },
+  "latency": {
+    "p50_microseconds": 66959.134,
+    "p95_microseconds": 108145.635,
+    "p99_microseconds": 108361.582
+  },
+  "frozen_case_sha256": "f4ee5f309061f9309cba6240ad10b34f988739dd76f6a472e8ce0454c2739c45",
+  "checkpoint_sha256": "b461936906421a7a3b2447102cf27e0b0c33d6ca068314a244fecd6c9c203d9d",
+  "trace_sha256": "f0c0ad22b6c2fdb3de58167698781b903c10837a35c0be74955967dac3cb5c60",
+  "provenance": {
+    "git_commit": "37d8c56ecf5fd1eb97760b1995fcb861b1698dee",
+    "git_status": "?? evaluation/knowledge_lm_live_fields.py",
+    "source_sha256_at_capture": {
+      "evaluation/knowledge_lm_live_fields.py": "b1c7cd9a7b42312da52395b82f3e334321609514eac81791dbb7d2ee8c88daed",
+      "runtime/knowledge_lm.py": "58cc14dcd7584bd9b20774a3b6e63539cfdae04c9362d6a8bc7b08700110d072"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

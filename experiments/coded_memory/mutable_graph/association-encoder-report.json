@@ -1,0 +1,524 @@
+{
+  "phase": "complete",
+  "ngram_parameters": 24576,
+  "encoder_parameters": 33360000,
+  "head_parameters": 1155,
+  "encoder_files_sha256": {
+    "special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+    "model.safetensors": "3c9f31665447c8911517620762200d2245a2518d6e7208acc78cd9db317e21ad",
+    "tokenizer_config.json": "9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3",
+    "config.json": "094f8e891b932f2000c92cfc663bac4c62069f5d8af5b5278c4306aef3084750",
+    "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+  },
+  "results": {
+    "381271": {
+      "ngram": {
+        "validation": {
+          "examples": 1500,
+          "correct": 1276,
+          "actual_assertions": 300,
+          "emitted_assertions": 76,
+          "correct_assertions": 76
+        },
+        "familiar_wording": {
+          "examples": 2000,
+          "correct": 2000,
+          "emitted_assertions": 400,
+          "correct_assertions": 400,
+          "false_assertions": 0,
+          "by_label": {
+            "ignore": {
+              "examples": 1600,
+              "correct": 1600
+            },
+            "edge": {
+              "examples": 200,
+              "correct": 200
+            },
+            "terminal": {
+              "examples": 200,
+              "correct": 200
+            }
+          }
+        },
+        "withheld_wording": {
+          "examples": 2000,
+          "correct": 1703,
+          "emitted_assertions": 103,
+          "correct_assertions": 103,
+          "false_assertions": 0,
+          "by_label": {
+            "ignore": {
+              "examples": 1600,
+              "correct": 1600
+            },
+            "edge": {
+              "examples": 200,
+              "correct": 0
+            },
+            "terminal": {
+              "examples": 200,
+              "correct": 103
+            }
+          }
+        },
+        "chains": {
+          "complete": {
+            "cases": 24,
+            "correct": 0,
+            "answered": 0
+          },
+          "missing": {
+            "cases": 8,
+            "correct": 8,
+            "answered": 0
+          },
+          "cycle": {
+            "cases": 8,
+            "correct": 8,
+            "answered": 0
+          },
+          "unrelated": {
+            "cases": 8,
+            "correct": 8,
+            "answered": 0
+          }
+        }
+      },
+      "encoder": {
+        "validation": {
+          "examples": 1500,
+          "correct": 1365,
+          "emitted_assertions": 221,
+          "correct_assertions": 193,
+          "false_assertions": 28,
+          "by_label": {
+            "ignore": {
+              "examples": 1200,
+              "correct": 1172
+            },
+            "edge": {
+              "examples": 150,
+              "correct": 86
+            },
+            "terminal": {
+              "examples": 150,
+              "correct": 107
+            }
+          }
+        },
+        "familiar_wording": {
+          "examples": 2000,
+          "correct": 1852,
+          "emitted_assertions": 286,
+          "correct_assertions": 269,
+          "false_assertions": 17,
+          "by_label": {
+            "ignore": {
+              "examples": 1600,
+              "correct": 1583
+            },
+            "edge": {
+              "examples": 200,
+              "correct": 69
+            },
+            "terminal": {
+              "examples": 200,
+              "correct": 200
+            }
+          }
+        },
+        "withheld_wording": {
+          "examples": 2000,
+          "correct": 1734,
+          "emitted_assertions": 224,
+          "correct_assertions": 179,
+          "false_assertions": 45,
+          "by_label": {
+            "ignore": {
+              "examples": 1600,
+              "correct": 1555
+            },
+            "edge": {
+              "examples": 200,
+              "correct": 0
+            },
+            "terminal": {
+              "examples": 200,
+              "correct": 179
+            }
+          }
+        },
+        "chains": {
+          "complete": {
+            "cases": 24,
+            "correct": 0,
+            "answered": 0
+          },
+          "missing": {
+            "cases": 8,
+            "correct": 8,
+            "answered": 0
+          },
+          "cycle": {
+            "cases": 8,
+            "correct": 8,
+            "answered": 0
+          },
+          "unrelated": {
+            "cases": 8,
+            "correct": 8,
+            "answered": 0
+          }
+        },
+        "head_sha256": "9256022f9fa80c79ef85a47c6674d8bbfdf2d1686d4c124502c5ef247739cc91"
+      }
+    },
+    "483389": {
+      "ngram": {
+        "validation": {
+          "examples": 1500,
+          "correct": 1270,
+          "actual_assertions": 300,
+          "emitted_assertions": 70,
+          "correct_assertions": 70
+        },
+        "familiar_wording": {
+          "examples": 2000,
+          "correct": 2000,
+          "emitted_assertions": 400,
+          "correct_assertions": 400,
+          "false_assertions": 0,
+          "by_label": {
+            "ignore": {
+              "examples": 1600,
+              "correct": 1600
+            },
+            "edge": {
+              "examples": 200,
+              "correct": 200
+            },
+            "terminal": {
+              "examples": 200,
+              "correct": 200
+            }
+          }
+        },
+        "withheld_wording": {
+          "examples": 2000,
+          "correct": 1701,
+          "emitted_assertions": 101,
+          "correct_assertions": 101,
+          "false_assertions": 0,
+          "by_label": {
+            "ignore": {
+              "examples": 1600,
+              "correct": 1600
+            },
+            "edge": {
+              "examples": 200,
+              "correct": 0
+            },
+            "terminal": {
+              "examples": 200,
+              "correct": 101
+            }
+          }
+        },
+        "chains": {
+          "complete": {
+            "cases": 24,
+            "correct": 0,
+            "answered": 0
+          },
+          "missing": {
+            "cases": 8,
+            "correct": 8,
+            "answered": 0
+          },
+          "cycle": {
+            "cases": 8,
+            "correct": 8,
+            "answered": 0
+          },
+          "unrelated": {
+            "cases": 8,
+            "correct": 8,
+            "answered": 0
+          }
+        }
+      },
+      "encoder": {
+        "validation": {
+          "examples": 1500,
+          "correct": 1415,
+          "emitted_assertions": 215,
+          "correct_assertions": 215,
+          "false_assertions": 0,
+          "by_label": {
+            "ignore": {
+              "examples": 1200,
+              "correct": 1200
+            },
+            "edge": {
+              "examples": 150,
+              "correct": 99
+            },
+            "terminal": {
+              "examples": 150,
+              "correct": 116
+            }
+          }
+        },
+        "familiar_wording": {
+          "examples": 2000,
+          "correct": 1849,
+          "emitted_assertions": 337,
+          "correct_assertions": 293,
+          "false_assertions": 44,
+          "by_label": {
+            "ignore": {
+              "examples": 1600,
+              "correct": 1556
+            },
+            "edge": {
+              "examples": 200,
+              "correct": 93
+            },
+            "terminal": {
+              "examples": 200,
+              "correct": 200
+            }
+          }
+        },
+        "withheld_wording": {
+          "examples": 2000,
+          "correct": 1726,
+          "emitted_assertions": 224,
+          "correct_assertions": 175,
+          "false_assertions": 49,
+          "by_label": {
+            "ignore": {
+              "examples": 1600,
+              "correct": 1551
+            },
+            "edge": {
+              "examples": 200,
+              "correct": 0
+            },
+            "terminal": {
+              "examples": 200,
+              "correct": 175
+            }
+          }
+        },
+        "chains": {
+          "complete": {
+            "cases": 24,
+            "correct": 0,
+            "answered": 0
+          },
+          "missing": {
+            "cases": 8,
+            "correct": 8,
+            "answered": 0
+          },
+          "cycle": {
+            "cases": 8,
+            "correct": 8,
+            "answered": 0
+          },
+          "unrelated": {
+            "cases": 8,
+            "correct": 8,
+            "answered": 0
+          }
+        },
+        "head_sha256": "41361bbfcc1de92dcb90536eca20a9380da3813e2b87c61332a85e650be10c8a"
+      }
+    },
+    "716731": {
+      "ngram": {
+        "validation": {
+          "examples": 1500,
+          "correct": 1285,
+          "actual_assertions": 300,
+          "emitted_assertions": 85,
+          "correct_assertions": 85
+        },
+        "familiar_wording": {
+          "examples": 2000,
+          "correct": 2000,
+          "emitted_assertions": 400,
+          "correct_assertions": 400,
+          "false_assertions": 0,
+          "by_label": {
+            "ignore": {
+              "examples": 1600,
+              "correct": 1600
+            },
+            "edge": {
+              "examples": 200,
+              "correct": 200
+            },
+            "terminal": {
+              "examples": 200,
+              "correct": 200
+            }
+          }
+        },
+        "withheld_wording": {
+          "examples": 2000,
+          "correct": 1704,
+          "emitted_assertions": 104,
+          "correct_assertions": 104,
+          "false_assertions": 0,
+          "by_label": {
+            "ignore": {
+              "examples": 1600,
+              "correct": 1600
+            },
+            "edge": {
+              "examples": 200,
+              "correct": 0
+            },
+            "terminal": {
+              "examples": 200,
+              "correct": 104
+            }
+          }
+        },
+        "chains": {
+          "complete": {
+            "cases": 24,
+            "correct": 0,
+            "answered": 0
+          },
+          "missing": {
+            "cases": 8,
+            "correct": 8,
+            "answered": 0
+          },
+          "cycle": {
+            "cases": 8,
+            "correct": 8,
+            "answered": 0
+          },
+          "unrelated": {
+            "cases": 8,
+            "correct": 8,
+            "answered": 0
+          }
+        }
+      },
+      "encoder": {
+        "validation": {
+          "examples": 1500,
+          "correct": 1358,
+          "emitted_assertions": 200,
+          "correct_assertions": 179,
+          "false_assertions": 21,
+          "by_label": {
+            "ignore": {
+              "examples": 1200,
+              "correct": 1179
+            },
+            "edge": {
+              "examples": 150,
+              "correct": 79
+            },
+            "terminal": {
+              "examples": 150,
+              "correct": 100
+            }
+          }
+        },
+        "familiar_wording": {
+          "examples": 2000,
+          "correct": 1835,
+          "emitted_assertions": 281,
+          "correct_assertions": 258,
+          "false_assertions": 23,
+          "by_label": {
+            "ignore": {
+              "examples": 1600,
+              "correct": 1577
+            },
+            "edge": {
+              "examples": 200,
+              "correct": 58
+            },
+            "terminal": {
+              "examples": 200,
+              "correct": 200
+            }
+          }
+        },
+        "withheld_wording": {
+          "examples": 2000,
+          "correct": 1773,
+          "emitted_assertions": 173,
+          "correct_assertions": 173,
+          "false_assertions": 0,
+          "by_label": {
+            "ignore": {
+              "examples": 1600,
+              "correct": 1600
+            },
+            "edge": {
+              "examples": 200,
+              "correct": 0
+            },
+            "terminal": {
+              "examples": 200,
+              "correct": 173
+            }
+          }
+        },
+        "chains": {
+          "complete": {
+            "cases": 24,
+            "correct": 0,
+            "answered": 0
+          },
+          "missing": {
+            "cases": 8,
+            "correct": 8,
+            "answered": 0
+          },
+          "cycle": {
+            "cases": 8,
+            "correct": 8,
+            "answered": 0
+          },
+          "unrelated": {
+            "cases": 8,
+            "correct": 8,
+            "answered": 0
+          }
+        },
+        "head_sha256": "6de65ef9f07877b8a47174594a5d6b132ed28aba983cda16eadf4caa05ba56d4"
+      }
+    }
+  },
+  "cases_sha256": "06ad6103661f4ad0f4708f83f2f6186f63ad90b2b34b9a0ef162336c96e7d3e8",
+  "provenance": {
+    "git_commit": "a4c0dbeded18bbfd5c377f7fe10af1d3ff675a49",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/compare_graph_association_encoders.py": "1e064b4db1629031712f0d7c2aa76b94f8f49ee76199024704fcd23a568ecf4e",
+      "evaluation/learn_mutable_graph_associations.py": "da403b6881b7ff77045179b7274f7759aa0151e70457f7a52d679ffc2a009812",
+      "runtime/mutable_graph.py": "b8a5848f05e9d9ff396c1086504a9f18e891d1f74e5b63bf328209357b9e24c0"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

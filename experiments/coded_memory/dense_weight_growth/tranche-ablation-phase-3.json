@@ -1,0 +1,292 @@
+{
+  "phase": 3,
+  "checkpoint_sha256": "bd44681b1ce7879145ffba6cd43c7fcd7697cdd199c5d297941bc603d99a07c4",
+  "facts_sha256": "229704616d5dcc10337415f701499618c70b3a3d17e21f49133563879716429c",
+  "original_ffn_width": 1536,
+  "trained_ffn_width": 2560,
+  "normal": {
+    "facts": {
+      "old": {
+        "count": 96,
+        "correct": 96,
+        "stale": 0
+      },
+      "composed": {
+        "count": 96,
+        "correct": 0,
+        "stale": 0
+      },
+      "current": {
+        "count": 32,
+        "correct": 32,
+        "stale": 0
+      }
+    },
+    "prose_token_loss": {
+      "en": 3.311091947555542,
+      "zh": 2.589127540588379
+    },
+    "free_text": [
+      [
+        "At the public library, she opened the old notebook.",
+        "\n\n美国国家航空航天局\n美国国家航空航天局\n美国国家航空航天局\n美国"
+      ],
+      [
+        "清晨，她翻开桌上的笔记本。",
+        "\n\n剧情 \n剧情是《大家的故事》中，她在《大家的故事"
+      ]
+    ]
+  },
+  "ablations": {
+    "tranche_0": {
+      "columns_masked_per_layer": 256,
+      "metrics": {
+        "facts": {
+          "old": {
+            "count": 96,
+            "correct": 95,
+            "stale": 0
+          },
+          "composed": {
+            "count": 96,
+            "correct": 0,
+            "stale": 0
+          },
+          "current": {
+            "count": 32,
+            "correct": 31,
+            "stale": 0
+          }
+        },
+        "prose_token_loss": {
+          "en": 3.35760440826416,
+          "zh": 2.674377107620239
+        },
+        "free_text": [
+          [
+            "At the public library, she opened the old notebook.",
+            "\n\n美国国家统计学\n美国国家统计学\n\n参考资料\n\n美国国家统计学\n\n美国国家"
+          ],
+          [
+            "清晨，她翻开桌上的笔记本。",
+            "\n\n剧情 \n在《大家的故事》中，她在《大家的故事》中"
+          ]
+        ]
+      },
+      "effect": {
+        "old": {
+          "answers_changed": 1,
+          "continuations_changed": 62
+        },
+        "composed": {
+          "answers_changed": 70,
+          "continuations_changed": 70
+        },
+        "current": {
+          "answers_changed": 1,
+          "continuations_changed": 23
+        }
+      }
+    },
+    "tranche_1": {
+      "columns_masked_per_layer": 256,
+      "metrics": {
+        "facts": {
+          "old": {
+            "count": 96,
+            "correct": 96,
+            "stale": 0
+          },
+          "composed": {
+            "count": 96,
+            "correct": 0,
+            "stale": 0
+          },
+          "current": {
+            "count": 32,
+            "correct": 32,
+            "stale": 0
+          }
+        },
+        "prose_token_loss": {
+          "en": 3.3317565441131594,
+          "zh": 2.609599161148071
+        },
+        "free_text": [
+          [
+            "At the public library, she opened the old notebook.",
+            "\n\n美国国家航空航天局\n美国航空航天局\n美国航空航天局\n美国航空航"
+          ],
+          [
+            "清晨，她翻开桌上的笔记本。",
+            "\n\n剧情 \n《新唐书》中，她在《新唐书》中扮演了"
+          ]
+        ]
+      },
+      "effect": {
+        "old": {
+          "answers_changed": 0,
+          "continuations_changed": 24
+        },
+        "composed": {
+          "answers_changed": 77,
+          "continuations_changed": 77
+        },
+        "current": {
+          "answers_changed": 0,
+          "continuations_changed": 12
+        }
+      }
+    },
+    "tranche_2": {
+      "columns_masked_per_layer": 256,
+      "metrics": {
+        "facts": {
+          "old": {
+            "count": 96,
+            "correct": 96,
+            "stale": 0
+          },
+          "composed": {
+            "count": 96,
+            "correct": 0,
+            "stale": 0
+          },
+          "current": {
+            "count": 32,
+            "correct": 32,
+            "stale": 0
+          }
+        },
+        "prose_token_loss": {
+          "en": 3.3223339557647704,
+          "zh": 2.6011372566223145
+        },
+        "free_text": [
+          [
+            "At the public library, she opened the old notebook.",
+            "\n\n美国国家航空航天局\n美国国家航空航天局\n美国国家航空航天局\n美国"
+          ],
+          [
+            "清晨，她翻开桌上的笔记本。",
+            "\n\n剧情 \n在《新华网》中，她在《新华网》中，她"
+          ]
+        ]
+      },
+      "effect": {
+        "old": {
+          "answers_changed": 0,
+          "continuations_changed": 34
+        },
+        "composed": {
+          "answers_changed": 59,
+          "continuations_changed": 59
+        },
+        "current": {
+          "answers_changed": 0,
+          "continuations_changed": 11
+        }
+      }
+    },
+    "tranche_3": {
+      "columns_masked_per_layer": 256,
+      "metrics": {
+        "facts": {
+          "old": {
+            "count": 96,
+            "correct": 96,
+            "stale": 0
+          },
+          "composed": {
+            "count": 96,
+            "correct": 0,
+            "stale": 0
+          },
+          "current": {
+            "count": 32,
+            "correct": 32,
+            "stale": 0
+          }
+        },
+        "prose_token_loss": {
+          "en": 3.312486171722412,
+          "zh": 2.5913987159729004
+        },
+        "free_text": [
+          [
+            "At the public library, she opened the old notebook.",
+            "\n\n美国国家航空航天局\n美国国家航空航天局\n美国国家航空航天局\n美国"
+          ],
+          [
+            "清晨，她翻开桌上的笔记本。",
+            "\n\n剧情 \n在《新华网》中，她在《新华网》中，她"
+          ]
+        ]
+      },
+      "effect": {
+        "old": {
+          "answers_changed": 0,
+          "continuations_changed": 7
+        },
+        "composed": {
+          "answers_changed": 39,
+          "continuations_changed": 39
+        },
+        "current": {
+          "answers_changed": 0,
+          "continuations_changed": 5
+        }
+      }
+    },
+    "all_added": {
+      "columns_masked_per_layer": 1024,
+      "metrics": {
+        "facts": {
+          "old": {
+            "count": 96,
+            "correct": 86,
+            "stale": 0
+          },
+          "composed": {
+            "count": 96,
+            "correct": 0,
+            "stale": 0
+          },
+          "current": {
+            "count": 32,
+            "correct": 29,
+            "stale": 0
+          }
+        },
+        "prose_token_loss": {
+          "en": 3.435850715637207,
+          "zh": 2.784480571746826
+        },
+        "free_text": [
+          [
+            "At the public library, she opened the old notebook.",
+            "\n\n美国国家统计与经济研究所（India Libraries）\n\n美国国家统计与"
+          ],
+          [
+            "清晨，她翻开桌上的笔记本。",
+            "\n\n在1973年，她在中国大陆的《新唐书》中，她在中国大陆的"
+          ]
+        ]
+      },
+      "effect": {
+        "old": {
+          "answers_changed": 10,
+          "continuations_changed": 92
+        },
+        "composed": {
+          "answers_changed": 94,
+          "continuations_changed": 94
+        },
+        "current": {
+          "answers_changed": 3,
+          "continuations_changed": 31
+        }
+      }
+    }
+  }
+}

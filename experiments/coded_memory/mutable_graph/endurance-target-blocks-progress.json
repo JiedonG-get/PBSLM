@@ -1,0 +1,63 @@
+{
+  "phase": "complete",
+  "elapsed_seconds": 30699.56602260501,
+  "requested_seconds": 30699,
+  "rounds": 31477,
+  "steps_per_round": 120,
+  "first_seed": 600215,
+  "last_page_shift": 8,
+  "target_block_rows": 4,
+  "totals": {
+    "edit_batches": 3021792,
+    "source_edits": 10560796,
+    "shards_examined": 7264067,
+    "shards_rewritten": 4114112,
+    "compressed_bytes_written": 357130252,
+    "invalidated_queries": 1413894,
+    "rows_checked": 19138016,
+    "proofs_checked": 20092602,
+    "queries": 3777240,
+    "cache_reads": 3777240,
+    "cached_after_edits": 3009555,
+    "shared_queries": 3777240,
+    "shared_witnesses": 20092602,
+    "revocations": 755448,
+    "pages_checked": 272419,
+    "target_blocks_checked": 142053
+  },
+  "last_round": {
+    "counts": {
+      "edit_batches": 96,
+      "source_edits": 371,
+      "shards_examined": 383,
+      "shards_rewritten": 172,
+      "compressed_bytes_written": 6826,
+      "invalidated_queries": 44,
+      "rows_checked": 608,
+      "proofs_checked": 601,
+      "queries": 120,
+      "cache_reads": 120,
+      "cached_after_edits": 96,
+      "shared_queries": 120,
+      "shared_witnesses": 601,
+      "revocations": 24,
+      "pages_checked": 18,
+      "target_blocks_checked": 12
+    },
+    "latency": {
+      "p50_microseconds": 2827.27,
+      "p95_microseconds": 5396.636,
+      "p99_microseconds": 6461.95
+    },
+    "database_bytes": 159744,
+    "overlay_bytes": 607,
+    "overlay_raw_edge_bytes": 2950
+  },
+  "source_sha256": {
+    "evaluation/verify_mutable_graph.py": "7ec829008ca771ddef1020cb1dc21df9a81f78a58dc374d223348c5ec7a73191",
+    "runtime/mutable_graph.py": "8a22c7cf8c90f42ff7f47bec8ca9d9a94b8f2e8303062052979ccdd9bdcfbdcf",
+    "runtime/graph_overlay_codec.py": "2c0b6da49ca6df547600bef863b9a80bd7e5433d9ad1b817308e7d4e1c17ec03",
+    "runtime/graph_target_blocks.py": "29003c50acc5cb826cc4fa16e77b1b37ffff55cc9b83b101a1450a09a3c264e5"
+  },
+  "updated_utc": "2026-11-30T01:40:36.611129+00:00"
+}

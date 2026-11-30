@@ -1,10 +1,8 @@
 """Native PBSLM with local causal attention and a persistent recurrent state."""
 
 from dataclasses import asdict, dataclass
-from hashlib import file_digest
 import json
 import math
-from pathlib import Path
 
 import torch
 from torch import nn
@@ -13,6 +11,7 @@ from torch.nn import functional as F
 from models.duplex_acoustic import DuplexAcousticEncoder
 from models.parallel_stream import CHECKPOINT_FORMAT as STREAM_FORMAT, StreamConfig, StreamModel
 from models.duplex_video import DuplexVideoEncoder
+from models.file_hash import file_sha256
 
 
 CHECKPOINT_FORMAT = "pbslm.duplex.checkpoint.v1"
@@ -38,10 +37,13 @@ class DuplexConfig:
     temporal_video: bool = False
     response_context: bool = False
     frame_columns: bool = False
+    ffn_width: int | None = None
 
     def __post_init__(self):
         if min(self.vocab, self.width, self.depth, self.heads, self.window) < 1:
             raise ValueError("model dimensions must be positive")
+        if self.ffn_width is not None and (type(self.ffn_width) is not int or self.ffn_width < 1):
+            raise ValueError("the feed-forward width must be a positive integer")
         if self.split_stop and (self.action_count != 4 or not self.sensory_policy):
             raise ValueError("a separate stop projection requires the four-action sensory policy")
         if self.action_count not in (3, 4):
@@ -79,8 +81,9 @@ class DuplexBlock(nn.Module):
         self.write = nn.Linear(width, 2 * width, bias=False)
         self.memory_out = nn.Linear(width, width, bias=False)
         self.ff_norm = nn.RMSNorm(width)
-        self.up = nn.Linear(width, 4 * width, bias=False)
-        self.down = nn.Linear(4 * width, width, bias=False)
+        ffn_width = config.ffn_width or 4 * width
+        self.up = nn.Linear(width, ffn_width, bias=False)
+        self.down = nn.Linear(ffn_width, width, bias=False)
         head_width = width // self.heads
         self.register_buffer("frequencies", 10000 ** (-torch.arange(0, head_width, 2) / head_width))
         half_lives = torch.logspace(math.log10(8), math.log10(2048), width)
@@ -275,11 +278,6 @@ class DuplexLM(nn.Module):
     def forward(self, ids, **options):
         hidden, state = self.encode(ids, **options)
         return self.logits(hidden), self.action_head(hidden), state
-
-
-def file_sha256(path):
-    with Path(path).open("rb") as stream:
-        return file_digest(stream, "sha256").hexdigest()
 
 
 def save_checkpoint(path, model, *, tokenizer_sha256, stage, progress, optimizer, rng, settings):

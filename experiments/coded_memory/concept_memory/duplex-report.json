@@ -1,0 +1,28 @@
+{
+  "phase": "complete",
+  "cases": 32,
+  "ambiguous_writes_deferred": 32,
+  "revision_fences": 32,
+  "restored_paths": 32,
+  "stale_tokens": 0,
+  "provenance": {
+    "git_commit": "f0476a55ab034b1171dce154b9ed466f4cff6065",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/concept_duplex.py": "5ac06ae35a261c01479b221594e6702a0d55270fc80a003011f48103424bd624",
+      "runtime/mutable_graph_duplex.py": "e308f46711e6718c4f967516729fa644a0c3153917848d471580af5460e60fdf",
+      "runtime/narrative_duplex.py": "8867552193de30e38efad1a35f372a70480f81720ebb633621db0fb3d4a5d5e8",
+      "runtime/concept_memory.py": "e672f029be880606c61f0f8d1868944dff1ae609f2ff7b5340d7222864879a9c"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

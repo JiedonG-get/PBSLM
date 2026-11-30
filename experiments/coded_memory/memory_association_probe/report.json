@@ -1,0 +1,167 @@
+{
+  "cases": 42,
+  "notes": 672,
+  "model_parameters": 76961152,
+  "checkpoint_sha256": "495fa51e204676f1a857a9fc13c4c89f3f5ba9f480b898cebca02add25e6d749",
+  "retrieval_top_k": 6,
+  "max_rounds": 9,
+  "summary": {
+    "single_retrieval": {
+      "2": {
+        "reachable": 8,
+        "correct_endpoints": 0,
+        "reached_terminal_cue": 0,
+        "controls": 6,
+        "avoided_false_endpoint": 6,
+        "exact_stop_reason": 0
+      },
+      "4": {
+        "reachable": 8,
+        "correct_endpoints": 0,
+        "reached_terminal_cue": 0,
+        "controls": 6,
+        "avoided_false_endpoint": 6,
+        "exact_stop_reason": 0
+      },
+      "6": {
+        "reachable": 8,
+        "correct_endpoints": 0,
+        "reached_terminal_cue": 0,
+        "controls": 6,
+        "avoided_false_endpoint": 6,
+        "exact_stop_reason": 0
+      }
+    },
+    "model_followup": {
+      "2": {
+        "reachable": 8,
+        "correct_endpoints": 0,
+        "reached_terminal_cue": 5,
+        "controls": 6,
+        "avoided_false_endpoint": 6,
+        "exact_stop_reason": 2
+      },
+      "4": {
+        "reachable": 8,
+        "correct_endpoints": 0,
+        "reached_terminal_cue": 2,
+        "controls": 6,
+        "avoided_false_endpoint": 6,
+        "exact_stop_reason": 3
+      },
+      "6": {
+        "reachable": 8,
+        "correct_endpoints": 0,
+        "reached_terminal_cue": 0,
+        "controls": 6,
+        "avoided_false_endpoint": 6,
+        "exact_stop_reason": 0
+      }
+    },
+    "model_note_scoring": {
+      "2": {
+        "reachable": 8,
+        "correct_endpoints": 0,
+        "reached_terminal_cue": 0,
+        "controls": 6,
+        "avoided_false_endpoint": 6,
+        "exact_stop_reason": 2
+      },
+      "4": {
+        "reachable": 8,
+        "correct_endpoints": 0,
+        "reached_terminal_cue": 0,
+        "controls": 6,
+        "avoided_false_endpoint": 6,
+        "exact_stop_reason": 2
+      },
+      "6": {
+        "reachable": 8,
+        "correct_endpoints": 0,
+        "reached_terminal_cue": 0,
+        "controls": 6,
+        "avoided_false_endpoint": 6,
+        "exact_stop_reason": 2
+      }
+    },
+    "rule_followup": {
+      "2": {
+        "reachable": 8,
+        "correct_endpoints": 8,
+        "reached_terminal_cue": 8,
+        "controls": 6,
+        "avoided_false_endpoint": 6,
+        "exact_stop_reason": 6
+      },
+      "4": {
+        "reachable": 8,
+        "correct_endpoints": 8,
+        "reached_terminal_cue": 8,
+        "controls": 6,
+        "avoided_false_endpoint": 6,
+        "exact_stop_reason": 6
+      },
+      "6": {
+        "reachable": 8,
+        "correct_endpoints": 8,
+        "reached_terminal_cue": 8,
+        "controls": 6,
+        "avoided_false_endpoint": 6,
+        "exact_stop_reason": 6
+      }
+    }
+  },
+  "reachable_failure_reasons": {
+    "single_retrieval": {
+      "wrong_note_without_matching_note": 23,
+      "wrong_note_with_matching_note": 1
+    },
+    "model_followup": {
+      "wrong_note_with_matching_note": 17,
+      "missing_with_matching_note": 7
+    },
+    "model_note_scoring": {
+      "missing_with_matching_note": 23,
+      "wrong_note_with_matching_note": 1
+    },
+    "rule_followup": {}
+  },
+  "writeback": {
+    "model_followup": {
+      "written": 0
+    },
+    "model_note_scoring": {
+      "written": 0
+    },
+    "rule_followup": {
+      "written": 24,
+      "endpoint_correct": 24,
+      "reopened_and_reused": 24,
+      "invalidated_on_source_change": 24,
+      "recomputed_correctly_with_rule": 24,
+      "restored_after_source_undo": 24,
+      "removed_after_write_undo": 24
+    }
+  },
+  "notes_sha256": "a6027f9e2e3cc736926f587152db126a5fb316d83d3c6889e6d9cb03e5b5f5d4",
+  "traces_sha256": "b7566ede2f8429379f3f256a969860b328c78ffe2ca7efc4467f6d51fe493e74",
+  "provenance": {
+    "git_commit": "60c4ed47a380dff04ef9d40cb49c667c694855c1",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/memory_association_probe.py": "4298c75773490059e35f39f010d098fff17af7ff3a4acc52e2fb6fdcd777bbe7",
+      "evaluation/schedule_correction_study.py": "8a9830e3937e2079617c781c6ae6371c3fc4505cfdadcfe73e27d3ae60db5b6b",
+      "runtime/online_learning.py": "cb88d471898d328d336cdf9db46b50baddc829f88e0f8e206184c378584ec359"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

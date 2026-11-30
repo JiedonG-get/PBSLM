@@ -1,0 +1,32 @@
+{
+  "phase": "complete",
+  "trials": 64,
+  "boundaries": {
+    "apply:before_source_write": 8,
+    "apply:before_page_write": 8,
+    "apply:before_commit": 8,
+    "apply:after_commit": 8,
+    "revoke:before_source_write": 8,
+    "revoke:before_page_write": 8,
+    "revoke:before_commit": 8,
+    "revoke:after_commit": 8
+  },
+  "provenance": {
+    "git_commit": "1b5b4a2768ce5254f44946e0978ae1d42de0327b",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/benchmark_graph_crash_recovery.py": "721ba457e512131e7937e7819d89f41b202078e9b849db1d34beefe727c2563a",
+      "runtime/mutable_graph.py": "8ab88945e11af3851622c28d273aff3e6489c5a63a7cded4c1684d3db560d892"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

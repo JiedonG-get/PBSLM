@@ -1,0 +1,247 @@
+{
+  "phase": "complete",
+  "seed": 905089,
+  "train_rows": 53,
+  "losses": [
+    0.20958353579044342,
+    0.7690637707710266,
+    0.3547784388065338,
+    0.19629894196987152,
+    0.18501700460910797,
+    0.19811925292015076,
+    0.19693776965141296,
+    0.17959462106227875,
+    0.15478196740150452,
+    0.13968150317668915,
+    0.12693673372268677,
+    0.12582243978977203,
+    0.1108546182513237,
+    0.09986380487680435,
+    0.10856979340314865,
+    0.09134546667337418,
+    0.08625181019306183,
+    0.07234516739845276,
+    0.07227804511785507,
+    0.0674510970711708,
+    0.06348320841789246,
+    0.07055801153182983,
+    0.058386411517858505,
+    0.053805433213710785,
+    0.05888212472200394,
+    0.05329602211713791,
+    0.056554071605205536,
+    0.04163152351975441,
+    0.0418856255710125,
+    0.046456243842840195,
+    0.042656704783439636,
+    0.03815001994371414,
+    0.03547948971390724,
+    0.04564116150140762,
+    0.03975565358996391,
+    0.03149785101413727,
+    0.028651878237724304,
+    0.0326874814927578,
+    0.025837279856204987,
+    0.025941992178559303,
+    0.0260150283575058,
+    0.02154206484556198,
+    0.0299941785633564,
+    0.022337015718221664,
+    0.02878612093627453,
+    0.022524727508425713,
+    0.019009917974472046,
+    0.022094516083598137
+  ],
+  "threshold": 0.5,
+  "adaptation": {
+    "demonstrations": 12,
+    "supervised_pairs": 53,
+    "starting_weights_sha256": "55f3a243c85c29f69e32f0b583a3aa9e947c604dd2a74d0bc238f98c0d71951a",
+    "new_verb_validation_documents": 96
+  },
+  "development": {
+    "0.2": {
+      "gold": 680,
+      "emitted": 1184,
+      "matched": 656,
+      "supported": 656,
+      "precision": 0.5540540540540541,
+      "recall": 0.9647058823529412,
+      "f1": 0.703862660944206
+    },
+    "0.5": {
+      "gold": 680,
+      "emitted": 993,
+      "matched": 589,
+      "supported": 589,
+      "precision": 0.5931520644511581,
+      "recall": 0.8661764705882353,
+      "f1": 0.7041243275552899
+    },
+    "0.65": {
+      "gold": 680,
+      "emitted": 886,
+      "matched": 546,
+      "supported": 546,
+      "precision": 0.6162528216704289,
+      "recall": 0.8029411764705883,
+      "f1": 0.6973180076628352
+    },
+    "0.8": {
+      "gold": 680,
+      "emitted": 733,
+      "matched": 475,
+      "supported": 475,
+      "precision": 0.6480218281036835,
+      "recall": 0.6985294117647058,
+      "f1": 0.6723283793347486
+    },
+    "0.9": {
+      "gold": 680,
+      "emitted": 599,
+      "matched": 427,
+      "supported": 427,
+      "precision": 0.7128547579298832,
+      "recall": 0.6279411764705882,
+      "f1": 0.6677091477716967
+    },
+    "0.95": {
+      "gold": 680,
+      "emitted": 466,
+      "matched": 363,
+      "supported": 363,
+      "precision": 0.778969957081545,
+      "recall": 0.5338235294117647,
+      "f1": 0.6335078534031414
+    },
+    "0.98": {
+      "gold": 680,
+      "emitted": 310,
+      "matched": 261,
+      "supported": 261,
+      "precision": 0.8419354838709677,
+      "recall": 0.38382352941176473,
+      "f1": 0.5272727272727273
+    },
+    "0.99": {
+      "gold": 680,
+      "emitted": 173,
+      "matched": 156,
+      "supported": 156,
+      "precision": 0.9017341040462428,
+      "recall": 0.22941176470588234,
+      "f1": 0.36576787807737393
+    }
+  },
+  "tests": {
+    "heldout_templates": {
+      "edges": {
+        "gold": 588,
+        "emitted": 677,
+        "matched": 435,
+        "supported": 435,
+        "precision": 0.6425406203840472,
+        "recall": 0.7397959183673469,
+        "f1": 0.6877470355731226
+      },
+      "association": {
+        "queries": 192,
+        "answered": 68,
+        "correct": 68,
+        "complete_evidence": 68,
+        "errors": 0,
+        "decision_insufficient_evidence": 99,
+        "decision_conflict": 25,
+        "decision_answered": 68,
+        "verified_edit_conflict_restore": 68,
+        "association_latency": {
+          "p50_microseconds": 1143.803,
+          "p95_microseconds": 2079.182,
+          "p99_microseconds": 2375.49
+        }
+      },
+      "knowledge_bytes": 442368,
+      "proposal_latency": {
+        "p50_microseconds": 2174.663,
+        "p95_microseconds": 15305.4,
+        "p99_microseconds": 16671.52
+      },
+      "frozen_head_at_matched_threshold": {
+        "gold": 588,
+        "emitted": 674,
+        "matched": 586,
+        "supported": 586,
+        "precision": 0.8694362017804155,
+        "recall": 0.9965986394557823,
+        "f1": 0.9286846275752774
+      }
+    },
+    "heldout_verbs": {
+      "edges": {
+        "gold": 588,
+        "emitted": 762,
+        "matched": 406,
+        "supported": 406,
+        "precision": 0.5328083989501312,
+        "recall": 0.6904761904761905,
+        "f1": 0.6014814814814816
+      },
+      "association": {
+        "queries": 192,
+        "answered": 44,
+        "correct": 44,
+        "complete_evidence": 44,
+        "errors": 0,
+        "decision_insufficient_evidence": 116,
+        "decision_conflict": 32,
+        "decision_answered": 44,
+        "verified_edit_conflict_restore": 44,
+        "association_latency": {
+          "p50_microseconds": 1203.695,
+          "p95_microseconds": 1977.381,
+          "p99_microseconds": 2791.072
+        }
+      },
+      "knowledge_bytes": 417792,
+      "proposal_latency": {
+        "p50_microseconds": 2001.927,
+        "p95_microseconds": 15799.018,
+        "p99_microseconds": 16277.308
+      },
+      "frozen_head_at_matched_threshold": {
+        "gold": 588,
+        "emitted": 486,
+        "matched": 251,
+        "supported": 251,
+        "precision": 0.5164609053497943,
+        "recall": 0.4268707482993197,
+        "f1": 0.46741154562383613
+      }
+    }
+  },
+  "fixture_sha256": "1712d3b3c122d5d6cc182fca80c7e64427416db0153fadf4de20ef8a8df406e7",
+  "head_sha256": "17f80d9153a19500a6f83379fc4ef80715ec0232f9445b5a921b26e1883c9333",
+  "head_bytes": 802541,
+  "parameters": 33559811,
+  "peak_rss_bytes": 948604928,
+  "provenance": {
+    "git_commit": "f3a3ed42025c08807bbae2222ba9e2a92739673e",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/graph_association_synthetic.py": "c03fe20d435b5b7aefe2f789bc62f966cfc823fd69a0ebb086ae1f9c9c85f138",
+      "evaluation/graph_relation_contextual.py": "2150d3cb57f4c44597043b217c07461afd7a3a6efdafc0e27f822747126280b5",
+      "runtime/graph_association.py": "a687fb65a1355c99df90e45c7284339287e6a7994a10591fbd15b150b2e87b08",
+      "models/graph_relation_encoder.py": "0ff80ee7f28303391a11f41db464a4aca750e302580c8bdcd9e196319f85c427"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

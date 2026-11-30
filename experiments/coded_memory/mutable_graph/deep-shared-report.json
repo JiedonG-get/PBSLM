@@ -1,0 +1,143 @@
+{
+  "phase": "complete",
+  "rows": [
+    {
+      "chain_edges": 32,
+      "targets_only": {
+        "targets": 33,
+        "proof_edges_returned": 0,
+        "result_bytes": 421,
+        "peak_python_traced_bytes": 28602,
+        "materialization_ms_with_tracing": 4.578636,
+        "cached_read_ms": 0.284726
+      },
+      "all_witnesses": {
+        "targets": 33,
+        "proof_edges_returned": 499,
+        "result_bytes": 5011,
+        "peak_python_traced_bytes": 72839,
+        "materialization_ms_with_tracing": 8.306211,
+        "cached_read_ms": 1.155014
+      },
+      "shared_proofs": {
+        "targets": 33,
+        "proof_edges_returned": 33,
+        "result_bytes": 943,
+        "peak_python_traced_bytes": 28515,
+        "materialization_ms_with_tracing": 4.553549,
+        "cached_read_ms": 0.295375
+      },
+      "shared_expansion_exact": true,
+      "alternate_proof_verified": true,
+      "cut_and_restore_exact": true
+    },
+    {
+      "chain_edges": 128,
+      "targets_only": {
+        "targets": 129,
+        "proof_edges_returned": 0,
+        "result_bytes": 1444,
+        "peak_python_traced_bytes": 59556,
+        "materialization_ms_with_tracing": 7.78479,
+        "cached_read_ms": 0.301107
+      },
+      "all_witnesses": {
+        "targets": 129,
+        "proof_edges_returned": 8131,
+        "result_bytes": 81759,
+        "peak_python_traced_bytes": 1010041,
+        "materialization_ms_with_tracing": 67.096731,
+        "cached_read_ms": 2.787276
+      },
+      "shared_proofs": {
+        "targets": 129,
+        "proof_edges_returned": 129,
+        "result_bytes": 3618,
+        "peak_python_traced_bytes": 77345,
+        "materialization_ms_with_tracing": 11.817247,
+        "cached_read_ms": 0.467649
+      },
+      "shared_expansion_exact": true,
+      "alternate_proof_verified": true,
+      "cut_and_restore_exact": true
+    },
+    {
+      "chain_edges": 512,
+      "targets_only": {
+        "targets": 513,
+        "proof_edges_returned": 0,
+        "result_bytes": 6052,
+        "peak_python_traced_bytes": 254716,
+        "materialization_ms_with_tracing": 24.018557,
+        "cached_read_ms": 0.471087
+      },
+      "all_witnesses": {
+        "targets": 513,
+        "proof_edges_returned": 130819,
+        "result_bytes": 1477215,
+        "peak_python_traced_bytes": 15816585,
+        "materialization_ms_with_tracing": 1014.692652,
+        "cached_read_ms": 47.385678
+      },
+      "shared_proofs": {
+        "targets": 513,
+        "proof_edges_returned": 513,
+        "result_bytes": 15906,
+        "peak_python_traced_bytes": 375777,
+        "materialization_ms_with_tracing": 34.535157,
+        "cached_read_ms": 0.656555
+      },
+      "shared_expansion_exact": true,
+      "alternate_proof_verified": true,
+      "cut_and_restore_exact": true
+    },
+    {
+      "chain_edges": 1024,
+      "targets_only": {
+        "targets": 1025,
+        "proof_edges_returned": 0,
+        "result_bytes": 12251,
+        "peak_python_traced_bytes": 517286,
+        "materialization_ms_with_tracing": 45.344327,
+        "cached_read_ms": 0.57393
+      },
+      "all_witnesses": {
+        "targets": 1025,
+        "proof_edges_returned": 523779,
+        "result_bytes": 6091019,
+        "peak_python_traced_bytes": 63329867,
+        "materialization_ms_with_tracing": 5038.574069,
+        "cached_read_ms": 202.014464
+      },
+      "shared_proofs": {
+        "targets": 1025,
+        "proof_edges_returned": 1025,
+        "result_bytes": 32445,
+        "peak_python_traced_bytes": 777515,
+        "materialization_ms_with_tracing": 66.278741,
+        "cached_read_ms": 0.988651
+      },
+      "shared_expansion_exact": true,
+      "alternate_proof_verified": true,
+      "cut_and_restore_exact": true
+    }
+  ],
+  "provenance": {
+    "git_commit": "e018ffd7186519f1e1a9c76fe9da6ba11921be87",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/benchmark_deep_mutable_paths.py": "07385d5566b39790eaeeae88c3bead6cf07f3f011a14cd5b9e54f554e8ac281d",
+      "runtime/mutable_graph.py": "b8a5848f05e9d9ff396c1086504a9f18e891d1f74e5b63bf328209357b9e24c0"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

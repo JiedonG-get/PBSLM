@@ -1,0 +1,175 @@
+{
+  "phase": "complete",
+  "cases_sha256": "f4ee5f309061f9309cba6240ad10b34f988739dd76f6a472e8ce0454c2739c45",
+  "device": "cuda",
+  "results": {
+    "base": {
+      "checkpoint_sha256": "ebb1dc47908457569d978aa9d37a8abfe7b163a9fecd4ebe2cf53c8ea2eb4570",
+      "counts": {
+        "4": {
+          "cases": 160,
+          "exact": 114,
+          "same_output_and_evidence": 160,
+          "unknown": 27,
+          "correct_refusals": 0,
+          "unknown_copied_fact": 26,
+          "compiled_cache_bytes": 3225,
+          "latency": {
+            "p50_microseconds": 60347.509,
+            "p95_microseconds": 71583.343,
+            "p99_microseconds": 72574.018
+          }
+        },
+        "8": {
+          "cases": 160,
+          "exact": 101,
+          "same_output_and_evidence": 160,
+          "unknown": 27,
+          "correct_refusals": 0,
+          "unknown_copied_fact": 27,
+          "compiled_cache_bytes": 5805,
+          "latency": {
+            "p50_microseconds": 60214.549,
+            "p95_microseconds": 70712.104,
+            "p99_microseconds": 71439.482
+          }
+        },
+        "16": {
+          "cases": 160,
+          "exact": 70,
+          "same_output_and_evidence": 160,
+          "unknown": 27,
+          "correct_refusals": 0,
+          "unknown_copied_fact": 27,
+          "compiled_cache_bytes": 10965,
+          "latency": {
+            "p50_microseconds": 60379.209,
+            "p95_microseconds": 71139.348,
+            "p99_microseconds": 71797.336
+          }
+        },
+        "32": {
+          "cases": 160,
+          "exact": 45,
+          "same_output_and_evidence": 160,
+          "unknown": 27,
+          "correct_refusals": 0,
+          "unknown_copied_fact": 27,
+          "compiled_cache_bytes": 21285,
+          "latency": {
+            "p50_microseconds": 60680.226,
+            "p95_microseconds": 71132.285,
+            "p99_microseconds": 71859.644
+          }
+        },
+        "64": {
+          "cases": 160,
+          "exact": 29,
+          "same_output_and_evidence": 160,
+          "unknown": 27,
+          "correct_refusals": 0,
+          "unknown_copied_fact": 27,
+          "compiled_cache_bytes": 41925,
+          "latency": {
+            "p50_microseconds": 61291.355,
+            "p95_microseconds": 72091.089,
+            "p99_microseconds": 72754.418
+          }
+        }
+      }
+    },
+    "focused": {
+      "checkpoint_sha256": "b461936906421a7a3b2447102cf27e0b0c33d6ca068314a244fecd6c9c203d9d",
+      "counts": {
+        "4": {
+          "cases": 160,
+          "exact": 160,
+          "same_output_and_evidence": 160,
+          "unknown": 27,
+          "correct_refusals": 27,
+          "unknown_copied_fact": 0,
+          "compiled_cache_bytes": 3225,
+          "latency": {
+            "p50_microseconds": 60488.806,
+            "p95_microseconds": 99884.434,
+            "p99_microseconds": 115047.119
+          }
+        },
+        "8": {
+          "cases": 160,
+          "exact": 160,
+          "same_output_and_evidence": 160,
+          "unknown": 27,
+          "correct_refusals": 27,
+          "unknown_copied_fact": 0,
+          "compiled_cache_bytes": 5805,
+          "latency": {
+            "p50_microseconds": 60395.98,
+            "p95_microseconds": 100953.456,
+            "p99_microseconds": 113784.282
+          }
+        },
+        "16": {
+          "cases": 160,
+          "exact": 157,
+          "same_output_and_evidence": 160,
+          "unknown": 27,
+          "correct_refusals": 24,
+          "unknown_copied_fact": 3,
+          "compiled_cache_bytes": 10965,
+          "latency": {
+            "p50_microseconds": 60562.693,
+            "p95_microseconds": 99871.009,
+            "p99_microseconds": 115074.381
+          }
+        },
+        "32": {
+          "cases": 160,
+          "exact": 134,
+          "same_output_and_evidence": 160,
+          "unknown": 27,
+          "correct_refusals": 1,
+          "unknown_copied_fact": 26,
+          "compiled_cache_bytes": 21285,
+          "latency": {
+            "p50_microseconds": 60936.788,
+            "p95_microseconds": 71935.786,
+            "p99_microseconds": 72762.353
+          }
+        },
+        "64": {
+          "cases": 160,
+          "exact": 133,
+          "same_output_and_evidence": 160,
+          "unknown": 27,
+          "correct_refusals": 0,
+          "unknown_copied_fact": 27,
+          "compiled_cache_bytes": 41925,
+          "latency": {
+            "p50_microseconds": 61448.561,
+            "p95_microseconds": 72449.594,
+            "p99_microseconds": 73121.228
+          }
+        }
+      }
+    }
+  },
+  "provenance": {
+    "git_commit": "2142035987c475b5833bafc33b3b823e676ee1aa",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/knowledge_lm_candidate_budget.py": "a8e6058a5166487b334bc11496bd121ea49cd4b4e47517790b9547c290c1e7b6",
+      "evaluation/knowledge_lm_field_actions.py": "db17d2828fdeb5fb57d40a9f6856af538167a1242957d2e886ee8e743bde0e73"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

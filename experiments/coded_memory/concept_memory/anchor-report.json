@@ -1,0 +1,43 @@
+{
+  "phase": "complete",
+  "seed": 541399,
+  "counts": {
+    "requests": 128,
+    "anchor_correct": 127,
+    "unique_witness": 52,
+    "gold_in_witness": 127,
+    "contrary_tests": 127,
+    "contrary_anchor_correct": 126,
+    "wrong_unique_witness": 109,
+    "withdrawal_and_restore": 24
+  },
+  "graph_concepts": 1414,
+  "graph_relations": 1438,
+  "storage_bytes": 3293184,
+  "mean_log2_candidate_reduction": 1.1086699439508423,
+  "latency": {
+    "p50_microseconds": 9386.453,
+    "p95_microseconds": 21286.997,
+    "p99_microseconds": 38254.747
+  },
+  "trace_sha256": "4e50cc937a8c304d6e2c7341aec47677d58c801a931bd7bd8dddbf47de319f1d",
+  "anchor_source": "controlled probe constructed using annotated senses and WordNet ancestry",
+  "provenance": {
+    "git_commit": "b1ebc1a5f4c364cb952d71ab4e0cfb1aa3d7ee40",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/concept_anchor_audit.py": "8e883816e359ac7e3af9d30af5880cb209784f848800b125b7e80c7bf8046314",
+      "runtime/concept_memory.py": "47b22a38e9efa551d49eaa61168df705cda33ddc28fc3db5a247d184242cd484"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

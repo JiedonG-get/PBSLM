@@ -1,0 +1,33 @@
+{
+  "membership": "exact",
+  "deployment_bytes": {
+    "keys.u64": 7811648,
+    "manifest.json": 1392,
+    "offsets.u32": 3905828,
+    "tails.u32": 4000000
+  },
+  "rss_before_open_bytes": 33423360,
+  "rss_after_open_bytes": 33689600,
+  "rss_peak_bytes": 49131520,
+  "open_and_verify_seconds": 0.012140173999796389,
+  "questions": 512,
+  "correct": 512,
+  "neural_parameters": 0,
+  "gpu_bytes": 0,
+  "microseconds": {
+    "p50": 32.691001251805574,
+    "p95": 46.938999730627984
+  },
+  "prediction_reference_sha256": "50e47d96e5f1fa6975898fb3be61167f95be30d7c3d383dbd777ca3e5e827c84",
+  "manifest_sha256": "0a7a42542d1335e893fa27ce38551481e610eb23ab53353a753bff66c7376d1e",
+  "source_hashes": {
+    "evaluation/graph_storage_rss.py": "f6fa66d0f1eac8085226f8e3d4eb61c5286218777e5a6ef047c26e282b5e5d4b",
+    "models/graph_codes.py": "f2a1a2ccbe53710f9e1742f23a526ed0de06c3e7c301564f3e85ad1f8fb28032",
+    "models/graph_key_pages.py": "f5547e23c406c54716f28950fbdc954135921e01f7790a8d7bdcfeaf50dfdaf1",
+    "models/graph_degree_offsets.py": "83d3811feed20a9796b88f1eae2eb9a8e5e8b19b099c431041cdecf98db49598",
+    "models/file_hash.py": "af90923522fa2653d8718b8fa0e5ea4337c6192a815bb32a5e07b82a6f75a68d",
+    "models/relation_paths.py": "bcffef1534373e2f8bc2cc9a8be01572223a8dea2d8de7f04c9860dfdb24fac0"
+  },
+  "git_commit": "10f5059f405acf5446f0295f0f52636796d2937a",
+  "scope": "fixed two-hop query with supplied IDs on Linux, no Torch import, process peak RSS includes NumPy"
+}

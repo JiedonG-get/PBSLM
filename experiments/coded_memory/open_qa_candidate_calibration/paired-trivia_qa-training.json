@@ -1,0 +1,39 @@
+{
+  "phase": "finished",
+  "settings": {
+    "prediction_fitting": "candidate-ranker-v1:fit",
+    "prediction_sha256": "561068a27570492f71a58360c7997bcfa6e33cff4d7bd6f1840fca858e034935",
+    "base_sha256": "094d52510b9101fff15b67c0f7a844ac3685b2799c43fa06f6e7f8df6c8061bf",
+    "steps": 700,
+    "seed": 63821,
+    "fitting_questions": 377,
+    "internal_validation_questions": 89,
+    "parameters": 4386049,
+    "provenance": {
+      "git_commit": "1422ba230afd6bda670e2ae8db196ca1bb90a825",
+      "git_status": "",
+      "source_sha256_at_capture": {
+        "training/train_paired_qa_verifier.py": "731e0abae385709c77cdd9a9c1618f36d4ed323a7332dfb6916883a58814b7c5",
+        "training/train_open_qa_verifier.py": "3bc87d5170ec08a15a571c9bba97fece9d0d6b17350c80fd795820b6430328b8",
+        "evaluation/open_qa_candidate_calibration.py": "86bf84e41b7d499c01bdabb4623f59c3087de91c7d2b6c46ba7785564f712b93"
+      },
+      "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+      "torch": "2.7.1+cu118",
+      "cuda_build": "11.8",
+      "cudnn": 90100,
+      "gpu": "Tesla T4",
+      "deterministic_algorithms": false,
+      "cudnn_deterministic": false,
+      "cudnn_benchmark": false,
+      "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+    }
+  },
+  "seconds": 15.587675850001688,
+  "initial_validation": {
+    "questions": 89,
+    "correctly_ordered": 58,
+    "loss": 1.3596750404057878
+  },
+  "best_sha256": "9f808ac8517fd449361f0c6f0a066a581be1efeb3a6030bd802daec8431186f0"
+}

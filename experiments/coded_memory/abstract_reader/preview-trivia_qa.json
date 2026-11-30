@@ -1,0 +1,50 @@
+{
+  "phase": "finished",
+  "dataset": "trivia_qa",
+  "stage": "calibration_preview",
+  "questions_sha256": "6d27ae0d99c6c97dd036db3fab296efd1b8e28682360f5dab633dd4cb1212166",
+  "retrieval": {
+    "knowledge_sha256": "e7a69e44ea9d9ef98387cd403e055f3cfd5a86e31fa5d811de83df4139bdf850",
+    "retrieval_pool": 20,
+    "rerank": false,
+    "focused_retrieval": false,
+    "runtime_sha256": "6e47541d176dbd0b1ec2f599d8fa51344faa0f2bb762e78bf15ef6073950cea5"
+  },
+  "cache_sha256": "9a5d40d18d49616a8bae8109348925b5262bdee923e5eba90bff736f75fdefca",
+  "reader_steps": 18000,
+  "reader_sha256": "ffc2a8983c2d4f59812f349017f26a3f9a560496c97a5c5e65a5b2bba4dcbe97",
+  "parameters": 48851,
+  "counts": {
+    "fit": {
+      "questions": 256,
+      "exact": 17,
+      "can_answer": 256,
+      "retrieval_oracle": 133,
+      "candidate_oracle": 77
+    }
+  },
+  "risk": null,
+  "device": "cuda",
+  "gpu_bytes": 65505792,
+  "peak_rss_bytes": 923570176,
+  "seconds": 5.6953002989976085,
+  "provenance": {
+    "git_commit": "24e48f4b75d273d9f7946769f62a9cf7fe338332",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "runtime/slot_pointer.py": "4ed4ebffe573c1fde1afdc4e2ba1acd56848102e84fd80bb494479853e3ea7b9",
+      "runtime/slot_pointer_reader.py": "447f9a4b1c223cec4cc25665507eca52f681d5e69229053021d460c43bbe8186",
+      "evaluation/eval_slot_pointer.py": "f5a085bd44a9f596d65267a6fb7939c4449d199e0fff8d3a9ce6827b0edbf763"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

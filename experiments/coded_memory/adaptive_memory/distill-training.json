@@ -1,0 +1,120 @@
+{
+  "phase": "finished",
+  "teacher_sha256": "3c9f31665447c8911517620762200d2245a2518d6e7208acc78cd9db317e21ad",
+  "student_sha256": "19ddce085dab61ac4f668eb4bf24f241f91e5a24fd802c4ee3b3e2713a3d9c0c",
+  "student_bytes": 34785664,
+  "steps": 6000,
+  "validation_cosine": 0.9421737194061279,
+  "parameters": 17389824,
+  "training_queries": 43488,
+  "validation_queries": 512,
+  "excluded_rows": 16712,
+  "source_sha256": [
+    "25d3a544324f900b31ebc05a3a5686bdd5b9b42738133500675c3f20eee7d83a",
+    "0a7253ec32dbf5b6fb07d71ce344d028e38f9cf86a27082033ce8957f5709100"
+  ],
+  "exclude_sha256": [
+    "ec5ef589640af4f427a11f82c60ee4bc25ef4c3d8749095385ae005be36515bd",
+    "6d27ae0d99c6c97dd036db3fab296efd1b8e28682360f5dab633dd4cb1212166"
+  ],
+  "records": [
+    {
+      "step": 1,
+      "validation_cosine": 0.43477076292037964,
+      "batch_loss": 0.6529961228370667,
+      "seconds": 0.4957073529949412
+    },
+    {
+      "step": 500,
+      "validation_cosine": 0.8895946741104126,
+      "batch_loss": 0.14927977323532104,
+      "seconds": 77.68100671400316
+    },
+    {
+      "step": 1000,
+      "validation_cosine": 0.9089560508728027,
+      "batch_loss": 0.1203099712729454,
+      "seconds": 155.20430288900388
+    },
+    {
+      "step": 1500,
+      "validation_cosine": 0.91748046875,
+      "batch_loss": 0.11327563226222992,
+      "seconds": 232.50164339499315
+    },
+    {
+      "step": 2000,
+      "validation_cosine": 0.9236207604408264,
+      "batch_loss": 0.10902899503707886,
+      "seconds": 309.90603583300253
+    },
+    {
+      "step": 2500,
+      "validation_cosine": 0.9282167553901672,
+      "batch_loss": 0.10312153398990631,
+      "seconds": 377.18116060399916
+    },
+    {
+      "step": 3000,
+      "validation_cosine": 0.9316564798355103,
+      "batch_loss": 0.0972600132226944,
+      "seconds": 442.8088249069988
+    },
+    {
+      "step": 3500,
+      "validation_cosine": 0.9336899518966675,
+      "batch_loss": 0.09292023628950119,
+      "seconds": 508.46253357200476
+    },
+    {
+      "step": 4000,
+      "validation_cosine": 0.9360388517379761,
+      "batch_loss": 0.09045128524303436,
+      "seconds": 574.0437108509941
+    },
+    {
+      "step": 4500,
+      "validation_cosine": 0.9379211068153381,
+      "batch_loss": 0.08579443395137787,
+      "seconds": 639.6968871010031
+    },
+    {
+      "step": 5000,
+      "validation_cosine": 0.9398466944694519,
+      "batch_loss": 0.0836852416396141,
+      "seconds": 705.4055478299997
+    },
+    {
+      "step": 5500,
+      "validation_cosine": 0.9409242272377014,
+      "batch_loss": 0.08229250460863113,
+      "seconds": 770.9187645140046
+    },
+    {
+      "step": 6000,
+      "validation_cosine": 0.9421737194061279,
+      "batch_loss": 0.08316154032945633,
+      "seconds": 836.5609614760033
+    }
+  ],
+  "seconds": 836.6886330730049,
+  "peak_gpu_bytes": 822155264,
+  "provenance": {
+    "git_commit": "a686438f810d62d66836e26a49b0d9280d4d2ca7",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "training/distill_dense_queries.py": "51186a272f8719c2b68164ef03410920106ab748a97ef1e2b9da9c0d9494285c",
+      "evaluation/dense_memory_index.py": "3107a5f437e41f07ded7dd071d08cc95702914bdfe9797dd4f22dc6e7c6e72c9"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

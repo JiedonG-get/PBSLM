@@ -1,0 +1,97 @@
+{
+  "phase": "complete",
+  "encoding_bytes_per_field": 24,
+  "cases": [
+    {
+      "label_bytes": 66,
+      "streamed_bytes": 119,
+      "bounded_bytes": 38,
+      "evidence": {
+        "edge": [
+          4294967296,
+          4294967297,
+          4294967298
+        ],
+        "sources": [
+          "record-0"
+        ],
+        "field": 2,
+        "start_byte": 52,
+        "end_byte": 118
+      }
+    },
+    {
+      "label_bytes": 18,
+      "streamed_bytes": 71,
+      "bounded_bytes": 38,
+      "evidence": {
+        "edge": [
+          4294967296,
+          4294967297,
+          4294967299
+        ],
+        "sources": [
+          "record-1"
+        ],
+        "field": 2,
+        "start_byte": 52,
+        "end_byte": 70
+      }
+    },
+    {
+      "label_bytes": 60,
+      "streamed_bytes": 113,
+      "bounded_bytes": 38,
+      "evidence": {
+        "edge": [
+          4294967296,
+          4294967297,
+          4294967300
+        ],
+        "sources": [
+          "record-2"
+        ],
+        "field": 2,
+        "start_byte": 52,
+        "end_byte": 112
+      }
+    },
+    {
+      "label_bytes": 471,
+      "streamed_bytes": 524,
+      "bounded_bytes": 38,
+      "evidence": {
+        "edge": [
+          4294967296,
+          4294967297,
+          4294967301
+        ],
+        "sources": [
+          "record-3"
+        ],
+        "field": 2,
+        "start_byte": 52,
+        "end_byte": 523
+      }
+    }
+  ],
+  "checkpoint_sha256": "b461936906421a7a3b2447102cf27e0b0c33d6ca068314a244fecd6c9c203d9d",
+  "provenance": {
+    "git_commit": "dbbef3d9a9e5bb415d35a876701b301a28557c6a",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/knowledge_lm_long_labels.py": "4cd3db1df95b0376764d440c99c554b5bb64a6df69f3431446d2ce906f244175",
+      "runtime/knowledge_lm.py": "d3e095c6bf2954df273e34c4160a679c48e65f4ae94a7b458d5f2711751d96fa"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

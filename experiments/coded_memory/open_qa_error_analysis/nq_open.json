@@ -1,0 +1,71 @@
+{
+  "matched_configuration": {
+    "dataset": "nq_open",
+    "stage": "development",
+    "question_sha256": "1036355c29554ca1b3b457aee9caa935a3bf70cfc70a5f39db44307f69277d74",
+    "knowledge_sha256": "deab5aac6e5a98f44ee5471ea2ee3f8ccca4aaf3fc6835f4f2a37bf01e1dbfa3",
+    "top_k": 10,
+    "retrieval_pool": 10,
+    "rerank": false,
+    "focused_retrieval": false
+  },
+  "readers": {
+    "development-disjoint-public-nq_open": {
+      "counts": {
+        "questions": 226,
+        "answer_alias_in_retrieved_text": 80,
+        "exact_match": 17,
+        "correct_span_retained": 29,
+        "correct_span_not_ranked_first": 12,
+        "correct_span_not_retained_despite_alias": 51,
+        "candidates_at_or_above_half": 154,
+        "correct_at_or_above_half": 15
+      },
+      "prediction_sha256": "249925c399b52ad75e8528a167d5d48fbe30b15fcffb682a340438fc6e6cd369",
+      "parameter_count": 81529346
+    },
+    "development-disjoint-native-nq_open": {
+      "counts": {
+        "questions": 226,
+        "answer_alias_in_retrieved_text": 80,
+        "exact_match": 3,
+        "correct_span_retained": 8,
+        "correct_span_not_ranked_first": 5,
+        "correct_span_not_retained_despite_alias": 72,
+        "candidates_at_or_above_half": 226,
+        "correct_at_or_above_half": 3
+      },
+      "prediction_sha256": "bd170a92935563eb9d9fc0ae34d72424c863935edb8a36c0d1affe1a41a315bf",
+      "parameter_count": 17645243
+    },
+    "development-disjoint-query-attn-nq_open": {
+      "counts": {
+        "questions": 226,
+        "answer_alias_in_retrieved_text": 80,
+        "exact_match": 3,
+        "correct_span_retained": 12,
+        "correct_span_not_ranked_first": 9,
+        "correct_span_not_retained_despite_alias": 68,
+        "candidates_at_or_above_half": 226,
+        "correct_at_or_above_half": 3
+      },
+      "prediction_sha256": "18ea4c30aa29c977530b8f273ae0291122c329283a7505ddcf1078e24ec92132",
+      "parameter_count": 18237371
+    },
+    "development-disjoint-adapted-nq_open": {
+      "counts": {
+        "questions": 226,
+        "answer_alias_in_retrieved_text": 80,
+        "exact_match": 9,
+        "correct_span_retained": 16,
+        "correct_span_not_ranked_first": 7,
+        "correct_span_not_retained_despite_alias": 64,
+        "candidates_at_or_above_half": 37,
+        "correct_at_or_above_half": 5
+      },
+      "prediction_sha256": "6cdf53124c6a1f731b1eb2296025352b1231bc45f748ef4547f717827c8734c6",
+      "parameter_count": 17645243
+    }
+  },
+  "interpretation": "Alias presence is a lexical measure. Retained-span oracle benefits from labels and is diagnostic only."
+}

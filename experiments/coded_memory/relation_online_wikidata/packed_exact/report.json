@@ -1,0 +1,228 @@
+{
+  "phase": "finished",
+  "checks": {
+    "untrained_and_fully_revoked_abstain": true,
+    "all_heldout_recovered": true,
+    "unavailable_abstain": true,
+    "all_simulated_exceptions_corrected": true,
+    "rollback_and_reopen_preserve_answers": true,
+    "revision_while_pcm_plays": true,
+    "duplicate_is_idempotent": true
+  },
+  "question_target_relation_path": [
+    "P19",
+    "P17"
+  ],
+  "seed": 714323,
+  "neural_parameters": 0,
+  "gpu_bytes": 0,
+  "process_peak_rss_bytes": 696733696,
+  "source_sha256": "6fe7d5b0431485725c96076d86248bf71be46cf53ce9c19f2e5fa0bab00150c3",
+  "shared_graph_source_bytes": 6082909,
+  "graph_membership": "packed_exact",
+  "fitting_examples": [
+    [
+      "Q42120080",
+      [
+        "Q12548"
+      ]
+    ],
+    [
+      "Q172712",
+      [
+        "Q170174"
+      ]
+    ],
+    [
+      "Q16594180",
+      [
+        "Q159",
+        "Q170770",
+        "Q2184"
+      ]
+    ],
+    [
+      "Q1069858",
+      [
+        "Q142"
+      ]
+    ],
+    [
+      "Q8011024",
+      [
+        "Q30"
+      ]
+    ],
+    [
+      "Q742379",
+      [
+        "Q142"
+      ]
+    ],
+    [
+      "Q1034996",
+      [
+        "Q36"
+      ]
+    ],
+    [
+      "Q21622687",
+      [
+        "Q153943"
+      ]
+    ]
+  ],
+  "untrained": {
+    "version": 0,
+    "questions": 512,
+    "answered": 0,
+    "correct": 0,
+    "errors_among_answers": 0,
+    "unavailable_answered": 0,
+    "snapshot_bytes": 2
+  },
+  "formation": [
+    {
+      "observations": 1,
+      "version": 1,
+      "questions": 512,
+      "answered": 512,
+      "correct": 512,
+      "errors_among_answers": 0,
+      "unavailable_answered": 0,
+      "snapshot_bytes": 144,
+      "consistent_programs": 1
+    },
+    {
+      "observations": 2,
+      "version": 2,
+      "questions": 512,
+      "answered": 512,
+      "correct": 512,
+      "errors_among_answers": 0,
+      "unavailable_answered": 0,
+      "snapshot_bytes": 284,
+      "consistent_programs": 1
+    },
+    {
+      "observations": 4,
+      "version": 4,
+      "questions": 512,
+      "answered": 512,
+      "correct": 512,
+      "errors_among_answers": 0,
+      "unavailable_answered": 0,
+      "snapshot_bytes": 588,
+      "consistent_programs": 1
+    },
+    {
+      "observations": 8,
+      "version": 8,
+      "questions": 512,
+      "answered": 512,
+      "correct": 512,
+      "errors_among_answers": 0,
+      "unavailable_answered": 0,
+      "snapshot_bytes": 1145,
+      "consistent_programs": 1
+    }
+  ],
+  "exceptions": {
+    "count": 10,
+    "before": {
+      "version": 10,
+      "questions": 512,
+      "answered": 512,
+      "correct": 502,
+      "errors_among_answers": 10,
+      "unavailable_answered": 0,
+      "snapshot_bytes": 1145
+    },
+    "after": {
+      "version": 20,
+      "questions": 512,
+      "answered": 512,
+      "correct": 512,
+      "errors_among_answers": 0,
+      "unavailable_answered": 0,
+      "snapshot_bytes": 2469
+    },
+    "revoked": {
+      "version": 30,
+      "questions": 512,
+      "answered": 512,
+      "correct": 512,
+      "errors_among_answers": 0,
+      "unavailable_answered": 0,
+      "snapshot_bytes": 1145
+    }
+  },
+  "reopened": {
+    "version": 30,
+    "questions": 512,
+    "answered": 512,
+    "correct": 512,
+    "errors_among_answers": 0,
+    "unavailable_answered": 0,
+    "snapshot_bytes": 1145
+  },
+  "fully_revoked": {
+    "version": 38,
+    "questions": 512,
+    "answered": 0,
+    "correct": 0,
+    "errors_among_answers": 0,
+    "unavailable_answered": 0,
+    "snapshot_bytes": 2
+  },
+  "duplex": {
+    "recorded_audio_samples": 223636,
+    "played_blocks": 510,
+    "input_while_playing": 4,
+    "stale_block_starts": 0,
+    "block_starts_before_input_decision": 0,
+    "formation_audible": true,
+    "correction_audible": true,
+    "restore_audible": true,
+    "duplicate_idempotent": true,
+    "correction_action": "revise",
+    "revocation_action": "revise",
+    "question": "Q4002974",
+    "initial": "Q165154",
+    "exception": "Q100"
+  },
+  "audit_database_bytes": 53248,
+  "artifacts": {
+    "playback.wav": "2a3f11bebbc6b3104373a242f117ac545eb62678a2af5324a611bdf10588a7f0",
+    "timeline.json.gz": "871bf3126f7960602604ca25776ff921b11607b30db543d846679546226cb22d",
+    "journal.json": "3e0d66f368cdf7bc33b20d8320304e176fdc690fa51adb40976d1e59e9c879bb",
+    "feedback.sqlite3": "67f15ef9fb488004ace8c32c8e03435a13719670a9e7704c1d751941b7fef258"
+  },
+  "provenance": {
+    "git_commit": "ba9c0c359337eb6e8e41363925e9116e2cb1ecf0",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/relation_online.py": "7fe7b0562d140656f616773b1965d64389381e3b5b0881edbb61a1f64a4a9d6b",
+      "evaluation/relation_abstraction.py": "c8d85849efd8b5f16a478cc5f1cfebacb472f7b7a8fc5847480d9fd1ddd59dcb",
+      "runtime/relation_path_memory.py": "4eda54dedc8b6d1ecf7689b6854844da67bd49a8a7489bb3b84dacfaada88f64",
+      "runtime/narrative_duplex.py": "34056df7730e3d696aa85c0b7875fe9e76c7047b6973f17cab82e52a0aa9beae",
+      "runtime/coded_duplex.py": "ccbbb747077e5488b5fef3b3add4e5d6c603315d9233e9e1302ef69a3d5f98b8",
+      "runtime/online_learning.py": "cb88d471898d328d336cdf9db46b50baddc829f88e0f8e206184c378584ec359",
+      "runtime/duplex_voice.py": "57d0c4abada1b0b2e3f20956d2832028fa4d7ff4cc33380ff57b4c778ea4ae81",
+      "models/relation_paths.py": "bcffef1534373e2f8bc2cc9a8be01572223a8dea2d8de7f04c9860dfdb24fac0",
+      "models/graph_codes.py": "19ca7fad3b775bb852ef280af642541d2fa310ddce28d3c09a4a11569a8bff84",
+      "models/graph_key_pages.py": "f5547e23c406c54716f28950fbdc954135921e01f7790a8d7bdcfeaf50dfdaf1"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": null,
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  },
+  "scope": "explicit subject IDs, fixed Wikidata graph and software-clock PCM; supplied evidence and simulated exceptions"
+}

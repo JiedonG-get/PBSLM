@@ -28,10 +28,12 @@ def streams(path, split, clips_per_command):
 
 @torch.inference_mode()
 def evidence(model, waves, device):
-    posterior = torch.cat(
-        [model(window.to(device))[1].float().softmax(-1)[:, CLASSES.index("stop")].cpu()
-         for window in waves.flatten(0, 1).split(64)]
-    )
+    predictions = []
+    for window in waves.flatten(0, 1).split(64):
+        logits = model(window.to(device))[1].float()
+        probabilities = logits.sigmoid().flatten() if logits.size(-1) == 1 else logits.softmax(-1)[:, CLASSES.index("stop")]
+        predictions.append(probabilities.cpu())
+    posterior = torch.cat(predictions)
     return posterior.reshape(waves.shape[:2])
 
 

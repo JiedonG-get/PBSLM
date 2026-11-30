@@ -1,0 +1,115 @@
+{
+  "phase": "complete",
+  "heldout_candidates": {
+    "queries": 256,
+    "proposed": 245,
+    "candidates": 1108,
+    "gold_retrieved": 227,
+    "top_correct": 165
+  },
+  "single_request_latency": {
+    "p50_microseconds": 19344.278,
+    "p95_microseconds": 25754.009,
+    "p99_microseconds": 34381.905
+  },
+  "lexical_update_probe": {
+    "before": {
+      "status": "proposal",
+      "version": 80,
+      "candidates": [
+        {
+          "concept": 4294984024,
+          "key": "wordnet3.0:n:05638987",
+          "score": 0.5677506923675537
+        },
+        {
+          "concept": 4294987156,
+          "key": "wordnet3.0:n:06998748",
+          "score": 0.4393216073513031
+        },
+        {
+          "concept": 4294976654,
+          "key": "wordnet3.0:n:00933420",
+          "score": 0.43869197368621826
+        },
+        {
+          "concept": 4294978310,
+          "key": "wordnet3.0:n:02743547",
+          "score": 0.4363102912902832
+        }
+      ]
+    },
+    "after": {
+      "status": "proposal",
+      "version": 81,
+      "candidates": [
+        {
+          "concept": 4294987156,
+          "key": "wordnet3.0:n:06998748",
+          "score": 0.4393215477466583
+        },
+        {
+          "concept": 4294976654,
+          "key": "wordnet3.0:n:00933420",
+          "score": 0.43869203329086304
+        },
+        {
+          "concept": 4294978310,
+          "key": "wordnet3.0:n:02743547",
+          "score": 0.4363103210926056
+        }
+      ]
+    },
+    "restored": {
+      "status": "proposal",
+      "version": 82,
+      "candidates": [
+        {
+          "concept": 4294984024,
+          "key": "wordnet3.0:n:05638987",
+          "score": 0.5677506923675537
+        },
+        {
+          "concept": 4294987156,
+          "key": "wordnet3.0:n:06998748",
+          "score": 0.4393216073513031
+        },
+        {
+          "concept": 4294976654,
+          "key": "wordnet3.0:n:00933420",
+          "score": 0.43869197368621826
+        },
+        {
+          "concept": 4294978310,
+          "key": "wordnet3.0:n:02743547",
+          "score": 0.4363102912902832
+        }
+      ]
+    }
+  },
+  "prototype_tensor_bytes": 1087104,
+  "database_bytes": 17653760,
+  "metric_sha256": "a9be4917ccace90e2ebbdcc8abd422cef5d5d29cba53e935d780c8775626f52d",
+  "encoder_parameters": 33360000,
+  "metric_parameters": 221568,
+  "peak_rss_bytes": 966909952,
+  "peak_cuda_bytes": 191165952,
+  "provenance": {
+    "git_commit": "2e1e121b34f9c79cc82fb150a1689eadc8c09224",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/concept_proposer_audit.py": "11ed689acd83057e97ba339d41f7892472eca718247545b163ce859d6900bafd",
+      "runtime/concept_proposer.py": "6a3548e3ce75ea6755b0708b904e0499593102d42318c6236d743499eab35e6f"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

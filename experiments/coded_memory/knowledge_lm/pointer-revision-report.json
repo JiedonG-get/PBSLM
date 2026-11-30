@@ -1,0 +1,43 @@
+{
+  "phase": "complete",
+  "counts": {
+    "cases": 96,
+    "original_correct": 96,
+    "revised_correct": 96,
+    "both_versions_correct": 96,
+    "prefix_original_correct": 72,
+    "prefix_revised_correct": 5,
+    "unrelated_unchanged": 96,
+    "stale_token_rejected": 96,
+    "exact_output_restored": 96,
+    "text_state_reused": 96
+  },
+  "device": "cuda",
+  "write_to_kv_refresh": {
+    "p50_microseconds": 4197.279,
+    "p95_microseconds": 6678.077,
+    "p99_microseconds": 7962.945
+  },
+  "compiled_cache_bytes": 5747,
+  "trace_sha256": "177bb5804eefa461433e3e90dda118cf95823944c58230bb6fd2b2026f1c11af",
+  "model_sha256": "617c988470613f3954e5c455fef803dbca42b1f57d267d01c40880c6c72ad39d",
+  "provenance": {
+    "git_commit": "fa07fd6104b62d16567414c1fd71855a78b2d363",
+    "git_status": "M evaluation/knowledge_lm_revision.py\n?? runtime/knowledge_lm_cli.py",
+    "source_sha256_at_capture": {
+      "evaluation/knowledge_lm_revision.py": "2e11bb4825dd654e88666bb26574be52ca8338337aa2846ea4f74cd0264d9310",
+      "runtime/knowledge_lm.py": "c12046d93e44aef612c8841bdfc169a3516d475fbc3386b3bfb8ff20c32625d9",
+      "models/knowledge_lm.py": "5d98fd9f7c9e9d3d0b108be40c6008d21e1bf3c7eaf769fd1357807bd7c402ac"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

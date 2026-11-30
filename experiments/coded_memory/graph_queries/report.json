@@ -1,0 +1,206 @@
+{
+  "phase": "finished",
+  "checkpoint_sha256": "44ec62ced1da6de8924f6187858a5dc5d1163ccfda36f9880a8391c39e39ac0e",
+  "checkpoint_bytes": 171127,
+  "knowledge_manifest_sha256": "0a7a42542d1335e893fa27ce38551481e610eb23ab53353a753bff66c7376d1e",
+  "results": {
+    "exact": {
+      "calibration": {
+        "threshold": 0.0,
+        "maximum_risk": 0.01,
+        "delta": 0.05,
+        "selection": "Bonferroni-corrected one-sided Clopper-Pearson",
+        "candidates": [
+          {
+            "threshold": 0.0,
+            "answered": 5733,
+            "errors": 0,
+            "risk_upper": 0.0008848644799286376,
+            "passes": true
+          },
+          {
+            "threshold": 0.5,
+            "answered": 5733,
+            "errors": 0,
+            "risk_upper": 0.0008848644799286376,
+            "passes": true
+          },
+          {
+            "threshold": 0.8,
+            "answered": 5733,
+            "errors": 0,
+            "risk_upper": 0.0008848644799286376,
+            "passes": true
+          },
+          {
+            "threshold": 0.9,
+            "answered": 5730,
+            "errors": 0,
+            "risk_upper": 0.0008853275546236716,
+            "passes": true
+          },
+          {
+            "threshold": 0.95,
+            "answered": 5724,
+            "errors": 0,
+            "risk_upper": 0.0008862551595782975,
+            "passes": true
+          },
+          {
+            "threshold": 0.99,
+            "answered": 5601,
+            "errors": 0,
+            "risk_upper": 0.0009057088293680238,
+            "passes": true
+          },
+          {
+            "threshold": 0.995,
+            "answered": 5540,
+            "errors": 0,
+            "risk_upper": 0.0009156768683808991,
+            "passes": true
+          },
+          {
+            "threshold": 0.999,
+            "answered": 1967,
+            "errors": 0,
+            "risk_upper": 0.0025768337893410376,
+            "passes": true
+          }
+        ]
+      },
+      "test": {
+        "questions": 8192,
+        "known": 5733,
+        "answered": 2841,
+        "correct": 2841,
+        "errors": 0,
+        "coverage": 0.3468017578125,
+        "known_correct_coverage": 0.4955520669806384,
+        "answered_error_rate": 0.0,
+        "unknown_false_answers": 0
+      },
+      "challenge": {
+        "questions": 8192,
+        "known": 5759,
+        "answered": 2896,
+        "correct": 2896,
+        "errors": 0,
+        "coverage": 0.353515625,
+        "known_correct_coverage": 0.5028650807431846,
+        "answered_error_rate": 0.0,
+        "unknown_false_answers": 0
+      },
+      "test_address_correct": 4529
+    },
+    "algebraic": {
+      "calibration": {
+        "threshold": 0.0,
+        "maximum_risk": 0.01,
+        "delta": 0.05,
+        "selection": "Bonferroni-corrected one-sided Clopper-Pearson",
+        "candidates": [
+          {
+            "threshold": 0.0,
+            "answered": 5733,
+            "errors": 0,
+            "risk_upper": 0.0008848644799286376,
+            "passes": true
+          },
+          {
+            "threshold": 0.5,
+            "answered": 5733,
+            "errors": 0,
+            "risk_upper": 0.0008848644799286376,
+            "passes": true
+          },
+          {
+            "threshold": 0.8,
+            "answered": 5733,
+            "errors": 0,
+            "risk_upper": 0.0008848644799286376,
+            "passes": true
+          },
+          {
+            "threshold": 0.9,
+            "answered": 5730,
+            "errors": 0,
+            "risk_upper": 0.0008853275546236716,
+            "passes": true
+          },
+          {
+            "threshold": 0.95,
+            "answered": 5724,
+            "errors": 0,
+            "risk_upper": 0.0008862551595782975,
+            "passes": true
+          },
+          {
+            "threshold": 0.99,
+            "answered": 5601,
+            "errors": 0,
+            "risk_upper": 0.0009057088293680238,
+            "passes": true
+          },
+          {
+            "threshold": 0.995,
+            "answered": 5540,
+            "errors": 0,
+            "risk_upper": 0.0009156768683808991,
+            "passes": true
+          },
+          {
+            "threshold": 0.999,
+            "answered": 1967,
+            "errors": 0,
+            "risk_upper": 0.0025768337893410376,
+            "passes": true
+          }
+        ]
+      },
+      "test": {
+        "questions": 8192,
+        "known": 5733,
+        "answered": 2841,
+        "correct": 2841,
+        "errors": 0,
+        "coverage": 0.3468017578125,
+        "known_correct_coverage": 0.4955520669806384,
+        "answered_error_rate": 0.0,
+        "unknown_false_answers": 0
+      },
+      "challenge": {
+        "questions": 8192,
+        "known": 5759,
+        "answered": 2896,
+        "correct": 2896,
+        "errors": 0,
+        "coverage": 0.353515625,
+        "known_correct_coverage": 0.5028650807431846,
+        "answered_error_rate": 0.0,
+        "unknown_false_answers": 0
+      },
+      "test_address_correct": 4529
+    }
+  },
+  "provenance": {
+    "git_commit": "c1b4a9a600bfb3f9729adca60055591b0a4936ee",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/eval_graph_queries.py": "325f60b9346100cec68e4d4b89c9850ae55cba9166a4c249b01e5fcef55ebb28",
+      "evaluation/graph_queries.py": "88dee7845f88467aaf99470361b4f3fa40b065db14cd7b783a8b578a1a171702",
+      "models/address_reader.py": "6094304134303eb2311386a13f560480f33902b29f7e28b7e1f279eab965c71a",
+      "models/graph_codes.py": "6abd5103f56459a5583268ea7fa40a398b435bd9f8624f522d8028475cf12744"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "dataset": "nq_open",
+  "stage": "development",
+  "question_sha256": "25d3a544324f900b31ebc05a3a5686bdd5b9b42738133500675c3f20eee7d83a",
+  "knowledge_sha256": "deab5aac6e5a98f44ee5471ea2ee3f8ccca4aaf3fc6835f4f2a37bf01e1dbfa3",
+  "reader_files": {
+    "special_tokens_map.json": {
+      "bytes": 239,
+      "sha256": "378eb3bf733eb16e65792d7e3fda5b8a4631387ca04d2015199c4d4f22ae554d"
+    },
+    "model.safetensors": {
+      "bytes": 326133904,
+      "sha256": "39955cbf5f636762a2ef642b718c8c6e172d153c94a13de40b37efd00822cd80"
+    },
+    "tokenizer.json": {
+      "bytes": 1355881,
+      "sha256": "33465117406b9007673e8ba283f7f1383d9b5094df947481af60eec94ed7d7bd"
+    },
+    "tokenizer_config.json": {
+      "bytes": 383,
+      "sha256": "3b77521115e4231e4f4c7f7786ddc1e14710c90aae66ca2d8c92f5e1b0ca516c"
+    },
+    "vocab.json": {
+      "bytes": 798293,
+      "sha256": "ed19656ea1707df69134c4af35c8ceda2cc9860bf2c3495026153a133670ab5e"
+    },
+    "merges.txt": {
+      "bytes": 456356,
+      "sha256": "fe36cab26d4f4421ed725e10a2e9ddb7f799449c603a96e7f29b5a3c82a95862"
+    },
+    "config.json": {
+      "bytes": 835,
+      "sha256": "7ce4cd7a367750fda5a31ac623632463a07f853fc65b1079c27ff4e8bb52ad67"
+    }
+  },
+  "neural_parameters": 85915395,
+  "provenance": {
+    "git_commit": "4cc55571b9bcc0390c6722388f32f3197244d529",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/eval_open_qa.py": "2a499522f6f902aa68e47b1153cc229b94adfade72d746dfb7201b60b51f5143",
+      "evaluation/open_qa_data.py": "d9a150228cdb90721b9dc1b8127ca1ec2e0184f2a9941756d0ab024d35a74c2f",
+      "evaluation/open_qa_cache.py": "e863d1d3e4b8cc22879c4561e176179a4e912cd62066a6a3950396283f6b4cea",
+      "evaluation/open_qa_metrics.py": "a2db207350ee562ea023712c092e86d64267c0d21c60d6c3ebb858a34823fb0f",
+      "runtime/open_qa.py": "e3d7990024f1bc48342e7cdf17915bcfa3d25a847998cda2bcf71236d041cb51",
+      "runtime/open_qa_reranker.py": "9ee1f45ac8788304d30ea81f6dbb097b4b2228568a7f532a6d753250eb99931f"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  },
+  "test": {
+    "questions": 226,
+    "answered": 226,
+    "correct": 16,
+    "exact_match": 0.07079646017699115,
+    "coverage": 1.0,
+    "errors": 210,
+    "answered_error_rate": 0.9292035398230089,
+    "token_f1_all_predictions": 0.13269975845197082
+  },
+  "selective_test": {
+    "questions": 226,
+    "answered": 0,
+    "correct": 0,
+    "exact_match": 0.0,
+    "coverage": 0.0,
+    "errors": 0,
+    "answered_error_rate": null,
+    "token_f1_all_predictions": 0.13269975845197082
+  },
+  "test_retrieval_recall": 0.37610619469026546,
+  "seconds": 91.11179778099904,
+  "peak_process_rss_bytes": 1032208384,
+  "peak_cuda_bytes": 405015040,
+  "knowledge_bytes": 296591360,
+  "focused_retrieval": false,
+  "reranker_files": {
+    "special_tokens_map.json": {
+      "bytes": 132,
+      "sha256": "3c3507f36dff57bce437223db3b3081d1e2b52ec3e56ee55438193ecb2c94dd6"
+    },
+    "model.safetensors": {
+      "bytes": 17552980,
+      "sha256": "a0e7364ddf91ff7028f1102e1b91ac7a72e3db4061241bd84efe45c72c9af03a"
+    },
+    "tokenizer.json": {
+      "bytes": 711396,
+      "sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66"
+    },
+    "tokenizer_config.json": {
+      "bytes": 1330,
+      "sha256": "a5c2e5a7b1a29a0702cd28c08a399b5ecc110c263009d17f7e3b415f25905fd8"
+    },
+    "config.json": {
+      "bytes": 787,
+      "sha256": "2144195e107cd7ea61556478e7add12986ebfbc3085f924fc0b90c2410604879"
+    },
+    "vocab.txt": {
+      "bytes": 231508,
+      "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    }
+  },
+  "answer_normalization": "dataset_standard",
+  "retrieval_pool": 40,
+  "selective_test_error_upper_95": null,
+  "prediction_sha256": "3da4ad5c899f417bc15cfadb9c15037dc771d784cb15c117216d29b05aed019f"
+}

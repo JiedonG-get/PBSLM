@@ -1,0 +1,65 @@
+{
+  "phase": "finished",
+  "stage": "development",
+  "dataset": "nq_open",
+  "results": {
+    "highest_span": {
+      "questions": 226,
+      "answered": 226,
+      "exact": 51,
+      "errors_among_answered": 175,
+      "development_error_upper": 0.8193862044690848
+    },
+    "source_fusion": {
+      "questions": 226,
+      "answered": 226,
+      "exact": 57,
+      "errors_among_answered": 169,
+      "development_error_upper": 0.794870089822894
+    },
+    "verified_span": {
+      "questions": 226,
+      "answered": 226,
+      "exact": 30,
+      "errors_among_answered": 196,
+      "development_error_upper": 0.9028086693625643
+    },
+    "verified_source_fusion": {
+      "questions": 226,
+      "answered": 226,
+      "exact": 59,
+      "errors_among_answered": 167,
+      "development_error_upper": 0.7866445436258122
+    }
+  },
+  "parameters": 85915395,
+  "reader_parameters": 81529346,
+  "verifier_parameters": 4386049,
+  "knowledge_sha256": "f342fa4f69d7096e99c11ffa36fa584c8db69d950db7f7f0e01cc477e08d4d5e",
+  "question_sha256": "1036355c29554ca1b3b457aee9caa935a3bf70cfc70a5f39db44307f69277d74",
+  "reader_sha256": "0f05cd0376241db5db624945d204fd489fedaa939c267d60ec0f5258717a0a38",
+  "verifier_sha256": "094d52510b9101fff15b67c0f7a844ac3685b2799c43fa06f6e7f8df6c8061bf",
+  "peak_cuda_bytes": 459666944,
+  "seconds": 45.20138054499694,
+  "verification": "weakly supervised question–proposed answer–passage triples; threshold zero fixed before development",
+  "provenance": {
+    "git_commit": "6f9f6fc2822b63d374b94edac7684eaaa6968353",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/open_qa_candidate_verifier.py": "39ddfaecb73d0be9967fc92536a367003e23a2361556547d0162ae4d809864c1",
+      "runtime/open_qa_reranker.py": "e24bb2d82bb34c36ddfed21e3b850bc28c2590b9c1625fd9aa62c760ca2b6540",
+      "evaluation/open_qa_candidate_fusion.py": "1d26382f9deae4125d727e35d2e5b680721f1895a5e6e5abbc3ae2c3074d6e15",
+      "runtime/open_qa.py": "1a740c27169a514e6aa49b1b9f5061b0bff037d8aa27a9680491999ba517e8e1"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "phase": "complete",
+  "seed": 905089,
+  "cutoff": 0.5,
+  "checkpoint_sha256": {
+    "original": "55f3a243c85c29f69e32f0b583a3aa9e947c604dd2a74d0bc238f98c0d71951a",
+    "adapted": "17f80d9153a19500a6f83379fc4ef80715ec0232f9445b5a921b26e1883c9333"
+  },
+  "results": {
+    "original": {
+      "heldout_templates": {
+        "edges": {
+          "gold": 588,
+          "emitted": 674,
+          "matched": 586,
+          "supported": 586,
+          "precision": 0.8694362017804155,
+          "recall": 0.9965986394557823,
+          "f1": 0.9286846275752774
+        },
+        "association": {
+          "queries": 192,
+          "answered": 178,
+          "correct": 178,
+          "complete_evidence": 178,
+          "errors": 0,
+          "decision_insufficient_evidence": 2,
+          "decision_conflict": 12,
+          "decision_answered": 178,
+          "verified_edit_conflict_restore": 178,
+          "association_latency": {
+            "p50_microseconds": 1142.83,
+            "p95_microseconds": 1937.666,
+            "p99_microseconds": 2639.527
+          }
+        }
+      },
+      "heldout_verbs": {
+        "edges": {
+          "gold": 588,
+          "emitted": 486,
+          "matched": 251,
+          "supported": 251,
+          "precision": 0.5164609053497943,
+          "recall": 0.4268707482993197,
+          "f1": 0.46741154562383613
+        },
+        "association": {
+          "queries": 192,
+          "answered": 24,
+          "correct": 24,
+          "complete_evidence": 24,
+          "errors": 0,
+          "decision_insufficient_evidence": 168,
+          "decision_answered": 24,
+          "verified_edit_conflict_restore": 24,
+          "association_latency": {
+            "p50_microseconds": 1092.535,
+            "p95_microseconds": 1840.583,
+            "p99_microseconds": 2552.082
+          }
+        }
+      }
+    },
+    "adapted": {
+      "heldout_templates": {
+        "edges": {
+          "gold": 588,
+          "emitted": 677,
+          "matched": 435,
+          "supported": 435,
+          "precision": 0.6425406203840472,
+          "recall": 0.7397959183673469,
+          "f1": 0.6877470355731226
+        },
+        "association": {
+          "queries": 192,
+          "answered": 68,
+          "correct": 68,
+          "complete_evidence": 68,
+          "errors": 0,
+          "decision_insufficient_evidence": 99,
+          "decision_conflict": 25,
+          "decision_answered": 68,
+          "verified_edit_conflict_restore": 68,
+          "association_latency": {
+            "p50_microseconds": 1113.906,
+            "p95_microseconds": 1517.756,
+            "p99_microseconds": 1937.336
+          }
+        }
+      },
+      "heldout_verbs": {
+        "edges": {
+          "gold": 588,
+          "emitted": 762,
+          "matched": 406,
+          "supported": 406,
+          "precision": 0.5328083989501312,
+          "recall": 0.6904761904761905,
+          "f1": 0.6014814814814816
+        },
+        "association": {
+          "queries": 192,
+          "answered": 44,
+          "correct": 44,
+          "complete_evidence": 44,
+          "errors": 0,
+          "decision_insufficient_evidence": 116,
+          "decision_conflict": 32,
+          "decision_answered": 44,
+          "verified_edit_conflict_restore": 44,
+          "association_latency": {
+            "p50_microseconds": 1119.787,
+            "p95_microseconds": 1793.985,
+            "p99_microseconds": 2227.821
+          }
+        }
+      }
+    }
+  }
+}

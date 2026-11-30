@@ -1,0 +1,624 @@
+{
+  "phase": "complete",
+  "steps": 2200,
+  "results": {
+    "631233": {
+      "temperature": 3.0,
+      "checkpoint_sha256": "42569ea4ae1c190b1874eefee39d60db51723ebe0d9866a3fa15d48f9824b567",
+      "heldout": {
+        "classes": [
+          "supported",
+          "contradicted",
+          "unknown"
+        ],
+        "groups": {
+          "negative_other_clause": 960,
+          "negative_own_clause": 960,
+          "same_words_wrong_binding": 960
+        },
+        "group_errors": {
+          "negative_other_clause": 502,
+          "negative_own_clause": 316,
+          "same_words_wrong_binding": 0
+        },
+        "all_three_correct": 352,
+        "tuples": 2880,
+        "correct": 2062,
+        "brier": 0.3617866635322571,
+        "support_ece": 0.17024088536046394,
+        "bins": [
+          {
+            "count": 1375,
+            "support_score": 0.04836023971438408,
+            "support_frequency": 0.010909090749919415
+          },
+          {
+            "count": 502,
+            "support_score": 0.1473022699356079,
+            "support_frequency": 0.29482072591781616
+          },
+          {
+            "count": 322,
+            "support_score": 0.24608060717582703,
+            "support_frequency": 0.5527950525283813
+          },
+          {
+            "count": 195,
+            "support_score": 0.34710627794265747,
+            "support_frequency": 0.7846153974533081
+          },
+          {
+            "count": 163,
+            "support_score": 0.4507834315299988,
+            "support_frequency": 0.9018405079841614
+          },
+          {
+            "count": 111,
+            "support_score": 0.5475779175758362,
+            "support_frequency": 0.9639639854431152
+          },
+          {
+            "count": 106,
+            "support_score": 0.6473501920700073,
+            "support_frequency": 1.0
+          },
+          {
+            "count": 73,
+            "support_score": 0.7466511130332947,
+            "support_frequency": 1.0
+          },
+          {
+            "count": 31,
+            "support_score": 0.8432769179344177,
+            "support_frequency": 1.0
+          },
+          {
+            "count": 2,
+            "support_score": 0.9035477638244629,
+            "support_frequency": 1.0
+          }
+        ],
+        "acceptance": {
+          "0.5": {
+            "accepted": 323,
+            "false_accepts": 4,
+            "contradictions_accepted": 4,
+            "unknown_accepted": 0,
+            "coverage": 0.11215277761220932,
+            "false_accept_rate": 0.01238390092879257
+          },
+          "0.7": {
+            "accepted": 106,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.03680555522441864,
+            "false_accept_rate": 0.0
+          },
+          "0.8": {
+            "accepted": 33,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.01145833358168602,
+            "false_accept_rate": 0.0
+          },
+          "0.9": {
+            "accepted": 2,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.0006944444612599909,
+            "false_accept_rate": 0.0
+          },
+          "0.95": {
+            "accepted": 0,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.0,
+            "false_accept_rate": null
+          },
+          "0.98": {
+            "accepted": 0,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.0,
+            "false_accept_rate": null
+          },
+          "0.99": {
+            "accepted": 0,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.0,
+            "false_accept_rate": null
+          }
+        },
+        "confusion": [
+          [
+            458,
+            191,
+            311
+          ],
+          [
+            25,
+            644,
+            291
+          ],
+          [
+            0,
+            0,
+            960
+          ]
+        ]
+      }
+    },
+    "712141": {
+      "temperature": 4.0,
+      "checkpoint_sha256": "603d46804bbfe79f2ba62de622b36b25c5fd2d66393c769823c663aead0c3aa6",
+      "heldout": {
+        "classes": [
+          "supported",
+          "contradicted",
+          "unknown"
+        ],
+        "groups": {
+          "negative_other_clause": 960,
+          "negative_own_clause": 960,
+          "same_words_wrong_binding": 960
+        },
+        "group_errors": {
+          "negative_other_clause": 197,
+          "negative_own_clause": 641,
+          "same_words_wrong_binding": 0
+        },
+        "all_three_correct": 242,
+        "tuples": 2880,
+        "correct": 2042,
+        "brier": 0.38966089487075806,
+        "support_ece": 0.12961141901970324,
+        "bins": [
+          {
+            "count": 636,
+            "support_score": 0.06989118456840515,
+            "support_frequency": 0.0
+          },
+          {
+            "count": 507,
+            "support_score": 0.14052768051624298,
+            "support_frequency": 0.0
+          },
+          {
+            "count": 173,
+            "support_score": 0.24962028861045837,
+            "support_frequency": 0.07514450699090958
+          },
+          {
+            "count": 340,
+            "support_score": 0.35432469844818115,
+            "support_frequency": 0.25882354378700256
+          },
+          {
+            "count": 478,
+            "support_score": 0.44808873534202576,
+            "support_frequency": 0.5230125784873962
+          },
+          {
+            "count": 426,
+            "support_score": 0.5460864901542664,
+            "support_frequency": 0.751173734664917
+          },
+          {
+            "count": 219,
+            "support_score": 0.6488102078437805,
+            "support_frequency": 0.8721461296081543
+          },
+          {
+            "count": 90,
+            "support_score": 0.7344378232955933,
+            "support_frequency": 0.9666666388511658
+          },
+          {
+            "count": 11,
+            "support_score": 0.8240060806274414,
+            "support_frequency": 1.0
+          }
+        ],
+        "acceptance": {
+          "0.5": {
+            "accepted": 746,
+            "false_accepts": 137,
+            "contradictions_accepted": 137,
+            "unknown_accepted": 0,
+            "coverage": 0.25902777910232544,
+            "false_accept_rate": 0.1836461126005362
+          },
+          "0.7": {
+            "accepted": 101,
+            "false_accepts": 3,
+            "contradictions_accepted": 3,
+            "unknown_accepted": 0,
+            "coverage": 0.03506944328546524,
+            "false_accept_rate": 0.0297029702970297
+          },
+          "0.8": {
+            "accepted": 11,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.0038194444496184587,
+            "false_accept_rate": 0.0
+          },
+          "0.9": {
+            "accepted": 0,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.0,
+            "false_accept_rate": null
+          },
+          "0.95": {
+            "accepted": 0,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.0,
+            "false_accept_rate": null
+          },
+          "0.98": {
+            "accepted": 0,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.0,
+            "false_accept_rate": null
+          },
+          "0.99": {
+            "accepted": 0,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.0,
+            "false_accept_rate": null
+          }
+        },
+        "confusion": [
+          [
+            763,
+            2,
+            195
+          ],
+          [
+            427,
+            319,
+            214
+          ],
+          [
+            0,
+            0,
+            960
+          ]
+        ]
+      }
+    },
+    "905089": {
+      "temperature": 4.0,
+      "checkpoint_sha256": "0b7b9f040092f9578058545300691f7fe96fe25376ff1609282475b7fe55780a",
+      "heldout": {
+        "classes": [
+          "supported",
+          "contradicted",
+          "unknown"
+        ],
+        "groups": {
+          "negative_other_clause": 960,
+          "negative_own_clause": 960,
+          "same_words_wrong_binding": 960
+        },
+        "group_errors": {
+          "negative_other_clause": 364,
+          "negative_own_clause": 79,
+          "same_words_wrong_binding": 142
+        },
+        "all_three_correct": 438,
+        "tuples": 2880,
+        "correct": 2295,
+        "brier": 0.35960686206817627,
+        "support_ece": 0.10748088753187202,
+        "bins": [
+          {
+            "count": 723,
+            "support_score": 0.0693967193365097,
+            "support_frequency": 0.035961274057626724
+          },
+          {
+            "count": 676,
+            "support_score": 0.14506109058856964,
+            "support_frequency": 0.11094674468040466
+          },
+          {
+            "count": 391,
+            "support_score": 0.24928145110607147,
+            "support_frequency": 0.21994884312152863
+          },
+          {
+            "count": 335,
+            "support_score": 0.3518780469894409,
+            "support_frequency": 0.3910447657108307
+          },
+          {
+            "count": 327,
+            "support_score": 0.45078349113464355,
+            "support_frequency": 0.718654453754425
+          },
+          {
+            "count": 229,
+            "support_score": 0.5463997721672058,
+            "support_frequency": 0.9082969427108765
+          },
+          {
+            "count": 164,
+            "support_score": 0.6438402533531189,
+            "support_frequency": 1.0
+          },
+          {
+            "count": 30,
+            "support_score": 0.7345468997955322,
+            "support_frequency": 1.0
+          },
+          {
+            "count": 5,
+            "support_score": 0.8244234919548035,
+            "support_frequency": 1.0
+          }
+        ],
+        "acceptance": {
+          "0.5": {
+            "accepted": 428,
+            "false_accepts": 21,
+            "contradictions_accepted": 21,
+            "unknown_accepted": 0,
+            "coverage": 0.14861111342906952,
+            "false_accept_rate": 0.04906542056074766
+          },
+          "0.7": {
+            "accepted": 35,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.01215277798473835,
+            "false_accept_rate": 0.0
+          },
+          "0.8": {
+            "accepted": 5,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.0017361111240461469,
+            "false_accept_rate": 0.0
+          },
+          "0.9": {
+            "accepted": 0,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.0,
+            "false_accept_rate": null
+          },
+          "0.95": {
+            "accepted": 0,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.0,
+            "false_accept_rate": null
+          },
+          "0.98": {
+            "accepted": 0,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.0,
+            "false_accept_rate": null
+          },
+          "0.99": {
+            "accepted": 0,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.0,
+            "false_accept_rate": null
+          }
+        },
+        "confusion": [
+          [
+            596,
+            364,
+            0
+          ],
+          [
+            79,
+            881,
+            0
+          ],
+          [
+            0,
+            142,
+            818
+          ]
+        ]
+      }
+    }
+  },
+  "baseline": {
+    "classes": [
+      "supported",
+      "contradicted",
+      "unknown"
+    ],
+    "groups": {
+      "negative_other_clause": 960,
+      "negative_own_clause": 960,
+      "same_words_wrong_binding": 960
+    },
+    "group_errors": {
+      "negative_other_clause": 439,
+      "negative_own_clause": 481,
+      "same_words_wrong_binding": 312
+    },
+    "all_three_correct": 55,
+    "tuples": 2880,
+    "correct": 1648,
+    "brier": 0.5410551428794861,
+    "support_ece": 0.05761254284427398,
+    "bins": [
+      {
+        "count": 314,
+        "support_score": 0.06299280375242233,
+        "support_frequency": 0.0
+      },
+      {
+        "count": 642,
+        "support_score": 0.15168865025043488,
+        "support_frequency": 0.10903427004814148
+      },
+      {
+        "count": 709,
+        "support_score": 0.2508455216884613,
+        "support_frequency": 0.28067702054977417
+      },
+      {
+        "count": 416,
+        "support_score": 0.3485296070575714,
+        "support_frequency": 0.35336539149284363
+      },
+      {
+        "count": 234,
+        "support_score": 0.44629088044166565,
+        "support_frequency": 0.38461539149284363
+      },
+      {
+        "count": 190,
+        "support_score": 0.551662802696228,
+        "support_frequency": 0.5842105150222778
+      },
+      {
+        "count": 167,
+        "support_score": 0.6478227972984314,
+        "support_frequency": 0.8203592896461487
+      },
+      {
+        "count": 156,
+        "support_score": 0.7477864623069763,
+        "support_frequency": 0.9871794581413269
+      },
+      {
+        "count": 50,
+        "support_score": 0.8268191814422607,
+        "support_frequency": 1.0
+      },
+      {
+        "count": 2,
+        "support_score": 0.9180101752281189,
+        "support_frequency": 1.0
+      }
+    ],
+    "acceptance": {
+      "0.5": {
+        "accepted": 565,
+        "false_accepts": 111,
+        "contradictions_accepted": 99,
+        "unknown_accepted": 12,
+        "coverage": 0.1961805522441864,
+        "false_accept_rate": 0.19646017699115045
+      },
+      "0.7": {
+        "accepted": 208,
+        "false_accepts": 2,
+        "contradictions_accepted": 2,
+        "unknown_accepted": 0,
+        "coverage": 0.07222222536802292,
+        "false_accept_rate": 0.009615384615384616
+      },
+      "0.8": {
+        "accepted": 52,
+        "false_accepts": 0,
+        "contradictions_accepted": 0,
+        "unknown_accepted": 0,
+        "coverage": 0.01805555634200573,
+        "false_accept_rate": 0.0
+      },
+      "0.9": {
+        "accepted": 2,
+        "false_accepts": 0,
+        "contradictions_accepted": 0,
+        "unknown_accepted": 0,
+        "coverage": 0.0006944444612599909,
+        "false_accept_rate": 0.0
+      },
+      "0.95": {
+        "accepted": 0,
+        "false_accepts": 0,
+        "contradictions_accepted": 0,
+        "unknown_accepted": 0,
+        "coverage": 0.0,
+        "false_accept_rate": null
+      },
+      "0.98": {
+        "accepted": 0,
+        "false_accepts": 0,
+        "contradictions_accepted": 0,
+        "unknown_accepted": 0,
+        "coverage": 0.0,
+        "false_accept_rate": null
+      },
+      "0.99": {
+        "accepted": 0,
+        "false_accepts": 0,
+        "contradictions_accepted": 0,
+        "unknown_accepted": 0,
+        "coverage": 0.0,
+        "false_accept_rate": null
+      }
+    },
+    "confusion": [
+      [
+        521,
+        404,
+        35
+      ],
+      [
+        178,
+        479,
+        303
+      ],
+      [
+        32,
+        280,
+        648
+      ]
+    ]
+  },
+  "baseline_sha256": "348b0279e91651f4d67fa882b703143b43382b47ea14b4719981a4c64e3874e4",
+  "heldout_sha256": "e50ee5461ed7a29bd6ca9d374980c1515b4da3111ff6b3279a276a53abf56b00",
+  "provenance": {
+    "git_commit": "d63e6b1db0609bf5a3de3bfd942b735e804dc536",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/knowledge_tuple_scope.py": "8eb197c2f7a44d297bcc8fadb3ff7cf66ca69b819a2fca7530cd8bd44a6e47b8",
+      "models/tuple_verifier.py": "b70f5b8495064cb8edd20f37549ffe11fb035f5f7ae16e290f6b2bd8437b98e4"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

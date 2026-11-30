@@ -1,0 +1,33 @@
+{
+  "base_sha256": "8319ff99e24636d28228245a3cbf24f5caf9f8cbf0dfc27fe0bbdcd5e873ff57",
+  "facts_sha256": "229704616d5dcc10337415f701499618c70b3a3d17e21f49133563879716429c",
+  "corpus_manifest_sha256": "fbe9c50a7a92bc3cdc87b4a39d391af3abe2956d51b2e27ee0b046c273f66439",
+  "data_sha256": "8a12869a549798dbe3498eed2f289dd6f0f4692f449a329c6072ee8549847d8e",
+  "seed": 792451,
+  "steps": 2000,
+  "batch": 16,
+  "training_combinations": {
+    "small": 12,
+    "large": 24
+  },
+  "replay_scope": "single-hop relation sentences and labeled refusals",
+  "provenance": {
+    "git_commit": "a599e94e581135c7b6bfb3908c6ae390e82ba91f",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/duplex_growth_curriculum.py": "b4862c5b7d6c63ee3a28365f74f37a05ac8f7e854e0ae1b66feb348a1ca186a8",
+      "evaluation/duplex_growth_chain_targets.py": "6d11bf96c17643147b2289f9fb1f9352e480071ce9440ff7b57b2fbf6886a74f",
+      "evaluation/duplex_weight_research.py": "9bf69052c08ff78791d5dabbc09b7fdb70195e39a560e492ee56547a10ce1131"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "phase": "finished",
+  "dataset": "nq_open",
+  "queries": 3610,
+  "batch": 64,
+  "top1_equal": 3572,
+  "top10_overlap": 0.9912188365650969,
+  "benchmark_source_sha256": "1d72346446574cb965e5e4ef00acb0994315b24248221997b8263e67bd8c17ff",
+  "knowledge_sha256": "e7a69e44ea9d9ef98387cd403e055f3cfd5a86e31fa5d811de83df4139bdf850",
+  "encoder_sha256": "3c9f31665447c8911517620762200d2245a2518d6e7208acc78cd9db317e21ad",
+  "index_receipt_sha256": "b3cd0f673688b12a1cc153b530e9c347700f8c818001fec9c90f413d3ccfac9f",
+  "results": {
+    "reconstructed": {
+      "answer_passage_hits": {
+        "top1": 939,
+        "top5": 1614,
+        "top10": 1859
+      },
+      "peak_search_gpu_bytes": 157527040,
+      "total_search_seconds": 8.998100379976677,
+      "batch_median_ms": 158.91596299479716
+    },
+    "direct": {
+      "answer_passage_hits": {
+        "top1": 941,
+        "top5": 1607,
+        "top10": 1861
+      },
+      "peak_search_gpu_bytes": 68726272,
+      "total_search_seconds": 4.722281230962835,
+      "batch_median_ms": 83.61910299572628
+    }
+  },
+  "scope": "warm search with precomputed queries and concurrently running training jobs",
+  "provenance": {
+    "git_commit": "6452d3f4fbdbd30f3a643f3923eccd7f0ca59fa3",
+    "git_status": "?? evaluation/audit_direct_code_search.py\n?? evaluation/quantized_code_search.py",
+    "source_sha256_at_capture": {
+      "evaluation/audit_direct_code_search.py": "4f3416b34e4a016a56e60a198e1d0c8d5f90175c800f30439042b536f08c489d",
+      "evaluation/quantized_code_search.py": "a8c6daec9303119246359b54ea4953da600f0338afd9ae2bf0f2c0d63f9fc4b9"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

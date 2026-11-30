@@ -1,0 +1,31 @@
+{
+  "phase": "finished",
+  "dataset": "nq_open",
+  "question_source_sha256": "1d72346446574cb965e5e4ef00acb0994315b24248221997b8263e67bd8c17ff",
+  "knowledge_sha256": "e7a69e44ea9d9ef98387cd403e055f3cfd5a86e31fa5d811de83df4139bdf850",
+  "encoder_sha256": "3c9f31665447c8911517620762200d2245a2518d6e7208acc78cd9db317e21ad",
+  "metrics": {
+    "fp16": {
+      "counts": {
+        "queries": 3610,
+        "top1": 1118,
+        "top5": 1736,
+        "top10": 1953
+      },
+      "seconds": 7.4691906410007505,
+      "peak_gpu_bytes": 557920768,
+      "index_bytes": 465894360
+    },
+    "quantized": {
+      "counts": {
+        "queries": 3610,
+        "top1": 710,
+        "top5": 1371,
+        "top10": 1675
+      },
+      "seconds": 9.678925494998111,
+      "peak_gpu_bytes": 156926464,
+      "index_bytes": 19704160
+    }
+  }
+}

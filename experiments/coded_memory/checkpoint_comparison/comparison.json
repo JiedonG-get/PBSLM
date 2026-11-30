@@ -1,0 +1,859 @@
+{
+  "phase": "finished",
+  "training_seconds": 36000.000996302355,
+  "checkpoint_steps": {
+    "best": 41000,
+    "latest": 1170575
+  },
+  "source_report_sha256": {
+    "best": "494ad26099b64cdaf5be62a04c04e9ad3a9e1275cfd2080a834eabcf39ebefa4",
+    "latest": "aba3925301752bd55719431cbfdc4715ba82e519e2e8661e026fb79b013f3ac8"
+  },
+  "training_receipt_sha256": "3a87041680721911d8af2b4608d8aa081188c8281d1e1f7ab425646398372e72",
+  "matched_holdouts": {
+    "512": {
+      "question_and_target_sha256": "96f8045c32df64aa89da0627f2232cf9950b2dd41990a06bd2ee94f1806a5023",
+      "best": {
+        "calibration_threshold": 2.0,
+        "predictions_sha256": "b3d903f487f63c955baa095c076e93af5ad56eaee21c751cc75e1e9d49098b84",
+        "test": {
+          "questions": 8192,
+          "known": 3669,
+          "answered": 0,
+          "correct": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "known_correct_coverage": 0.0,
+          "answered_error_rate": null,
+          "unknown_false_answers": 0,
+          "error_upper_95": null,
+          "templates": {
+            "At {site} within {region}, which {attribute} code was recorded?": {
+              "questions": 1980,
+              "known": 901,
+              "address_correct": 376,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "能回忆起{region}的{site}在{attribute}这一项的记录吗？": {
+              "questions": 2073,
+              "known": 926,
+              "address_correct": 2073,
+              "raw_correct": 926,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "Look up {attribute}. The facility is {site} and the region is {region}.": {
+              "questions": 2066,
+              "known": 907,
+              "address_correct": 1234,
+              "raw_correct": 481,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "区域{region}，设备{site}，请返回保存的{attribute}值。": {
+              "questions": 2073,
+              "known": 935,
+              "address_correct": 2073,
+              "raw_correct": 935,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            }
+          }
+        },
+        "challenge": {
+          "questions": 8192,
+          "known": 3672,
+          "answered": 0,
+          "correct": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "known_correct_coverage": 0.0,
+          "answered_error_rate": null,
+          "unknown_false_answers": 0,
+          "error_upper_95": null,
+          "templates": {
+            "The identifier is {site}. Its jurisdiction is {region}. Which saved code refers to {attribute}?": {
+              "questions": 2091,
+              "known": 908,
+              "address_correct": 1278,
+              "raw_correct": 484,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "帮我核对一个条目，属于{region}，编号为{site}，需要核对的字段是{attribute}。": {
+              "questions": 2021,
+              "known": 933,
+              "address_correct": 421,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "Question 92: {attribute}. Context: {region}, item {site}. Give the recorded value.": {
+              "questions": 2031,
+              "known": 905,
+              "address_correct": 404,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "先记下区域{region}和编号{site}。我问的是该条目的{attribute}值。": {
+              "questions": 2049,
+              "known": 926,
+              "address_correct": 2049,
+              "raw_correct": 926,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            }
+          }
+        }
+      },
+      "latest": {
+        "calibration_threshold": 0.0,
+        "predictions_sha256": "30bf8521e0a72ff84063e858fe8097b58cae867f62cff2dddb7b10f95c8fa3ac",
+        "test": {
+          "questions": 8192,
+          "known": 3669,
+          "answered": 1842,
+          "correct": 1842,
+          "errors": 0,
+          "coverage": 0.224853515625,
+          "known_correct_coverage": 0.5020441537203598,
+          "answered_error_rate": 0.0,
+          "unknown_false_answers": 0,
+          "error_upper_95": 0.0016250258103411852,
+          "templates": {
+            "At {site} within {region}, which {attribute} code was recorded?": {
+              "questions": 1980,
+              "known": 901,
+              "address_correct": 376,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "能回忆起{region}的{site}在{attribute}这一项的记录吗？": {
+              "questions": 2073,
+              "known": 926,
+              "address_correct": 406,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "Look up {attribute}. The facility is {site} and the region is {region}.": {
+              "questions": 2066,
+              "known": 907,
+              "address_correct": 2066,
+              "raw_correct": 907,
+              "answered": 907,
+              "correct": 907,
+              "errors": 0
+            },
+            "区域{region}，设备{site}，请返回保存的{attribute}值。": {
+              "questions": 2073,
+              "known": 935,
+              "address_correct": 2073,
+              "raw_correct": 935,
+              "answered": 935,
+              "correct": 935,
+              "errors": 0
+            }
+          }
+        },
+        "challenge": {
+          "questions": 8192,
+          "known": 3672,
+          "answered": 908,
+          "correct": 908,
+          "errors": 0,
+          "coverage": 0.11083984375,
+          "known_correct_coverage": 0.24727668845315903,
+          "answered_error_rate": 0.0,
+          "unknown_false_answers": 0,
+          "error_upper_95": 0.003293828025505263,
+          "templates": {
+            "The identifier is {site}. Its jurisdiction is {region}. Which saved code refers to {attribute}?": {
+              "questions": 2091,
+              "known": 908,
+              "address_correct": 2091,
+              "raw_correct": 908,
+              "answered": 908,
+              "correct": 908,
+              "errors": 0
+            },
+            "帮我核对一个条目，属于{region}，编号为{site}，需要核对的字段是{attribute}。": {
+              "questions": 2021,
+              "known": 933,
+              "address_correct": 421,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "Question 92: {attribute}. Context: {region}, item {site}. Give the recorded value.": {
+              "questions": 2031,
+              "known": 905,
+              "address_correct": 404,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "先记下区域{region}和编号{site}。我问的是该条目的{attribute}值。": {
+              "questions": 2049,
+              "known": 926,
+              "address_correct": 407,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            }
+          }
+        }
+      }
+    },
+    "8192": {
+      "question_and_target_sha256": "847c317344113e72bd8143a7af7328aaef242b69f0d8ba786657000e30ec37f2",
+      "best": {
+        "calibration_threshold": 2.0,
+        "predictions_sha256": "86f95f181a1880785c643d38cd14834f8398b34a6f24a798cdbe62a56e67d90f",
+        "test": {
+          "questions": 8192,
+          "known": 3629,
+          "answered": 0,
+          "correct": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "known_correct_coverage": 0.0,
+          "answered_error_rate": null,
+          "unknown_false_answers": 0,
+          "error_upper_95": null,
+          "templates": {
+            "At {site} within {region}, which {attribute} code was recorded?": {
+              "questions": 1980,
+              "known": 881,
+              "address_correct": 376,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "能回忆起{region}的{site}在{attribute}这一项的记录吗？": {
+              "questions": 2073,
+              "known": 913,
+              "address_correct": 2073,
+              "raw_correct": 913,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "Look up {attribute}. The facility is {site} and the region is {region}.": {
+              "questions": 2066,
+              "known": 926,
+              "address_correct": 1234,
+              "raw_correct": 496,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "区域{region}，设备{site}，请返回保存的{attribute}值。": {
+              "questions": 2073,
+              "known": 909,
+              "address_correct": 2073,
+              "raw_correct": 909,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            }
+          }
+        },
+        "challenge": {
+          "questions": 8192,
+          "known": 3655,
+          "answered": 0,
+          "correct": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "known_correct_coverage": 0.0,
+          "answered_error_rate": null,
+          "unknown_false_answers": 0,
+          "error_upper_95": null,
+          "templates": {
+            "The identifier is {site}. Its jurisdiction is {region}. Which saved code refers to {attribute}?": {
+              "questions": 2091,
+              "known": 910,
+              "address_correct": 1278,
+              "raw_correct": 486,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "帮我核对一个条目，属于{region}，编号为{site}，需要核对的字段是{attribute}。": {
+              "questions": 2021,
+              "known": 920,
+              "address_correct": 421,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "Question 92: {attribute}. Context: {region}, item {site}. Give the recorded value.": {
+              "questions": 2031,
+              "known": 923,
+              "address_correct": 404,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "先记下区域{region}和编号{site}。我问的是该条目的{attribute}值。": {
+              "questions": 2049,
+              "known": 902,
+              "address_correct": 2049,
+              "raw_correct": 902,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            }
+          }
+        }
+      },
+      "latest": {
+        "calibration_threshold": 0.0,
+        "predictions_sha256": "4cdd359886d9a801fd2bd11ed8da3757890eb18750efb3c9654e803ed2c398d0",
+        "test": {
+          "questions": 8192,
+          "known": 3629,
+          "answered": 1835,
+          "correct": 1835,
+          "errors": 0,
+          "coverage": 0.2239990234375,
+          "known_correct_coverage": 0.5056489391016808,
+          "answered_error_rate": 0.0,
+          "unknown_false_answers": 0,
+          "error_upper_95": 0.0016312197601635603,
+          "templates": {
+            "At {site} within {region}, which {attribute} code was recorded?": {
+              "questions": 1980,
+              "known": 881,
+              "address_correct": 376,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "能回忆起{region}的{site}在{attribute}这一项的记录吗？": {
+              "questions": 2073,
+              "known": 913,
+              "address_correct": 406,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "Look up {attribute}. The facility is {site} and the region is {region}.": {
+              "questions": 2066,
+              "known": 926,
+              "address_correct": 2066,
+              "raw_correct": 926,
+              "answered": 926,
+              "correct": 926,
+              "errors": 0
+            },
+            "区域{region}，设备{site}，请返回保存的{attribute}值。": {
+              "questions": 2073,
+              "known": 909,
+              "address_correct": 2073,
+              "raw_correct": 909,
+              "answered": 909,
+              "correct": 909,
+              "errors": 0
+            }
+          }
+        },
+        "challenge": {
+          "questions": 8192,
+          "known": 3655,
+          "answered": 910,
+          "correct": 910,
+          "errors": 0,
+          "coverage": 0.111083984375,
+          "known_correct_coverage": 0.24897400820793433,
+          "answered_error_rate": 0.0,
+          "unknown_false_answers": 0,
+          "error_upper_95": 0.0032866007522507346,
+          "templates": {
+            "The identifier is {site}. Its jurisdiction is {region}. Which saved code refers to {attribute}?": {
+              "questions": 2091,
+              "known": 910,
+              "address_correct": 2091,
+              "raw_correct": 910,
+              "answered": 910,
+              "correct": 910,
+              "errors": 0
+            },
+            "帮我核对一个条目，属于{region}，编号为{site}，需要核对的字段是{attribute}。": {
+              "questions": 2021,
+              "known": 920,
+              "address_correct": 421,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "Question 92: {attribute}. Context: {region}, item {site}. Give the recorded value.": {
+              "questions": 2031,
+              "known": 923,
+              "address_correct": 404,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "先记下区域{region}和编号{site}。我问的是该条目的{attribute}值。": {
+              "questions": 2049,
+              "known": 902,
+              "address_correct": 407,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            }
+          }
+        }
+      }
+    },
+    "65536": {
+      "question_and_target_sha256": "ef9bf87b55c000004cbb87d157663d4a3304e3910a5c77f402c5cd8717bcb001",
+      "best": {
+        "calibration_threshold": 2.0,
+        "predictions_sha256": "d1605a99736f101517e5d3d7b69ad18bc95f0294547ad7e88505612a9931bf7a",
+        "test": {
+          "questions": 8192,
+          "known": 3679,
+          "answered": 0,
+          "correct": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "known_correct_coverage": 0.0,
+          "answered_error_rate": null,
+          "unknown_false_answers": 0,
+          "error_upper_95": null,
+          "templates": {
+            "At {site} within {region}, which {attribute} code was recorded?": {
+              "questions": 1980,
+              "known": 901,
+              "address_correct": 376,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "能回忆起{region}的{site}在{attribute}这一项的记录吗？": {
+              "questions": 2073,
+              "known": 931,
+              "address_correct": 2073,
+              "raw_correct": 931,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "Look up {attribute}. The facility is {site} and the region is {region}.": {
+              "questions": 2066,
+              "known": 933,
+              "address_correct": 1234,
+              "raw_correct": 495,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "区域{region}，设备{site}，请返回保存的{attribute}值。": {
+              "questions": 2073,
+              "known": 914,
+              "address_correct": 2073,
+              "raw_correct": 914,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            }
+          }
+        },
+        "challenge": {
+          "questions": 8192,
+          "known": 3637,
+          "answered": 0,
+          "correct": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "known_correct_coverage": 0.0,
+          "answered_error_rate": null,
+          "unknown_false_answers": 0,
+          "error_upper_95": null,
+          "templates": {
+            "The identifier is {site}. Its jurisdiction is {region}. Which saved code refers to {attribute}?": {
+              "questions": 2091,
+              "known": 893,
+              "address_correct": 1278,
+              "raw_correct": 487,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "帮我核对一个条目，属于{region}，编号为{site}，需要核对的字段是{attribute}。": {
+              "questions": 2021,
+              "known": 928,
+              "address_correct": 421,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "Question 92: {attribute}. Context: {region}, item {site}. Give the recorded value.": {
+              "questions": 2031,
+              "known": 905,
+              "address_correct": 404,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "先记下区域{region}和编号{site}。我问的是该条目的{attribute}值。": {
+              "questions": 2049,
+              "known": 911,
+              "address_correct": 2049,
+              "raw_correct": 911,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            }
+          }
+        }
+      },
+      "latest": {
+        "calibration_threshold": 0.0,
+        "predictions_sha256": "8a7a0c20397481e78c76ac9781b154610df28c5ea553df8d22c54615312f63b6",
+        "test": {
+          "questions": 8192,
+          "known": 3679,
+          "answered": 1847,
+          "correct": 1847,
+          "errors": 0,
+          "coverage": 0.2254638671875,
+          "known_correct_coverage": 0.5020385974449578,
+          "answered_error_rate": 0.0,
+          "unknown_false_answers": 0,
+          "error_upper_95": 0.0016206302816073048,
+          "templates": {
+            "At {site} within {region}, which {attribute} code was recorded?": {
+              "questions": 1980,
+              "known": 901,
+              "address_correct": 376,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "能回忆起{region}的{site}在{attribute}这一项的记录吗？": {
+              "questions": 2073,
+              "known": 931,
+              "address_correct": 406,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "Look up {attribute}. The facility is {site} and the region is {region}.": {
+              "questions": 2066,
+              "known": 933,
+              "address_correct": 2066,
+              "raw_correct": 933,
+              "answered": 933,
+              "correct": 933,
+              "errors": 0
+            },
+            "区域{region}，设备{site}，请返回保存的{attribute}值。": {
+              "questions": 2073,
+              "known": 914,
+              "address_correct": 2073,
+              "raw_correct": 914,
+              "answered": 914,
+              "correct": 914,
+              "errors": 0
+            }
+          }
+        },
+        "challenge": {
+          "questions": 8192,
+          "known": 3637,
+          "answered": 893,
+          "correct": 893,
+          "errors": 0,
+          "coverage": 0.1090087890625,
+          "known_correct_coverage": 0.24553203189441847,
+          "answered_error_rate": 0.0,
+          "unknown_false_answers": 0,
+          "error_upper_95": 0.003349062733629893,
+          "templates": {
+            "The identifier is {site}. Its jurisdiction is {region}. Which saved code refers to {attribute}?": {
+              "questions": 2091,
+              "known": 893,
+              "address_correct": 2091,
+              "raw_correct": 893,
+              "answered": 893,
+              "correct": 893,
+              "errors": 0
+            },
+            "帮我核对一个条目，属于{region}，编号为{site}，需要核对的字段是{attribute}。": {
+              "questions": 2021,
+              "known": 928,
+              "address_correct": 421,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "Question 92: {attribute}. Context: {region}, item {site}. Give the recorded value.": {
+              "questions": 2031,
+              "known": 905,
+              "address_correct": 404,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "先记下区域{region}和编号{site}。我问的是该条目的{attribute}值。": {
+              "questions": 2049,
+              "known": 911,
+              "address_correct": 407,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            }
+          }
+        }
+      }
+    },
+    "1048576": {
+      "question_and_target_sha256": "504d46aaea45687e44811fdfb40b662e1bc1e058ce7ae57343415983d15d0d1a",
+      "best": {
+        "calibration_threshold": 2.0,
+        "predictions_sha256": "8dbcd4ed17ceecd4b7256b0bb98a0336ec16e72f62de0441aebe6d09b3047888",
+        "test": {
+          "questions": 8192,
+          "known": 3657,
+          "answered": 0,
+          "correct": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "known_correct_coverage": 0.0,
+          "answered_error_rate": null,
+          "unknown_false_answers": 0,
+          "error_upper_95": null,
+          "templates": {
+            "At {site} within {region}, which {attribute} code was recorded?": {
+              "questions": 1980,
+              "known": 904,
+              "address_correct": 376,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "能回忆起{region}的{site}在{attribute}这一项的记录吗？": {
+              "questions": 2073,
+              "known": 933,
+              "address_correct": 2073,
+              "raw_correct": 933,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "Look up {attribute}. The facility is {site} and the region is {region}.": {
+              "questions": 2066,
+              "known": 912,
+              "address_correct": 1234,
+              "raw_correct": 486,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "区域{region}，设备{site}，请返回保存的{attribute}值。": {
+              "questions": 2073,
+              "known": 908,
+              "address_correct": 2073,
+              "raw_correct": 908,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            }
+          }
+        },
+        "challenge": {
+          "questions": 8192,
+          "known": 3627,
+          "answered": 0,
+          "correct": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "known_correct_coverage": 0.0,
+          "answered_error_rate": null,
+          "unknown_false_answers": 0,
+          "error_upper_95": null,
+          "templates": {
+            "The identifier is {site}. Its jurisdiction is {region}. Which saved code refers to {attribute}?": {
+              "questions": 2091,
+              "known": 888,
+              "address_correct": 1278,
+              "raw_correct": 479,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "帮我核对一个条目，属于{region}，编号为{site}，需要核对的字段是{attribute}。": {
+              "questions": 2021,
+              "known": 909,
+              "address_correct": 421,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "Question 92: {attribute}. Context: {region}, item {site}. Give the recorded value.": {
+              "questions": 2031,
+              "known": 911,
+              "address_correct": 404,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "先记下区域{region}和编号{site}。我问的是该条目的{attribute}值。": {
+              "questions": 2049,
+              "known": 919,
+              "address_correct": 2049,
+              "raw_correct": 919,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            }
+          }
+        }
+      },
+      "latest": {
+        "calibration_threshold": 0.0,
+        "predictions_sha256": "70348dab0cb6eae3f7febc9bf3b73e40f1732688338fa13316616d9f696329d9",
+        "test": {
+          "questions": 8192,
+          "known": 3657,
+          "answered": 1820,
+          "correct": 1820,
+          "errors": 0,
+          "coverage": 0.22216796875,
+          "known_correct_coverage": 0.49767569045665844,
+          "answered_error_rate": 0.0,
+          "unknown_false_answers": 0,
+          "error_upper_95": 0.0016446528175713127,
+          "templates": {
+            "At {site} within {region}, which {attribute} code was recorded?": {
+              "questions": 1980,
+              "known": 904,
+              "address_correct": 376,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "能回忆起{region}的{site}在{attribute}这一项的记录吗？": {
+              "questions": 2073,
+              "known": 933,
+              "address_correct": 406,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "Look up {attribute}. The facility is {site} and the region is {region}.": {
+              "questions": 2066,
+              "known": 912,
+              "address_correct": 2066,
+              "raw_correct": 912,
+              "answered": 912,
+              "correct": 912,
+              "errors": 0
+            },
+            "区域{region}，设备{site}，请返回保存的{attribute}值。": {
+              "questions": 2073,
+              "known": 908,
+              "address_correct": 2073,
+              "raw_correct": 908,
+              "answered": 908,
+              "correct": 908,
+              "errors": 0
+            }
+          }
+        },
+        "challenge": {
+          "questions": 8192,
+          "known": 3627,
+          "answered": 888,
+          "correct": 888,
+          "errors": 0,
+          "coverage": 0.1083984375,
+          "known_correct_coverage": 0.24483043837882548,
+          "answered_error_rate": 0.0,
+          "unknown_false_answers": 0,
+          "error_upper_95": 0.003367888278532405,
+          "templates": {
+            "The identifier is {site}. Its jurisdiction is {region}. Which saved code refers to {attribute}?": {
+              "questions": 2091,
+              "known": 888,
+              "address_correct": 2091,
+              "raw_correct": 888,
+              "answered": 888,
+              "correct": 888,
+              "errors": 0
+            },
+            "帮我核对一个条目，属于{region}，编号为{site}，需要核对的字段是{attribute}。": {
+              "questions": 2021,
+              "known": 909,
+              "address_correct": 421,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "Question 92: {attribute}. Context: {region}, item {site}. Give the recorded value.": {
+              "questions": 2031,
+              "known": 911,
+              "address_correct": 404,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            },
+            "先记下区域{region}和编号{site}。我问的是该条目的{attribute}值。": {
+              "questions": 2049,
+              "known": 919,
+              "address_correct": 407,
+              "raw_correct": 0,
+              "answered": 0,
+              "correct": 0,
+              "errors": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

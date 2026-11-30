@@ -1,0 +1,57 @@
+{
+  "phase": "finished",
+  "selected_step": 2000,
+  "seconds": 218.56295644999955,
+  "settings": {
+    "base_sha256": "d8b55f1e19c2b9eabff356d5510986bd109143c0a5189ff9852b352594ffec2a",
+    "corpus_manifest_sha256": "fbe9c50a7a92bc3cdc87b4a39d391af3abe2956d51b2e27ee0b046c273f66439",
+    "base_step": 249000,
+    "seed": 89111,
+    "steps": 2000,
+    "batch": 8,
+    "length": 96,
+    "memory_width": 32,
+    "total_parameters": 17404859,
+    "trainable_parameters": 37634,
+    "provenance": {
+      "git_commit": "b900ffdef237cdcfcf061773f7355a140a922bd0",
+      "git_status": "",
+      "source_sha256_at_capture": {
+        "training/train_online_language_memory.py": "a839ea78982b0c46b0eead18aba145ceeb7720db3b42bda1938981779026a495",
+        "models/online_language_memory.py": "0352f6e722cb946873ae39f62351159c359c2e6a5608d98757142bdf66d32d47",
+        "models/parallel_stream.py": "981be982dc4a941463e2439dea8ee8995d283b97a97a0d6f72e5dd011d802a0b",
+        "training/train_duplex_text.py": "46e0fe8d1db3fb219a95d55bb3f2d4dee181c4b9b780e84081d7e29b6bc3f315"
+      },
+      "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+      "torch": "2.7.1+cu118",
+      "cuda_build": "11.8",
+      "cudnn": 90100,
+      "gpu": "Tesla T4",
+      "deterministic_algorithms": false,
+      "cudnn_deterministic": false,
+      "cudnn_benchmark": false,
+      "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+    }
+  },
+  "test": {
+    "en": {
+      "off": 3.0969876448313394,
+      "normal": 3.086549758911133,
+      "shuffled": 3.0988872051239014,
+      "int8": 3.0865805943806968,
+      "normal_minus_off": -0.010437885920206558,
+      "tokens": 2304
+    },
+    "zh": {
+      "off": 3.092303911844889,
+      "normal": 3.0677526791890464,
+      "shuffled": 3.0981029669443765,
+      "int8": 3.0676821867624917,
+      "normal_minus_off": -0.024551232655842803,
+      "tokens": 2304
+    }
+  },
+  "checkpoint_bytes": 155114,
+  "checkpoint_sha256": "1f084a0d1b0c2cbc69ff1d86ac36fe37775947f49854648cc55e357a0d8c2e3b"
+}
