@@ -35,7 +35,11 @@ def main():
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--device", default="cuda")
+    parser.add_argument("--shards", type=int, default=128)
+    parser.add_argument("--per-shard", type=int, default=1024)
     args = parser.parse_args()
+    if args.shards < 2 or not 2 <= args.per_shard <= 4096:
+        parser.error("provide multiple shards and two to 4,096 facts per range")
     torch.set_num_threads(2)
     args.output.mkdir(parents=True, exist_ok=False)
     path = args.output / "catalog.sqlite"
@@ -44,8 +48,8 @@ def main():
         source.db.backup(target.db)
     model, vocabulary = load_language_model(args.model, args.device)
     stages = []
-    counts = (1, 16, 64, 128)
-    per_shard = 1024
+    counts = sorted({1, max(1, args.shards // 8), args.shards // 2, args.shards})
+    per_shard = args.per_shard
     with MutableGraph(path, page_shift=7) as catalog:
         reference = count_catalog(catalog)
         check(reference["entities"] > 100_000, "the complete catalog was not mounted")
@@ -60,7 +64,7 @@ def main():
                                                  entries=2))
         decoder.push([1, 2, 3, 4])
         for current in range(1, counts[-1] + 1):
-            if current == 65:
+            if current == args.shards // 2 + 1:
                 storage.add_volume(extension, first_shard=current)
             populate(storage, current, per_shard)
             if current not in counts:
@@ -90,8 +94,9 @@ def main():
                            "lookup_and_compile_latency": quantiles(times), **cache_size(decoder),
                            "peak_cuda_bytes": torch.cuda.max_memory_allocated() if torch.device(
                                args.device).type == "cuda" else 0})
-        tag = storage.apply("replace", (Edit(subject(128, per_shard - 1), 1, per_shard, "synthetic corpus", False),
-                                        Edit(subject(128, per_shard - 1), 1, per_shard + 1, "replacement", True)))
+        last_subject = subject(args.shards, per_shard - 1)
+        tag = storage.apply("replace", (Edit(last_subject, 1, per_shard, "synthetic corpus", False),
+                                        Edit(last_subject, 1, per_shard + 1, "replacement", True)))
         with storage.revision_fence(working.version) as fresh:
             check(not fresh, "a changed remote shard passed the revision fence")
         storage.revoke("restore", tag)
