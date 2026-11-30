@@ -1,0 +1,192 @@
+{
+  "phase": 1,
+  "checkpoint_sha256": "4532804a49be3412d22498ef51848735a8237c0f4b1787efbb1e3937362dd4cd",
+  "facts_sha256": "229704616d5dcc10337415f701499618c70b3a3d17e21f49133563879716429c",
+  "original_ffn_width": 1536,
+  "trained_ffn_width": 2048,
+  "normal": {
+    "facts": {
+      "old": {
+        "count": 32,
+        "correct": 32,
+        "stale": 0
+      },
+      "composed": {
+        "count": 48,
+        "correct": 0,
+        "stale": 0
+      },
+      "current": {
+        "count": 32,
+        "correct": 30,
+        "stale": 0
+      }
+    },
+    "prose_token_loss": {
+      "en": 3.452647876739502,
+      "zh": 2.735341501235962
+    },
+    "free_text": [
+      [
+        "At the public library, she opened the old notebook.",
+        "\n\n外部链接\n\nOfficial website \n\nH\nH\nH\nH\nH\nH\nH"
+      ],
+      [
+        "清晨，她翻开桌上的笔记本。",
+        "\n\n生平\n\n早年 \n1939年，李明明在北京逝世，享年85岁。"
+      ]
+    ]
+  },
+  "ablations": {
+    "tranche_0": {
+      "columns_masked_per_layer": 256,
+      "metrics": {
+        "facts": {
+          "old": {
+            "count": 32,
+            "correct": 27,
+            "stale": 0
+          },
+          "composed": {
+            "count": 48,
+            "correct": 0,
+            "stale": 0
+          },
+          "current": {
+            "count": 32,
+            "correct": 17,
+            "stale": 0
+          }
+        },
+        "prose_token_loss": {
+          "en": 3.4856815338134766,
+          "zh": 2.7975863456726073
+        },
+        "free_text": [
+          [
+            "At the public library, she opened the old notebook.",
+            "\n\n外部链接\n\nAndrea\n\n阿斯滕\nAndrea\nAndre"
+          ],
+          [
+            "清晨，她翻开桌上的笔记本。",
+            "\n\n生平 \n1962年，李文明在北京逝世，享年85岁。\n\n参考文献"
+          ]
+        ]
+      },
+      "effect": {
+        "old": {
+          "answers_changed": 5,
+          "continuations_changed": 18
+        },
+        "composed": {
+          "answers_changed": 28,
+          "continuations_changed": 29
+        },
+        "current": {
+          "answers_changed": 15,
+          "continuations_changed": 19
+        }
+      }
+    },
+    "tranche_1": {
+      "columns_masked_per_layer": 256,
+      "metrics": {
+        "facts": {
+          "old": {
+            "count": 32,
+            "correct": 32,
+            "stale": 0
+          },
+          "composed": {
+            "count": 48,
+            "correct": 0,
+            "stale": 0
+          },
+          "current": {
+            "count": 32,
+            "correct": 30,
+            "stale": 0
+          }
+        },
+        "prose_token_loss": {
+          "en": 3.4539865493774413,
+          "zh": 2.7381712436676025
+        },
+        "free_text": [
+          [
+            "At the public library, she opened the old notebook.",
+            "\n\n外部链接\n\nAtlantic Festival\nAtlantic Festival\nAtl"
+          ],
+          [
+            "清晨，她翻开桌上的笔记本。",
+            "\n\n生平\n\n早年 \n1939年，李明明在北京逝世，享年85岁。"
+          ]
+        ]
+      },
+      "effect": {
+        "old": {
+          "answers_changed": 0,
+          "continuations_changed": 10
+        },
+        "composed": {
+          "answers_changed": 15,
+          "continuations_changed": 15
+        },
+        "current": {
+          "answers_changed": 0,
+          "continuations_changed": 6
+        }
+      }
+    },
+    "all_added": {
+      "columns_masked_per_layer": 512,
+      "metrics": {
+        "facts": {
+          "old": {
+            "count": 32,
+            "correct": 25,
+            "stale": 0
+          },
+          "composed": {
+            "count": 48,
+            "correct": 0,
+            "stale": 0
+          },
+          "current": {
+            "count": 32,
+            "correct": 14,
+            "stale": 0
+          }
+        },
+        "prose_token_loss": {
+          "en": 3.494355869293213,
+          "zh": 2.815226745605469
+        },
+        "free_text": [
+          [
+            "At the public library, she opened the old notebook.",
+            "\n\n外部链接\n\nAndrea\n\n阿斯蒂省市镇\n阿斯蒂省市镇\n阿"
+          ],
+          [
+            "清晨，她翻开桌上的笔记本。",
+            "\n\n生平 \n1967年，李文明在北京逝世，享年85岁。\n\n参考文献"
+          ]
+        ]
+      },
+      "effect": {
+        "old": {
+          "answers_changed": 7,
+          "continuations_changed": 23
+        },
+        "composed": {
+          "answers_changed": 19,
+          "continuations_changed": 20
+        },
+        "current": {
+          "answers_changed": 17,
+          "continuations_changed": 23
+        }
+      }
+    }
+  }
+}
