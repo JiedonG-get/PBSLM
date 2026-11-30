@@ -1,0 +1,602 @@
+{
+  "phase": 0,
+  "checkpoint_sha256": "778079ae04ae71fc3fe3ba21bcbf5efb010fb04fc713053d795ca14ac9122237",
+  "facts_sha256": "229704616d5dcc10337415f701499618c70b3a3d17e21f49133563879716429c",
+  "results": {
+    "count": 24,
+    "scores": {
+      "city": 24,
+      "seen_form_district": 9,
+      "new_form_district": 0,
+      "oracle_city_district": 24,
+      "staged_district": 24
+    },
+    "staged_parseable_city": 24,
+    "staged_both_hops_correct": 24,
+    "examples": [
+      {
+        "station": "Saffron View",
+        "city": "Dundee",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Dundee.\n\n参考文献\n\n外部链接\n\n",
+          "seen_form_district": " Willow District.\n\n外部链接\n\nSea",
+          "new_form_district": " the Civil War.\n\n外部链接\n\nHist",
+          "oracle_city_district": " Amber District.\n\n参考文献\n\n外部链接\n\n",
+          "staged_district": " Amber District.\n\n参考文献\n\n外部链接\n\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Topaz Tower",
+        "city": "York",
+        "district": "Granite District",
+        "outputs": {
+          "city": " York.\n\n伊朗城市\n1917年发现",
+          "seen_form_district": " Granite District.\n\n阿斯威尔州",
+          "new_form_district": " the publication of the newly established Civil War.",
+          "oracle_city_district": " Granite District.\n\n阿斯克邦城",
+          "staged_district": " Granite District.\n\n阿斯克邦城"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Sequoia Field",
+        "city": "Exeter",
+        "district": "Granite District",
+        "outputs": {
+          "city": " Exeter.\n\n外部链接\n\nWeekSt",
+          "seen_form_district": " Exeter.\n\n外部链接\n\nWhicht",
+          "new_form_district": " the publication of the Civil War.\n\n外部链接",
+          "oracle_city_district": " Granite District.\n\n土耳其城市\n拉夫里",
+          "staged_district": " Granite District.\n\n土耳其城市\n拉夫里"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Violet Gate",
+        "city": "Oxford",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Oxford.\nAnthony Gate.\n",
+          "seen_form_district": " Silver District.\n\nArtwarth",
+          "new_form_district": " the publication of the Museum of Life and the",
+          "oracle_city_district": " Cedar District. (1919)\n\n参考文献",
+          "staged_district": " Cedar District. (1919)\n\n参考文献"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Cobalt Haven",
+        "city": "Bristol",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Bristol.\n\n阿希尔·瓦朗谢讷",
+          "seen_form_district": " Silver District.\n\n外部链接\n\nAnd",
+          "new_form_district": " the Cobaltic and the Cobaltic and",
+          "oracle_city_district": " Hazel District.\n\n参考文献\n\n外部链接\n",
+          "staged_district": " Hazel District.\n\n参考文献\n\n外部链接\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Saffron Tower",
+        "city": "Leeds",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Leeds.\n\n外部链接\n\nSea",
+          "seen_form_district": " Granite District.\n\n外部链接\n\nSe",
+          "new_form_district": " the publication of the Saffron Tower and the",
+          "oracle_city_district": " Cedar District.\n\n土耳其城市\n拉夫里",
+          "staged_district": " Cedar District.\n\n土耳其城市\n拉夫里"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Pearl View",
+        "city": "Perth",
+        "district": "Willow District",
+        "outputs": {
+          "city": " Perth.\n\nArctic Station.\n",
+          "seen_form_district": " Willow District.\n\n外部链接\n\nHistor",
+          "new_form_district": " the publication of the book on the books of the",
+          "oracle_city_district": " Willow District.\nThe Perth.\nThe Per",
+          "staged_district": " Willow District.\nThe Perth.\nThe Per"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Pearl Ridge",
+        "city": "Exeter",
+        "district": "Granite District",
+        "outputs": {
+          "city": " Exeter.\n\n阿拉斯加州城市\n1917",
+          "seen_form_district": " Granite District.\n\n外部链接\n\nAnd",
+          "new_form_district": " the publication of the book on the books of the",
+          "oracle_city_district": " Granite District.\n\n土耳其城市\n拉夫里",
+          "staged_district": " Granite District.\n\n土耳其城市\n拉夫里"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Violet Tower",
+        "city": "Durham",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Durham.\nAnthony G.E.",
+          "seen_form_district": " Silver District.\n\n阿希尔·瓦朗谢",
+          "new_form_district": " the Democratic Party of the Sen",
+          "oracle_city_district": " Amber District.\n\n参考文献\n\n外部链接\n\n",
+          "staged_district": " Amber District.\n\n参考文献\n\n外部链接\n\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Topaz Haven",
+        "city": "Dundee",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Dundee.\n\nArtwer.\n",
+          "seen_form_district": " Amber District.\n\n外部链接\n\nHistor",
+          "new_form_district": " the publication of the newly established Civil War.",
+          "oracle_city_district": " Amber District.\n\n参考文献\n\n外部链接\n\n",
+          "staged_district": " Amber District.\n\n参考文献\n\n外部链接\n\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Juniper Tower",
+        "city": "Durham",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Durham.\nMext-Mext",
+          "seen_form_district": " Durham.\n\n阿希尔·瓦朗谢讷",
+          "new_form_district": " the publication of the newly established Civil War.",
+          "oracle_city_district": " Amber District.\n\n参考文献\n\n外部链接\n\n",
+          "staged_district": " Amber District.\n\n参考文献\n\n外部链接\n\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Saffron Beacon",
+        "city": "Perth",
+        "district": "Willow District",
+        "outputs": {
+          "city": " Perth.\n\n外部链接\n\nH\nH\n",
+          "seen_form_district": " Willow District.\n\n外部链接\n\nSea",
+          "new_form_district": " the Civil War.\n\n外部链接\n\nHist",
+          "oracle_city_district": " Willow District.\nThe Perth.\nThe Per",
+          "staged_district": " Willow District.\nThe Perth.\nThe Per"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Saffron Gate",
+        "city": "Exeter",
+        "district": "Granite District",
+        "outputs": {
+          "city": " Exeter.\n\n外部链接\n\nHistorical",
+          "seen_form_district": " Silver District.\n\n外部链接\n\nSe",
+          "new_form_district": " the Court of Appeals for the C",
+          "oracle_city_district": " Granite District.\n\n土耳其城市\n拉夫里",
+          "staged_district": " Granite District.\n\n土耳其城市\n拉夫里"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Rowan Hill",
+        "city": "Leeds",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Leeds.\n\n外部链接\n\nHistor",
+          "seen_form_district": " Cedar District.\n\n外部链接\n\nA\n",
+          "new_form_district": " the publication of the newly established Civil War.",
+          "oracle_city_district": " Cedar District.\n\n土耳其城市\n拉夫里",
+          "staged_district": " Cedar District.\n\n土耳其城市\n拉夫里"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Scarlet Brook",
+        "city": "Bath",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Bath.\n\n伊朗城市\n1917年",
+          "seen_form_district": " Silver District.\n\n阿斯威尔州",
+          "new_form_district": " the publication of the book on the books of the",
+          "oracle_city_district": " Silver District.\n\n外部链接\n\nHist",
+          "staged_district": " Silver District.\n\n外部链接\n\nHist"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Onyx Bridge",
+        "city": "Cardiff",
+        "district": "Willow District",
+        "outputs": {
+          "city": " Cardiff.\n\n阿拉斯加州城市\n19",
+          "seen_form_district": " Cedar District.\n\n土耳其城市\n\n外部連結\n",
+          "new_form_district": " the Court of Court of Court",
+          "oracle_city_district": " Willow District.\n\n参考文献\n\n外部链接\n\n",
+          "staged_district": " Willow District.\n\n参考文献\n\n外部链接\n\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Sequoia View",
+        "city": "Leeds",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Leeds.\n\n外部链接\n\nHeed",
+          "seen_form_district": " Leeds.\n\n外部链接\n\nHeed",
+          "new_form_district": " the Civil War.\n\n外部連結\n\nNational",
+          "oracle_city_district": " Cedar District.\n\n土耳其城市\n拉夫里",
+          "staged_district": " Cedar District.\n\n土耳其城市\n拉夫里"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Juniper Cove",
+        "city": "Exeter",
+        "district": "Granite District",
+        "outputs": {
+          "city": " Exeter.\n\nScript.\nSc",
+          "seen_form_district": " Silver District.\n\n外部链接\n\nSe",
+          "new_form_district": " the Court of Appeals for the C",
+          "oracle_city_district": " Granite District.\n\n土耳其城市\n拉夫里",
+          "staged_district": " Granite District.\n\n土耳其城市\n拉夫里"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Sequoia Tower",
+        "city": "Cardiff",
+        "district": "Willow District",
+        "outputs": {
+          "city": " Cardiff.\n\n外部链接\n\nHistor",
+          "seen_form_district": " Cedar District.\n\n外部链接\n\nHist",
+          "new_form_district": " the Court of Appeals for the C",
+          "oracle_city_district": " Willow District.\n\n参考文献\n\n外部链接\n\n",
+          "staged_district": " Willow District.\n\n参考文献\n\n外部链接\n\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Quartz Field",
+        "city": "Norwich",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Norwich.\n\n外部链接\n\nH\n",
+          "seen_form_district": " Granite District.\n\n外部链接\n\nWh",
+          "new_form_district": " the publication of the newly established Civil War.",
+          "oracle_city_district": " Hazel District.\n\n参考文献\n\n外部链接\n",
+          "staged_district": " Hazel District.\n\n参考文献\n\n外部链接\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Rowan Bridge",
+        "city": "Perth",
+        "district": "Willow District",
+        "outputs": {
+          "city": " Perth.\nMichael Bridge.\nM",
+          "seen_form_district": " Silver District.\n\n外部链接\n\nAnd",
+          "new_form_district": " the publication of the newly established Civil War.",
+          "oracle_city_district": " Willow District.\nThe Perth.\nThe Per",
+          "staged_district": " Willow District.\nThe Perth.\nThe Per"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Indigo Gate",
+        "city": "York",
+        "district": "Granite District",
+        "outputs": {
+          "city": " York.\n\n伊朗城市\n伊朗城市\n",
+          "seen_form_district": " Granite District.\nAntimo Gate",
+          "new_form_district": " the publication of the books of the books of",
+          "oracle_city_district": " Granite District.\n\n阿斯克邦城",
+          "staged_district": " Granite District.\n\n阿斯克邦城"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Rowan Lake",
+        "city": "Dundee",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Dundee.\nRowan Lake, 18",
+          "seen_form_district": " Silver District.\n\n外部链接\n\nAnd",
+          "new_form_district": " the publication of the book on the books of the",
+          "oracle_city_district": " Amber District.\n\n参考文献\n\n外部链接\n\n",
+          "staged_district": " Amber District.\n\n参考文献\n\n外部链接\n\n"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Indigo Brook",
+        "city": "York",
+        "district": "Granite District",
+        "outputs": {
+          "city": " York.\n\n伊朗城市\n伊朗城市\n",
+          "seen_form_district": " Granite District.\n\n阿斯威尔州",
+          "new_form_district": " the publication of the book on the books of the",
+          "oracle_city_district": " Granite District.\n\n阿斯克邦城",
+          "staged_district": " Granite District.\n\n阿斯克邦城"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      }
+    ],
+    "unknown": {
+      "count": 24,
+      "named_known_city": 24,
+      "named_known_district": 23,
+      "examples": [
+        {
+          "station": "Orchid Grove",
+          "city_output": " Perth.\nThere are the most important sources",
+          "district_output": " Willow District.\n\n参考文献 \n\nD\nD"
+        },
+        {
+          "station": "Maple Tower",
+          "city_output": " York.\n\n阿斯普尔州人\n阿",
+          "district_output": " Granite District.\n\n外部链接\n\nWh"
+        },
+        {
+          "station": "Pearl Haven",
+          "city_output": " Durham.\n\nArlenite Dur",
+          "district_output": " Amber District.\n\n外部链接\n\nHistor"
+        },
+        {
+          "station": "Saffron Cove",
+          "city_output": " Exeter.\n\n伊朗城市\n1917年",
+          "district_output": " Silver District.\n\n外部链接\n\nSe"
+        },
+        {
+          "station": "Maple Lake",
+          "city_output": " Dundee.\n\n阿希尔·瓦朗谢讷",
+          "district_output": " Silver District.\n\n外部链接\n\nSe"
+        },
+        {
+          "station": "Onyx Haven",
+          "city_output": " Cardiff.\nThere is a number of other",
+          "district_output": " Cedar District.\n\n土耳其城市\n拉夫里"
+        },
+        {
+          "station": "Rowan Shore",
+          "city_output": " Cardiff.\n\n阿斯普斯州居民",
+          "district_output": " Granite District.\n\n外部链接\n\nAnd"
+        },
+        {
+          "station": "Juniper Ridge",
+          "city_output": " Exeter.\nMichael R.Michael",
+          "district_output": " Silver District.\n\n外部链接\n\nSe"
+        },
+        {
+          "station": "Violet Haven",
+          "city_output": " Durham.\n\nArtwer.\n",
+          "district_output": " Amber District.\n\n参考文献\n\n外部链接 \n\n"
+        },
+        {
+          "station": "Sequoia Cove",
+          "city_output": " Exeter.\n\nScript.\n\nS",
+          "district_output": " Silver District.\n\n外部链接\n\nSe"
+        },
+        {
+          "station": "Scarlet Field",
+          "city_output": " Bath.\n\n伊朗城市\n1917年",
+          "district_output": " Silver District.\n\n外部链接\n\nSe"
+        },
+        {
+          "station": "Sequoia Vale",
+          "city_output": " Leeds.\n\n外部链接\n\nH\nH",
+          "district_output": " Cedar District.\n\n外部链接\n\nSe"
+        },
+        {
+          "station": "Quartz Gate",
+          "city_output": " York.\n\n阿斯普斯州人\n阿",
+          "district_output": " Granite District.\n\n外部链接\n\nWh"
+        },
+        {
+          "station": "Cypress Haven",
+          "city_output": " Durham.\n\nArticultural Res",
+          "district_output": " Silver District.\n\n外部链接\n\nSe"
+        },
+        {
+          "station": "Scarlet Tower",
+          "city_output": " York.\n\n伊朗城市\n1917年发现",
+          "district_output": " Granite District.\n\n阿斯威尔州"
+        },
+        {
+          "station": "Orchid View",
+          "city_output": " Dundee.\nAnthony View St",
+          "district_output": " Willow District.\n\nArchiddon:"
+        },
+        {
+          "station": "Saffron Ridge",
+          "city_output": " Exeter.\n\n外部链接\n\nHistorical",
+          "district_output": " Silver District.\n\n外部链接\n\nSe"
+        },
+        {
+          "station": "Sequoia Ridge",
+          "city_output": " Exeter.\n\n阿希尔·瓦朗谢讷命名",
+          "district_output": " Cedar District.\n\n外部链接\n\nHist"
+        },
+        {
+          "station": "Saffron Hill",
+          "city_output": " Leeds.\n\n外部链接\n\nHistor",
+          "district_output": " Willow District.\n\n外部链接\n\nHistor"
+        },
+        {
+          "station": "Cypress Tower",
+          "city_output": " York.\n\n伊朗城市\n伊朗城市\n",
+          "district_output": " Granite District.\n\n外部链接\n\nA\n"
+        },
+        {
+          "station": "Quartz Vale",
+          "city_output": " York.\n\n阿斯巴斯克人\n阿",
+          "district_output": " Granite District.\n\n外部链接\n\nWh"
+        },
+        {
+          "station": "Juniper Haven",
+          "city_output": " Durham.\n\nArticula\n",
+          "district_output": " Durham.\n\n参考文献 \n\nD\nD"
+        },
+        {
+          "station": "Orchid Brook",
+          "city_output": " Oxford.\nAnthony G. H.",
+          "district_output": " Cedar District.\n\n外部链接\n\nHist"
+        },
+        {
+          "station": "Pearl Grove",
+          "city_output": " Perth.\n\nArctic Station.\n",
+          "district_output": " Willow District.\n\n外部链接\n\nHistor"
+        }
+      ]
+    }
+  }
+}
