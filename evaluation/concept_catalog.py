@@ -3,10 +3,12 @@
 import argparse
 from collections import defaultdict
 from hashlib import sha256
+import json
 from pathlib import Path
 import resource
 from shutil import disk_usage
 from tarfile import open as tar_open
+from tempfile import TemporaryDirectory
 from time import perf_counter
 
 from evaluation.concept_bilingual import COW_HASH, dictionaries, reverse
@@ -15,7 +17,7 @@ from evaluation.provenance import capture
 from evaluation.verify_mutable_graph import atomic_json, check
 from models.file_hash import file_sha256
 from runtime.concept_memory import ACTIVE, DEFINITION, alias_candidates, node, registration
-from runtime.graph_archive import export_archive
+from runtime.graph_archive import export_archive, restore_archive
 from runtime.mutable_graph import MutableGraph
 
 
@@ -85,10 +87,36 @@ def verify(graph, catalog, english, chinese, descriptions):
     return dict(counts), sha.hexdigest()
 
 
+def audit_archive(archive, output, english, chinese, descriptions, reference):
+    check(file_sha256(archive) == reference["archive_sha256"], "catalog archive differs from its receipt")
+    started = perf_counter()
+    with TemporaryDirectory(dir=output) as directory:
+        path = Path(directory) / "restored.sqlite"
+        receipt = restore_archive(archive, path)
+        restored = perf_counter()
+        identifiers = {}
+        with MutableGraph(path, page_shift=7) as graph:
+            for sense in sorted(english.keys() | chinese.keys()):
+                offset, part = sense.split("-")
+                name = node("identity", f"wordnet3.0:{part}:{offset}")
+                identity, = graph.db.execute("SELECT id FROM entities WHERE name=?", (name,)).fetchone()
+                identifiers[sense] = identity
+            counts, digest = verify(graph, identifiers, english, chinese, descriptions)
+            check(graph.db.execute("PRAGMA quick_check").fetchone() == ("ok",), "restored database is not integral")
+        size = path.stat().st_size
+    check(counts == reference["counts"] and digest == reference["concept_ids_sha256"],
+          "catalog archive did not recover all sense IDs and memberships")
+    return {"phase": "complete", "archive_sha256": reference["archive_sha256"], "restored_counts": counts,
+            "concept_ids_sha256": digest, "restore_seconds": restored - started, "restored_database_bytes": size,
+            "receipt": receipt, "total_audit_seconds": perf_counter() - started,
+            "provenance": capture(("evaluation/concept_catalog.py", "runtime/graph_archive.py"))}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--inputs", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--verify-archive", nargs=2, type=Path, metavar=("ARCHIVE", "REFERENCE"))
     args = parser.parse_args()
     base = args.inputs / "wordnet-3.0.tar.gz"
     chinese_file = args.inputs / "wn-data-cmn.tab"
@@ -97,6 +125,11 @@ def main():
     args.output.mkdir(parents=True, exist_ok=False)
     english, chinese = dictionaries(args.inputs)
     descriptions = definitions(base)
+    if args.verify_archive:
+        source, expected = args.verify_archive
+        outcome = audit_archive(source, args.output, english, chinese, descriptions, json.loads(expected.read_bytes()))
+        atomic_json(args.output / "report.json", outcome)
+        return
     path = args.output / "concepts.sqlite"
     archive = args.output / "catalog.jsonl.gz"
     started = perf_counter()
