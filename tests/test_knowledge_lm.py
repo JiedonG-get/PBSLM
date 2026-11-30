@@ -1,0 +1,60 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+import torch
+
+from models.duplex_lm import DuplexConfig
+from models.knowledge_lm import KnowledgeLM
+from runtime.knowledge_lm import KnowledgeCache, KnowledgeDecoder, read_facts
+from runtime.knowledge_shards import KnowledgeShards
+from runtime.mutable_graph import Edit, MutableGraph
+
+
+class KnowledgeLMTests(unittest.TestCase):
+    def test_training_state_keeps_fact_copy_distribution_normalized(self):
+        model = KnowledgeLM(DuplexConfig(vocab=24, width=16, depth=1, window=8), 2, pointer=True)
+        facts = torch.tensor([[[[2, 3], [4, 0], [8, 9]]], [[[3, 2], [5, 0], [9, 8]]]])
+        valid = torch.tensor([[True], [False]])
+        compiled = model.compile(facts, valid, torch.ones((2, 1)))
+        logits, _ = model(torch.tensor([[1, 2], [1, 3]]), memory=compiled)
+        torch.testing.assert_close(logits.exp().sum(-1), torch.ones((2, 2)))
+        self.assertTrue(torch.isfinite(logits).all())
+        logits.sum().backward()
+
+    def test_extending_volume_preserves_catalog_and_original_range(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory)
+            with MutableGraph(path / "catalog.sqlite") as catalog:
+                catalog.apply("seed", (Edit(15, 2, 9, "catalog record", True),))
+                store = KnowledgeShards(path / "store", catalog=catalog, subject_shift=4)
+                store.apply("first", (Edit(5, 2, 7, "first range", True),))
+                store.add_volume(path / "next-volume", first_shard=3)
+                edited = store.apply("remote", (Edit(49, 2, 17, "second volume", True),))
+                rows = read_facts(store, [(5, 2), (15, 2), (49, 2)], max_facts=3)
+                self.assertEqual([fact.target for fact in rows.facts], [7, 9, 17])
+                self.assertTrue(store.file(3).is_relative_to(path / "next-volume"))
+                self.assertTrue(rows.complete)
+                self.assertFalse(read_facts(store, [(5, 2), (15, 2), (49, 2)], max_facts=2).complete)
+                empty = store.revoke("withdraw", edited)
+                self.assertTrue(empty.receipt["version"] > edited.receipt["version"])
+                self.assertEqual([fact.target for fact in read_facts(store, [(5, 2), (15, 2), (49, 2)]).facts], [7, 9])
+                with self.assertRaises(ValueError):
+                    store.add_volume(path / "unused", first_shard=3)
+
+    def test_revision_reuses_text_state_and_invalidates_proposed_token(self):
+        with TemporaryDirectory() as directory, MutableGraph(Path(directory) / "graph.sqlite") as graph:
+            model = KnowledgeLM(DuplexConfig(vocab=24, width=16, depth=1, window=8), 1)
+            decoder = KnowledgeDecoder(KnowledgeCache(model, lambda field: [int(field)], entries=2))
+            graph.apply("first", (Edit(1, 2, 3, "record", True),))
+            decoder.refresh(read_facts(graph, [(1, 2)]))
+            decoder.push([4, 5, 6])
+            text = decoder.state
+            suggestion = decoder.propose()
+            graph.apply("second", (Edit(1, 2, 3, "record", False), Edit(1, 2, 7, "record", True)))
+            latest = read_facts(graph, [(1, 2)])
+            self.assertFalse(decoder.commit(suggestion, current_revision=latest.version))
+            decoder.refresh(latest)
+            self.assertIs(decoder.state, text)
+            self.assertTrue(decoder.commit(decoder.propose(), current_revision=latest.version))
+            self.assertEqual(decoder.state.position, text.position + 1)

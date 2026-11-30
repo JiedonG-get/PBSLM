@@ -1,12 +1,15 @@
 """Grow retained graph facts across disk files addressed by subject range."""
 
 from contextlib import ExitStack, closing, contextmanager
+from bisect import bisect_right
 from dataclasses import dataclass
 from fcntl import LOCK_EX, LOCK_SH, flock
 from heapq import merge
 from itertools import groupby
+import json
 from pathlib import Path
 import sqlite3
+from uuid import uuid4
 
 from runtime.concept_memory import ConceptEvidenceView, concept_label
 from runtime.mutable_graph import GraphSnapshot, MutableGraph, checked_id
@@ -48,7 +51,47 @@ class KnowledgeShards:
         return checked_id(subject) >> self.subject_shift
 
     def file(self, shard):
-        return self.directory / f"{shard >> 8:014x}" / f"{shard & 255:02x}.sqlite"
+        mount_file = self.directory / "volumes.json"
+        placements = json.loads(mount_file.read_text()) if mount_file.exists() else []
+        index = bisect_right([item["first_shard"] for item in placements], shard) - 1
+        directory = self.directory
+        if index >= 0:
+            item = placements[index]
+            directory = Path(item["path"])
+            identity = directory / "knowledge-volume-id"
+            if not identity.is_file() or identity.read_text().strip() != item["identity"]:
+                raise FileNotFoundError(f"knowledge volume unavailable for shard {shard}: {directory}")
+        return directory / f"{shard >> 8:014x}" / f"{shard & 255:02x}.sqlite"
+
+    def add_volume(self, directory, *, first_shard):
+        """Route future subject ranges to another mounted directory."""
+        if type(first_shard) is not int or not 0 < first_shard <= ((1 << 63) - 1) >> self.subject_shift:
+            raise ValueError("provide a valid first shard for the new volume")
+        directory = Path(directory).resolve()
+        if directory == self.directory.resolve():
+            raise ValueError("provide a separate directory for the new volume")
+        with self.lock(exclusive=True):
+            manifest = self.directory / "volumes.json"
+            placements = json.loads(manifest.read_text()) if manifest.exists() else []
+            if placements and first_shard <= placements[-1]["first_shard"]:
+                raise ValueError("volumes must be added in increasing range order")
+            origin = Path(placements[-1]["path"]) if placements else self.directory
+            for path in origin.glob("*/*.sqlite"):
+                try:
+                    shard = (int(path.parent.name, 16) << 8) | int(path.stem, 16)
+                except ValueError:
+                    continue
+                if shard >= first_shard:
+                    raise ValueError("the requested range already contains facts")
+            directory.mkdir(parents=True, exist_ok=True)
+            if any(directory.iterdir()):
+                raise ValueError("provide an empty directory for a new volume")
+            identity = uuid4().hex
+            (directory / "knowledge-volume-id").write_text(identity + "\n")
+            placements.append({"first_shard": first_shard, "path": str(directory), "identity": identity})
+            stage = manifest.with_suffix(".tmp")
+            stage.write_text(json.dumps(placements) + "\n")
+            stage.replace(manifest)
 
     def apply(self, token, edits):
         edits = tuple(edits)

@@ -13,11 +13,10 @@ from evaluation.knowledge_lm_data import END, RELATIONS, VOCAB, encode_field, en
 from evaluation.provenance import capture
 from evaluation.train_knowledge_lm import decoded, generate
 from evaluation.verify_mutable_graph import atomic_json, quantiles
-from models.duplex_lm import DuplexConfig
 from models.file_hash import file_sha256
-from models.knowledge_lm import KnowledgeLM
 from runtime.concept_memory import register_concept
 from runtime.knowledge_lm import KnowledgeCache, KnowledgeDecoder, read_facts
+from runtime.knowledge_lm_cli import load_language_model
 from runtime.mutable_graph import Edit, MutableGraph
 
 
@@ -124,8 +123,12 @@ def load(path, device):
     saved = torch.load(path, map_location="cpu", weights_only=True)
     if saved["format"] != "pbslm.knowledge_lm.v1" or tuple(saved["vocabulary"]) != VOCAB:
         raise ValueError("checkpoint architecture or tokenization differs")
-    model = KnowledgeLM(DuplexConfig(**saved["config"]), saved["field_width"],
-                        knowledge=saved["mode"] in ("kv", "pointer"), pointer=saved["mode"] == "pointer")
+    if saved["mode"] in ("kv", "pointer"):
+        return load_language_model(path, device)[0]
+    from models.duplex_lm import DuplexConfig
+    from models.knowledge_lm import KnowledgeLM
+
+    model = KnowledgeLM(DuplexConfig(**saved["config"]), saved["field_width"], knowledge=False)
     model.load_state_dict(saved["state"])
     return model.to(device).eval()
 
