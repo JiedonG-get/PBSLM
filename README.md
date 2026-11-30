@@ -28,7 +28,7 @@
 
 Natural Questions Open 和 TriviaQA 的联合验收目标采用小于 100M 参数的系统与外部知识库。此前开放问答实验仍未达到联合门槛，证据核验对照的认证覆盖率为 0%。[主验收协议](experiments/coded_memory/OPEN_QA_PROTOCOL.md) · [证据核验结果](experiments/coded_memory/evidence_sets/README.md) · [全部研究记录](experiments/coded_memory/README.md)
 
-权重内化实验从原生因果语言模型开始，比较固定宽度与逐阶段扩张的前馈权重，并用同一批训练样本和 token 级闭卷生成评测。零初始化的新增残差分支能够保持原模型输出，但当前小规模合成关系任务尚未显示新增容量带来组合泛化。[实时实验、数学形式与阶段结果](experiments/coded_memory/dense_weight_growth/README.md)
+六小时权重内化实验比较固定宽度与逐阶段扩张的原生语言模型。最终闭卷直接事实为 126/128 和 127/128。让模型生成中间关系、增加独立训练组合，在留出的合成两跳题上提高了准确率。两组在真实开放问答留出题上仍未达到验收目标。[权重扩容报告、冻结数据和复现命令](experiments/coded_memory/dense_weight_growth/README.md)
 
 主十小时实验和既有文本模型的十小时续训均已完成。训练代码、数据来源和阶段结果已归档。[训练记录](experiments/coded_memory/training/README.md) · [已验证结果](experiments/coded_memory/CURRENT_FINDINGS.md)
 
