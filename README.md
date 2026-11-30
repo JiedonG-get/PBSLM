@@ -32,6 +32,8 @@ Natural Questions Open 和 TriviaQA 的联合验收目标采用小于 100M 参�
 
 从决策风险推导任意模型的泛化条件，说明训练信息何时能约束新目标、模型状态保留了多少信息，以及何时不存在可辨识的答案。比较篇给出测试风险的精确分解、样本覆盖的闭式解和跨任务比较条件。[泛化从何而来](docs/GENERALIZATION.md) · [什么决定泛化能力的高低](docs/GENERALIZATION_FACTORS.md)
 
+资源受限的决策模型给出获取证据的价值、规划的收益，以及历史压缩对后续学习的影响。[什么决定模型解决新任务的能力](docs/INTELLIGENCE_AND_RESOURCES.md)
+
 主十小时实验和既有文本模型的十小时续训均已完成。训练代码、数据来源和阶段结果已归档。[训练记录](experiments/coded_memory/training/README.md) · [已验证结果](experiments/coded_memory/CURRENT_FINDINGS.md)
 
 ## 并行状态模型
