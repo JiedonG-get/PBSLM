@@ -1,12 +1,13 @@
 """Grow retained graph facts across disk files addressed by subject range."""
 
-from contextlib import ExitStack, contextmanager
+from contextlib import ExitStack, closing, contextmanager
 from dataclasses import dataclass
 from fcntl import LOCK_EX, LOCK_SH, flock
 from pathlib import Path
+import sqlite3
 
 from runtime.concept_memory import ConceptEvidenceView, concept_label
-from runtime.mutable_graph import MutableGraph, checked_id
+from runtime.mutable_graph import GraphSnapshot, MutableGraph, checked_id
 
 
 @dataclass(frozen=True)
@@ -92,8 +93,9 @@ class ShardSnapshot:
             path = self.store.file(key)
             view = None
             if path.is_file():
-                graph = self.stack.enter_context(MutableGraph(path, page_shift=min(7, self.store.subject_shift)))
-                view = ConceptEvidenceView(self.stack.enter_context(graph.snapshot()))
+                db = self.stack.enter_context(closing(sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)))
+                db.execute("BEGIN")
+                view = ConceptEvidenceView(GraphSnapshot(db, {}, min(7, self.store.subject_shift), MutableGraph.version(db)))
             self.shards[key] = view
         return self.shards[key]
 
@@ -105,6 +107,8 @@ class ShardSnapshot:
         return tuple(sorted(targets))
 
     def sources(self, subject, relation, target):
+        if self.catalog is not None and not (self.catalog.usable_node(subject) and self.catalog.usable_node(target)):
+            return ()
         view = self.shard(subject)
         sources = set(view.sources(subject, relation, target) if view is not None else ())
         if self.catalog is not None:

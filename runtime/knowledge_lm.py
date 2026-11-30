@@ -62,7 +62,10 @@ def read_facts(graph, addresses, *, max_facts=16, scores=None, field_name=None):
                     complete = False
                     break
                 edge = subject, relation, target
-                facts.append(Fact(*edge, view.sources(*edge), scores.get(edge, 1.)))
+                sources = view.sources(*edge)
+                if not sources:
+                    continue
+                facts.append(Fact(*edge, sources, scores.get(edge, 1.)))
                 fields.append(tuple(field_name(snapshot, identity) for identity in edge))
             if not complete:
                 break
@@ -98,3 +101,50 @@ class KnowledgeCache:
         if len(self.cache) > self.entries:
             self.cache.popitem(last=False)
         return result
+
+
+@dataclass(frozen=True)
+class TokenProposal:
+    token: int
+    text_position: int
+    revision: object
+    serial: int
+
+
+class KnowledgeDecoder:
+    """Retain text state while installing current knowledge for the next token."""
+
+    def __init__(self, cache):
+        self.cache = cache
+        self.model = cache.model
+        self.state = None
+        self.hidden = None
+        self.snapshot = None
+        self.memory = None
+        self.serial = 0
+
+    @torch.inference_mode()
+    def push(self, tokens):
+        tensor = torch.tensor([tokens], dtype=torch.long, device=self.model.tokens.weight.device)
+        self.hidden, self.state = self.model.encode(tensor, state=self.state, keep_state=True)
+        self.hidden = self.hidden[:, -1:]
+        self.serial += 1
+
+    def refresh(self, snapshot):
+        memory = self.cache.compile(snapshot)
+        self.memory, self.snapshot = memory, snapshot
+        self.serial += 1
+
+    @torch.inference_mode()
+    def propose(self):
+        if self.hidden is None or self.snapshot is None:
+            raise RuntimeError("provide a text prefix and working knowledge before decoding")
+        logits = self.model.logits(self.hidden, self.memory)
+        return TokenProposal(int(logits[0, -1].argmax()), self.state.position, self.snapshot.version, self.serial)
+
+    def commit(self, proposal, *, current_revision):
+        if (proposal.serial != self.serial or proposal.revision != current_revision or self.snapshot is None
+                or current_revision != self.snapshot.version or proposal.text_position != self.state.position):
+            return False
+        self.push([proposal.token])
+        return True
