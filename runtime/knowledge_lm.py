@@ -17,18 +17,23 @@ class Fact:
     target: int
     sources: tuple[str, ...]
     support: float = 1.
+    relevance: float = 1.
 
     def __post_init__(self):
         for value in self.edge:
             checked_id(value)
         if not self.sources or not all(isinstance(source, str) and source for source in self.sources):
             raise ValueError("a fact needs a source")
-        if not isfinite(self.support) or not 0 <= self.support <= 1:
-            raise ValueError("fact support must be between zero and one")
+        if any(not isfinite(value) or not 0 <= value <= 1 for value in (self.support, self.relevance)):
+            raise ValueError("fact support and relevance must be between zero and one")
 
     @property
     def edge(self):
         return self.subject, self.relation, self.target
+
+    @property
+    def attention_prior(self):
+        return self.support * self.relevance
 
 
 @dataclass(frozen=True)
@@ -81,10 +86,8 @@ def read_facts(graph, addresses, *, max_facts=16, max_addresses=64, max_targets=
                 if len(facts) == max_facts:
                     complete = False
                     break
-                score = scores.get(edge, 1.)
-                if focus is not None and address != focus:
-                    score *= .01
-                facts.append(Fact(*edge, sources, score))
+                relevance = .01 if focus is not None and address != focus else 1.
+                facts.append(Fact(*edge, sources, scores.get(edge, 1.), relevance))
                 fields.append(tuple(field_name(snapshot, identity) for identity in edge))
             if not complete:
                 break
@@ -158,7 +161,8 @@ class KnowledgeCache:
         if not snapshot.complete:
             raise ValueError("expand the evidence budget before compiling an incomplete working set")
         # The tensors refer to logical fields. Sources and the revision travel with the caller's snapshot.
-        signature = snapshot.fields, tuple(fact.support for fact in snapshot.facts)
+        prior = tuple(fact.attention_prior for fact in snapshot.facts)
+        signature = snapshot.fields, prior
         if signature in self.cache:
             self.cache.move_to_end(signature)
             return self.cache[signature]
@@ -166,7 +170,7 @@ class KnowledgeCache:
         width = self.model.field_width
         fields = [[self.encode_field(value) for value in fields] for fields in snapshot.fields]
         values = torch.tensor(fields, dtype=torch.long, device=device).reshape(1, len(fields), 3, width)
-        support = torch.tensor([[fact.support for fact in snapshot.facts]], device=device)
+        support = torch.tensor([prior], device=device)
         valid = torch.ones(support.shape, dtype=torch.bool, device=device)
         result = self.model.compile(values, valid, support)
         self.cache[signature] = result

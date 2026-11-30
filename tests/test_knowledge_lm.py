@@ -35,6 +35,9 @@ class KnowledgeLMTests(unittest.TestCase):
                 self.assertEqual([fact.target for fact in rows.facts], [7, 9, 17])
                 self.assertTrue(store.file(3).is_relative_to(path / "next-volume"))
                 self.assertTrue(rows.complete)
+                focused = read_facts(store, [(5, 2), (15, 2)], focus=(15, 2), scores={(5, 2, 7): .8})
+                self.assertEqual([fact.support for fact in focused.facts], [.8, 1.])
+                self.assertEqual([fact.attention_prior for fact in focused.facts], [.008, 1.])
                 with store.revision_fence(rows.version) as current:
                     self.assertTrue(current)
                 self.assertFalse(read_facts(store, [(5, 2), (15, 2), (49, 2)], max_facts=2).complete)
