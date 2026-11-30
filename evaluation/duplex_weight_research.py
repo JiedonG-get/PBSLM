@@ -71,7 +71,7 @@ def train_step(model, optimizer, scaler, batch, device, *, extra_loss=None):
 
 
 @torch.inference_mode()
-def predict(model, tokenizer, prompts, device, steps=7):
+def predict(model, tokenizer, prompts, device, steps=7, *, stop_at_end=False):
     indexed = [(i, [START, *tokenizer.encode(prompt)]) for i, prompt in enumerate(prompts)]
     answers = [""] * len(indexed)
     lengths = sorted(indexed, key=lambda item: len(item[1]))
@@ -80,10 +80,18 @@ def predict(model, tokenizer, prompts, device, steps=7):
         ids = torch.tensor([tokens for _, tokens in rows], device=device)
         hidden, state = model.encode(ids, keep_state=True)
         predicted = []
+        finished = torch.zeros(len(rows), dtype=torch.bool, device=device) if stop_at_end else None
         for _ in range(steps):
             logits = model.logits(hidden[:, -1]).float()
+            end_score = logits[:, END].clone() if stop_at_end else None
             logits[:, :len(SPECIAL)] = -torch.inf
-            predicted.append(logits.argmax(dim=-1))
+            if stop_at_end:
+                logits[:, END] = end_score
+            next_token = logits.argmax(dim=-1)
+            if stop_at_end:
+                next_token = next_token.masked_fill(finished, END)
+                finished = finished | (next_token == END)
+            predicted.append(next_token)
             hidden, state = model.encode(predicted[-1][:, None], state=state, keep_state=True)
         tokens = torch.stack(predicted, dim=1).cpu().tolist()
         for (index, _), answer in zip(rows, tokens, strict=True):
