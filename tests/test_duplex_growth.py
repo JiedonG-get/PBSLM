@@ -5,6 +5,7 @@ from pathlib import Path
 import torch
 from torch.nn import functional as F
 
+from evaluation.duplex_growth_isolation import freeze_backbone_train_new_slices, old_weight_differences
 from models.duplex_growth import widen_feed_forward
 from models.duplex_lm import DuplexConfig, DuplexLM, file_sha256, load_checkpoint, save_checkpoint
 
@@ -77,6 +78,33 @@ class DuplexGrowthTests(unittest.TestCase):
             expected, _ = self.model.encode(self.tokens)
             actual, _ = restored.encode(self.tokens)
         torch.testing.assert_close(actual, expected, rtol=0, atol=0)
+
+    def test_new_weight_only_updates_leave_the_original_backbone_unchanged(self):
+        original = {name: value.detach().clone() for name, value in self.model.named_parameters()}
+        hooks, old_width = freeze_backbone_train_new_slices(self.model, 4)
+        optimizer = torch.optim.AdamW(
+            [parameter for parameter in self.model.parameters() if parameter.requires_grad],
+            lr=0.01, weight_decay=0.0,
+        )
+        targets = torch.randint(0, self.model.config.vocab, self.tokens.shape)
+        new_up_before = [block.up.weight.detach()[-4:].clone() for block in self.model.blocks]
+        new_down_before = [block.down.weight.detach()[:, -4:].clone() for block in self.model.blocks]
+
+        for _ in range(4):
+            hidden, _ = self.model.encode(self.tokens)
+            loss = F.cross_entropy(self.model.logits(hidden).flatten(0, 1), targets.flatten())
+            optimizer.zero_grad(set_to_none=True)
+            loss.backward()
+            optimizer.step()
+
+        self.assertEqual(old_width, 4 * self.model.config.width)
+        self.assertEqual(old_weight_differences(self.model, original, old_width), [])
+        self.assertTrue(any(not torch.equal(block.up.weight.detach()[-4:], before)
+                            for block, before in zip(self.model.blocks, new_up_before, strict=True)))
+        self.assertTrue(any(not torch.equal(block.down.weight.detach()[:, -4:], before)
+                            for block, before in zip(self.model.blocks, new_down_before, strict=True)))
+        for hook in hooks:
+            hook.remove()
 
 
 if __name__ == "__main__":
