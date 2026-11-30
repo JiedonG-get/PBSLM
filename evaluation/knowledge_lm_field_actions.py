@@ -19,10 +19,7 @@ from evaluation.verify_mutable_graph import atomic_json, quantiles
 from models.duplex_lm import DuplexConfig
 from models.file_hash import file_sha256
 from models.knowledge_lm import KnowledgeLM
-
-
-FIRST_ACTION = 259
-ACTIONS = tuple(range(FIRST_ACTION, FIRST_ACTION + 3))
+from runtime.knowledge_lm import FIELD_ACTIONS, FIRST_FIELD_ACTION
 
 
 def targets(row):
@@ -34,7 +31,7 @@ def targets(row):
         addresses = row["facts"].index(desired)
         space, = text_ids(" ")
         dot, = text_ids(".")
-        tokens = [*text_ids(LEAD), ACTIONS[0], space, ACTIONS[1], space, ACTIONS[2], dot, END]
+        tokens = [*text_ids(LEAD), FIELD_ACTIONS[0], space, FIELD_ACTIONS[1], space, FIELD_ACTIONS[2], dot, END]
     return tokens, addresses
 
 
@@ -49,7 +46,7 @@ def batch(rows, device):
         offset = len(prefix) - 1
         padding = maximum - offset - len(expected)
         labels.append([-100] * offset + expected + [-100] * padding)
-        facts.append([-100] * offset + [address if token in ACTIONS else -100 for token in expected] + [-100] * padding)
+        facts.append([-100] * offset + [address if token in FIELD_ACTIONS else -100 for token in expected] + [-100] * padding)
     return inputs, torch.tensor(labels, device=device), torch.tensor(facts, device=device)
 
 
@@ -92,10 +89,10 @@ def generate(model, case, device, *, focus):
         token = int(logits[0, -1].argmax())
         if token == END:
             return emitted.decode(errors="replace"), True, witnessed, memory.cache_bytes
-        if token in ACTIONS:
+        if token in FIELD_ACTIONS:
             address = int(scores[0, -1].argmax())
             if address < len(case["facts"]) and case["active"][address]:
-                part = token - FIRST_ACTION
+                part = token - FIRST_FIELD_ACTION
                 emitted.extend(case["facts"][address][part].encode())
                 witnessed.append((address, part))
         elif token >= 3:

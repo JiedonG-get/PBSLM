@@ -12,13 +12,17 @@ import torch
 from models.duplex_lm import DuplexConfig
 from models.knowledge_lm import KnowledgeLM
 from models.tuple_verifier import TupleVerifier
-from runtime.knowledge_lm import KnowledgeCache, KnowledgeDecoder, read_facts
+from runtime.knowledge_lm import KnowledgeCache, KnowledgeDecoder, generate_field_actions, read_facts
 from runtime.knowledge_shards import KnowledgeShards, ShardEdit
 from runtime.mutable_graph import Edit, MutableGraph, checked_id
 
 
 def load_language_model(checkpoint, device):
     saved = torch.load(checkpoint, map_location="cpu", weights_only=True)
+    if saved["format"] == "pbslm.knowledge_lm_field_actions.v1":
+        model = KnowledgeLM(DuplexConfig(**saved["config"]), saved["field_width"])
+        model.load_state_dict(saved["state"])
+        return model.to(device).eval(), None
     if saved["format"] != "pbslm.knowledge_lm.v1" or saved["mode"] not in ("kv", "pointer"):
         raise ValueError("provide a structured PBSLM checkpoint")
     model = KnowledgeLM(DuplexConfig(**saved["config"]), saved["field_width"], pointer=saved["mode"] == "pointer")
@@ -27,6 +31,36 @@ def load_language_model(checkpoint, device):
 
 
 def generate(graph, request, model, vocabulary):
+    addresses = tuple(tuple(checked_id(value) for value in address) for address in request["addresses"])
+    labels = {checked_id(int(key)): value for key, value in request.get("field_labels", {}).items()}
+    maximum = request.get("max_tokens", 100 if vocabulary is None else 32)
+    if type(maximum) is not int or not 1 <= maximum <= 512:
+        raise ValueError("max_tokens must be in [1, 512]")
+    scores = {tuple(entry["edge"]): entry["support"] for entry in request.get("tuple_scores", ())}
+    focus = request.get("focus")
+    if focus is not None:
+        focus = tuple(checked_id(value) for value in focus)
+        if len(focus) != 2:
+            raise ValueError("focus identifies a subject and relation")
+
+    def current():
+        return read_facts(graph, addresses, max_facts=request.get("max_facts", 16), scores=scores,
+                          field_name=None if not labels else lambda _, identity: labels[identity], focus=focus)
+
+    snapshot = current()
+    if not snapshot.complete or (vocabulary is not None and not snapshot.facts):
+        return {"status": "insufficient_evidence", "version": snapshot.version}
+    if focus is not None and sum(fact.edge[:2] == focus and fact.support >= .5 for fact in snapshot.facts) != 1:
+        return {"status": "insufficient_or_conflicting_evidence", "version": snapshot.version}
+    if vocabulary is None:
+        def emit(value, revision, proof):
+            event = {"event": "byte_token", "token": value + 3, "byte": value, "version": revision}
+            if proof is not None:
+                event["evidence"] = proof
+            print(json.dumps(event, ensure_ascii=False), flush=True)
+
+        return generate_field_actions(graph, model, request["prompt"], snapshot, emit, maximum=maximum)
+
     tokens = {word: index for index, word in enumerate(vocabulary)}
     vocabulary_end = tokens["<end>"]
 
@@ -39,29 +73,8 @@ def generate(graph, request, model, vocabulary):
             raise ValueError("a fact label exceeds the checkpoint's field width")
         return [*encoded, *([tokens["<pad>"]] * (model.field_width - len(encoded)))]
 
-    addresses = tuple(tuple(checked_id(value) for value in address) for address in request["addresses"])
-    labels = {checked_id(int(key)): value for key, value in request.get("field_labels", {}).items()}
-    maximum = request.get("max_tokens", 32)
-    if type(maximum) is not int or not 1 <= maximum <= 512:
-        raise ValueError("max_tokens must be in [1, 512]")
     decoder = KnowledgeDecoder(KnowledgeCache(model, field))
     decoder.push(encode(request["prompt"]))
-    scores = {tuple(entry["edge"]): entry["support"] for entry in request.get("tuple_scores", ())}
-
-    def current():
-        return read_facts(graph, addresses, max_facts=request.get("max_facts", 16), scores=scores,
-                          field_name=None if not labels else lambda _, identity: labels[identity])
-
-    snapshot = current()
-    focus = request.get("focus")
-    if focus is not None:
-        focus = tuple(checked_id(value) for value in focus)
-        if len(focus) != 2:
-            raise ValueError("focus identifies a subject and relation")
-    if not snapshot.complete or not snapshot.facts:
-        return {"status": "insufficient_evidence", "version": snapshot.version}
-    if focus is not None and sum(fact.edge[:2] == focus and fact.support >= .5 for fact in snapshot.facts) != 1:
-        return {"status": "insufficient_or_conflicting_evidence", "version": snapshot.version}
     decoder.refresh(snapshot)
     output = []
     for _ in range(maximum):

@@ -39,7 +39,8 @@ class WorkingSet:
     complete: bool
 
 
-def read_facts(graph, addresses, *, max_facts=16, max_addresses=64, max_targets=4096, scores=None, field_name=None):
+def read_facts(graph, addresses, *, max_facts=16, max_addresses=64, max_targets=4096, scores=None, field_name=None,
+               focus=None):
     """Read current facts and witnesses. Report omissions before using the working set."""
     if any(type(limit) is not int or limit < 1 for limit in (max_facts, max_addresses, max_targets)):
         raise ValueError("fact, address and scan budgets must be positive")
@@ -78,7 +79,10 @@ def read_facts(graph, addresses, *, max_facts=16, max_addresses=64, max_targets=
                 if len(facts) == max_facts:
                     complete = False
                     break
-                facts.append(Fact(*edge, sources, scores.get(edge, 1.)))
+                score = scores.get(edge, 1.)
+                if focus is not None and address != focus:
+                    score *= .01
+                facts.append(Fact(*edge, sources, score))
                 fields.append(tuple(field_name(snapshot, identity) for identity in edge))
             if not complete:
                 break
@@ -153,7 +157,10 @@ class KnowledgeDecoder:
         if self.hidden is None or self.snapshot is None:
             raise RuntimeError("provide a text prefix and working knowledge before decoding")
         logits = self.model.logits(self.hidden, self.memory)
-        return TokenProposal(int(logits[0, -1].argmax()), self.state.position, self.snapshot.version, self.serial)
+        return self.proposal(int(logits[0, -1].argmax()))
+
+    def proposal(self, token):
+        return TokenProposal(token, self.state.position, self.snapshot.version, self.serial)
 
     def commit(self, proposal, *, current_revision):
         if (proposal.serial != self.serial or proposal.revision != current_revision or self.snapshot is None
@@ -161,3 +168,69 @@ class KnowledgeDecoder:
             return False
         self.push([proposal.token])
         return True
+
+
+BYTE_END = 2
+BYTE_OFFSET = 3
+FIRST_FIELD_ACTION = 259
+FIELD_ACTIONS = tuple(range(FIRST_FIELD_ACTION, FIRST_FIELD_ACTION + 3))
+
+
+def byte_field(text, width):
+    encoded = [value + BYTE_OFFSET for value in text.encode()]
+    if not 1 <= len(encoded) <= width:
+        raise ValueError("a fact label exceeds the checkpoint's byte width")
+    return encoded + [0] * (width - len(encoded))
+
+
+@torch.inference_mode()
+def generate_field_actions(graph, model, prompt, snapshot, emit, *, maximum=100):
+    """Generate byte tokens and preserve current evidence references for copied fields."""
+    if not snapshot.complete:
+        return {"status": "incomplete_evidence", "text": "", "version": snapshot.version}
+    decoder = KnowledgeDecoder(KnowledgeCache(model, lambda value: byte_field(value, model.field_width)))
+    decoder.push([1, *(value + BYTE_OFFSET for value in prompt.encode())])
+    decoder.refresh(snapshot)
+    emitted = bytearray()
+    evidence = []
+
+    def response(status):
+        return {"status": status, "text": emitted.decode(errors="replace"), "evidence": evidence,
+                "version": snapshot.version, "bytes": len(emitted)}
+
+    for _ in range(maximum):
+        logits, scores = model.logits(decoder.hidden, decoder.memory, return_attention=True)
+        token = int(logits[0, -1].argmax())
+        proof = None
+        if token in FIELD_ACTIONS:
+            index = int(scores[0, -1].argmax())
+            if index == len(snapshot.facts):
+                with graph.revision_fence(snapshot.version) as valid:
+                    return response("insufficient_evidence" if valid else "revision_changed")
+            role = token - FIRST_FIELD_ACTION
+            data = snapshot.fields[index][role].encode()
+            fact = snapshot.facts[index]
+            proof = {"edge": fact.edge, "sources": fact.sources, "field": role, "start_byte": len(emitted)}
+        elif BYTE_OFFSET <= token < FIRST_FIELD_ACTION:
+            data = bytes((token - BYTE_OFFSET,))
+        else:
+            data = b""
+        with graph.revision_fence(snapshot.version) as valid:
+            if not valid or not decoder.commit(decoder.proposal(token), current_revision=snapshot.version):
+                return response("revision_changed")
+            if data:
+                emitted.append(data[0])
+                emit(data[0], snapshot.version, proof)
+        if token == BYTE_END:
+            return response("complete")
+        for value in data[1:]:
+            with graph.revision_fence(snapshot.version) as valid:
+                if not valid:
+                    if proof is not None:
+                        evidence.append({**proof, "end_byte": len(emitted)})
+                    return response("revision_changed")
+                emitted.append(value)
+                emit(value, snapshot.version, proof)
+        if proof is not None:
+            evidence.append({**proof, "end_byte": len(emitted)})
+    return response("token_budget_reached")
