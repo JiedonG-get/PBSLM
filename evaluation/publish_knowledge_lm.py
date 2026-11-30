@@ -35,6 +35,7 @@ FILES = {
     "sentence-verifier-report.json": "sentence-verifier/report.json",
     "natural-question-report.json": "natural/report.json",
     "natural-focused-report.json": "natural-focused/report.json",
+    "two-hop-report.json": "two-hops/report.json",
 }
 
 
