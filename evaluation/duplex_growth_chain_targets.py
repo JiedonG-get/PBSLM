@@ -64,7 +64,7 @@ def target_rows(taught, emit_path, diverse):
 
 
 @torch.inference_mode()
-def evaluate(model, tokenizer, holdout, unknown, device, *, diverse=False):
+def evaluate(model, tokenizer, holdout, unknown, device, *, diverse=False, semantic_paraphrases=False):
     model.eval()
     groups = {
         "training_question_form": [(district_prompt(station), city, district)
@@ -76,6 +76,15 @@ def evaluate(model, tokenizer, holdout, unknown, device, *, diverse=False):
     if diverse:
         groups["heldout_explicit_form"] = [(f"Name the district in charge of {station} Station.\nAnswer:", city, district)
                                           for station, city, district in holdout]
+    if semantic_paraphrases:
+        groups["heldout_administrative_area"] = [
+            (f"Which local administrative area contains {station} Station?\nAnswer:", city, district)
+            for station, city, district in holdout
+        ]
+        groups["heldout_jurisdiction"] = [
+            (f"Name the administrative jurisdiction that covers {station} Station.\nAnswer:", city, district)
+            for station, city, district in holdout
+        ]
     output = {}
     for name, cases in groups.items():
         generations = predict(model, tokenizer, [row[0] for row in cases], device, steps=16)

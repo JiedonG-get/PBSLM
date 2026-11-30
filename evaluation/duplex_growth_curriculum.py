@@ -1,4 +1,4 @@
-"""Compare example diversity and ordering under a fixed relation-path token budget."""
+"""Compare example diversity and ordering under a fixed relation-path batch budget."""
 
 import argparse
 from copy import deepcopy
@@ -40,6 +40,7 @@ def main():
     parser.add_argument("--interval", type=int, default=500)
     parser.add_argument("--batch", type=int, default=16)
     parser.add_argument("--seed", type=int, default=792451)
+    parser.add_argument("--semantic-paraphrases", action="store_true")
     args = parser.parse_args()
     if min(args.steps, args.interval, args.batch) < 1 or args.steps % 4 or args.batch % 2:
         parser.error("use positive values, a step count divisible by four and an even batch size")
@@ -77,12 +78,14 @@ def main():
                   for key, model in models.items()}
     scalers = {key: torch.amp.GradScaler(device.type, enabled=device.type == "cuda") for key in models}
     base.to(device)
-    write_json(args.output / "initial.json", evaluate(base, tokenizer, holdout, facts["unknown"], device, diverse=True))
+    eval_options = {"diverse": True, "semantic_paraphrases": args.semantic_paraphrases}
+    write_json(args.output / "initial.json", evaluate(base, tokenizer, holdout, facts["unknown"], device,
+                                                      **eval_options))
     del base
     manifest = {
         "base_sha256": file_sha256(args.base), "facts_sha256": file_sha256(args.facts),
         "corpus_manifest_sha256": corpus.digest, "data_sha256": file_sha256(args.output / "data.json"),
-        "seed": args.seed, "steps": args.steps, "batch": args.batch,
+        "seed": args.seed, "steps": args.steps, "batch": args.batch, "semantic_paraphrases": args.semantic_paraphrases,
         "training_combinations": {"small": len(small_paths), "large": len(all_paths)},
         "replay_scope": "single-hop relation sentences and labeled refusals",
         "provenance": capture(("evaluation/duplex_growth_curriculum.py",
@@ -106,7 +109,7 @@ def main():
         for order, sequence in curriculum.items():
             positions[order][sequence[step]] += 1
         if (step + 1) % args.interval == 0 or step + 1 == args.steps:
-            metrics = {f"{order}_{size}": evaluate(model, tokenizer, holdout, facts["unknown"], device, diverse=True)
+            metrics = {f"{order}_{size}": evaluate(model, tokenizer, holdout, facts["unknown"], device, **eval_options)
                        for (order, size), model in models.items()}
             history.append({"step": step + 1, "elapsed_seconds": monotonic() - start, "recent_loss": recent,
                             "results": metrics})
