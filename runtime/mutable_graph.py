@@ -118,6 +118,17 @@ class GraphSnapshot:
                     current.discard(target)
         return tuple(sorted(current))
 
+    def targets(self, subject, relation):
+        """Stream ordered targets for a single address in the writable graph."""
+        address = checked_id(subject), checked_id(relation)
+        if self.base:
+            yield from self.row(*address)
+        else:
+            rows = self.db.execute(
+                """SELECT DISTINCT target FROM graph_sources
+                   WHERE subject=? AND relation=? AND present=1 ORDER BY target""", address)
+            yield from (value for value, in rows)
+
     def sources(self, subject, relation, target):
         key = tuple(checked_id(value) for value in (subject, relation, target))
         rows = dict(self.db.execute(

@@ -3,6 +3,8 @@
 from contextlib import ExitStack, closing, contextmanager
 from dataclasses import dataclass
 from fcntl import LOCK_EX, LOCK_SH, flock
+from heapq import merge
+from itertools import groupby
 from pathlib import Path
 import sqlite3
 
@@ -105,6 +107,12 @@ class ShardSnapshot:
         if self.catalog is not None:
             targets.update(self.catalog.row(subject, relation))
         return tuple(sorted(targets))
+
+    def targets(self, subject, relation):
+        view = self.shard(subject)
+        local = view.view.targets(subject, relation) if view is not None else ()
+        base = self.catalog.view.targets(subject, relation) if self.catalog is not None else ()
+        yield from (target for target, _ in groupby(merge(local, base)))
 
     def sources(self, subject, relation, target):
         if self.catalog is not None and not (self.catalog.usable_node(subject) and self.catalog.usable_node(target)):

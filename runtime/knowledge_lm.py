@@ -39,10 +39,10 @@ class WorkingSet:
     complete: bool
 
 
-def read_facts(graph, addresses, *, max_facts=16, scores=None, field_name=None):
+def read_facts(graph, addresses, *, max_facts=16, max_addresses=64, scores=None, field_name=None):
     """Read current facts and witnesses. Report omissions before using the working set."""
-    if type(max_facts) is not int or max_facts < 1:
-        raise ValueError("max_facts must be positive")
+    if any(type(limit) is not int or limit < 1 for limit in (max_facts, max_addresses)):
+        raise ValueError("fact and address budgets must be positive")
     scores = {} if scores is None else scores
     if field_name is None:
         def field_name(snapshot, identity):
@@ -55,16 +55,24 @@ def read_facts(graph, addresses, *, max_facts=16, scores=None, field_name=None):
     complete = True
     with graph.snapshot() as snapshot:
         view = ConceptEvidenceView(snapshot) if hasattr(snapshot, "db") else snapshot
-        for subject, relation in dict.fromkeys(addresses):
-            targets = view.row(subject, relation)
+        seen = set()
+        for subject, relation in addresses:
+            address = subject, relation
+            if address in seen:
+                continue
+            if len(seen) == max_addresses:
+                complete = False
+                break
+            seen.add(address)
+            targets = snapshot.targets(subject, relation)
             for target in targets:
-                if len(facts) == max_facts:
-                    complete = False
-                    break
                 edge = subject, relation, target
                 sources = view.sources(*edge)
                 if not sources:
                     continue
+                if len(facts) == max_facts:
+                    complete = False
+                    break
                 facts.append(Fact(*edge, sources, scores.get(edge, 1.)))
                 fields.append(tuple(field_name(snapshot, identity) for identity in edge))
             if not complete:
