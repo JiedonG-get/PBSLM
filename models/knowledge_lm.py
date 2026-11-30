@@ -91,7 +91,7 @@ class KnowledgeLM(nn.Module):
         state = StreamState(position + tokens.shape[1], tuple(layers)) if keep_state else None
         return self.norm(hidden), state
 
-    def logits(self, hidden, memory=None):
+    def logits(self, hidden, memory=None, *, return_alignment=False):
         if memory is not None:
             query = self.query(hidden)
             scores = (query @ memory.keys.transpose(1, 2)).float() / self.config.width ** .5
@@ -102,20 +102,25 @@ class KnowledgeLM(nn.Module):
             hidden = self.fusion_norm(hidden + gate * retrieved)
         logits = F.linear(hidden, self.tokens.weight)
         if memory is None or memory.copy_ids is None:
+            if return_alignment:
+                raise ValueError("alignment requires compiled field pointers")
             return logits
         valid = memory.valid[:, None, :, None] & (memory.copy_ids[:, None, :, :] != 0)
         copy_keys = self.tokens(memory.copy_ids)
         field_logits = torch.einsum("bld,bfkd->blfk", self.copy_query(hidden), copy_keys).float()
         field_logits /= self.config.width ** .5
         field_logits = field_logits + self.copy_slots(hidden).float()[:, :, None, :] + scores[:, :, :, None]
-        weights = field_logits.masked_fill(~valid, -1e4).flatten(2).softmax(dim=-1)
+        alignment = field_logits.masked_fill(~valid, -1e4).flatten(2)
+        weights = alignment.softmax(dim=-1)
         weights = weights * valid.flatten(2)
         copy = logits.float().new_zeros(logits.shape)
         indices = memory.copy_ids.flatten(1)[:, None, :].expand(-1, logits.size(1), -1)
         copy.scatter_add_(-1, indices, weights)
-        gate = self.copy_gate(hidden).float().sigmoid() * valid.flatten(2).any(dim=-1, keepdim=True)
+        gate_logits = self.copy_gate(hidden).float()
+        gate = gate_logits.sigmoid() * valid.flatten(2).any(dim=-1, keepdim=True)
         probability = (1 - gate) * logits.float().softmax(dim=-1) + gate * copy
-        return probability.clamp_min(1e-12).log()
+        output = probability.clamp_min(1e-12).log()
+        return (output, alignment, gate_logits.squeeze(-1)) if return_alignment else output
 
     def forward(self, tokens, *, memory=None, state=None, keep_state=False):
         hidden, updated = self.encode(tokens, state=state, keep_state=keep_state)

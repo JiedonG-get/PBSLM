@@ -28,6 +28,7 @@ PAD, START, END = 0, 1, 2
 WIDTH = 24
 COUNT = 4
 REFUSAL = "The available records do not support an answer."
+LEAD = "The record shows that "
 
 
 def text_ids(text):
@@ -85,7 +86,7 @@ def prepare(documents, seed, *, previously_seen=(), maximum=None):
                 active[facts.index(desired)] = False
             cases.append({"document": doc_id, "subject": subject, "predicate": predicate, "target": target,
                           "facts": facts, "evidence": [edges[edge] for edge in facts], "active": active,
-                          "answer": REFUSAL if absent else f"The record shows that {subject} {predicate} {target}.",
+                          "answer": REFUSAL if absent else f"{LEAD}{subject} {predicate} {target}.",
                           "absent": absent})
             encounters.update(value for fact in facts for value in (fact[0], fact[2]))
         if maximum is not None and len(cases) >= maximum:
@@ -108,7 +109,24 @@ def compile_batch(model, rows, device):
     return model.compile(ids, enabled, enabled.float())
 
 
-def train(model, dataset, *, mode, steps, seed, device):
+def expected_alignment(row, prompt_length, width):
+    answer_length = len(text_ids(row["answer"])) + 1
+    slots = [-100] * width
+    if row["absent"]:
+        return slots
+    desired = row["subject"], row["predicate"], row["target"]
+    fact_index = row["facts"].index(desired)
+    position = prompt_length - 1 + len(text_ids(LEAD))
+    for role, part in enumerate(desired):
+        addresses = [fact_index * 3 * WIDTH + role * WIDTH + index for index in range(len(text_ids(part)))]
+        slots[position:position + len(addresses)] = addresses
+        position += len(addresses) + 1
+    if position >= prompt_length + answer_length:
+        raise AssertionError("field alignment lies outside the supervised response")
+    return slots
+
+
+def train(model, dataset, *, mode, steps, seed, device, supervised=False):
     rng = random.Random(seed)
     optimizer = torch.optim.AdamW(model.parameters(), lr=.0015)
     loss_total = 0.
@@ -123,8 +141,21 @@ def train(model, dataset, *, mode, steps, seed, device):
         x = torch.tensor([item + [PAD] * (width - len(item)) for item in tokens], device=device)
         y = torch.tensor([item + [-100] * (width - len(item)) for item in labels], device=device)
         memory = compile_batch(model, rows, device) if model.knowledge else None
-        values, _ = model(x, memory=memory)
+        if supervised:
+            hidden, _ = model.encode(x)
+            values, alignment, gate = model.logits(hidden, memory, return_alignment=True)
+        else:
+            values, _ = model(x, memory=memory)
         loss = torch.nn.functional.cross_entropy(values.flatten(0, 1), y.flatten())
+        if supervised:
+            slots = torch.tensor([expected_alignment(row, len(prefix), width)
+                                  for row, prefix in zip(rows, prefixes, strict=True)], device=device)
+            copied = slots >= 0
+            if copied.any():
+                loss += .4 * torch.nn.functional.cross_entropy(alignment[copied], slots[copied])
+            answer_positions = y >= 0
+            loss += .15 * torch.nn.functional.binary_cross_entropy_with_logits(
+                gate[answer_positions], copied[answer_positions].float())
         optimizer.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.)
@@ -184,6 +215,8 @@ def main():
     parser.add_argument("--steps", type=int, default=2200)
     parser.add_argument("--seed", type=int, default=370163)
     parser.add_argument("--device", default="cuda")
+    parser.add_argument("--modes", nargs="+", choices=("pointer", "supervised_pointer", "prefix"),
+                        default=("pointer", "prefix"))
     args = parser.parse_args()
     torch.set_num_threads(2)
     args.output.mkdir(parents=True, exist_ok=False)
@@ -198,12 +231,13 @@ def main():
     device = torch.device(args.device)
     reports = {}
     predictions = {}
-    for mode in ("pointer", "prefix"):
+    for mode in args.modes:
         torch.manual_seed(args.seed)
-        knowledge = mode == "pointer"
+        knowledge = mode != "prefix"
         config = DuplexConfig(vocab=259, width=80 if knowledge else 128, depth=2, heads=4, window=448)
         model = KnowledgeLM(config, WIDTH, knowledge=knowledge, pointer=knowledge).to(device)
-        losses = train(model, training, mode=mode, steps=args.steps, seed=args.seed, device=device)
+        losses = train(model, training, mode=mode, steps=args.steps, seed=args.seed, device=device,
+                       supervised=mode == "supervised_pointer")
         checkpoint = args.output / f"{mode}.pt"
         torch.save({"format": "pbslm.document_knowledge_lm.v1", "config": asdict(config), "mode": mode,
                     "field_width": WIDTH, "state": model.state_dict()}, checkpoint)
