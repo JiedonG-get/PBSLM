@@ -1,0 +1,528 @@
+{
+  "phase": "complete",
+  "input_sha256": {
+    "wordnet-3.0.tar.gz": "640db279c949a88f61f851dd54ebbb22d003f8b90b85267042ef85a3781d3a52",
+    "42D.data.xml": "45ae38a0f3758c03ca4a568e5d031ac0baa09784b70cb257bbd64e3a1be5cf1a",
+    "ALLamended.data.xml": "7b91e0cccc6372b0482f63bf030321ed12688bc91a169d3ef81f73afcaad58b4",
+    "S10amended.data.xml": "33a0dd961328a4da1e76edfa84d7e507fe955e1fc93d1c26f9b523478d5fb117",
+    "42D.gold.key.txt": "d6b1a81dec6f6418238a880727f033cca8a3317142a25012183483f731d53c78",
+    "ALLamended.gold.key.txt": "5ec23245272cf6a278284daae37e853a945066247b8664b8b8ceb7573fb9be2d",
+    "S10amended.gold.key.txt": "403e08c099360344b5230b3781b75c2dc3514a4954387cf3490e4a209fa58dd9",
+    "semcor.zip": "126fa2e829ab63edd5b3fd9de45ef1d60d6880e01e25abc55b5ac7918a824655"
+  },
+  "seed": 798007,
+  "training_filter": {
+    "training_documents": 352,
+    "excluded_matching_sentences": 0
+  },
+  "encoded_contexts": 35341,
+  "concepts": 10133,
+  "concepts_with_labeled_context": 5662,
+  "steps": 3600,
+  "training_loss": [
+    {
+      "step": 100,
+      "mean_loss": 3.482466847896576
+    },
+    {
+      "step": 200,
+      "mean_loss": 3.0093606448173524
+    },
+    {
+      "step": 300,
+      "mean_loss": 2.8290880846977235
+    },
+    {
+      "step": 400,
+      "mean_loss": 2.692422502040863
+    },
+    {
+      "step": 500,
+      "mean_loss": 2.6056370067596437
+    },
+    {
+      "step": 600,
+      "mean_loss": 2.544398159980774
+    },
+    {
+      "step": 700,
+      "mean_loss": 2.4667601585388184
+    },
+    {
+      "step": 800,
+      "mean_loss": 2.4483273673057555
+    },
+    {
+      "step": 900,
+      "mean_loss": 2.362458221912384
+    },
+    {
+      "step": 1000,
+      "mean_loss": 2.361568808555603
+    },
+    {
+      "step": 1100,
+      "mean_loss": 2.321254576444626
+    },
+    {
+      "step": 1200,
+      "mean_loss": 2.2832568526268004
+    },
+    {
+      "step": 1300,
+      "mean_loss": 2.2469052731990815
+    },
+    {
+      "step": 1400,
+      "mean_loss": 2.231509269475937
+    },
+    {
+      "step": 1500,
+      "mean_loss": 2.2275804257392884
+    },
+    {
+      "step": 1600,
+      "mean_loss": 2.214236422777176
+    },
+    {
+      "step": 1700,
+      "mean_loss": 2.157086514234543
+    },
+    {
+      "step": 1800,
+      "mean_loss": 2.152532020807266
+    },
+    {
+      "step": 1900,
+      "mean_loss": 2.1620177388191224
+    },
+    {
+      "step": 2000,
+      "mean_loss": 2.1560213696956634
+    },
+    {
+      "step": 2100,
+      "mean_loss": 2.152068417072296
+    },
+    {
+      "step": 2200,
+      "mean_loss": 2.1099001288414003
+    },
+    {
+      "step": 2300,
+      "mean_loss": 2.116428891420364
+    },
+    {
+      "step": 2400,
+      "mean_loss": 2.0880077850818632
+    },
+    {
+      "step": 2500,
+      "mean_loss": 2.095059299468994
+    },
+    {
+      "step": 2600,
+      "mean_loss": 2.0638946962356566
+    },
+    {
+      "step": 2700,
+      "mean_loss": 2.0696637618541716
+    },
+    {
+      "step": 2800,
+      "mean_loss": 2.056529650688171
+    },
+    {
+      "step": 2900,
+      "mean_loss": 2.0521309208869933
+    },
+    {
+      "step": 3000,
+      "mean_loss": 2.0280723559856413
+    },
+    {
+      "step": 3100,
+      "mean_loss": 2.0598404991626738
+    },
+    {
+      "step": 3200,
+      "mean_loss": 2.029722340106964
+    },
+    {
+      "step": 3300,
+      "mean_loss": 2.035260534286499
+    },
+    {
+      "step": 3400,
+      "mean_loss": 2.025306854248047
+    },
+    {
+      "step": 3500,
+      "mean_loss": 1.9899293327331542
+    },
+    {
+      "step": 3600,
+      "mean_loss": 2.0266948664188384
+    }
+  ],
+  "results": {
+    "S10amended": {
+      "mentions": 955,
+      "in_inventory": 955,
+      "gold_with_no_labeled_context": 96,
+      "results": {
+        "definitions": {
+          "global": {
+            "1": 10,
+            "5": 30,
+            "10": 52,
+            "32": 136
+          },
+          "alias_restricted": {
+            "1": 493,
+            "5": 917,
+            "10": 946,
+            "32": 955
+          },
+          "global_only_unseen": {
+            "1": 4,
+            "5": 5,
+            "10": 8,
+            "32": 17
+          },
+          "alias_only_unseen": {
+            "1": 52,
+            "5": 93,
+            "10": 96,
+            "32": 96
+          }
+        },
+        "mixed": {
+          "global": {
+            "1": 21,
+            "5": 89,
+            "10": 132,
+            "32": 229
+          },
+          "alias_restricted": {
+            "1": 617,
+            "5": 931,
+            "10": 950,
+            "32": 955
+          },
+          "global_only_unseen": {
+            "1": 1,
+            "5": 3,
+            "10": 5,
+            "32": 9
+          },
+          "alias_only_unseen": {
+            "1": 44,
+            "5": 92,
+            "10": 96,
+            "32": 96
+          }
+        },
+        "observed_only": {
+          "global": {
+            "1": 16,
+            "5": 80,
+            "10": 121,
+            "32": 225
+          },
+          "alias_restricted": {
+            "1": 589,
+            "5": 839,
+            "10": 853,
+            "32": 859
+          },
+          "global_only_unseen": {
+            "1": 0,
+            "5": 0,
+            "10": 0,
+            "32": 0
+          },
+          "alias_only_unseen": {
+            "1": 0,
+            "5": 0,
+            "10": 0,
+            "32": 0
+          }
+        },
+        "quantized_mixed": {
+          "global": {
+            "1": 21,
+            "5": 89,
+            "10": 130,
+            "32": 230
+          },
+          "alias_restricted": {
+            "1": 616,
+            "5": 931,
+            "10": 950,
+            "32": 955
+          },
+          "global_only_unseen": {
+            "1": 1,
+            "5": 3,
+            "10": 5,
+            "32": 9
+          },
+          "alias_only_unseen": {
+            "1": 44,
+            "5": 92,
+            "10": 96,
+            "32": 96
+          }
+        }
+      }
+    },
+    "ALLamended": {
+      "mentions": 4917,
+      "in_inventory": 4917,
+      "gold_with_no_labeled_context": 508,
+      "results": {
+        "definitions": {
+          "global": {
+            "1": 38,
+            "5": 153,
+            "10": 269,
+            "32": 589
+          },
+          "alias_restricted": {
+            "1": 2322,
+            "5": 4554,
+            "10": 4844,
+            "32": 4916
+          },
+          "global_only_unseen": {
+            "1": 7,
+            "5": 17,
+            "10": 27,
+            "32": 64
+          },
+          "alias_only_unseen": {
+            "1": 267,
+            "5": 484,
+            "10": 503,
+            "32": 508
+          }
+        },
+        "mixed": {
+          "global": {
+            "1": 124,
+            "5": 389,
+            "10": 585,
+            "32": 1130
+          },
+          "alias_restricted": {
+            "1": 2964,
+            "5": 4714,
+            "10": 4879,
+            "32": 4916
+          },
+          "global_only_unseen": {
+            "1": 2,
+            "5": 3,
+            "10": 9,
+            "32": 25
+          },
+          "alias_only_unseen": {
+            "1": 208,
+            "5": 472,
+            "10": 503,
+            "32": 508
+          }
+        },
+        "observed_only": {
+          "global": {
+            "1": 119,
+            "5": 386,
+            "10": 587,
+            "32": 1127
+          },
+          "alias_restricted": {
+            "1": 2841,
+            "5": 4277,
+            "10": 4382,
+            "32": 4408
+          },
+          "global_only_unseen": {
+            "1": 0,
+            "5": 0,
+            "10": 0,
+            "32": 0
+          },
+          "alias_only_unseen": {
+            "1": 0,
+            "5": 0,
+            "10": 0,
+            "32": 0
+          }
+        },
+        "quantized_mixed": {
+          "global": {
+            "1": 126,
+            "5": 390,
+            "10": 585,
+            "32": 1129
+          },
+          "alias_restricted": {
+            "1": 2963,
+            "5": 4714,
+            "10": 4879,
+            "32": 4916
+          },
+          "global_only_unseen": {
+            "1": 2,
+            "5": 3,
+            "10": 9,
+            "32": 25
+          },
+          "alias_only_unseen": {
+            "1": 208,
+            "5": 472,
+            "10": 503,
+            "32": 508
+          }
+        }
+      }
+    },
+    "42D": {
+      "mentions": 370,
+      "in_inventory": 370,
+      "gold_with_no_labeled_context": 318,
+      "results": {
+        "definitions": {
+          "global": {
+            "1": 3,
+            "5": 13,
+            "10": 21,
+            "32": 44
+          },
+          "alias_restricted": {
+            "1": 192,
+            "5": 343,
+            "10": 365,
+            "32": 369
+          },
+          "global_only_unseen": {
+            "1": 1,
+            "5": 9,
+            "10": 15,
+            "32": 33
+          },
+          "alias_only_unseen": {
+            "1": 161,
+            "5": 295,
+            "10": 314,
+            "32": 317
+          }
+        },
+        "mixed": {
+          "global": {
+            "1": 6,
+            "5": 8,
+            "10": 10,
+            "32": 24
+          },
+          "alias_restricted": {
+            "1": 145,
+            "5": 339,
+            "10": 363,
+            "32": 369
+          },
+          "global_only_unseen": {
+            "1": 0,
+            "5": 1,
+            "10": 1,
+            "32": 11
+          },
+          "alias_only_unseen": {
+            "1": 113,
+            "5": 291,
+            "10": 312,
+            "32": 317
+          }
+        },
+        "observed_only": {
+          "global": {
+            "1": 3,
+            "5": 6,
+            "10": 7,
+            "32": 10
+          },
+          "alias_restricted": {
+            "1": 31,
+            "5": 50,
+            "10": 51,
+            "32": 52
+          },
+          "global_only_unseen": {
+            "1": 0,
+            "5": 0,
+            "10": 0,
+            "32": 0
+          },
+          "alias_only_unseen": {
+            "1": 0,
+            "5": 0,
+            "10": 0,
+            "32": 0
+          }
+        },
+        "quantized_mixed": {
+          "global": {
+            "1": 6,
+            "5": 8,
+            "10": 10,
+            "32": 24
+          },
+          "alias_restricted": {
+            "1": 145,
+            "5": 339,
+            "10": 363,
+            "32": 369
+          },
+          "global_only_unseen": {
+            "1": 0,
+            "5": 1,
+            "10": 1,
+            "32": 11
+          },
+          "alias_only_unseen": {
+            "1": 113,
+            "5": 291,
+            "10": 312,
+            "32": 317
+          }
+        }
+      }
+    }
+  },
+  "artifact_sha256": "0d080df17ad01edecaa06ffdb662ef716f1ccca7369b9d7ab6fafdfb5331a9a1",
+  "artifact_bytes": 3144316,
+  "known_dictionary_inventory_sha256": "3b8d6139ba287a44a6e889f8311269e5e7fb30a31f73906da9ebe4150995066a",
+  "deploy_parameters": 33581568,
+  "wall_seconds": 47.33760361300665,
+  "peak_rss_bytes": 1448669184,
+  "peak_cuda_bytes": 561967616,
+  "provenance": {
+    "git_commit": "9727e7b141f6f32999bd728560c8752e5bf24f67",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/concept_masked_alignment.py": "265a002adb03c2d64044241670d9f7504dc4448170ce1ed62565831a8ab29676",
+      "models/concept_metric.py": "ce8b9d6c136a875fe2a115d613624685ce79065588705fad131f7ef4420b5ffa"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

@@ -45,6 +45,7 @@ SUPPLEMENTS = {
     "open-vocabulary-matched-report.json": Path("open-vocabulary-matched/report.json"),
     "bilingual-report.json": Path("bilingual-final/report.json"),
     "proposer-gloss-report.json": Path("proposer-gloss-final/report.json"),
+    "masked-alignment-report.json": Path("masked-alignment/report.json"),
 }
 
 
