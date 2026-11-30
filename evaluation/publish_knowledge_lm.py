@@ -19,6 +19,8 @@ FILES = {
     "tuple-report.json": "tuple/report.json",
     "generation-report.json": "generation/report.json",
     "revision-report.json": "revision/report.json",
+    "paired-generation-report.json": "paired/report.json",
+    "pointer-revision-report.json": "pointer-revision/report.json",
 }
 
 

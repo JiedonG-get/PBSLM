@@ -15,3 +15,18 @@
 逐元组评分在 3,000 个合成留出样本中判对 1,939 个。固定支持阈值 0.90 时接纳 78 个，观察到零次误接受。真实文档用 Re-DocRED 的句级证据匹配作标签。校准后的支持分在 0.90 阈值接纳 149 个，按标注有 53 个缺少指定句子的支持。真实文档中的这类样本记为未核验。[元组结果](tuple-report.json)
 
 [持续运行与磁盘增长](growth-progress.json) · [阶段进度](campaign.json)
+
+## 成对问法与字段复制
+
+第二轮固定事实、实体与正确输出，只替换问题句式。每组 192 条。见过的句式配上未见实体时，知识 K/V、K/V 加字段指针、元组文本前缀分别整句答对 151、164、119 条。整种问法也留出时分别答对 141、1、1 条。三种配置仍未正确拒答证据不足题。指针版使用约 40.27 万参数。在 96 条采用训练所见句式的修改回放中，指针版前后两次都正确，文本前缀更正后答对 5 条。指针版撤销后恢复了原输出，全部无关输出和文本状态也通过对照。[成对问法结果](paired-generation-report.json) · [指针更正报告](pointer-revision-report.json)
+
+分片库按主体地址把完整事实写到不同 SQLite 文件。可以用 `add_volume` 把尚未写入的后续地址段放到新磁盘目录。可同时挂载原有的概念数据库。生成器只编译本次读取的事实，超过本次预算时返回证据不足并保留完整存储。卷路径和标识不一致时会报错。
+
+```sh
+python -m runtime.knowledge_lm_cli --database /path/to/concepts.sqlite \
+  --page-shift 7 --shards /path/to/fact-ranges \
+  --language-model experiments/coded_memory/knowledge_lm/pointer.pt \
+  --tuple-verifier experiments/coded_memory/knowledge_lm/tuple-verifier.pt
+```
+
+JSONL 指令 `score` 的 `tuples` 由 `evidence` 文本和三个词形组成的 `fields` 构成。指令 `generate` 接收 `prompt`、主体与关系的 `addresses`、可选的 `field_labels` 和 `focus`。首版权重使用公开对照的有限词表和句式。接口按 token 输出事件，并会拦下版本已经变化的候选。给出 `focus` 时，程序只在当前证据对该主体及关系有唯一支持时开始生成。
