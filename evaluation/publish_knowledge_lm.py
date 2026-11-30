@@ -28,6 +28,8 @@ FILES = {
     "field-actions-report.json": "field-actions/report.json",
     "field-actions-focused-report.json": "field-actions-focused/report.json",
     "live-fields-report.json": "live-fields/report.json",
+    "million-capacity-report.json": "million-fixed/report.json",
+    "document-pipeline-report.json": "pipeline/report.json",
 }
 
 

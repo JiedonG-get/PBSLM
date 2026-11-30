@@ -1,0 +1,83 @@
+{
+  "phase": "complete",
+  "cutoffs": {
+    "0.2": {
+      "cases": 160,
+      "unknown": 27,
+      "answered": 15,
+      "correct": 12,
+      "wrong": 3,
+      "grounded": 12,
+      "candidate_matches": 15,
+      "unknown_answered": 0,
+      "correct_refusals": 27
+    },
+    "0.5": {
+      "cases": 160,
+      "unknown": 27,
+      "answered": 7,
+      "correct": 5,
+      "wrong": 2,
+      "grounded": 5,
+      "candidate_matches": 5,
+      "unknown_answered": 0,
+      "correct_refusals": 27
+    },
+    "0.8": {
+      "cases": 160,
+      "unknown": 27,
+      "answered": 2,
+      "correct": 2,
+      "wrong": 0,
+      "grounded": 2,
+      "candidate_matches": 2,
+      "unknown_answered": 0,
+      "correct_refusals": 27
+    },
+    "0.9": {
+      "cases": 160,
+      "unknown": 27,
+      "answered": 2,
+      "correct": 2,
+      "wrong": 0,
+      "grounded": 2,
+      "candidate_matches": 2,
+      "unknown_answered": 0,
+      "correct_refusals": 27
+    },
+    "0.95": {
+      "cases": 160,
+      "unknown": 27,
+      "answered": 0,
+      "correct": 0,
+      "wrong": 0,
+      "grounded": 0,
+      "candidate_matches": 0,
+      "unknown_answered": 0,
+      "correct_refusals": 27
+    }
+  },
+  "scope": "structured query, frozen distractor addresses, gold-target withdrawal for absence controls",
+  "frozen_case_sha256": "f4ee5f309061f9309cba6240ad10b34f988739dd76f6a472e8ce0454c2739c45",
+  "calibrator_sha256": "592e4e4f5bcdde88f9d9e99d1af2d3624cf6a863ae3d5b959d7b2e3e1907e529",
+  "generator_sha256": "b461936906421a7a3b2447102cf27e0b0c33d6ca068314a244fecd6c9c203d9d",
+  "prediction_sha256": "254a39564c8b171c27980dc1ec6efc4b1287292c30316bceacd0056c64f1fd46",
+  "provenance": {
+    "git_commit": "892853e3c014791824894e16ee0be938cdc9add2",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/knowledge_lm_document_pipeline.py": "025cfecaffbc3ee4ed06c7763bb8350485d116265cfde72ff5eb2e4e5d11d692",
+      "runtime/knowledge_lm.py": "58cc14dcd7584bd9b20774a3b6e63539cfdae04c9362d6a8bc7b08700110d072"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
