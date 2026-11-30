@@ -25,6 +25,9 @@ FILES = {
     "document-generation-report.json": "document/report.json",
     "document-supervised-report.json": "supervised/report.json",
     "document-focused-report.json": "focused/report.json",
+    "field-actions-report.json": "field-actions/report.json",
+    "field-actions-focused-report.json": "field-actions-focused/report.json",
+    "live-fields-report.json": "live-fields/report.json",
 }
 
 

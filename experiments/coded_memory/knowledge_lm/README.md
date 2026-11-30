@@ -30,6 +30,8 @@
 
 保持同一模型参数和数据，增加字段字节位置监督后，指针版整句正确 31/160，事实片段正确 76/133，正确拒答 9/27。给定结构化查询地址、降低其他事实的注意力权重后，三项分别为 67/160、82/133 和 27/27，峰值 CUDA 分配为 24.12 MB。这里的主体和关系地址由实验提供。[位置监督](document-supervised-report.json) · [给定地址的对照](document-focused-report.json)
 
+字段复制版让 Transformer 学习何时输出普通 token、何时选择一条事实的字段。字段内容由当前图谱逐字节交付，并附上来源。模型共 71.29 万参数。自由选择事实时，160 条中整句正确 114 条，27 条缺证据题中有 26 条错误读取了其他事实。给定结构化地址并使用当前标注事实时，160 条全部完全匹配，其中 133 条有序字段证据和 27 条拒答均正确。图谱运行时另验证 24 次在目标字段输出中途更正，随后的旧版字节全部拦截。重问和撤回更正分别恢复了新句和原句。[自由选择报告](field-actions-report.json) · [给定地址报告](field-actions-focused-report.json) · [事务和交付轨迹](live-fields-report.json)
+
 ```sh
 python -m runtime.knowledge_lm_cli --database /path/to/concepts.sqlite \
   --page-shift 7 --shards /path/to/fact-ranges \
