@@ -83,8 +83,18 @@ def main():
         counts, latency, check_case = measure(graph, proposer, examples, keys)
         trace = verify_edits(graph, proposer, check_case)
     path.unlink()
+    modules = [proposer.encoder.model]
+    if proposer.gloss_ranker is not None:
+        modules.append(proposer.gloss_ranker)
+    if proposer.single_pass is None:
+        modules.append(proposer.metric)
+    parameters = {id(parameter): parameter for mod in modules for parameter in mod.parameters()}
+    deployed = sum(parameter.numel() for parameter in parameters.values())
+    if proposer.single_pass is not None:
+        deployed += sum(tensor.numel() for tensor in proposer.single_pass)
     atomic_json(args.output / "report.json", {"phase": "complete", "heldout_candidates": counts,
                 "single_request_latency": latency, "lexical_update_probe": trace,
+                "active_parameters": deployed,
                 "prototype_tensor_bytes": proposer.codes.numel() * proposer.codes.element_size(),
                 "database_bytes": args.database.stat().st_size, "metric_sha256": file_sha256(args.metric),
                 "single_pass_sha256": file_sha256(args.single_pass) if args.single_pass else None,

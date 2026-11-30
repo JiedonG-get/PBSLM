@@ -39,6 +39,12 @@ SUPPLEMENTS = {
     "gloss-ranker-report.json": Path("gloss-ranker/report.json"),
     "gloss-deep-report.json": Path("gloss-deep/report.json"),
     "anchor-report.json": Path("anchor/report.json"),
+    "cascade-report.json": Path("cascade/report.json"),
+    "cascade-shared-report.json": Path("cascade-shared/report.json"),
+    "open-vocabulary-report.json": Path("open-vocabulary/report.json"),
+    "open-vocabulary-matched-report.json": Path("open-vocabulary-matched/report.json"),
+    "bilingual-report.json": Path("bilingual-final/report.json"),
+    "proposer-gloss-report.json": Path("proposer-gloss-final/report.json"),
 }
 
 
