@@ -37,6 +37,7 @@ FILES = {
     "natural-focused-report.json": "natural-focused/report.json",
     "two-hop-report.json": "two-hops/report.json",
     "long-label-report.json": "long-labels-final/report.json",
+    "hub-report.json": "hub/report.json",
 }
 
 

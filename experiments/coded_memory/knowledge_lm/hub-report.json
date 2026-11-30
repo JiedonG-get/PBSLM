@@ -1,0 +1,57 @@
+{
+  "phase": "complete",
+  "results": [
+    {
+      "targets": 32768,
+      "target_block_rows": 0,
+      "exact_pages_sha256": "221e54df28f1c1bb723769a5ceca8374bcb6f36ab87d4df2bbfc044c63fb754b",
+      "sqlite_bytes": 2834432,
+      "bytes_rewritten": 188,
+      "amendment": {
+        "p50_microseconds": 40967.658,
+        "p95_microseconds": 46089.277,
+        "p99_microseconds": 46089.277
+      },
+      "single_target_page": {
+        "p50_microseconds": 4649.72,
+        "p95_microseconds": 4871.659,
+        "p99_microseconds": 4871.659
+      }
+    },
+    {
+      "targets": 32768,
+      "target_block_rows": 512,
+      "exact_pages_sha256": "221e54df28f1c1bb723769a5ceca8374bcb6f36ab87d4df2bbfc044c63fb754b",
+      "sqlite_bytes": 2846720,
+      "bytes_rewritten": 29,
+      "amendment": {
+        "p50_microseconds": 8346.398,
+        "p95_microseconds": 10911.715,
+        "p99_microseconds": 10911.715
+      },
+      "single_target_page": {
+        "p50_microseconds": 4444.655,
+        "p95_microseconds": 4613.372,
+        "p99_microseconds": 4613.372
+      }
+    }
+  ],
+  "provenance": {
+    "git_commit": "703f1fb90db0d8e80f35a144f44cde671b7a9ae1",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/knowledge_lm_hub.py": "1850f545d32cbd606c875a212d32959af7639b774643fea16332789ee7936605",
+      "runtime/knowledge_shards.py": "aaf6cc3ed8a106af621d042b34e07051f4deee10b9f9a6927f3362f1c5332ea5"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
