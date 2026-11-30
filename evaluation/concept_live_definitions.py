@@ -65,6 +65,30 @@ def replay(graph, model):
     return counts, trace
 
 
+def verify_multiple_definitions(graph, model):
+    form = "jelvar"
+    description = "a building where money is kept and lent to customers"
+    alternative = "a riverbank is a strip of land at the water's edge"
+    identity = register_concept(graph, "jelvar", form, [("en", form)], source="manual",
+                               definitions=[("en", description), ("en", alternative)])["concept"]
+    words = "The jelvar issued a loan to finance our new home .".split()
+    first = model.propose(graph, words, 1)
+    assert first["scored_definitions"] == 2
+    previous = first["candidates"][0]["definition_evidence"]
+    with graph.snapshot() as view:
+        selected, = view.db.execute("SELECT name FROM entities WHERE id=?", (previous["edge"][-1],)).fetchone()
+    removed = description if description in selected else alternative
+    withdraw_concept_support(graph, "jelvar-remove", identity, definitions=[("en", removed)], source="manual")
+    changed = model.propose(graph, words, 1)
+    assert changed["scored_definitions"] == 1
+    assert changed["candidates"][0]["definition_evidence"] != previous
+    assert changed["candidates"][0]["score"] <= first["candidates"][0]["score"]
+    graph.revoke("jelvar-recover", "jelvar-remove")
+    restored = model.propose(graph, words, 1)
+    assert first["candidates"] == restored["candidates"]
+    return {"original": first, "withdrawn": changed, "restored": restored}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--encoder", type=Path, required=True)
@@ -78,6 +102,8 @@ def main():
     model = ConceptProposer(args.encoder, args.metric, args.device, gloss_checkpoint=args.gloss)
     with TemporaryDirectory(dir=args.output) as root, MutableGraph(Path(root) / "probe.sqlite") as graph:
         counts, trace = replay(graph, model)
+        trace.append({"multiple_definitions": verify_multiple_definitions(graph, model)})
+        counts["multiple_definition_rollbacks"] += 1
     atomic_json(args.output / "traces.json", trace)
     atomic_json(args.output / "report.json", {"phase": "complete", "counts": dict(counts), "fixtures": FIXTURE,
                 "traces_sha256": file_sha256(args.output / "traces.json"),

@@ -98,13 +98,21 @@ class ConceptProposer:
 
             previous = {row["concept"]: row for row in candidates}
             prioritised = sorted(definitions, key=lambda identity: (-previous.get(identity, {}).get("score", -2.), identity))
-            batch = [(identity, min(definitions[identity][1])) for identity in prioritised[:self.gloss_limit]]
-            scores = self.gloss_ranker([mark(tokens, position)] * len(batch), [gloss for _, gloss in batch]).tolist()
-            candidates = [{"concept": identity, "key": definitions[identity][0],
-                           "score": score, "prototype_score": previous.get(identity, {}).get("score"),
-                           "definition_evidence": definitions[identity][1][gloss]}
-                          for (identity, gloss), score in zip(batch, scores, strict=True)]
+            batch = [(identity, definition) for identity in prioritised[:self.gloss_limit]
+                     for definition in sorted(definitions[identity][1])[:4]]
+            scores = []
+            request = mark(tokens, position)
+            for start in range(0, len(batch), 64):
+                chunk = batch[start:start + 64]
+                scores.extend(self.gloss_ranker([request] * len(chunk), [gloss for _, gloss in chunk]).tolist())
+            best = {}
+            for (identity, gloss), score in zip(batch, scores, strict=True):
+                if identity not in best or score > best[identity]["score"]:
+                    best[identity] = {"concept": identity, "key": definitions[identity][0],
+                                      "score": score, "prototype_score": previous.get(identity, {}).get("score"),
+                                      "definition_evidence": definitions[identity][1][gloss]}
+            candidates = list(best.values())
             candidates.sort(key=lambda row: (-row["score"], row["concept"]))
             return {"status": "proposal", "scorer": "gloss", "version": version, "candidates": candidates,
-                    "eligible_definitions": len(definitions)}
+                    "eligible_definitions": len(definitions), "scored_definitions": len(batch)}
         return {"status": "proposal" if candidates else "no_prototype", "version": version, "candidates": candidates}
