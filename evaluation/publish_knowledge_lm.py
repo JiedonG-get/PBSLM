@@ -31,6 +31,7 @@ FILES = {
     "million-capacity-report.json": "million-fixed/report.json",
     "document-pipeline-report.json": "pipeline/report.json",
     "generation-endurance-progress.json": "generation-endurance/progress.json",
+    "relative-tuple-report.json": "relative-balanced/report.json",
 }
 
 

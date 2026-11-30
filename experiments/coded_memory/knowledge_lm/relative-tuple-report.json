@@ -1,0 +1,577 @@
+{
+  "phase": "complete",
+  "feature_names": [
+    "support_logit",
+    "reverse_margin",
+    "relation_margin",
+    "object_margin",
+    "subject_margin",
+    "subject_mention_count",
+    "overlap_count",
+    "directly_mentioned"
+  ],
+  "development_candidates": 362080,
+  "heldout_candidates": 709344,
+  "model_sha256": "c6154213831a0139dd30c3682c65a422904ed0b2e92433a46c0cee7f84964c86",
+  "baseline_sha256": "df6f20a2a1153c0f4158a59485fe577aae9626a768120ca11482c0d57783e0ea",
+  "elapsed_seconds": 47.311363988992525,
+  "outcomes": {
+    "score_only": {
+      "coefficients": [
+        -4.161473748734023,
+        0.33277592885807405
+      ],
+      "mean": [
+        -7.756964683532715
+      ],
+      "scale": [
+        1.9456751346588135
+      ],
+      "metrics": {
+        "tuples": 709344,
+        "correct": 706498,
+        "brier": 0.007697354536503553,
+        "support_ece": 0.013079700415524129,
+        "bins": [
+          {
+            "count": 708924,
+            "support_score": 0.016441812738776207,
+            "support_frequency": 0.0036491923965513706
+          },
+          {
+            "count": 420,
+            "support_score": 0.11902041733264923,
+            "support_frequency": 0.6166666746139526
+          }
+        ],
+        "acceptance": {
+          "0.5": {
+            "accepted": 0,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.0,
+            "false_accept_rate": null
+          },
+          "0.7": {
+            "accepted": 0,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.0,
+            "false_accept_rate": null
+          },
+          "0.8": {
+            "accepted": 0,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.0,
+            "false_accept_rate": null
+          },
+          "0.9": {
+            "accepted": 0,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.0,
+            "false_accept_rate": null
+          },
+          "0.95": {
+            "accepted": 0,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.0,
+            "false_accept_rate": null
+          },
+          "0.98": {
+            "accepted": 0,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.0,
+            "false_accept_rate": null
+          },
+          "0.99": {
+            "accepted": 0,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.0,
+            "false_accept_rate": null
+          }
+        },
+        "confusion": [
+          [
+            0,
+            2846
+          ],
+          [
+            0,
+            706498
+          ]
+        ]
+      }
+    },
+    "relative_scores": {
+      "coefficients": [
+        -4.18696770182751,
+        0.23163962872999813,
+        0.17381534766335843,
+        0.06685856824498575,
+        0.09679867387297707,
+        0.04094017904771576,
+        0.01316525551163666,
+        0.003556042967269178,
+        0.0
+      ],
+      "mean": [
+        -7.756964683532715,
+        -1.685681455532162e-10,
+        -3.392575263977051,
+        -1.2370052337646484,
+        -1.1332720518112183,
+        1.5689350366592407,
+        1.0343791246414185,
+        1.0
+      ],
+      "scale": [
+        1.9456751346588135,
+        2.082549571990967,
+        2.5896012783050537,
+        1.9589638710021973,
+        1.6637402772903442,
+        1.2945715188980103,
+        0.2317347228527069,
+        9.999999974752427e-07
+      ],
+      "metrics": {
+        "tuples": 709344,
+        "correct": 706498,
+        "brier": 0.0072081866674125195,
+        "support_ece": 0.015355122383926282,
+        "bins": [
+          {
+            "count": 706366,
+            "support_score": 0.01637948676943779,
+            "support_frequency": 0.0021730943117290735
+          },
+          {
+            "count": 2517,
+            "support_score": 0.13563746213912964,
+            "support_frequency": 0.4143821895122528
+          },
+          {
+            "count": 423,
+            "support_score": 0.23785103857517242,
+            "support_frequency": 0.5933806300163269
+          },
+          {
+            "count": 37,
+            "support_score": 0.3307730257511139,
+            "support_frequency": 0.45945945382118225
+          },
+          {
+            "count": 1,
+            "support_score": 0.40042370557785034,
+            "support_frequency": 0.0
+          }
+        ],
+        "acceptance": {
+          "0.5": {
+            "accepted": 0,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.0,
+            "false_accept_rate": null
+          },
+          "0.7": {
+            "accepted": 0,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.0,
+            "false_accept_rate": null
+          },
+          "0.8": {
+            "accepted": 0,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.0,
+            "false_accept_rate": null
+          },
+          "0.9": {
+            "accepted": 0,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.0,
+            "false_accept_rate": null
+          },
+          "0.95": {
+            "accepted": 0,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.0,
+            "false_accept_rate": null
+          },
+          "0.98": {
+            "accepted": 0,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.0,
+            "false_accept_rate": null
+          },
+          "0.99": {
+            "accepted": 0,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.0,
+            "false_accept_rate": null
+          }
+        },
+        "confusion": [
+          [
+            0,
+            2846
+          ],
+          [
+            0,
+            706498
+          ]
+        ]
+      }
+    },
+    "balanced_score": {
+      "coefficients": [
+        -2.8623032569885254,
+        2.1212568283081055
+      ],
+      "mean": [
+        -7.538278579711914
+      ],
+      "scale": [
+        2.256588935852051
+      ],
+      "calibration": {
+        "gain": 0.8368459343910217,
+        "bias": -5.258179187774658
+      },
+      "average_precision": 0.38321682810783386,
+      "metrics": {
+        "tuples": 709344,
+        "correct": 706639,
+        "brier": 0.006048413924872875,
+        "support_ece": 0.0006382290249775681,
+        "bins": [
+          {
+            "count": 704420,
+            "support_score": 0.0015229767886921763,
+            "support_frequency": 0.0015629880363121629
+          },
+          {
+            "count": 1803,
+            "support_score": 0.14065095782279968,
+            "support_frequency": 0.22240710258483887
+          },
+          {
+            "count": 929,
+            "support_score": 0.24725055694580078,
+            "support_frequency": 0.31646931171417236
+          },
+          {
+            "count": 551,
+            "support_score": 0.3443510830402374,
+            "support_frequency": 0.3684210479259491
+          },
+          {
+            "count": 454,
+            "support_score": 0.4473814368247986,
+            "support_frequency": 0.4030837118625641
+          },
+          {
+            "count": 339,
+            "support_score": 0.5490986704826355,
+            "support_frequency": 0.4955752193927765
+          },
+          {
+            "count": 253,
+            "support_score": 0.6474141478538513,
+            "support_frequency": 0.5059288740158081
+          },
+          {
+            "count": 252,
+            "support_score": 0.7505693435668945,
+            "support_frequency": 0.6111111044883728
+          },
+          {
+            "count": 196,
+            "support_score": 0.8458298444747925,
+            "support_frequency": 0.6071428656578064
+          },
+          {
+            "count": 147,
+            "support_score": 0.942779541015625,
+            "support_frequency": 0.646258533000946
+          }
+        ],
+        "acceptance": {
+          "0.5": {
+            "accepted": 1187,
+            "false_accepts": 523,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 523,
+            "coverage": 0.0016733771190047264,
+            "false_accept_rate": 0.44060657118786856
+          },
+          "0.7": {
+            "accepted": 595,
+            "false_accepts": 227,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 227,
+            "coverage": 0.0008388031856156886,
+            "false_accept_rate": 0.3815126050420168
+          },
+          "0.8": {
+            "accepted": 343,
+            "false_accepts": 129,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 129,
+            "coverage": 0.00048354535829275846,
+            "false_accept_rate": 0.3760932944606414
+          },
+          "0.9": {
+            "accepted": 147,
+            "false_accepts": 52,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 52,
+            "coverage": 0.00020723372290376574,
+            "false_accept_rate": 0.35374149659863946
+          },
+          "0.95": {
+            "accepted": 62,
+            "false_accepts": 20,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 20,
+            "coverage": 8.740470366319641e-05,
+            "false_accept_rate": 0.3225806451612903
+          },
+          "0.98": {
+            "accepted": 8,
+            "false_accepts": 1,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 1,
+            "coverage": 1.127802624978358e-05,
+            "false_accept_rate": 0.125
+          },
+          "0.99": {
+            "accepted": 0,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.0,
+            "false_accept_rate": null
+          }
+        },
+        "confusion": [
+          [
+            664,
+            2182
+          ],
+          [
+            523,
+            705975
+          ]
+        ]
+      }
+    },
+    "balanced_relative": {
+      "coefficients": [
+        -2.9172494411468506,
+        1.5374213457107544,
+        0.3481005132198334,
+        0.32135340571403503,
+        0.38822630047798157,
+        0.05700800195336342,
+        0.06741253286600113,
+        -0.10151888430118561,
+        0.0
+      ],
+      "mean": [
+        -7.538278579711914,
+        0.12223464995622635,
+        -3.3129897117614746,
+        -1.1501061916351318,
+        -1.083545446395874,
+        1.6782314777374268,
+        1.042967677116394,
+        1.0
+      ],
+      "scale": [
+        2.256588935852051,
+        2.345099925994873,
+        2.7052206993103027,
+        2.1096789836883545,
+        1.7771252393722534,
+        1.4333490133285522,
+        0.25983643531799316,
+        9.999999747378752e-06
+      ],
+      "calibration": {
+        "gain": 0.7928999662399292,
+        "bias": -5.26226806640625
+      },
+      "average_precision": 0.3942006528377533,
+      "metrics": {
+        "tuples": 709344,
+        "correct": 706659,
+        "brier": 0.005957210902124643,
+        "support_ece": 0.0006792358488472906,
+        "bins": [
+          {
+            "count": 704549,
+            "support_score": 0.001438317121937871,
+            "support_frequency": 0.001537153497338295
+          },
+          {
+            "count": 1656,
+            "support_score": 0.14145752787590027,
+            "support_frequency": 0.2276570051908493
+          },
+          {
+            "count": 854,
+            "support_score": 0.24488838016986847,
+            "support_frequency": 0.30913349986076355
+          },
+          {
+            "count": 567,
+            "support_score": 0.3480837643146515,
+            "support_frequency": 0.37566137313842773
+          },
+          {
+            "count": 437,
+            "support_score": 0.44948920607566833,
+            "support_frequency": 0.43020594120025635
+          },
+          {
+            "count": 331,
+            "support_score": 0.5474369525909424,
+            "support_frequency": 0.48036253452301025
+          },
+          {
+            "count": 323,
+            "support_score": 0.6499035954475403,
+            "support_frequency": 0.5727553963661194
+          },
+          {
+            "count": 250,
+            "support_score": 0.7501311898231506,
+            "support_frequency": 0.5680000185966492
+          },
+          {
+            "count": 232,
+            "support_score": 0.8514793515205383,
+            "support_frequency": 0.625
+          },
+          {
+            "count": 145,
+            "support_score": 0.9331402778625488,
+            "support_frequency": 0.6206896305084229
+          }
+        ],
+        "acceptance": {
+          "0.5": {
+            "accepted": 1281,
+            "false_accepts": 560,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 560,
+            "coverage": 0.0018058938439935446,
+            "false_accept_rate": 0.4371584699453552
+          },
+          "0.7": {
+            "accepted": 627,
+            "false_accepts": 250,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 250,
+            "coverage": 0.0008839152869768441,
+            "false_accept_rate": 0.39872408293460926
+          },
+          "0.8": {
+            "accepted": 377,
+            "false_accepts": 142,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 142,
+            "coverage": 0.0005314769805409014,
+            "false_accept_rate": 0.376657824933687
+          },
+          "0.9": {
+            "accepted": 145,
+            "false_accepts": 55,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 55,
+            "coverage": 0.00020441421656869352,
+            "false_accept_rate": 0.3793103448275862
+          },
+          "0.95": {
+            "accepted": 35,
+            "false_accepts": 14,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 14,
+            "coverage": 4.9341364501742646e-05,
+            "false_accept_rate": 0.4
+          },
+          "0.98": {
+            "accepted": 1,
+            "false_accepts": 1,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 1,
+            "coverage": 1.4097532812229474e-06,
+            "false_accept_rate": 1.0
+          },
+          "0.99": {
+            "accepted": 0,
+            "false_accepts": 0,
+            "contradictions_accepted": 0,
+            "unknown_accepted": 0,
+            "coverage": 0.0,
+            "false_accept_rate": null
+          }
+        },
+        "confusion": [
+          [
+            721,
+            2125
+          ],
+          [
+            560,
+            705938
+          ]
+        ]
+      }
+    }
+  },
+  "provenance": {
+    "git_commit": "81534885d28e87b36314c9e1ea09d014e39a2ea0",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/knowledge_tuple_relative.py": "a07534560d53a176a45d2a423c5008b0fddcf8f87ece0b2d9c477ac628fa7bff",
+      "evaluation/graph_relation_contextual.py": "2150d3cb57f4c44597043b217c07461afd7a3a6efdafc0e27f822747126280b5"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

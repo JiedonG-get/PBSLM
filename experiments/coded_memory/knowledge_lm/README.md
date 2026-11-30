@@ -38,6 +38,8 @@
 
 把标注输入改成从文档自动提取的关系候选，保留结构化查询地址与固定干扰事实范围。校准阈值为 0.20 时，160 题作答 15 题，12 题给出正确整句和支持证据，3 题误答。阈值为 0.80 时，两题答对，其余暂缓。27 个撤去目标事实的对照均未误答。[自动提取到生成的对照](document-pipeline-report.json)
 
+用反向元组、竞争关系、竞争宾语和提及次数估计相对证据强度，并按文档分开拟合与校准。支持关系的平均精确率从 38.32% 升至 39.42%。在 0.90 阈值下，原分数接纳 147 个，其中 52 个缺少标注证据。相对分数接纳 145 个，其中 55 个缺少标注证据。[相对证据分对照](relative-tuple-report.json)
+
 ```sh
 python -m runtime.knowledge_lm_cli --database /path/to/concepts.sqlite \
   --page-shift 7 --shards /path/to/fact-ranges \
