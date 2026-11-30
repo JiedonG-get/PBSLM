@@ -84,6 +84,29 @@ class ConceptMemoryTests(unittest.TestCase):
                 graph.apply("old", (Edit(1, 1, 3, "source", True),), expected_version=0)
             self.assertEqual(graph.reason(1, (1,))["targets"], [2])
 
+    def test_confirmed_choice_is_pinned_and_obeys_alias_withdrawal(self):
+        with TemporaryDirectory() as directory, MutableGraph(Path(directory) / "graph.sqlite") as graph:
+            financial = register_concept(graph, "finance", "lender", [("en", "bank"), ("en", "lender")], source="lexicon",
+                                         examples=[("en", "mortgage credit loan")])["concept"]
+            river = register_concept(graph, "river", "shore", [("en", "bank")], source="lexicon")["concept"]
+            destination = register_concept(graph, "town", "town", [("en", "town")], source="lexicon")
+            request = {"operation": "confirm_concept_fact", "token": "confirmed", "relation": 1, "source": "editor",
+                       "subject": {"text": "bank", "context": "", "language": "en"},
+                       "target": {"text": "town", "context": "", "language": "en"}}
+            ids = {"subject": financial, "target": destination["concept"], "version": destination["version"] - 1}
+            self.assertEqual(dispatch(graph, {**request, "confirmation": ids})["status"], "revision_changed")
+            ids["version"] += 1
+            actual = {**request, "confirmation": ids}
+            self.assertEqual(dispatch(graph, actual)["status"], "committed")
+            self.assertEqual(graph.reason(river, (1,))["targets"], [])
+            binding = Binding("lender", "mortgage credit loan", "en")
+            self.assertEqual(concept_path(graph, binding, (1,))["target"], destination["concept"])
+            withdraw_concept_support(graph, "remove alias", financial, aliases=[("en", "bank")], source="lexicon")
+            self.assertEqual(concept_path(graph, binding, (1,))["status"], "insufficient_evidence")
+            self.assertTrue(dispatch(graph, actual)["receipt"]["replayed"])
+            graph.revoke("undo withdrawal", "remove alias")
+            self.assertEqual(concept_path(graph, binding, (1,))["evidence"][0]["sources"], ("editor",))
+
     def test_alias_part_of_speech_narrows_candidates_without_changing_identity(self):
         with TemporaryDirectory() as directory, MutableGraph(Path(directory) / "graph.sqlite") as graph:
             identifiers = {}

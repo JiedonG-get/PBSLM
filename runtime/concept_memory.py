@@ -180,7 +180,17 @@ def resolve_concept(view, binding, *, minimum_overlap=2, minimum_margin=.15):
     return result
 
 
-def ingest_concept_fact(graph, token, subject, relation, target, *, source, present=True):
+def confirmed_binding(view, binding, identity):
+    candidates = alias_candidates(view, normalized(binding.language), normalized(binding.text), binding.part_of_speech)
+    aliases = candidates.get(identity, ())
+    if aliases and identity in view.row(identity, ACTIVE):
+        return {"status": "confirmed", "concept": identity, "version": view.version, "witness": {
+            "aliases": [{"edge": list(edge), "sources": list(view.sources(*edge))} for edge in aliases],
+        }}
+    return {"status": "inactive_alias", "concept": None, "version": view.version}
+
+
+def ingest_concept_fact(graph, token, subject, relation, target, *, source, present=True, confirmation=None):
     """Resolve both ends against one revision and commit only an unambiguous binding."""
     checked_text(token)
     checked_text(source)
@@ -190,6 +200,13 @@ def ingest_concept_fact(graph, token, subject, relation, target, *, source, pres
         raise ValueError("fact presence must be boolean")
     request = {"subject": subject.record(), "relation": relation, "target": target.record(), "source": source,
                "present": present}
+    if confirmation is not None:
+        if (not isinstance(confirmation, dict) or set(confirmation) != {"subject", "target", "version"}
+                or type(confirmation["version"]) is not int or confirmation["version"] < 0):
+            raise ValueError("a confirmation requires subject ID, target ID and a current graph version")
+        checked_id(confirmation["subject"])
+        checked_id(confirmation["target"])
+        request["confirmation"] = confirmation
     with graph.snapshot() as view:
         saved = view.db.execute("SELECT payload,receipt FROM graph_events WHERE token=?", (token,)).fetchone()
         if saved is not None:
@@ -200,7 +217,13 @@ def ingest_concept_fact(graph, token, subject, relation, target, *, source, pres
             return {"status": "committed", "subject": intake["subject"], "target": intake["target"],
                     "version": intake["subject"]["version"],
                     "receipt": {**json.loads(receipt), "replayed": True}}
-        left, right = resolve_concept(view, subject), resolve_concept(view, target)
+        if confirmation is None:
+            left, right = resolve_concept(view, subject), resolve_concept(view, target)
+        else:
+            if confirmation["version"] != view.version:
+                return {"status": "revision_changed", "version": view.version}
+            left = confirmed_binding(view, subject, confirmation["subject"])
+            right = confirmed_binding(view, target, confirmation["target"])
         outcome = {"status": "deferred", "subject": left, "target": right, "version": view.version}
         if left["concept"] is None or right["concept"] is None:
             return outcome
@@ -306,8 +329,13 @@ class ConceptEvidenceView:
             if intake is None:
                 continue
             intent = intake["request"]
-            left = self.resolve(Binding(**intent["subject"]))
-            right = self.resolve(Binding(**intent["target"]))
+            bindings = [Binding(**intent[field]) for field in ("subject", "target")]
+            confirmation = intent.get("confirmation")
+            if confirmation is None:
+                left, right = (self.resolve(item) for item in bindings)
+            else:
+                left, right = (confirmed_binding(self.view, binding, confirmation[field])
+                               for field, binding in zip(("subject", "target"), bindings, strict=True))
             if (left["concept"], right["concept"]) != (subject, target):
                 sources.discard(source)
         result = tuple(sorted(sources))

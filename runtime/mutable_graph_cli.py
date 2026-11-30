@@ -45,10 +45,13 @@ def dispatch(graph, command, *, relation_model=None, concept_model=None):
                                      part_of_speech=command.get("part_of_speech"))
     if operation == "concept_path":
         return concept_path(graph, Binding(**command["binding"]), command["relations"], repeat=command.get("repeat", False))
-    if operation == "ingest_concept_fact":
+    if operation in ("ingest_concept_fact", "confirm_concept_fact"):
+        confirmation = command["confirmation"] if operation == "confirm_concept_fact" else None
+        if operation == "confirm_concept_fact" and confirmation is None:
+            raise ValueError("confirmed intake requires explicit concept IDs and the graph version")
         return ingest_concept_fact(graph, command["token"], Binding(**command["subject"]), command["relation"],
                                    Binding(**command["target"]), source=command["source"],
-                                   present=command.get("present", True))
+                                   present=command.get("present", True), confirmation=confirmation)
     if operation == "apply":
         return graph.apply(command["token"], [Edit(**record) for record in command["edits"]])
     if operation == "revoke":
