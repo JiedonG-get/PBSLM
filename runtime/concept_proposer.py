@@ -6,7 +6,7 @@ import torch
 from models.concept_context_encoder import ConceptContextEncoder, context_vectors
 from models.concept_metric import ConceptMetric
 from models.file_hash import file_sha256
-from runtime.concept_memory import ACTIVE, EXAMPLE, PREFIX, Binding, alias_candidates, concept_label, normalized
+from runtime.concept_memory import ACTIVE, DEFINITION, EXAMPLE, PREFIX, Binding, alias_candidates, concept_label, normalized
 
 
 class ConceptProposer:
@@ -49,15 +49,17 @@ class ConceptProposer:
 
     def definitions(self, view, identity):
         descriptions = {}
-        for target in view.row(identity, EXAMPLE):
-            sources = view.sources(identity, EXAMPLE, target)
-            if not any(source == "wordnet3.0" or source.startswith("wordnet3.0:") for source in sources):
-                continue
-            name = view.db.execute("SELECT name FROM entities WHERE id=?", (target,)).fetchone()
-            if name is not None and name[0].startswith(PREFIX):
-                record = json.loads(name[0][len(PREFIX):])
-                if len(record) == 3 and record[:2] == ["example", "en"]:
-                    descriptions[record[2]] = {"edge": [identity, EXAMPLE, target], "sources": sources}
+        for relation, tag in ((DEFINITION, "definition"), (EXAMPLE, "example")):
+            for target in view.row(identity, relation):
+                sources = view.sources(identity, relation, target)
+                if relation == EXAMPLE and not any(
+                        source == "wordnet3.0" or source.startswith("wordnet3.0:") for source in sources):
+                    continue
+                name = view.db.execute("SELECT name FROM entities WHERE id=?", (target,)).fetchone()
+                if name is not None and name[0].startswith(PREFIX):
+                    record = json.loads(name[0][len(PREFIX):])
+                    if len(record) == 3 and record[:2] == [tag, "en"]:
+                        descriptions.setdefault(record[2], {"edge": [identity, relation, target], "sources": sources})
         return descriptions
 
     @torch.inference_mode()

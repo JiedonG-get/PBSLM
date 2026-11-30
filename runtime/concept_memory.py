@@ -15,6 +15,7 @@ ACTIVE = MAX_ID
 ALIAS = MAX_ID - 1
 EXAMPLE = MAX_ID - 2
 TYPED_ALIAS = MAX_ID - 3
+DEFINITION = MAX_ID - 4
 PREFIX = "@pbslm:concept:"
 TOKEN = re.compile(r"[\u3400-\u9fff]|[^\W_\u3400-\u9fff]+", re.UNICODE)
 STOP = frozenset("a an the in to of at was is that with he she it which on by and for".split())
@@ -66,14 +67,14 @@ class Binding:
         return {key: value for key, value in asdict(self).items() if value is not None}
 
 
-def register_concept(graph, token, key, aliases, *, source, examples=(), part_of_speech=None):
+def register_concept(graph, token, key, aliases, *, source, examples=(), definitions=(), part_of_speech=None):
     """Add a confirmed concept, aliases and context evidence in a reversible event."""
-    identity, edits = registration(graph, key, aliases, source=source, examples=examples,
+    identity, edits = registration(graph, key, aliases, source=source, examples=examples, definitions=definitions,
                                    part_of_speech=part_of_speech)
     return {"concept": identity, **graph.apply(token, edits)}
 
 
-def lexical_nodes(aliases, examples, part_of_speech):
+def lexical_nodes(aliases, examples, part_of_speech, *, definitions=()):
     alias_keys = {}
     part = normalized_pos(part_of_speech) if part_of_speech is not None else None
     for language, text in aliases:
@@ -81,43 +82,47 @@ def lexical_nodes(aliases, examples, part_of_speech):
         alias_keys[node("alias", lang, surface)] = ALIAS if part is None else TYPED_ALIAS
         if part is not None:
             alias_keys[node("alias_pos", lang, surface, part)] = ALIAS
-    example_keys = sorted({node("example", normalized(language), checked_text(text)) for language, text in examples})
-    return dict(sorted(alias_keys.items())), example_keys
+    supporting_keys = {node("definition", normalized(language), checked_text(text)): DEFINITION
+                       for language, text in definitions}
+    supporting_keys.update({node("example", normalized(language), checked_text(text)): EXAMPLE
+                            for language, text in examples})
+    return dict(sorted(alias_keys.items())), dict(sorted(supporting_keys.items()))
 
 
-def registration(graph, key, aliases, *, source, examples=(), part_of_speech=None):
+def registration(graph, key, aliases, *, source, examples=(), definitions=(), part_of_speech=None):
     """Prepare a concept registration for use in a batch of confirmed edits."""
     checked_text(source)
     concept = node("identity", checked_text(key))
-    alias_keys, example_keys = lexical_nodes(aliases, examples, part_of_speech)
+    alias_keys, supporting_keys = lexical_nodes(aliases, examples, part_of_speech, definitions=definitions)
     ordered_aliases = tuple(alias_keys)
-    identity, *ids = graph.entity_ids((concept, *ordered_aliases, *example_keys))
+    identity, *ids = graph.entity_ids((concept, *ordered_aliases, *supporting_keys))
     alias_ids, example_ids = ids[:len(alias_keys)], ids[len(alias_keys):]
     edits = [Edit(identity, ACTIVE, identity, source, True)]
     edits.extend(Edit(alias_id, alias_keys[name], identity, source, True)
                  for name, alias_id in zip(ordered_aliases, alias_ids, strict=True))
-    edits.extend(Edit(identity, EXAMPLE, example_id, source, True) for example_id in example_ids)
+    edits.extend(Edit(identity, relation, support_id, source, True)
+                 for relation, support_id in zip(supporting_keys.values(), example_ids, strict=True))
     return identity, edits
 
 
-def withdraw_concept_support(graph, token, identity, *, aliases=(), examples=(), source, part_of_speech=None):
+def withdraw_concept_support(graph, token, identity, *, aliases=(), examples=(), definitions=(), source, part_of_speech=None):
     """Retract named alias or usage evidence from one source without changing its concept ID."""
     identity = checked_id(identity)
     checked_text(source)
-    alias_keys, example_keys = lexical_nodes(aliases, examples, part_of_speech)
+    alias_keys, supporting_keys = lexical_nodes(aliases, examples, part_of_speech, definitions=definitions)
     with graph.snapshot() as view:
         version = view.version
         result = view.db.execute("SELECT name FROM entities WHERE id=?", (identity,)).fetchone()
         if result is None or not result[0].startswith(PREFIX + '["identity",'):
             raise ValueError("provide an existing concept ID")
         nodes = {}
-        for key in (*alias_keys, *example_keys):
+        for key in (*alias_keys, *supporting_keys):
             node_id = view.db.execute("SELECT id FROM entities WHERE name=?", (key,)).fetchone()
             if node_id is None:
-                raise ValueError("withdrawals require existing alias or contextual records")
+                raise ValueError("withdrawals require existing alias, example or definition records")
             nodes[key] = node_id[0]
     edits = [Edit(nodes[key], relation, identity, source, False) for key, relation in alias_keys.items()]
-    edits.extend(Edit(identity, EXAMPLE, nodes[key], source, False) for key in example_keys)
+    edits.extend(Edit(identity, relation, nodes[key], source, False) for key, relation in supporting_keys.items())
     return graph.apply(token, edits, expected_version=version)
 
 
@@ -227,7 +232,7 @@ def ingest_concept_fact(graph, token, subject, relation, target, *, source, pres
     """Resolve both ends against one revision and commit only an unambiguous binding."""
     checked_text(token)
     checked_text(source)
-    if type(relation) is not int or not 0 < relation < TYPED_ALIAS:
+    if type(relation) is not int or not 0 < relation < DEFINITION:
         raise ValueError("provide a fact relation below the reserved concept relations")
     if type(present) is not bool:
         raise ValueError("fact presence must be boolean")

@@ -3,7 +3,8 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from runtime.concept_memory import (
-    Binding, concept_path, ingest_concept_fact, register_concept, resolve_concept, withdraw_concept_support,
+    Binding, DEFINITION, EXAMPLE, concept_path, ingest_concept_fact, register_concept, resolve_concept,
+    withdraw_concept_support,
 )
 from runtime.graph_archive import export_archive, restore_archive
 from runtime.mutable_graph import GraphVersionChanged, Edit, MutableGraph
@@ -11,6 +12,23 @@ from runtime.mutable_graph_cli import dispatch
 
 
 class ConceptMemoryTests(unittest.TestCase):
+    def test_definitions_have_independent_versioned_support(self):
+        with TemporaryDirectory() as directory, MutableGraph(Path(directory) / "graph.sqlite") as graph:
+            description = [("en", "printed marks on a page")]
+            identity = register_concept(graph, "register", "printed text", [("en", "print")], source="manual",
+                                        examples=description, definitions=description)["concept"]
+            with graph.snapshot() as view:
+                (definition,) = view.row(identity, DEFINITION)
+                (example,) = view.row(identity, EXAMPLE)
+                self.assertNotEqual(definition, example)
+            withdraw_concept_support(graph, "withdraw definition", identity, definitions=description, source="manual")
+            with graph.snapshot() as view:
+                self.assertEqual(view.row(identity, DEFINITION), ())
+                self.assertEqual(view.row(identity, EXAMPLE), (example,))
+            graph.revoke("restore definition", "withdraw definition")
+            with graph.snapshot() as view:
+                self.assertEqual(view.sources(identity, DEFINITION, definition), ("manual",))
+
     def test_examples_and_query_require_current_concept_evidence(self):
         with TemporaryDirectory() as directory, MutableGraph(Path(directory) / "graph.sqlite") as graph:
             def register(form, context):

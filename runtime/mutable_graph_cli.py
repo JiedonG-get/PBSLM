@@ -30,10 +30,12 @@ def dispatch(graph, command, *, relation_model=None, concept_model=None):
     if operation == "register_concept":
         return register_concept(graph, command["token"], command["key"], command.get("aliases", ()),
                                 source=command["source"], examples=command.get("examples", ()),
+                                definitions=command.get("definitions", ()),
                                 part_of_speech=command.get("part_of_speech"))
     if operation == "withdraw_concept_support":
         return withdraw_concept_support(graph, command["token"], command["concept"], aliases=command.get("aliases", ()),
                                         examples=command.get("examples", ()), source=command["source"],
+                                        definitions=command.get("definitions", ()),
                                         part_of_speech=command.get("part_of_speech"))
     if operation == "correct_concept_alias":
         return correct_concept_alias(graph, command["token"], command["old"], command["new"], text=command["text"],
