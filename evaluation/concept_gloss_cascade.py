@@ -7,31 +7,13 @@ import resource
 
 import torch
 
-from evaluation.concept_gloss_ranker import GlossRanker, gloss_scores
+from evaluation.concept_gloss_ranker import gloss_scores
+from models.concept_gloss_ranker import GlossRanker, share_frozen_stem
 from evaluation.concept_inventory import DATASETS, FILES, choose, summarize, targets, wordnet
 from evaluation.provenance import capture
 from evaluation.verify_mutable_graph import atomic_json
 from models.file_hash import file_sha256
 from runtime.concept_proposer import ConceptProposer
-
-
-def share_frozen_stem(proposer, ranker):
-    base = proposer.encoder.model
-    adapted = ranker.encoder
-    if base.config.hidden_size != adapted.config.hidden_size or len(base.encoder.layer) != len(adapted.encoder.layer):
-        raise ValueError("base and adapted encoders have different shapes")
-    shared = [("embeddings", base.embeddings, adapted.embeddings)]
-    shared.extend((index, original, updated) for index, (original, updated) in
-                  enumerate(zip(base.encoder.layer, adapted.encoder.layer, strict=True))
-                  if not any(parameter.requires_grad for parameter in updated.parameters()))
-    for name, left, right in shared:
-        if not all(torch.equal(a, b) for a, b in zip(left.parameters(), right.parameters(), strict=True)):
-            raise ValueError("frozen weights differ from the base")
-        if name == "embeddings":
-            adapted.embeddings = left
-        else:
-            adapted.encoder.layer[name] = left
-    return [name for name, _, _ in shared]
 
 
 def prototype_scores(proposer, data, dictionary):
@@ -112,7 +94,7 @@ def main():
     control = ["The bank approved a mortgage.", "The boat approached the bank."]
     glosses_control = ["a financial institution", "sloping land at the edge of a river"]
     original = ranker(control, glosses_control).cpu()
-    shared = share_frozen_stem(proposer, ranker)
+    shared = share_frozen_stem(proposer.encoder.model, ranker.encoder)
     if not torch.equal(original, ranker(control, glosses_control).cpu()):
         raise RuntimeError("weight sharing changed the ranker's logits")
     shared_allocated = torch.cuda.memory_allocated(ranker.device) if ranker.device.type == "cuda" else 0

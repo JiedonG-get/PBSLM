@@ -87,6 +87,8 @@ MCL-WiC 的中文开发集按词形哈希拆为 714 条训练和 286 条阈值�
 
 可给图谱 CLI 增加 `--concept-metric /path/to/metric.pt --concept-encoder /path/to/bge-small-en-v1.5`，再用 `propose_concept` 提交 `tokens`、零起始 `position` 和可选的 `part_of_speech`。候选来自当前库登记的概念，返回概念 ID、分数和快照版本。查候选时只解码参与打分的量化行。候选结果由调用方确认，写入另走图谱事务。
 
+可再加 `--concept-gloss /path/to/gloss-deep.pt --concept-gloss-limit 2`，对有词典释义的部分候选做联合评分。返回采用的释义边、来源和首轮原型分数。需要查看全量词典义项时可提高候选数。
+
 在 ALLamended 等距抽取的 256 条语境中，CLI 同款接口给出 245 组候选，227 组包含正确义项，165 组将正确义项排第一。单请求的中位延迟包括图谱检索和语境编码，在 GPU 环境约为 19.34 ms。撤回候选的词典别名后，下一版本的候选列表立即移除该义项，撤销时恢复原排序。[运行时对照](proposer-audit-report.json)
 
 如果已核验一对语境的具体义项，可用 `confirm_concept_fact` 写入对应关系。请求结构与 `ingest_concept_fact` 一致，另传 `confirmation`，其中包含核验后的 `subject`、`target` 概念 ID 和检查时的 `version`。版本过期时重新取候选。写入后保留两端的语境与别名来源，撤回所用别名时该条观察暂停参与概念推理。

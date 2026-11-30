@@ -58,6 +58,8 @@ def main():
     parser.add_argument("--encoder", type=Path, required=True)
     parser.add_argument("--metric", type=Path, required=True)
     parser.add_argument("--single-pass", type=Path)
+    parser.add_argument("--gloss", type=Path)
+    parser.add_argument("--gloss-limit", type=int, default=2)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--examples", type=int, default=256)
@@ -71,7 +73,8 @@ def main():
     torch.set_num_threads(2)
     examples = targets(args.inputs, "ALLamended")[::19][:args.examples]
     _, keys, _ = wordnet(args.inputs / "wordnet-3.0.tar.gz", set())
-    proposer = ConceptProposer(args.encoder, args.metric, args.device, single_pass=args.single_pass)
+    proposer = ConceptProposer(args.encoder, args.metric, args.device, single_pass=args.single_pass,
+                               gloss_checkpoint=args.gloss, gloss_limit=args.gloss_limit)
     if proposer.encoder.device.type == "cuda":
         torch.cuda.reset_peak_memory_stats(proposer.encoder.device)
     path = args.output / "probe.sqlite"
@@ -85,6 +88,8 @@ def main():
                 "prototype_tensor_bytes": proposer.codes.numel() * proposer.codes.element_size(),
                 "database_bytes": args.database.stat().st_size, "metric_sha256": file_sha256(args.metric),
                 "single_pass_sha256": file_sha256(args.single_pass) if args.single_pass else None,
+                "gloss_sha256": file_sha256(args.gloss) if args.gloss else None,
+                "gloss_limit": args.gloss_limit if args.gloss else None,
                 "encoder_parameters": sum(parameter.numel() for parameter in proposer.encoder.model.parameters()),
                 "metric_parameters": sum(parameter.numel() for parameter in proposer.metric.parameters()),
                 "peak_rss_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024,

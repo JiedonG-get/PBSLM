@@ -10,57 +10,14 @@ import resource
 from time import perf_counter_ns
 
 import torch
-from transformers import AutoModel, AutoTokenizer
 
 from evaluation.concept_inventory import DATASETS, FILES, choose, summarize, targets, wordnet
 from evaluation.concept_prototypes import SEMCOR_HASH, collect_examples, sentence_digest
 from evaluation.provenance import capture
 from evaluation.verify_mutable_graph import atomic_json, quantiles
+from models.concept_gloss_ranker import GlossRanker, mark
 from models.file_hash import file_sha256
 from models.graph_relation_encoder import BGE_WEIGHTS
-
-
-def mark(tokens, index):
-    context = tokens[max(0, index - 40):index]
-    after = tokens[index + 1:index + 41]
-    return " ".join((*context, "[unused1]", tokens[index], "[unused2]", *after))
-
-
-class GlossRanker(torch.nn.Module):
-    def __init__(self, directory, device, train_layers):
-        super().__init__()
-        if file_sha256(directory / "model.safetensors") != BGE_WEIGHTS:
-            raise ValueError("the ranker requires the pinned English BGE encoder")
-        self.tokenizer = AutoTokenizer.from_pretrained(directory, local_files_only=True)
-        self.encoder = AutoModel.from_pretrained(directory, local_files_only=True)
-        self.scorer = torch.nn.Linear(self.encoder.config.hidden_size, 1)
-        self.device = torch.device(device)
-        self.encoder.requires_grad_(False)
-        if train_layers:
-            for layer in self.encoder.encoder.layer[-train_layers:]:
-                layer.requires_grad_(True)
-        self.to(device)
-
-    def forward(self, contexts, glosses):
-        batch = self.tokenizer(contexts, glosses, truncation=True, max_length=128, padding=True, return_tensors="pt")
-        with torch.autocast(device_type=self.device.type, dtype=torch.float16, enabled=self.device.type == "cuda"):
-            output = self.encoder(**batch.to(self.device)).last_hidden_state[:, 0, :]
-            scores = self.scorer(output)
-        return scores.float().squeeze(-1)
-
-    @classmethod
-    def restore(cls, directory, checkpoint, device):
-        state = torch.load(checkpoint, map_location="cpu", weights_only=True)
-        if state["format"] != "pbslm.concept_gloss_ranker.v1" or state["encoder_sha256"] != BGE_WEIGHTS:
-            raise ValueError("gloss ranker does not match the pinned encoder")
-        model = cls(directory, device, state["train_layers"])
-        expected = {name: parameter for name, parameter in model.named_parameters() if parameter.requires_grad}
-        if set(expected) != set(state["parameters"]):
-            raise ValueError("the gloss ranker checkpoint has incomplete weights")
-        with torch.no_grad():
-            for name, tensor in expected.items():
-                tensor.copy_(state["parameters"][name])
-        return model.eval()
 
 
 def training_pool(samples, dictionary, glosses):
