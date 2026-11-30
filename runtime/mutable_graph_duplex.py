@@ -37,7 +37,8 @@ class MutableGraphLedger:
             self.require_current()
             if feedback.slot == "concept":
                 if not isinstance(records, dict) or records.get("operation") not in (
-                        "register_concept", "ingest_concept_fact", "confirm_concept_fact", "withdraw_concept_support"):
+                        "register_concept", "ingest_concept_fact", "confirm_concept_fact", "withdraw_concept_support",
+                        "correct_concept_alias"):
                     raise ValueError("concept feedback requires registration or contextual fact intake")
                 outcome = dispatch(self._graph, {**records, "token": feedback.event_id, "source": feedback.source})
                 if outcome.get("status") in ("deferred", "revision_changed"):

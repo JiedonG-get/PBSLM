@@ -9,8 +9,8 @@ import sys
 from models.file_hash import file_sha256
 from models.graph_codes import GraphCodes
 from runtime.concept_memory import (
-    Binding, concept_anchor_candidates, concept_association, concept_path, ingest_concept_fact, register_concept, resolve_concept,
-    withdraw_concept_support,
+    Binding, concept_anchor_candidates, concept_association, concept_path, correct_concept_alias, ingest_concept_fact,
+    register_concept, resolve_concept, withdraw_concept_support,
 )
 from runtime.graph_association import AssociationExample, PathProgram, association, path_candidates
 from runtime.graph_archive import export_archive, restore_archive
@@ -35,6 +35,10 @@ def dispatch(graph, command, *, relation_model=None, concept_model=None):
         return withdraw_concept_support(graph, command["token"], command["concept"], aliases=command.get("aliases", ()),
                                         examples=command.get("examples", ()), source=command["source"],
                                         part_of_speech=command.get("part_of_speech"))
+    if operation == "correct_concept_alias":
+        return correct_concept_alias(graph, command["token"], command["old"], command["new"], text=command["text"],
+                                     language=command["language"], source=command["source"],
+                                     part_of_speech=command.get("part_of_speech"))
     if operation == "resolve_concept":
         with graph.snapshot() as view:
             return resolve_concept(view, Binding(**command["binding"]))

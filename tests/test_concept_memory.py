@@ -178,6 +178,28 @@ class ConceptMemoryTests(unittest.TestCase):
             with graph.snapshot() as view:
                 self.assertEqual(resolve_concept(view, binding)["concept"], identity)
 
+    def test_alias_correction_moves_only_the_indicated_source_and_replays(self):
+        with TemporaryDirectory() as directory, MutableGraph(Path(directory) / "graph.sqlite") as graph:
+            original = register_concept(graph, "original", "place for documents", [("en", "archive")], source="catalog",
+                                        examples=[("en", "vault paper records")], part_of_speech="noun")["concept"]
+            register_concept(graph, "corroborate", "place for documents", [("en", "archive")], source="review",
+                             examples=[("en", "vault paper records")], part_of_speech="noun")
+            corrected = register_concept(graph, "corrected", "preserved records", [("en", "collection")], source="catalog",
+                                         examples=[("en", "collection vault paper records")], part_of_speech="noun")["concept"]
+            command = {"operation": "correct_concept_alias", "token": "rebind", "old": original, "new": corrected,
+                       "text": "Archive", "language": "en", "part_of_speech": "N", "source": "catalog"}
+            binding = Binding("archive", "vault paper records", "en", "noun")
+            move = dispatch(graph, command)
+            self.assertEqual(move["version"], 4)
+            self.assertEqual(dispatch(graph, command), {**move, "replayed": True})
+            with graph.snapshot() as view:
+                outcome = resolve_concept(view, binding)
+                self.assertEqual(outcome["status"], "ambiguous")
+                self.assertEqual({row["concept"] for row in outcome["candidates"]}, {original, corrected})
+            graph.revoke("revert", "rebind")
+            with graph.snapshot() as view:
+                self.assertEqual(resolve_concept(view, binding)["concept"], original)
+
     def test_concept_path_rechecks_fact_after_its_binding_evidence_changes(self):
         with TemporaryDirectory() as directory, MutableGraph(Path(directory) / "graph.sqlite") as graph:
             original = register_concept(graph, "registered", "financial institution", [("en", "bank"), ("en", "lender")],

@@ -121,6 +121,37 @@ def withdraw_concept_support(graph, token, identity, *, aliases=(), examples=(),
     return graph.apply(token, edits, expected_version=version)
 
 
+def correct_concept_alias(graph, token, old, new, *, text, language, source, part_of_speech=None):
+    """Move one source's alias binding between two active concepts in one graph revision."""
+    checked_id(old)
+    checked_id(new)
+    checked_text(token)
+    checked_text(source)
+    if old == new:
+        raise ValueError("the original and replacement concept must be distinct")
+    nodes, _ = lexical_nodes(((language, text),), (), part_of_speech)
+    request = {"old": old, "new": new, "aliases": dict(nodes), "source": source}
+    with graph.snapshot() as view:
+        previous = view.db.execute("SELECT payload,receipt FROM graph_events WHERE token=?", (token,)).fetchone()
+        if previous is not None:
+            payload, receipt = previous
+            metadata = json.loads(graph.event_payload(payload)).get("metadata", {})
+            if metadata.get("alias_correction") != request:
+                raise ValueError("an event token can only be replayed with the original alias correction")
+            return {**json.loads(receipt), "replayed": True}
+        if old not in view.row(old, ACTIVE) or new not in view.row(new, ACTIVE):
+            raise ValueError("both concepts must be active")
+        edits = []
+        for key, relation in nodes.items():
+            row = view.db.execute("SELECT id FROM entities WHERE name=?", (key,)).fetchone()
+            if row is None or source not in view.sources(row[0], relation, old):
+                raise ValueError("the specified source does not support the original alias")
+            alias_id, = row
+            edits.extend((Edit(alias_id, relation, old, source, False), Edit(alias_id, relation, new, source, True)))
+        version = view.version
+    return graph.apply(token, edits, expected_version=version, metadata={"alias_correction": request})
+
+
 def alias_candidates(view, lang, form, part_of_speech):
     suffix = (lang, form)
     lookups = [(node("alias", *suffix), ALIAS)]
