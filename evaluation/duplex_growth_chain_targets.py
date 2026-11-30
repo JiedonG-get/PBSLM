@@ -23,6 +23,17 @@ def district_prompt(station):
     return f"Which district serves {station} Station?\nAnswer:"
 
 
+def training_prompts(station, diverse):
+    prompts = [district_prompt(station)]
+    if diverse:
+        prompts.extend((
+            f"Identify the district containing {station} Station.\nAnswer:",
+            f"{station} Station lies in which district?\nAnswer:",
+            f"What district does {station} Station belong to?\nAnswer:",
+        ))
+    return prompts
+
+
 def paths(facts, phase):
     rows = [(index, row) for index, row in enumerate(facts["stations"]) if row["batch"] <= phase]
     districts = facts["districts"]
@@ -44,16 +55,16 @@ def paths(facts, phase):
     return replay, taught, holdout, train_unknown
 
 
-def target_rows(taught, emit_path):
+def target_rows(taught, emit_path, diverse):
     output = []
     for station, city, district in taught:
         target = f" {city}, which is in {district}." if emit_path else f" {district}."
-        output.append((district_prompt(station), target))
+        output.extend((prompt, target) for prompt in training_prompts(station, diverse))
     return output
 
 
 @torch.inference_mode()
-def evaluate(model, tokenizer, holdout, unknown, device):
+def evaluate(model, tokenizer, holdout, unknown, device, *, diverse=False):
     model.eval()
     groups = {
         "training_question_form": [(district_prompt(station), city, district)
@@ -62,6 +73,9 @@ def evaluate(model, tokenizer, holdout, unknown, device):
                                  for station, city, district in holdout],
         "unknown_station": [(district_prompt(station), None, None) for station in unknown],
     }
+    if diverse:
+        groups["heldout_explicit_form"] = [(f"Name the district in charge of {station} Station.\nAnswer:", city, district)
+                                          for station, city, district in holdout]
     output = {}
     for name, cases in groups.items():
         generations = predict(model, tokenizer, [row[0] for row in cases], device, steps=16)
@@ -93,6 +107,7 @@ def main():
     parser.add_argument("--interval", type=int, default=500)
     parser.add_argument("--batch", type=int, default=16)
     parser.add_argument("--seed", type=int, default=683227)
+    parser.add_argument("--diverse-prompts", action="store_true")
     args = parser.parse_args()
     if min(args.steps, args.interval, args.batch) < 1 or args.batch % 2:
         parser.error("steps, interval and even batch size must be positive")
@@ -110,14 +125,18 @@ def main():
     facts = json.loads(args.facts.read_text(encoding="utf-8"))
     replay, taught, holdout, training_unknown = paths(facts, phase)
     unknown = facts["unknown"]
-    selected = {"answer_only": target_rows(taught, False), "generate_path": target_rows(taught, True)}
+    if args.diverse_prompts:
+        replay.extend((prompt, " Unknown.") for station in training_unknown
+                      for prompt in training_prompts(station, diverse=True)[1:])
+    selected = {"answer_only": target_rows(taught, False, args.diverse_prompts),
+                "generate_path": target_rows(taught, True, args.diverse_prompts)}
     encoded_replay = encode_examples(tokenizer, replay, base.config.window)
     encoded = {name: encode_examples(tokenizer, rows, base.config.window) for name, rows in selected.items()}
     write_json(args.output / "data.json", {"replay": replay, "path_targets": selected,
                                            "holdout": holdout, "training_unknown": training_unknown,
                                            "holdout_unknown": unknown})
     device = torch.device(args.device)
-    initial = evaluate(base.to(device), tokenizer, holdout, unknown, device)
+    initial = evaluate(base.to(device), tokenizer, holdout, unknown, device, diverse=args.diverse_prompts)
     models = {"answer_only": base, "generate_path": deepcopy(base)}
     optimizers = {name: torch.optim.AdamW(model.parameters(), lr=9e-5, fused=device.type == "cuda")
                   for name, model in models.items()}
@@ -125,7 +144,7 @@ def main():
     manifest = {
         "base_sha256": file_sha256(args.base), "facts_sha256": file_sha256(args.facts),
         "corpus_manifest_sha256": corpus.digest, "seed": args.seed, "steps": args.steps,
-        "batch": args.batch, "phase": phase, "arms": list(models),
+        "batch": args.batch, "phase": phase, "arms": list(models), "diverse_prompts": args.diverse_prompts,
         "provenance": capture(("evaluation/duplex_growth_chain_targets.py",
                                "evaluation/duplex_weight_research.py", "evaluation/duplex_growth_data.py")),
     }
@@ -140,7 +159,8 @@ def main():
                                  batch=args.batch, length=96)
             recent[name] = train_step(model, optimizers[name], scalers[name], batch, device)
         if step % args.interval == 0 or step == args.steps:
-            metrics = {name: evaluate(model, tokenizer, holdout, unknown, device) for name, model in models.items()}
+            metrics = {name: evaluate(model, tokenizer, holdout, unknown, device, diverse=args.diverse_prompts)
+                       for name, model in models.items()}
             history.append({"step": step, "loss": recent, "elapsed_seconds": monotonic() - started,
                             "results": metrics})
             write_json(args.output / "evaluations.json", history)
