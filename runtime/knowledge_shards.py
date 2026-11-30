@@ -162,11 +162,7 @@ class ShardSnapshot:
         return self.shards[key]
 
     def row(self, subject, relation):
-        view = self.shard(subject)
-        targets = set(view.row(subject, relation) if view is not None else ())
-        if self.catalog is not None:
-            targets.update(self.catalog.row(subject, relation))
-        return tuple(sorted(targets))
+        return tuple(target for target in self.targets(subject, relation) if self.sources(subject, relation, target))
 
     def targets(self, subject, relation):
         view = self.shard(subject)
@@ -178,9 +174,16 @@ class ShardSnapshot:
         if self.catalog is not None and not (self.catalog.usable_node(subject) and self.catalog.usable_node(target)):
             return ()
         view = self.shard(subject)
-        sources = set(view.sources(subject, relation, target) if view is not None else ())
+        sources = set()
         if self.catalog is not None:
             sources.update(self.catalog.sources(subject, relation, target))
+        if view is not None:
+            current = view.view.db.execute(
+                "SELECT source FROM graph_sources WHERE subject=? AND relation=? AND target=?",
+                (subject, relation, target),
+            )
+            sources.difference_update(source for source, in current)
+            sources.update(view.sources(subject, relation, target))
         return tuple(sorted(sources))
 
     def label(self, identity):

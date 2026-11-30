@@ -43,6 +43,12 @@ class KnowledgeLMTests(unittest.TestCase):
                     self.assertFalse(current)
                 self.assertTrue(empty.receipt["version"] > edited.receipt["version"])
                 self.assertEqual([fact.target for fact in read_facts(store, [(5, 2), (15, 2), (49, 2)]).facts], [7, 9])
+                amendment = store.apply("replace catalog fact", (Edit(15, 2, 9, "catalog record", False),
+                                                                 Edit(15, 2, 10, "revised record", True)))
+                self.assertEqual([fact.target for fact in read_facts(store, [(15, 2)]).facts], [10])
+                self.assertFalse(read_facts(store, [(15, 2)], max_targets=1).complete)
+                store.revoke("restore catalog fact", amendment)
+                self.assertEqual([fact.target for fact in read_facts(store, [(15, 2)]).facts], [9])
                 with self.assertRaises(ValueError):
                     store.add_volume(path / "unused", first_shard=3)
 
