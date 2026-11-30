@@ -103,10 +103,15 @@ def prompt(case, mode):
     return [START, *text_ids(f"{facts}Which entity matches this record: {case['subject']} / {case['predicate']}?\n")]
 
 
-def compile_batch(model, rows, device):
+def compile_batch(model, rows, device, *, focus=False):
     ids = torch.tensor([[[field(value) for value in edge] for edge in row["facts"]] for row in rows], device=device)
     enabled = torch.tensor([row["active"] for row in rows], dtype=torch.bool, device=device)
-    return model.compile(ids, enabled, enabled.float())
+    support = enabled.float()
+    if focus:
+        address_matches = [[edge[:2] == (row["subject"], row["predicate"]) for edge in row["facts"]] for row in rows]
+        matching = torch.tensor(address_matches, dtype=torch.bool, device=device)
+        support = torch.where(matching, support, support * .01)
+    return model.compile(ids, enabled, support)
 
 
 def expected_alignment(row, prompt_length, width):
@@ -140,7 +145,7 @@ def train(model, dataset, *, mode, steps, seed, device, supervised=False):
         width = max(map(len, tokens))
         x = torch.tensor([item + [PAD] * (width - len(item)) for item in tokens], device=device)
         y = torch.tensor([item + [-100] * (width - len(item)) for item in labels], device=device)
-        memory = compile_batch(model, rows, device) if model.knowledge else None
+        memory = compile_batch(model, rows, device, focus=mode == "focused_pointer") if model.knowledge else None
         if supervised:
             hidden, _ = model.encode(x)
             values, alignment, gate = model.logits(hidden, memory, return_alignment=True)
@@ -172,7 +177,7 @@ def train(model, dataset, *, mode, steps, seed, device, supervised=False):
 @torch.inference_mode()
 def render(model, case, mode, device):
     tokens = torch.tensor([prompt(case, mode)], device=device)
-    memory = compile_batch(model, [case], device) if model.knowledge else None
+    memory = compile_batch(model, [case], device, focus=mode == "focused_pointer") if model.knowledge else None
     hidden, state = model.encode(tokens, keep_state=True)
     hidden = hidden[:, -1:]
     value = []
@@ -215,7 +220,7 @@ def main():
     parser.add_argument("--steps", type=int, default=2200)
     parser.add_argument("--seed", type=int, default=370163)
     parser.add_argument("--device", default="cuda")
-    parser.add_argument("--modes", nargs="+", choices=("pointer", "supervised_pointer", "prefix"),
+    parser.add_argument("--modes", nargs="+", choices=("pointer", "supervised_pointer", "focused_pointer", "prefix"),
                         default=("pointer", "prefix"))
     args = parser.parse_args()
     torch.set_num_threads(2)
@@ -237,7 +242,7 @@ def main():
         config = DuplexConfig(vocab=259, width=80 if knowledge else 128, depth=2, heads=4, window=448)
         model = KnowledgeLM(config, WIDTH, knowledge=knowledge, pointer=knowledge).to(device)
         losses = train(model, training, mode=mode, steps=args.steps, seed=args.seed, device=device,
-                       supervised=mode == "supervised_pointer")
+                       supervised=mode in ("supervised_pointer", "focused_pointer"))
         checkpoint = args.output / f"{mode}.pt"
         torch.save({"format": "pbslm.document_knowledge_lm.v1", "config": asdict(config), "mode": mode,
                     "field_width": WIDTH, "state": model.state_dict()}, checkpoint)
