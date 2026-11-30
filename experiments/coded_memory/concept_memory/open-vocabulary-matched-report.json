@@ -1,0 +1,233 @@
+{
+  "phase": "complete",
+  "input_sha256": {
+    "wordnet-3.0.tar.gz": "640db279c949a88f61f851dd54ebbb22d003f8b90b85267042ef85a3781d3a52",
+    "42D.data.xml": "45ae38a0f3758c03ca4a568e5d031ac0baa09784b70cb257bbd64e3a1be5cf1a",
+    "ALLamended.data.xml": "7b91e0cccc6372b0482f63bf030321ed12688bc91a169d3ef81f73afcaad58b4",
+    "S10amended.data.xml": "33a0dd961328a4da1e76edfa84d7e507fe955e1fc93d1c26f9b523478d5fb117",
+    "42D.gold.key.txt": "d6b1a81dec6f6418238a880727f033cca8a3317142a25012183483f731d53c78",
+    "ALLamended.gold.key.txt": "5ec23245272cf6a278284daae37e853a945066247b8664b8b8ceb7573fb9be2d",
+    "S10amended.gold.key.txt": "403e08c099360344b5230b3781b75c2dc3514a4954387cf3490e4a209fa58dd9"
+  },
+  "prototypes": 5662,
+  "metric_sha256": "a9be4917ccace90e2ebbdcc8abd422cef5d5d29cba53e935d780c8775626f52d",
+  "masked_training_instances": 35341,
+  "projection_sha256": "ef653f00c26df9efe35ee3ff41a913c8a52b0c29dae2dd447935da0f8d706d3e",
+  "results": {
+    "S10amended": {
+      "word_visible": {
+        "mentions": 955,
+        "gold_in_bank": 859,
+        "all_candidate_recall_counts": {
+          "1": 572,
+          "5": 774,
+          "10": 797,
+          "32": 821
+        },
+        "alias_candidate_recall_counts": {
+          "1": 653,
+          "5": 855,
+          "10": 859,
+          "32": 859
+        },
+        "matrix_search_latency_per_query": {
+          "p50_microseconds": 35.427,
+          "p95_microseconds": 39.89,
+          "p99_microseconds": 39.89
+        }
+      },
+      "word_masked": {
+        "mentions": 955,
+        "gold_in_bank": 859,
+        "all_candidate_recall_counts": {
+          "1": 0,
+          "5": 5,
+          "10": 8,
+          "32": 22
+        },
+        "alias_candidate_recall_counts": {
+          "1": 399,
+          "5": 810,
+          "10": 854,
+          "32": 859
+        },
+        "matrix_search_latency_per_query": {
+          "p50_microseconds": 35.809,
+          "p95_microseconds": 38.434,
+          "p99_microseconds": 38.434
+        }
+      },
+      "matched_mask": {
+        "mentions": 955,
+        "gold_in_bank": 859,
+        "all_candidate_recall_counts": {
+          "1": 12,
+          "5": 46,
+          "10": 65,
+          "32": 145
+        },
+        "alias_candidate_recall_counts": {
+          "1": 567,
+          "5": 838,
+          "10": 857,
+          "32": 859
+        },
+        "matrix_search_latency_per_query": {
+          "p50_microseconds": 158.44,
+          "p95_microseconds": 166.64,
+          "p99_microseconds": 166.64
+        }
+      }
+    },
+    "ALLamended": {
+      "word_visible": {
+        "mentions": 4917,
+        "gold_in_bank": 4409,
+        "all_candidate_recall_counts": {
+          "1": 2745,
+          "5": 3807,
+          "10": 3955,
+          "32": 4112
+        },
+        "alias_candidate_recall_counts": {
+          "1": 3152,
+          "5": 4313,
+          "10": 4387,
+          "32": 4409
+        },
+        "matrix_search_latency_per_query": {
+          "p50_microseconds": 37.873,
+          "p95_microseconds": 41.766,
+          "p99_microseconds": 44.674
+        }
+      },
+      "word_masked": {
+        "mentions": 4917,
+        "gold_in_bank": 4409,
+        "all_candidate_recall_counts": {
+          "1": 1,
+          "5": 11,
+          "10": 21,
+          "32": 63
+        },
+        "alias_candidate_recall_counts": {
+          "1": 1902,
+          "5": 4083,
+          "10": 4341,
+          "32": 4408
+        },
+        "matrix_search_latency_per_query": {
+          "p50_microseconds": 41.492,
+          "p95_microseconds": 47.569,
+          "p99_microseconds": 48.468
+        }
+      },
+      "matched_mask": {
+        "mentions": 4917,
+        "gold_in_bank": 4409,
+        "all_candidate_recall_counts": {
+          "1": 74,
+          "5": 253,
+          "10": 378,
+          "32": 706
+        },
+        "alias_candidate_recall_counts": {
+          "1": 2815,
+          "5": 4271,
+          "10": 4381,
+          "32": 4408
+        },
+        "matrix_search_latency_per_query": {
+          "p50_microseconds": 164.94,
+          "p95_microseconds": 178.826,
+          "p99_microseconds": 184.546
+        }
+      }
+    },
+    "42D": {
+      "word_visible": {
+        "mentions": 370,
+        "gold_in_bank": 52,
+        "all_candidate_recall_counts": {
+          "1": 8,
+          "5": 16,
+          "10": 19,
+          "32": 22
+        },
+        "alias_candidate_recall_counts": {
+          "1": 11,
+          "5": 43,
+          "10": 50,
+          "32": 52
+        },
+        "matrix_search_latency_per_query": {
+          "p50_microseconds": 33.298,
+          "p95_microseconds": 39.851,
+          "p99_microseconds": 39.851
+        }
+      },
+      "word_masked": {
+        "mentions": 370,
+        "gold_in_bank": 52,
+        "all_candidate_recall_counts": {
+          "1": 0,
+          "5": 1,
+          "10": 1,
+          "32": 2
+        },
+        "alias_candidate_recall_counts": {
+          "1": 19,
+          "5": 47,
+          "10": 51,
+          "32": 52
+        },
+        "matrix_search_latency_per_query": {
+          "p50_microseconds": 38.026,
+          "p95_microseconds": 41.285,
+          "p99_microseconds": 41.285
+        }
+      },
+      "matched_mask": {
+        "mentions": 370,
+        "gold_in_bank": 52,
+        "all_candidate_recall_counts": {
+          "1": 0,
+          "5": 2,
+          "10": 3,
+          "32": 3
+        },
+        "alias_candidate_recall_counts": {
+          "1": 21,
+          "5": 47,
+          "10": 52,
+          "32": 52
+        },
+        "matrix_search_latency_per_query": {
+          "p50_microseconds": 167.183,
+          "p95_microseconds": 170.337,
+          "p99_microseconds": 170.337
+        }
+      }
+    }
+  },
+  "peak_rss_bytes": 1373163520,
+  "peak_cuda_bytes": 586654208,
+  "provenance": {
+    "git_commit": "2950b3a310cbca9fb9ce7d66f1927ec05d2c2802",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/concept_open_vocabulary.py": "df01dee4c5ce0b3440625404e858138c834e5c2cace784524e2d779456c557ee",
+      "runtime/concept_proposer.py": "5c1ddac5733d6add186753c8d2e8c8452c581ea16d4f26daddc27518012a3cb3"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}

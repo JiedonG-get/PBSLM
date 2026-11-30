@@ -1,0 +1,50 @@
+{
+  "phase": "complete",
+  "input_sha256": {
+    "wordnet-3.0.tar.gz": "640db279c949a88f61f851dd54ebbb22d003f8b90b85267042ef85a3781d3a52",
+    "wn-data-cmn.tab": "2226978e713f820dbd6154281ac6ec52528ca2334df3237846047952ff4df6bb",
+    "mcl-wic.zip": "595008e12a88c701850ddd0ca1e42d2a3385d51a6bac451f358f2d770b0ce6e0",
+    "mcl-wic-gold.zip": "e94a0acbf035610c86efa327dcf156159159e2c37627e78b64098a7242f11e62"
+  },
+  "examples": 1000,
+  "both_languages_bound": 529,
+  "graph_concepts": 3695,
+  "graph_bytes": 8400896,
+  "concept_intersection": {
+    "examples": 1000,
+    "decided": 317,
+    "errors": 143,
+    "accepted_merges": 317,
+    "false_merges": 143,
+    "coverage": 0.317,
+    "conditional_error": 0.45110410094637227,
+    "false_merge_rate": 0.45110410094637227,
+    "false_merge_upper_95": 0.4988505999340411
+  },
+  "aligned_auc": {
+    "visible": 0.733804,
+    "masked": 0.71352
+  },
+  "alignment_anchors": 4096,
+  "excluded_test_concepts_from_alignment": 3695,
+  "parameters": 57462144,
+  "peak_cuda_bytes": 481072128,
+  "traces_sha256": "f02ed8ce9945c633c7cb2054a5cca69818dfc045b3b280ba44d237745ee95098",
+  "provenance": {
+    "git_commit": "b8cf7dd22696745999f5586409a5d9ef5c608620",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/concept_bilingual.py": "ee02802978388d0ab5cf87ed607056063e58257aa99b0e7941f292bae626eef0"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
