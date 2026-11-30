@@ -59,7 +59,8 @@ def generate(graph, request, model, vocabulary):
                 event["evidence"] = proof
             print(json.dumps(event, ensure_ascii=False), flush=True)
 
-        return generate_field_actions(graph, model, request["prompt"], snapshot, emit, maximum=maximum)
+        return generate_field_actions(graph, model, request["prompt"], snapshot, emit, maximum=maximum,
+                                      max_bytes=request.get("max_bytes", 4096))
 
     tokens = {word: index for index, word in enumerate(vocabulary)}
     vocabulary_end = tokens["<end>"]

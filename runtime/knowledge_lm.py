@@ -198,19 +198,24 @@ FIELD_ACTIONS = tuple(range(FIRST_FIELD_ACTION, FIRST_FIELD_ACTION + 3))
 
 
 def byte_field(text, width):
-    encoded = [value + BYTE_OFFSET for value in text.encode()]
-    if not 1 <= len(encoded) <= width:
-        raise ValueError("a fact label exceeds the checkpoint's byte width")
+    # This field supplies attention features. Copy actions read the original bytes.
+    encoded = [value + BYTE_OFFSET for value in text.encode()[:width]]
+    if not encoded:
+        raise ValueError("a fact label cannot be empty")
     return encoded + [0] * (width - len(encoded))
 
 
 @torch.inference_mode()
-def generate_field_actions(graph, model, prompt, snapshot, emit, *, maximum=100):
+def generate_field_actions(graph, model, prompt, snapshot, emit, *, maximum=100, max_bytes=4096):
     """Generate byte tokens and preserve current evidence references for copied fields."""
     if not snapshot.complete:
         return {"status": "incomplete_evidence", "text": "", "version": snapshot.version}
+    if type(max_bytes) is not int or max_bytes < 1:
+        raise ValueError("max_bytes must be a positive integer")
     decoder = KnowledgeDecoder(KnowledgeCache(model, lambda value: byte_field(value, model.field_width)))
-    decoder.push([1, *(value + BYTE_OFFSET for value in prompt.encode())])
+    prompt_ids = [1, *(value + BYTE_OFFSET for value in prompt.encode())]
+    for start in range(0, len(prompt_ids), model.config.window):
+        decoder.push(prompt_ids[start:start + model.config.window])
     decoder.refresh(snapshot)
     emitted = bytearray()
     evidence = []
@@ -236,6 +241,8 @@ def generate_field_actions(graph, model, prompt, snapshot, emit, *, maximum=100)
             data = bytes((token - BYTE_OFFSET,))
         else:
             data = b""
+        if len(emitted) + len(data) > max_bytes:
+            return response("byte_budget_reached")
         with graph.revision_fence(snapshot.version) as valid:
             if not valid or not decoder.commit(decoder.proposal(token), current_revision=snapshot.version):
                 return response("revision_changed")
