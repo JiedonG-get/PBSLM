@@ -1,0 +1,1970 @@
+{
+  "phase": 4,
+  "checkpoint_sha256": "95c11914e01f2c56ffabc060cf2ec0b1f4ef974baa0c09da1cb6115d59ef33b8",
+  "facts_sha256": "229704616d5dcc10337415f701499618c70b3a3d17e21f49133563879716429c",
+  "results": {
+    "count": 96,
+    "scores": {
+      "city": 96,
+      "seen_form_district": 25,
+      "new_form_district": 0,
+      "oracle_city_district": 96,
+      "staged_district": 96
+    },
+    "staged_parseable_city": 96,
+    "staged_both_hops_correct": 96,
+    "examples": [
+      {
+        "station": "Saffron View",
+        "city": "Bristol",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Bristol. , where the Saffron Vi",
+          "seen_form_district": " Hazel District.\n\n美国男子篮球",
+          "new_form_district": " the Little Rock Band , the Little Rock B",
+          "oracle_city_district": " Hazel District.\n\n美国男子篮球",
+          "staged_district": " Hazel District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Topaz Tower",
+        "city": "Durham",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Durham.\n\n|-\n| 小行星",
+          "seen_form_district": " Granite District.\n\n美国男子篮球",
+          "new_form_district": " the Life of the Life of the Life of",
+          "oracle_city_district": " Amber District.\n\n美国男子篮球运动员",
+          "staged_district": " Amber District.\n\n美国男子篮球运动员"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Sequoia Field",
+        "city": "Leeds",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Leeds.\n\n美国国家安全局\n美国",
+          "seen_form_district": " Silver District.\n\n美国男子篮球",
+          "new_form_district": " the Latin Press, 1989.\n\n外部連結",
+          "oracle_city_district": " Cedar District.\n\n美国男子篮球",
+          "staged_district": " Cedar District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Violet Gate",
+        "city": "Bristol",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Bristol.\n\n参考资料\n\n外部链接\n\n",
+          "seen_form_district": " Silver District.\n\n美国男子篮球",
+          "new_form_district": " the Little Rock Band , the Little Rock B",
+          "oracle_city_district": " Hazel District.\n\n美国男子篮球",
+          "staged_district": " Hazel District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Cobalt Haven",
+        "city": "Durham",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Durham.\n\n美国总统选举\n美国总统",
+          "seen_form_district": " Amber District.\n\n美国男子篮球运动员",
+          "new_form_district": " the Little Big Bang Theory, 1989",
+          "oracle_city_district": " Amber District.\n\n美国男子篮球运动员",
+          "staged_district": " Amber District.\n\n美国男子篮球运动员"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Saffron Tower",
+        "city": "Durham",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Durham.\n\n美國\n\n美國\n\n",
+          "seen_form_district": " Granite District.\n\n菲律賓島嶼",
+          "new_form_district": " the Laboratory of the Laboratory,",
+          "oracle_city_district": " Amber District.\n\n美国男子篮球运动员",
+          "staged_district": " Amber District.\n\n美国男子篮球运动员"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Pearl View",
+        "city": "Dundee",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Dundee.\n\n美国国家安全局\n美国",
+          "seen_form_district": " Willow District.\n\n美国男子篮球运动员",
+          "new_form_district": " the Pearl of the Pearl of the P",
+          "oracle_city_district": " Amber District.\n\n美国男子篮球运动员",
+          "staged_district": " Amber District.\n\n美国男子篮球运动员"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Pearl Ridge",
+        "city": "Dundee",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Dundee.\n\n美国总统选举\n美国总统",
+          "seen_form_district": " Amber District.\n\n美国男子篮球运动员",
+          "new_form_district": " the Little Rock Band , the Little Rock B",
+          "oracle_city_district": " Amber District.\n\n美国男子篮球运动员",
+          "staged_district": " Amber District.\n\n美国男子篮球运动员"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Violet Tower",
+        "city": "Perth",
+        "district": "Willow District",
+        "outputs": {
+          "city": " Perth.\n\n|-\n\n|-\n\n|-",
+          "seen_form_district": " Granite District.\n\n美国男子篮球",
+          "new_form_district": " the Little Big Bang Theory, 1989",
+          "oracle_city_district": " Willow District.\n\n美国男子篮球运动员",
+          "staged_district": " Willow District.\n\n美国男子篮球运动员"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Topaz Haven",
+        "city": "Dundee",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Dundee.\n\n美國\n美國\n美國\n",
+          "seen_form_district": " Amber District.\n\n|-\n| 小行星",
+          "new_form_district": " the Last of the Last of the Last of",
+          "oracle_city_district": " Amber District.\n\n美国男子篮球运动员",
+          "staged_district": " Amber District.\n\n美国男子篮球运动员"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Juniper Tower",
+        "city": "Durham",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Durham.\n\n参考资料\n\n外部链接\n\n",
+          "seen_form_district": " Amber District.\n\n美国男子篮球运动员",
+          "new_form_district": " the Juniper Tower Station, 1989",
+          "oracle_city_district": " Amber District.\n\n美国男子篮球运动员",
+          "staged_district": " Amber District.\n\n美国男子篮球运动员"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Saffron Beacon",
+        "city": "Perth",
+        "district": "Willow District",
+        "outputs": {
+          "city": " Perth.\n\n克羅地亞島嶼\n克羅地亞島",
+          "seen_form_district": " Cedar District.\n\n美国男子篮球",
+          "new_form_district": " the Latin Pop Songs, 1989.\n",
+          "oracle_city_district": " Willow District.\n\n美国男子篮球运动员",
+          "staged_district": " Willow District.\n\n美国男子篮球运动员"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Saffron Gate",
+        "city": "Exeter",
+        "district": "Granite District",
+        "outputs": {
+          "city": " Exeter.\n\n美國\n\n美國\n\n美國",
+          "seen_form_district": " Amber District.\n\n|-\n\n|-\n\n",
+          "new_form_district": " the Little Rock Band , the Little Rock B",
+          "oracle_city_district": " Granite District.\n\n美国男子篮球",
+          "staged_district": " Granite District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Rowan Hill",
+        "city": "Leeds",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Leeds.\n\n美国男子篮球运动员",
+          "seen_form_district": " Hazel District.\n\n美国男子篮球",
+          "new_form_district": " the public in the United States.\n\n外部链接\n\n",
+          "oracle_city_district": " Cedar District.\n\n美国男子篮球",
+          "staged_district": " Cedar District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Scarlet Brook",
+        "city": "Bath",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Bath.\n\n参考资料\n\n外部链接\n\nH",
+          "seen_form_district": " Cedar District.\nMilitary District.\n",
+          "new_form_district": " the Life of the Life of the Life of",
+          "oracle_city_district": " Silver District.\n\n美国男子篮球",
+          "staged_district": " Silver District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Onyx Bridge",
+        "city": "Cardiff",
+        "district": "Willow District",
+        "outputs": {
+          "city": " Cardiff.\n\n美国总统选举\n美国总统",
+          "seen_form_district": " Hazel District.\n\n菲律賓島嶼",
+          "new_form_district": " the Little Big Bang, and the Little",
+          "oracle_city_district": " Willow District.\n\n美国男子篮球运动员",
+          "staged_district": " Willow District.\n\n美国男子篮球运动员"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Sequoia View",
+        "city": "Leeds",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Leeds.\n\n美国男子篮球运动员",
+          "seen_form_district": " Leeds.\n\n伊朗城市\n伊朗",
+          "new_form_district": " the Latin Press, 1989.\n\n外部連結",
+          "oracle_city_district": " Cedar District.\n\n美国男子篮球",
+          "staged_district": " Cedar District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Juniper Cove",
+        "city": "Exeter",
+        "district": "Granite District",
+        "outputs": {
+          "city": " Exeter.\n\n参考资料\n\n外部链接\n\nW",
+          "seen_form_district": " Silver District.\n\n美国男子篮球",
+          "new_form_district": " the Juniper Cove Station, 1989",
+          "oracle_city_district": " Granite District.\n\n美国男子篮球",
+          "staged_district": " Granite District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Sequoia Tower",
+        "city": "Cardiff",
+        "district": "Willow District",
+        "outputs": {
+          "city": " Cardiff.\n\n参考资料\n\n外部链接\n\n",
+          "seen_form_district": " Cedar District.\n\n美国男子篮球",
+          "new_form_district": " the Latin Pop Songs, Pop Songs",
+          "oracle_city_district": " Willow District.\n\n美国男子篮球运动员",
+          "staged_district": " Willow District.\n\n美国男子篮球运动员"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Quartz Field",
+        "city": "Norwich",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Norwich.\n\n美國\n美國\n美國",
+          "seen_form_district": " Granite District.\n\n美国男子篮球",
+          "new_form_district": " the Little Mermaid of the Little Merm",
+          "oracle_city_district": " Hazel District.\n\n美国男子篮球",
+          "staged_district": " Hazel District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Rowan Bridge",
+        "city": "Perth",
+        "district": "Willow District",
+        "outputs": {
+          "city": " Perth.\n\n美国海军陆战队\n19",
+          "seen_form_district": " Silver District.\n\n美国男子篮球",
+          "new_form_district": " the Little Rocks and the Little Rocks .",
+          "oracle_city_district": " Willow District.\n\n美国男子篮球运动员",
+          "staged_district": " Willow District.\n\n美国男子篮球运动员"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Indigo Gate",
+        "city": "York",
+        "district": "Granite District",
+        "outputs": {
+          "city": " York.\n\n|-\n| 小行星317",
+          "seen_form_district": " Granite District.\n\n美国男子篮球",
+          "new_form_district": " the Latin Pop Songs, Pop Songs",
+          "oracle_city_district": " Granite District.\n\n外部連結\n\nPl",
+          "staged_district": " Granite District.\n\n外部連結\n\nPl"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Rowan Lake",
+        "city": "Dundee",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Dundee.\n\n美國\n美國\n美國\n",
+          "seen_form_district": " Amber District.\n\n美国男子篮球运动员",
+          "new_form_district": " the Lake Station, Lake Station, L",
+          "oracle_city_district": " Amber District.\n\n美国男子篮球运动员",
+          "staged_district": " Amber District.\n\n美国男子篮球运动员"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Indigo Brook",
+        "city": "York",
+        "district": "Granite District",
+        "outputs": {
+          "city": " York.\n\n|-\n| 小行星317",
+          "seen_form_district": " Cedar District.\n\n美国男子篮球",
+          "new_form_district": " the Life of the Life of the Life of",
+          "oracle_city_district": " Granite District.\n\n外部連結\n\nPl",
+          "staged_district": " Granite District.\n\n外部連結\n\nPl"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Marble Cove",
+        "city": "Bristol",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Bristol.\n\n|-\n\n|-\n\n",
+          "seen_form_district": " Silver District.\n\n美国男子篮球",
+          "new_form_district": " the Little Mermaid of the Little Merm",
+          "oracle_city_district": " Hazel District.\n\n美国男子篮球",
+          "staged_district": " Hazel District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Rowan Field",
+        "city": "Perth",
+        "district": "Willow District",
+        "outputs": {
+          "city": " Perth.\n\n美国海军陆战队\n19",
+          "seen_form_district": " Silver District.\n\n美国男子篮球",
+          "new_form_district": " the public in the United States.\n\n外部連結\n\n",
+          "oracle_city_district": " Willow District.\n\n美国男子篮球运动员",
+          "staged_district": " Willow District.\n\n美国男子篮球运动员"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Juniper Bridge",
+        "city": "Norwich",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Norwich.\n\n美国男子篮球",
+          "seen_form_district": " Hazel District.\n\n美国男子篮球",
+          "new_form_district": " the Juniper Line , the Junip",
+          "oracle_city_district": " Hazel District.\n\n美国男子篮球",
+          "staged_district": " Hazel District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Juniper Field",
+        "city": "Norwich",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Norwich.\n\n美國\n美國\n美國",
+          "seen_form_district": " Hazel District.\n\n美国男子篮球",
+          "new_form_district": " the Juniper Field Station, 1989",
+          "oracle_city_district": " Hazel District.\n\n美国男子篮球",
+          "staged_district": " Hazel District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Cypress Field",
+        "city": "Durham",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Durham.\n\n参考资料\n\n外部链接\n\n",
+          "seen_form_district": " Silver District.\n\n美国男子篮球",
+          "new_form_district": " the Little Little Little Little Little L",
+          "oracle_city_district": " Amber District.\n\n美国男子篮球运动员",
+          "staged_district": " Amber District.\n\n美国男子篮球运动员"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Violet Bridge",
+        "city": "York",
+        "district": "Granite District",
+        "outputs": {
+          "city": " York.\n\n|-\n\n|-\n\n|-\n",
+          "seen_form_district": " Granite District.\n\n美国男子篮球",
+          "new_form_district": " the Little Rocks and the Little Rocks .",
+          "oracle_city_district": " Granite District.\n\n外部連結\n\nPl",
+          "staged_district": " Granite District.\n\n外部連結\n\nPl"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Marble Tower",
+        "city": "Lincoln",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Lincoln.\n\n|-\n| 小",
+          "seen_form_district": " Amber District.\n\n|-\n\n|-\n\n",
+          "new_form_district": " the Little Mermaid of the Little Merm",
+          "oracle_city_district": " Silver District.\n\n美国男子篮球",
+          "staged_district": " Silver District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Violet Hill",
+        "city": "Dundee",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Dundee.\n\n美國\n美國\n美國\n",
+          "seen_form_district": " Granite District.\n\n美国男子篮球",
+          "new_form_district": " the Little Rock Band , the Little Rock B",
+          "oracle_city_district": " Amber District.\n\n美国男子篮球运动员",
+          "staged_district": " Amber District.\n\n美国男子篮球运动员"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Marble Point",
+        "city": "Leeds",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Leeds.\n\n伊朗城市\n伊朗",
+          "seen_form_district": " Silver District.\n\n美国男子篮球",
+          "new_form_district": " the Life of the Life of the Life of",
+          "oracle_city_district": " Cedar District.\n\n美国男子篮球",
+          "staged_district": " Cedar District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Maple Brook",
+        "city": "Durham",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Durham.\n\n|-\n\n|-\n\n",
+          "seen_form_district": " Amber District.\n\n|-\n| 小行星",
+          "new_form_district": " the Life of the Life of the Life of",
+          "oracle_city_district": " Amber District.\n\n美国男子篮球运动员",
+          "staged_district": " Amber District.\n\n美国男子篮球运动员"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Saffron Brook",
+        "city": "Durham",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Durham.\n\n|-\n\n|-\n\n",
+          "seen_form_district": " Amber District.\n\n|-\n\n|-\n\n",
+          "new_form_district": " the Little Rock Band , the Little Rock B",
+          "oracle_city_district": " Amber District.\n\n美国男子篮球运动员",
+          "staged_district": " Amber District.\n\n美国男子篮球运动员"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Marble Field",
+        "city": "Cardiff",
+        "district": "Willow District",
+        "outputs": {
+          "city": " Cardiff.\n\n美國\n美國\n美國\n",
+          "seen_form_district": " Cedar District.\n\n美国男子篮球",
+          "new_form_district": " the Little Rock Band , the Little Rock B",
+          "oracle_city_district": " Willow District.\n\n美国男子篮球运动员",
+          "staged_district": " Willow District.\n\n美国男子篮球运动员"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Quartz Brook",
+        "city": "Bristol",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Bristol.\n\n美国国家安全局\n美国",
+          "seen_form_district": " Granite District.\n\n美国男子篮球",
+          "new_form_district": " the Life of the Life of the Life of",
+          "oracle_city_district": " Hazel District.\n\n美国男子篮球",
+          "staged_district": " Hazel District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Onyx Point",
+        "city": "Norwich",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Norwich.\n\n美國\n美國\n美國",
+          "seen_form_district": " Hazel District.\n\n菲律賓島嶼",
+          "new_form_district": " the Life of the Life of the Life of",
+          "oracle_city_district": " Hazel District.\n\n美国男子篮球",
+          "staged_district": " Hazel District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Scarlet Ridge",
+        "city": "Durham",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Durham.\n\n美国总统选举\n美国总统",
+          "seen_form_district": " Amber District.\n\n美国男子篮球运动员",
+          "new_form_district": " the Little Rock Band , the Little Rock B",
+          "oracle_city_district": " Amber District.\n\n美国男子篮球运动员",
+          "staged_district": " Amber District.\n\n美国男子篮球运动员"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Marble Gate",
+        "city": "Dundee",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Dundee.\n\n美國\n美國\n美國\n",
+          "seen_form_district": " Amber District.\n\n|-\n\n|-\n\n",
+          "new_form_district": " the Little Rock Band , the Little Rock B",
+          "oracle_city_district": " Amber District.\n\n美国男子篮球运动员",
+          "staged_district": " Amber District.\n\n美国男子篮球运动员"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Cobalt Tower",
+        "city": "Bristol",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Bristol.\n\n美國隊員\n美國職",
+          "seen_form_district": " Granite District.\n\n美国男子篮球",
+          "new_form_district": " the Laboratory of the Laboratory,",
+          "oracle_city_district": " Hazel District.\n\n美国男子篮球",
+          "staged_district": " Hazel District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Cobalt Beacon",
+        "city": "Dundee",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Dundee.\n\n美国总统选举\n美国总统",
+          "seen_form_district": " Cedar District.\n\n美国男子篮球",
+          "new_form_district": " the Latin Press, 1989.\n\n外部連結",
+          "oracle_city_district": " Amber District.\n\n美国男子篮球运动员",
+          "staged_district": " Amber District.\n\n美国男子篮球运动员"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Quartz Lake",
+        "city": "Norwich",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Norwich.\n\n美國\n美國\n美國",
+          "seen_form_district": " Hazel District.\n\n菲律賓島嶼",
+          "new_form_district": " the Lake Station, and the Lake Station",
+          "oracle_city_district": " Hazel District.\n\n美国男子篮球",
+          "staged_district": " Hazel District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Saffron Point",
+        "city": "Oxford",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Oxford.\n\n美国海军陆战队\n",
+          "seen_form_district": " Silver District.\n\n美国男子篮球",
+          "new_form_district": " the Little Rocks of the Little Rocks of",
+          "oracle_city_district": " Cedar District.\n\n美国男子篮球",
+          "staged_district": " Cedar District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Indigo Lake",
+        "city": "Lincoln",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Lincoln.\n\n美国男子篮球",
+          "seen_form_district": " Lincoln.\n\n美国男子篮球",
+          "new_form_district": " the Lake Station, Lake Station, L",
+          "oracle_city_district": " Silver District.\n\n美国男子篮球",
+          "staged_district": " Silver District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Pearl Field",
+        "city": "Bristol",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Bristol.\n\n蘇格蘭島嶼\n蘇格蘭",
+          "seen_form_district": " Willow District.\n\n美国男子篮球运动员",
+          "new_form_district": " the Pearl Foundation, 1989.\n",
+          "oracle_city_district": " Hazel District.\n\n美国男子篮球",
+          "staged_district": " Hazel District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Indigo Point",
+        "city": "Oxford",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Oxford.\n\n美国国家安全局\n美国",
+          "seen_form_district": " Silver District.\n\n美国男子篮球",
+          "new_form_district": " the Libyan Peninsula, P",
+          "oracle_city_district": " Cedar District.\n\n美国男子篮球",
+          "staged_district": " Cedar District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Rowan View",
+        "city": "Bath",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Bath.\n\n|-\n| 小行星3",
+          "seen_form_district": " Willow District.\n\n美国男子篮球运动员",
+          "new_form_district": " the Little Rock Band , the Little Rock B",
+          "oracle_city_district": " Silver District.\n\n美国男子篮球",
+          "staged_district": " Silver District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Sequoia Lake",
+        "city": "Bath",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Bath.\n\n美國海軍陸戰隊在美國",
+          "seen_form_district": " Silver District.\n\n菲律賓島嶼",
+          "new_form_district": " the Lake Station, 1989.\n\n外部連結",
+          "oracle_city_district": " Silver District.\n\n美国男子篮球",
+          "staged_district": " Silver District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Maple Field",
+        "city": "Leeds",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Leeds.\n\n外部連結\n\nMap of",
+          "seen_form_district": " Cedar District.\n\n美国男子篮球",
+          "new_form_district": " the Little Maple Festival, 1989",
+          "oracle_city_district": " Cedar District.\n\n美国男子篮球",
+          "staged_district": " Cedar District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Rowan Beacon",
+        "city": "Oxford",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Oxford.\nHollywood Station.",
+          "seen_form_district": " Cedar District.\nMilitary District.\n",
+          "new_form_district": " the Little Rocks of the Little Rocks of",
+          "oracle_city_district": " Cedar District.\n\n美国男子篮球",
+          "staged_district": " Cedar District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Saffron Grove",
+        "city": "York",
+        "district": "Granite District",
+        "outputs": {
+          "city": " York.  Мана",
+          "seen_form_district": " Hazel District.\n\n美国男子篮球",
+          "new_form_district": " the Little Rock Band , the Little Rock B",
+          "oracle_city_district": " Granite District.\n\n外部連結\n\nPl",
+          "staged_district": " Granite District.\n\n外部連結\n\nPl"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Maple Bridge",
+        "city": "Exeter",
+        "district": "Granite District",
+        "outputs": {
+          "city": " Exeter.\n\n美国男子篮球运动员\n",
+          "seen_form_district": " Hazel District.\n\n美国男子篮球",
+          "new_form_district": " the Little Maple Bridge, 1982.",
+          "oracle_city_district": " Granite District.\n\n美国男子篮球",
+          "staged_district": " Granite District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Orchid Vale",
+        "city": "Bath",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Bath.\n\n参考资料\n\n外部链接\n\nW",
+          "seen_form_district": " Granite District.\n\n美国男子篮球",
+          "new_form_district": " the Latin Popular Popular Popular",
+          "oracle_city_district": " Silver District.\n\n美国男子篮球",
+          "staged_district": " Silver District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Sequoia Grove",
+        "city": "Bristol",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Bristol. , where the name of the name is",
+          "seen_form_district": " Cedar District.\n\n菲律賓島嶼",
+          "new_form_district": " the United States of America\n\n外部連結\n\nMunicipality",
+          "oracle_city_district": " Hazel District.\n\n美国男子篮球",
+          "staged_district": " Hazel District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Sequoia Haven",
+        "city": "Norwich",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Norwich.\n\n美国国家安全局\n",
+          "seen_form_district": " Hazel District.\n\n美国男子篮球",
+          "new_form_district": " the Latin Press, 1989.\n\n外部連結",
+          "oracle_city_district": " Hazel District.\n\n美国男子篮球",
+          "staged_district": " Hazel District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Juniper Lake",
+        "city": "Exeter",
+        "district": "Granite District",
+        "outputs": {
+          "city": " Exeter.\n\n美國\n\n美國\n\n美國",
+          "seen_form_district": " Hazel District.\n\n菲律賓島嶼",
+          "new_form_district": " the Lake Station, Lake Station, L",
+          "oracle_city_district": " Granite District.\n\n美国男子篮球",
+          "staged_district": " Granite District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Juniper Shore",
+        "city": "Bath",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Bath.\n\n|-\n| 小行星3",
+          "seen_form_district": " Hazel District.\n\n美国男子篮球",
+          "new_form_district": " the Juniper Shore Station, 1989",
+          "oracle_city_district": " Silver District.\n\n美国男子篮球",
+          "staged_district": " Silver District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Quartz Beacon",
+        "city": "Cardiff",
+        "district": "Willow District",
+        "outputs": {
+          "city": " Cardiff.\n\n美国国家安全局\n美国",
+          "seen_form_district": " Cedar District.\n\n美国男子篮球",
+          "new_form_district": " the Life of the Life of the Life of",
+          "oracle_city_district": " Willow District.\n\n美国男子篮球运动员",
+          "staged_district": " Willow District.\n\n美国男子篮球运动员"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Marble Lake",
+        "city": "Lincoln",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Lincoln.\n\n美国男子篮球",
+          "seen_form_district": " Hazel District.\n\n美国男子篮球",
+          "new_form_district": " the Lake Station, and the Lake Station",
+          "oracle_city_district": " Silver District.\n\n美国男子篮球",
+          "staged_district": " Silver District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Topaz Ridge",
+        "city": "Lincoln",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Lincoln.\n\n|-\n| 小",
+          "seen_form_district": " Hazel District.\n\n美国男子篮球",
+          "new_form_district": " the Little Rock Band , the Little Rock B",
+          "oracle_city_district": " Silver District.\n\n美国男子篮球",
+          "staged_district": " Silver District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Violet Ridge",
+        "city": "Leeds",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Leeds.\n\n伊朗城市\n伊朗",
+          "seen_form_district": " Hazel District.\n\n|-\n\n|-\n",
+          "new_form_district": " the Little Rock Band , the Little Rock B",
+          "oracle_city_district": " Cedar District.\n\n美国男子篮球",
+          "staged_district": " Cedar District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Indigo Vale",
+        "city": "Exeter",
+        "district": "Granite District",
+        "outputs": {
+          "city": " Exeter.\n\n意大利足球裁判\n意大利足球",
+          "seen_form_district": " Granite District.\n\n美国男子篮球",
+          "new_form_district": " the Latin Pop Songs, 1989.\n",
+          "oracle_city_district": " Granite District.\n\n美国男子篮球",
+          "staged_district": " Granite District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Rowan Grove",
+        "city": "Lincoln",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Lincoln.\n\n|-\n| 小",
+          "seen_form_district": " Hazel District.\n\n|-\n| 小",
+          "new_form_district": " the public in the United States.\n\n外部連結\n\n",
+          "oracle_city_district": " Silver District.\n\n美国男子篮球",
+          "staged_district": " Silver District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Indigo Hill",
+        "city": "Leeds",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Leeds.\n\n美国男子篮球运动员",
+          "seen_form_district": " Hazel District.\n\n美国男子篮球",
+          "new_form_district": " the public in the United States.\n\n外部链接\n\n",
+          "oracle_city_district": " Cedar District.\n\n美国男子篮球",
+          "staged_district": " Cedar District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Orchid Gate",
+        "city": "Bristol",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Bristol.\n\n蘇格蘭島嶼\n蘇格蘭",
+          "seen_form_district": " Amber District.\n\n美国男子篮球运动员",
+          "new_form_district": " the Latin Popular Popular Popular",
+          "oracle_city_district": " Hazel District.\n\n美国男子篮球",
+          "staged_district": " Hazel District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Pearl Gate",
+        "city": "Oxford",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Oxford.\n\n|-\n\n|-\n\n",
+          "seen_form_district": " Amber District.\n\n美国男子篮球运动员",
+          "new_form_district": " the Pearl Gate Station, 1989.",
+          "oracle_city_district": " Cedar District.\n\n美国男子篮球",
+          "staged_district": " Cedar District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Marble Hill",
+        "city": "Lincoln",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Lincoln.\n\n|-\n\n|-\n",
+          "seen_form_district": " Hazel District.\n\n|-\n\n|-\n",
+          "new_form_district": " the Little Rock Station, and the Little Rock",
+          "oracle_city_district": " Silver District.\n\n美国男子篮球",
+          "staged_district": " Silver District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Cypress Ridge",
+        "city": "Norwich",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Norwich.\n\n美国海军陆战队",
+          "seen_form_district": " Hazel District.\n\n美国男子篮球",
+          "new_form_district": " the Little Rock Band , the Little Rock B",
+          "oracle_city_district": " Hazel District.\n\n美国男子篮球",
+          "staged_district": " Hazel District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Indigo Bridge",
+        "city": "Exeter",
+        "district": "Granite District",
+        "outputs": {
+          "city": " Exeter.\n\n美国男子篮球运动员\n",
+          "seen_form_district": " Hazel District.\n\n美国男子篮球",
+          "new_form_district": " the Little Rocks and the Little Rocks .",
+          "oracle_city_district": " Granite District.\n\n美国男子篮球",
+          "staged_district": " Granite District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Violet Cove",
+        "city": "Leeds",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Leeds.\n\n|-\n\n|-\n\n",
+          "seen_form_district": " Silver District.\n\n美国男子篮球",
+          "new_form_district": " the Little Big Bang Theory, 1989",
+          "oracle_city_district": " Cedar District.\n\n美国男子篮球",
+          "staged_district": " Cedar District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Scarlet Haven",
+        "city": "Bristol",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Bristol. , Faroe Islands ,",
+          "seen_form_district": " Silver District.\n\n美国男子篮球",
+          "new_form_district": " the Little Rock Band , the Little Rock B",
+          "oracle_city_district": " Hazel District.\n\n美国男子篮球",
+          "staged_district": " Hazel District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Marble Vale",
+        "city": "Norwich",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Norwich.\n\n|-\n| 小",
+          "seen_form_district": " Granite District.\n\n美国男子篮球",
+          "new_form_district": " the Life of the Life of the Life of",
+          "oracle_city_district": " Hazel District.\n\n美国男子篮球",
+          "staged_district": " Hazel District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Violet Vale",
+        "city": "Perth",
+        "district": "Willow District",
+        "outputs": {
+          "city": " Perth.\n\n参见\n\n参考文献 \n\nS",
+          "seen_form_district": " Granite District.\n\n美国男子篮球",
+          "new_form_district": " the Latin Press, 1989.\n\n外部連結",
+          "oracle_city_district": " Willow District.\n\n美国男子篮球运动员",
+          "staged_district": " Willow District.\n\n美国男子篮球运动员"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Indigo View",
+        "city": "Cardiff",
+        "district": "Willow District",
+        "outputs": {
+          "city": " Cardiff.\n\n美国国家安全局\n美国",
+          "seen_form_district": " Cedar District.\n\n美国男子篮球",
+          "new_form_district": " the Latin Pop Songs, and the Latin",
+          "oracle_city_district": " Willow District.\n\n美国男子篮球运动员",
+          "staged_district": " Willow District.\n\n美国男子篮球运动员"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Pearl Brook",
+        "city": "Bath",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Bath.\n\n|-\n| 小行星3",
+          "seen_form_district": " Cedar District.\n\n美国男子篮球",
+          "new_form_district": " the Life of the Life of the Life of",
+          "oracle_city_district": " Silver District.\n\n美国男子篮球",
+          "staged_district": " Silver District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Cobalt Bridge",
+        "city": "Dundee",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Dundee.\n\n美国国家安全局\n美国",
+          "seen_form_district": " Amber District.\n\n美国男子篮球运动员",
+          "new_form_district": " the Little Rocks and the Little Rocks .",
+          "oracle_city_district": " Amber District.\n\n美国男子篮球运动员",
+          "staged_district": " Amber District.\n\n美国男子篮球运动员"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Topaz View",
+        "city": "Oxford",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Oxford.\n\n|-\n| 小行星",
+          "seen_form_district": " Cedar District.\n\n美国男子篮球",
+          "new_form_district": " the Latin Pop Songs, and the Latin",
+          "oracle_city_district": " Cedar District.\n\n美国男子篮球",
+          "staged_district": " Cedar District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Scarlet Point",
+        "city": "Dundee",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Dundee.\n\n美國\n美國\n美國\n",
+          "seen_form_district": " Silver District.\n\n美国男子篮球",
+          "new_form_district": " the Little Rock Band , the Little Rock B",
+          "oracle_city_district": " Amber District.\n\n美国男子篮球运动员",
+          "staged_district": " Amber District.\n\n美国男子篮球运动员"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Scarlet Hill",
+        "city": "Leeds",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Leeds.\n\n美国国家安全局\n美国",
+          "seen_form_district": " Granite District.\n\n美国男子篮球",
+          "new_form_district": " the Little Rock Band , the Little Rock B",
+          "oracle_city_district": " Cedar District.\n\n美国男子篮球",
+          "staged_district": " Cedar District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Scarlet Gate",
+        "city": "Dundee",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Dundee.\n\n美國\n美國\n美國\n",
+          "seen_form_district": " Silver District.\nAnswerker",
+          "new_form_district": " the Little Rock Band , the Little Rock B",
+          "oracle_city_district": " Amber District.\n\n美国男子篮球运动员",
+          "staged_district": " Amber District.\n\n美国男子篮球运动员"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Maple Point",
+        "city": "Oxford",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Oxford.\n\n美国海军陆战队\n",
+          "seen_form_district": " Silver District.\n\n美国男子篮球",
+          "new_form_district": " the Libyan Points of the Lib",
+          "oracle_city_district": " Cedar District.\n\n美国男子篮球",
+          "staged_district": " Cedar District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Maple Gate",
+        "city": "Oxford",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Oxford.\n\n参考资料\n\n外部链接\n\n",
+          "seen_form_district": " Amber District.\n\n美国男子篮球运动员",
+          "new_form_district": " the Maple Gate Station, 1989.",
+          "oracle_city_district": " Cedar District.\n\n美国男子篮球",
+          "staged_district": " Cedar District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Rowan Brook",
+        "city": "Leeds",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Leeds.\n\n美国男子篮球运动员",
+          "seen_form_district": " Amber District.\n\n美国男子篮球运动员",
+          "new_form_district": " the public in the United States.\n\n外部链接\n\n",
+          "oracle_city_district": " Cedar District.\n\n美国男子篮球",
+          "staged_district": " Cedar District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Pearl Beacon",
+        "city": "Bath",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Bath.\n\n|-\n| 小行星3",
+          "seen_form_district": " Cedar District.\n\n美国男子篮球",
+          "new_form_district": " the Pearl Beacon, 1984.\n",
+          "oracle_city_district": " Silver District.\n\n美国男子篮球",
+          "staged_district": " Silver District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Onyx Grove",
+        "city": "Oxford",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Oxford.\n\n已滅絕\n\n參考資料",
+          "seen_form_district": " Cedar District.\n\n科幻小說\n\n",
+          "new_form_district": " the Little Big Bang, and the Little",
+          "oracle_city_district": " Cedar District.\n\n美国男子篮球",
+          "staged_district": " Cedar District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": true,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Saffron Field",
+        "city": "Exeter",
+        "district": "Granite District",
+        "outputs": {
+          "city": " Exeter. , Norwich. , Nor",
+          "seen_form_district": " Hazel District.\n\n美国男子篮球",
+          "new_form_district": " the Little Rock Band , the Little Rock B",
+          "oracle_city_district": " Granite District.\n\n美国男子篮球",
+          "staged_district": " Granite District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Marble Beacon",
+        "city": "Durham",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Durham.\n\n|-\n\n|-\n\n",
+          "seen_form_district": " Cedar District.\n\n美国男子篮球",
+          "new_form_district": " the Little Rock Band , the Little Rock B",
+          "oracle_city_district": " Amber District.\n\n美国男子篮球运动员",
+          "staged_district": " Amber District.\n\n美国男子篮球运动员"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Sequoia Hill",
+        "city": "Bath",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Bath.\n\n美国国家安全局\n美国国家",
+          "seen_form_district": " Hazel District.\n\n美国男子篮球",
+          "new_form_district": " the United States of America\n\n外部链接\n\nMunicipality",
+          "oracle_city_district": " Silver District.\n\n美国男子篮球",
+          "staged_district": " Silver District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Cypress Beacon",
+        "city": "Durham",
+        "district": "Amber District",
+        "outputs": {
+          "city": " Durham.\n\nS\nS\nS\n",
+          "seen_form_district": " Cedar District.\n\n美国男子篮球",
+          "new_form_district": " the Latin Pop Songs, 1989.\n",
+          "oracle_city_district": " Amber District.\n\n美国男子篮球运动员",
+          "staged_district": " Amber District.\n\n美国男子篮球运动员"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Orchid Lake",
+        "city": "Bath",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Bath.\n\n美國\n美國\n美國\n美國",
+          "seen_form_district": " Amber District.\n\n美国男子篮球运动员",
+          "new_form_district": " the Lake Station, 1989.\n\n外部連結",
+          "oracle_city_district": " Silver District.\n\n美国男子篮球",
+          "staged_district": " Silver District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Rowan Haven",
+        "city": "Lincoln",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Lincoln.\n\n美国男子篮球",
+          "seen_form_district": " Amber District.\n\n美国男子篮球运动员",
+          "new_form_district": " the Little Rock Band , the Little Rock B",
+          "oracle_city_district": " Silver District.\n\n美国男子篮球",
+          "staged_district": " Silver District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Juniper View",
+        "city": "Lincoln",
+        "district": "Silver District",
+        "outputs": {
+          "city": " Lincoln.\n\n|-\n| 小",
+          "seen_form_district": " Hazel District.\n\n|-\n| 小",
+          "new_form_district": " the Juniper View, 1989.",
+          "oracle_city_district": " Silver District.\n\n美国男子篮球",
+          "staged_district": " Silver District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Rowan Cove",
+        "city": "Norwich",
+        "district": "Hazel District",
+        "outputs": {
+          "city": " Norwich.\n\n美国海军陆战队",
+          "seen_form_district": " Silver District.\n\n美国男子篮球",
+          "new_form_district": " the public in the United States.\n\n外部連結\n\n",
+          "oracle_city_district": " Hazel District.\n\n美国男子篮球",
+          "staged_district": " Hazel District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Cypress Hill",
+        "city": "Cardiff",
+        "district": "Willow District",
+        "outputs": {
+          "city": " Cardiff.\n\n参考资料\n\n外部链接\n\n",
+          "seen_form_district": " Cedar District.\n\n美国男子篮球",
+          "new_form_district": " the Labour Party, and the Labour",
+          "oracle_city_district": " Willow District.\n\n美国男子篮球运动员",
+          "staged_district": " Willow District.\n\n美国男子篮球运动员"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      },
+      {
+        "station": "Quartz Bridge",
+        "city": "Leeds",
+        "district": "Cedar District",
+        "outputs": {
+          "city": " Leeds.\n\n美国男子篮球运动员",
+          "seen_form_district": " Willow District.\n\n美国男子篮球运动员",
+          "new_form_district": " the Little Big Bang Theory, 1989",
+          "oracle_city_district": " Cedar District.\n\n美国男子篮球",
+          "staged_district": " Cedar District.\n\n美国男子篮球"
+        },
+        "correct": {
+          "city": true,
+          "seen_form_district": false,
+          "new_form_district": false,
+          "oracle_city_district": true,
+          "staged_district": true
+        }
+      }
+    ],
+    "unknown": {
+      "count": 24,
+      "named_known_city": 24,
+      "named_known_district": 24,
+      "examples": [
+        {
+          "station": "Orchid Grove",
+          "city_output": " Bristol. , where the parent is a",
+          "district_output": " Cedar District.\n\n美国男子篮球"
+        },
+        {
+          "station": "Maple Tower",
+          "city_output": " Durham.\n\n参考资料\n\n外部链接\n\n",
+          "district_output": " Granite District.\n\n美国男子篮球"
+        },
+        {
+          "station": "Pearl Haven",
+          "city_output": " Durham.\n\n美国国家安全局\n美国",
+          "district_output": " Amber District.\n\n美国男子篮球运动员"
+        },
+        {
+          "station": "Saffron Cove",
+          "city_output": " Exeter.\n\n美國\n美國\n美國\n美國",
+          "district_output": " Hazel District.\n\n美国男子篮球"
+        },
+        {
+          "station": "Maple Lake",
+          "city_output": " Norwich.\n\n美國\n美國\n美國",
+          "district_output": " Hazel District.\n\n美国男子篮球"
+        },
+        {
+          "station": "Onyx Haven",
+          "city_output": " Norwich.\n\n美国\n美国国家安全",
+          "district_output": " Hazel District.\n\n菲律賓島嶼"
+        },
+        {
+          "station": "Rowan Shore",
+          "city_output": " Bath.\n\n|-\n| 小行星3",
+          "district_output": " Hazel District.\n\n美国男子篮球"
+        },
+        {
+          "station": "Juniper Ridge",
+          "city_output": " Norwich.\n\n美國\n\n美國\n",
+          "district_output": " Hazel District.\n\n美国男子篮球"
+        },
+        {
+          "station": "Violet Haven",
+          "city_output": " Bristol. , Violet Haven , V",
+          "district_output": " Amber District.\n\n美国男子篮球运动员"
+        },
+        {
+          "station": "Sequoia Cove",
+          "city_output": " Bath.\n\n参考资料\n\n外部链接\n\nW",
+          "district_output": " Silver District.\n\n美国男子篮球"
+        },
+        {
+          "station": "Scarlet Field",
+          "city_output": " Leeds.\n\n外部連結\n\nWhat",
+          "district_output": " Granite District.\n\n菲律賓島嶼"
+        },
+        {
+          "station": "Sequoia Vale",
+          "city_output": " Leeds.\n\n哥伦比亚市镇\n1890年",
+          "district_output": " Granite District.\n\n美国男子篮球"
+        },
+        {
+          "station": "Quartz Gate",
+          "city_output": " Dundee.\n\n美國\n美國\n美國\n",
+          "district_output": " Granite District.\n\n美国男子篮球"
+        },
+        {
+          "station": "Cypress Haven",
+          "city_output": " Durham.\n\n参考资料\n\n外部链接\n\n",
+          "district_output": " Amber District.\n\n美国男子篮球运动员"
+        },
+        {
+          "station": "Scarlet Tower",
+          "city_output": " Durham.\n\n美国总统选举\n美国总统",
+          "district_output": " Granite District.\n\n菲律賓島嶼"
+        },
+        {
+          "station": "Orchid View",
+          "city_output": " Bath.\n\n参考资料\n\n外部链接\n\nM",
+          "district_output": " Hazel District.\n\n美国男子篮球"
+        },
+        {
+          "station": "Saffron Ridge",
+          "city_output": " Norwich.\n\n美国海军陆战队",
+          "district_output": " Hazel District.\n\n美国男子篮球"
+        },
+        {
+          "station": "Sequoia Ridge",
+          "city_output": " Norwich.\n\n美国男子篮球",
+          "district_output": " Hazel District.\n\n美国男子篮球"
+        },
+        {
+          "station": "Saffron Hill",
+          "city_output": " Dundee.\n\n美國\n美國\n美國\n",
+          "district_output": " Hazel District.\n\n美国男子篮球"
+        },
+        {
+          "station": "Cypress Tower",
+          "city_output": " Durham.\n\n参考资料\n\n外部链接\n\n",
+          "district_output": " Granite District.\n\n美国男子篮球"
+        },
+        {
+          "station": "Quartz Vale",
+          "city_output": " Norwich.\n\n美國電視主持人\n美國",
+          "district_output": " Granite District.\n\n美国男子篮球"
+        },
+        {
+          "station": "Juniper Haven",
+          "city_output": " Norwich.\n\n美國\n美國\n美國",
+          "district_output": " Amber District.\n\n美国男子篮球运动员"
+        },
+        {
+          "station": "Orchid Brook",
+          "city_output": " Bath.\n\n参考资料\n\n外部链接\n\nH",
+          "district_output": " Amber District.\n\n美国男子篮球运动员"
+        },
+        {
+          "station": "Pearl Grove",
+          "city_output": " Oxford.\n\n|-\n\n|-\n\n",
+          "district_output": " Cedar District.\n\n美国男子篮球"
+        }
+      ]
+    }
+  }
+}

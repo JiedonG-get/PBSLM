@@ -1,0 +1,73 @@
+{
+  "device": "cuda",
+  "corpus_manifest_sha256": "fbe9c50a7a92bc3cdc87b4a39d391af3abe2956d51b2e27ee0b046c273f66439",
+  "prompts": [
+    "At the public library, she opened the old notebook.",
+    "清晨，她翻开桌上的笔记本。"
+  ],
+  "warmup_tokens_per_prompt": 32,
+  "measured_tokens_per_prompt": 128,
+  "repeats": 3,
+  "arms": {
+    "same_width": {
+      "checkpoint_sha256": "7a318aa75e00d9c2b25e6de478a75773f79e458831258055d3239ed6daad801c",
+      "parameters": 17052312,
+      "ffn_width": 1536,
+      "weight_bytes": 68209248,
+      "repeats": [
+        {
+          "tokens": 256,
+          "mean_latency_ms": 5.130306214937264,
+          "p50_latency_ms": 5.108732992084697,
+          "p95_latency_ms": 5.294503003824502,
+          "tokens_per_second": 194.9201388970558
+        },
+        {
+          "tokens": 256,
+          "mean_latency_ms": 5.108332246663849,
+          "p50_latency_ms": 5.108242999995127,
+          "p95_latency_ms": 5.144421011209488,
+          "tokens_per_second": 195.75860607991586
+        },
+        {
+          "tokens": 256,
+          "mean_latency_ms": 5.10483700804798,
+          "p50_latency_ms": 5.105587013531476,
+          "p95_latency_ms": 5.14690502313897,
+          "tokens_per_second": 195.8926403376758
+        }
+      ],
+      "peak_cuda_allocated_bytes": 84284416
+    },
+    "grown": {
+      "checkpoint_sha256": "95c11914e01f2c56ffabc060cf2ec0b1f4ef974baa0c09da1cb6115d59ef33b8",
+      "parameters": 21770904,
+      "ffn_width": 2560,
+      "weight_bytes": 87083616,
+      "repeats": [
+        {
+          "tokens": 256,
+          "mean_latency_ms": 5.10252992887672,
+          "p50_latency_ms": 5.102219991385937,
+          "p95_latency_ms": 5.145361996255815,
+          "tokens_per_second": 195.98121205339834
+        },
+        {
+          "tokens": 256,
+          "mean_latency_ms": 5.110926504585223,
+          "p50_latency_ms": 5.1041439874097705,
+          "p95_latency_ms": 5.160631000762805,
+          "tokens_per_second": 195.65924086422663
+        },
+        {
+          "tokens": 256,
+          "mean_latency_ms": 5.104474214022048,
+          "p50_latency_ms": 5.1017899822909385,
+          "p95_latency_ms": 5.155100981937721,
+          "tokens_per_second": 195.906563158452
+        }
+      ],
+      "peak_cuda_allocated_bytes": 103814144
+    }
+  }
+}
