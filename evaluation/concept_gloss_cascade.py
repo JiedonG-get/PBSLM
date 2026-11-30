@@ -15,6 +15,25 @@ from models.file_hash import file_sha256
 from runtime.concept_proposer import ConceptProposer
 
 
+def share_frozen_stem(proposer, ranker):
+    base = proposer.encoder.model
+    adapted = ranker.encoder
+    if base.config.hidden_size != adapted.config.hidden_size or len(base.encoder.layer) != len(adapted.encoder.layer):
+        raise ValueError("base and adapted encoders have different shapes")
+    shared = [("embeddings", base.embeddings, adapted.embeddings)]
+    shared.extend((index, original, updated) for index, (original, updated) in
+                  enumerate(zip(base.encoder.layer, adapted.encoder.layer, strict=True))
+                  if not any(parameter.requires_grad for parameter in updated.parameters()))
+    for name, left, right in shared:
+        if not all(torch.equal(a, b) for a, b in zip(left.parameters(), right.parameters(), strict=True)):
+            raise ValueError("frozen weights differ from the base")
+        if name == "embeddings":
+            adapted.embeddings = left
+        else:
+            adapted.encoder.layer[name] = left
+    return [name for name, _, _ in shared]
+
+
 def prototype_scores(proposer, data, dictionary):
     rows = list(dict.fromkeys((tokens, anchor) for _, _, _, tokens, anchor, _ in data))
     query = proposer.query_vector(rows)
@@ -89,10 +108,20 @@ def main():
     dictionary, keys, glosses = wordnet(args.inputs / "wordnet-3.0.tar.gz", {(row[1], row[2]) for row in data})
     proposer = ConceptProposer(args.encoder, args.metric, args.device, single_pass=args.single_pass)
     ranker = GlossRanker.restore(args.encoder, args.ranker, args.device)
+    allocated = torch.cuda.memory_allocated(ranker.device) if ranker.device.type == "cuda" else 0
+    control = ["The bank approved a mortgage.", "The boat approached the bank."]
+    glosses_control = ["a financial institution", "sloping land at the edge of a river"]
+    original = ranker(control, glosses_control).cpu()
+    shared = share_frozen_stem(proposer, ranker)
+    if not torch.equal(original, ranker(control, glosses_control).cpu()):
+        raise RuntimeError("weight sharing changed the ranker's logits")
+    shared_allocated = torch.cuda.memory_allocated(ranker.device) if ranker.device.type == "cuda" else 0
     if ranker.device.type == "cuda":
         torch.cuda.reset_peak_memory_stats(ranker.device)
-    parameter_total = sum(parameter.numel() for module in (proposer.encoder.model, ranker)
-                          for parameter in module.parameters()) + sum(tensor.numel() for tensor in proposer.single_pass)
+    parameters = {id(parameter): parameter for module in (proposer.encoder.model, ranker)
+                  for parameter in module.parameters()}
+    parameter_total = sum(parameter.numel() for parameter in parameters.values()) + sum(
+        tensor.numel() for tensor in proposer.single_pass)
     assert parameter_total < 100_000_000
     results = {}
     for corpus, cases in benchmark.items():
@@ -102,7 +131,9 @@ def main():
         results[corpus] = {"pair_counts": pairs, "batched_per_pair_latency": timing,
                            "methods": {name: summarize(rows, name) for name in pairs}}
     atomic_json(args.output / "report.json", {"phase": "complete", "input_sha256": FILES, "results": results,
-                "parameters": parameter_total, "ranker_sha256": file_sha256(args.ranker),
+                "parameters": parameter_total, "shared_frozen_encoder_components": shared,
+                "static_cuda_before_sharing_bytes": allocated, "static_cuda_after_sharing_bytes": shared_allocated,
+                "ranker_sha256": file_sha256(args.ranker),
                 "projection_sha256": file_sha256(args.single_pass), "prototype_sha256": file_sha256(args.metric),
                 "peak_rss_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024,
                 "peak_cuda_bytes": torch.cuda.max_memory_allocated(ranker.device) if ranker.device.type == "cuda" else 0,
