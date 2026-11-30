@@ -44,4 +44,6 @@ python -m evaluation.duplex_weight_research \
 
 用同一个阶段零检查点继续训练 2,000 步，比较固定宽度全量微调和扩容后只训练新增神经元。两组来自同一批事实，取样次序相同。扩容组的所有旧参数逐位相同。训练前两组对新事实答对 4/32，对旧事实答对 32/32。扩容组训练后新事实 27/32，旧事实 26/32；全量微调两项均为 32/32。两组在 48 道未见问法的两跳题上均为 0/48。新增权重能写入事实，也会干扰原有回答。此对照使用单个训练种子和每层 256 个新增单元。[冻结骨干逐题结果](growth-isolation-256/report.json)
 
-此处的函数保持扩容属于已有网络形态变换思路在 PBSLM 前馈残差层中的实现。相关论文包括 [Net2Net](https://arxiv.org/abs/1511.05641)、[Transformer 的可组合函数保持扩展](https://arxiv.org/abs/2308.06103) 与 [Progressive Neural Networks](https://arxiv.org/abs/1606.04671)。
+把每个旧 token 在某层新增单元上的激活排成矩阵 $A$，新增输出投影记作 $W$。逐层精确保持这些 token 的隐藏状态要求 $AW^\top=0$。如果固定新增单元的输入投影，而且 $A$ 满列秩，那么这个约束只允许 $W=0$。对 2,630 个旧事实 token，本次六层随机激活矩阵在 64、256、512 列时均测得满列秩，相对奇异值阈值为 $10^{-4}$。加入 768 个中英文 token 后结果相同。这个约束作用于每层的状态，强于仅保持最终答案。[激活矩阵诊断](anchor-rank-phase-0.json)
+
+函数保持扩容沿用了已有的网络形态变换思路。 [Net2Net](https://arxiv.org/abs/1511.05641) · [Transformer 的可组合函数保持扩展](https://arxiv.org/abs/2308.06103) · [Progressive Neural Networks](https://arxiv.org/abs/1606.04671)
