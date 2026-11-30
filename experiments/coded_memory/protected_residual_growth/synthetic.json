@@ -1,0 +1,135 @@
+{
+  "torch": "2.7.1+cu118",
+  "steps_per_phase": 1200,
+  "branch_width": 48,
+  "protected": [
+    {
+      "seed": 7,
+      "first_parameters": 336,
+      "second_parameters": 288,
+      "first_projection_dim": 2,
+      "second_projection_dim": 1,
+      "first_unseen": {
+        "mse": 0.00012581571489286587,
+        "max_abs_error": 0.03112236026801557
+      },
+      "first_unseen_after_second": {
+        "mse": 0.00012581571489286587,
+        "max_abs_error": 0.03112236026801557
+      },
+      "original_output_drift": 0.0,
+      "first_output_drift": 0.0,
+      "second_unseen": {
+        "mse": 0.0003415519770364597,
+        "max_abs_error": 0.0689782899202962
+      }
+    },
+    {
+      "seed": 19,
+      "first_parameters": 336,
+      "second_parameters": 288,
+      "first_projection_dim": 2,
+      "second_projection_dim": 1,
+      "first_unseen": {
+        "mse": 7.587991329945442e-05,
+        "max_abs_error": 0.030512218537225744
+      },
+      "first_unseen_after_second": {
+        "mse": 7.587991329945442e-05,
+        "max_abs_error": 0.030512218537225744
+      },
+      "original_output_drift": 0.0,
+      "first_output_drift": 0.0,
+      "second_unseen": {
+        "mse": 0.00031217032534927726,
+        "max_abs_error": 0.07042891260218337
+      }
+    },
+    {
+      "seed": 43,
+      "first_parameters": 336,
+      "second_parameters": 288,
+      "first_projection_dim": 2,
+      "second_projection_dim": 1,
+      "first_unseen": {
+        "mse": 4.532685636653546e-05,
+        "max_abs_error": 0.021161535757973166
+      },
+      "first_unseen_after_second": {
+        "mse": 4.532685636653546e-05,
+        "max_abs_error": 0.021161535757973166
+      },
+      "original_output_drift": 0.0,
+      "first_output_drift": 0.0,
+      "second_unseen": {
+        "mse": 0.0005879112224008354,
+        "max_abs_error": 0.09060351111301963
+      }
+    }
+  ],
+  "unconstrained": [
+    {
+      "seed": 7,
+      "first_parameters": 384,
+      "second_parameters": 384,
+      "first_projection_dim": 3,
+      "second_projection_dim": 3,
+      "first_unseen": {
+        "mse": 7.57460634272092e-05,
+        "max_abs_error": 0.02359188984338023
+      },
+      "first_unseen_after_second": {
+        "mse": 0.0003412505173939321,
+        "max_abs_error": 0.045142282876200035
+      },
+      "original_output_drift": 0.0409277773985417,
+      "first_output_drift": 0.04330867081950851,
+      "second_unseen": {
+        "mse": 0.0004142042206398322,
+        "max_abs_error": 0.07546495417879191
+      }
+    },
+    {
+      "seed": 19,
+      "first_parameters": 384,
+      "second_parameters": 384,
+      "first_projection_dim": 3,
+      "second_projection_dim": 3,
+      "first_unseen": {
+        "mse": 0.000107480958061024,
+        "max_abs_error": 0.0246008398998927
+      },
+      "first_unseen_after_second": {
+        "mse": 0.0004512427264026811,
+        "max_abs_error": 0.05757666409053369
+      },
+      "original_output_drift": 0.02894195143158973,
+      "first_output_drift": 0.04937561672152796,
+      "second_unseen": {
+        "mse": 0.00031899390028620263,
+        "max_abs_error": 0.05918280113032559
+      }
+    },
+    {
+      "seed": 43,
+      "first_parameters": 384,
+      "second_parameters": 384,
+      "first_projection_dim": 3,
+      "second_projection_dim": 3,
+      "first_unseen": {
+        "mse": 9.791602460814647e-05,
+        "max_abs_error": 0.02643449637183104
+      },
+      "first_unseen_after_second": {
+        "mse": 0.0001894700037742186,
+        "max_abs_error": 0.03311622169332018
+      },
+      "original_output_drift": 0.02429425769932747,
+      "first_output_drift": 0.02375950853740305,
+      "second_unseen": {
+        "mse": 0.0003061478770002509,
+        "max_abs_error": 0.049249930034393125
+      }
+    }
+  ]
+}

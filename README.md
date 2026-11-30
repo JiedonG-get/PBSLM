@@ -34,6 +34,8 @@ Natural Questions Open 和 TriviaQA 的联合验收目标采用小于 100M 参�
 
 资源受限的决策模型给出获取证据的价值、规划的收益，以及历史压缩对后续学习的影响。[什么决定模型解决新任务的能力](docs/INTELLIGENCE_AND_RESOURCES.md)
 
+零空间约束的残差读出在受保护状态上保持旧输出，并允许逐轮增加神经权重。合成任务与原生 PBSLM 检查点均已做对照，报告记录保护范围、未见输入表现和旧文本回放的影响。[增量读出的推导与原型](docs/PROTECTED_RESIDUAL_GROWTH.md)
+
 主十小时实验和既有文本模型的十小时续训均已完成。训练代码、数据来源和阶段结果已归档。[训练记录](experiments/coded_memory/training/README.md) · [已验证结果](experiments/coded_memory/CURRENT_FINDINGS.md)
 
 ## 并行状态模型
