@@ -1,0 +1,242 @@
+{
+  "phase": 2,
+  "checkpoint_sha256": "072e2527a4a75d894d387438d80ba55799208348ae18f8e3bcc1e5bd6b0d36b1",
+  "facts_sha256": "229704616d5dcc10337415f701499618c70b3a3d17e21f49133563879716429c",
+  "original_ffn_width": 1536,
+  "trained_ffn_width": 2304,
+  "normal": {
+    "facts": {
+      "old": {
+        "count": 64,
+        "correct": 62,
+        "stale": 0
+      },
+      "composed": {
+        "count": 72,
+        "correct": 0,
+        "stale": 0
+      },
+      "current": {
+        "count": 32,
+        "correct": 31,
+        "stale": 0
+      }
+    },
+    "prose_token_loss": {
+      "en": 3.362828779220581,
+      "zh": 2.6442776203155516
+    },
+    "free_text": [
+      [
+        "At the public library, she opened the old notebook.",
+        "\n\n美国国家航空航天局\n美国国家航空航天局\n美国国家航空航天局\n美国"
+      ],
+      [
+        "清晨，她翻开桌上的笔记本。",
+        "\n\n生平\n\n早年\n\n早年\n\n早年\n\n早年\n\n早年\n\n早年\n\n早年"
+      ]
+    ]
+  },
+  "ablations": {
+    "tranche_0": {
+      "columns_masked_per_layer": 256,
+      "metrics": {
+        "facts": {
+          "old": {
+            "count": 64,
+            "correct": 49,
+            "stale": 0
+          },
+          "composed": {
+            "count": 72,
+            "correct": 0,
+            "stale": 0
+          },
+          "current": {
+            "count": 32,
+            "correct": 20,
+            "stale": 0
+          }
+        },
+        "prose_token_loss": {
+          "en": 3.4071624755859373,
+          "zh": 2.7217404365539553
+        },
+        "free_text": [
+          [
+            "At the public library, she opened the old notebook.",
+            "\n\n美国国家统计学会\n美国国家统计学会\n美国国家统计学会\n美国国家统计学"
+          ],
+          [
+            "清晨，她翻开桌上的笔记本。",
+            "\n\n在《大家的家》中，她在《大家的家》中飾演，她在"
+          ]
+        ]
+      },
+      "effect": {
+        "old": {
+          "answers_changed": 14,
+          "continuations_changed": 47
+        },
+        "composed": {
+          "answers_changed": 47,
+          "continuations_changed": 48
+        },
+        "current": {
+          "answers_changed": 11,
+          "continuations_changed": 28
+        }
+      }
+    },
+    "tranche_1": {
+      "columns_masked_per_layer": 256,
+      "metrics": {
+        "facts": {
+          "old": {
+            "count": 64,
+            "correct": 63,
+            "stale": 0
+          },
+          "composed": {
+            "count": 72,
+            "correct": 0,
+            "stale": 0
+          },
+          "current": {
+            "count": 32,
+            "correct": 32,
+            "stale": 0
+          }
+        },
+        "prose_token_loss": {
+          "en": 3.3768906593322754,
+          "zh": 2.655525875091553
+        },
+        "free_text": [
+          [
+            "At the public library, she opened the old notebook.",
+            "\n\n美国国家航空航天局\n美国国家航空航天局\n美国国家航空航天局\n美国"
+          ],
+          [
+            "清晨，她翻开桌上的笔记本。",
+            "\n\n生平\n\n早年\n\n早年\n\n早年\n\n早年\n\n早年\n\n早年\n\n早年"
+          ]
+        ]
+      },
+      "effect": {
+        "old": {
+          "answers_changed": 1,
+          "continuations_changed": 28
+        },
+        "composed": {
+          "answers_changed": 36,
+          "continuations_changed": 37
+        },
+        "current": {
+          "answers_changed": 1,
+          "continuations_changed": 13
+        }
+      }
+    },
+    "tranche_2": {
+      "columns_masked_per_layer": 256,
+      "metrics": {
+        "facts": {
+          "old": {
+            "count": 64,
+            "correct": 63,
+            "stale": 0
+          },
+          "composed": {
+            "count": 72,
+            "correct": 0,
+            "stale": 0
+          },
+          "current": {
+            "count": 32,
+            "correct": 31,
+            "stale": 0
+          }
+        },
+        "prose_token_loss": {
+          "en": 3.367305612564087,
+          "zh": 2.649423360824585
+        },
+        "free_text": [
+          [
+            "At the public library, she opened the old notebook.",
+            "\n\n美国国家航空航天局\n美国国家航空航天局\n美国国家航空航天局\n美国"
+          ],
+          [
+            "清晨，她翻开桌上的笔记本。",
+            "\n\n生平\n\n早年\n\n早年\n\n早年\n\n早年\n\n早年\n\n早年\n\n早年"
+          ]
+        ]
+      },
+      "effect": {
+        "old": {
+          "answers_changed": 1,
+          "continuations_changed": 28
+        },
+        "composed": {
+          "answers_changed": 35,
+          "continuations_changed": 35
+        },
+        "current": {
+          "answers_changed": 0,
+          "continuations_changed": 13
+        }
+      }
+    },
+    "all_added": {
+      "columns_masked_per_layer": 768,
+      "metrics": {
+        "facts": {
+          "old": {
+            "count": 64,
+            "correct": 40,
+            "stale": 0
+          },
+          "composed": {
+            "count": 72,
+            "correct": 0,
+            "stale": 0
+          },
+          "current": {
+            "count": 32,
+            "correct": 16,
+            "stale": 0
+          }
+        },
+        "prose_token_loss": {
+          "en": 3.446971368789673,
+          "zh": 2.7755353927612303
+        },
+        "free_text": [
+          [
+            "At the public library, she opened the old notebook.",
+            "\n\nAtype. \nAtype. \nAtype. \nA"
+          ],
+          [
+            "清晨，她翻开桌上的笔记本。",
+            "\n\n在《大家的日记》中，她在《大家的日记》中扮演"
+          ]
+        ]
+      },
+      "effect": {
+        "old": {
+          "answers_changed": 23,
+          "continuations_changed": 54
+        },
+        "composed": {
+          "answers_changed": 52,
+          "continuations_changed": 53
+        },
+        "current": {
+          "answers_changed": 15,
+          "continuations_changed": 28
+        }
+      }
+    }
+  }
+}
