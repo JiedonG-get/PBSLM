@@ -22,6 +22,15 @@ python -m evaluation.duplex_weight_research \
 
 训练输出目录保存两套可重载的检查点。扩展宽度保存在模型配置，早期检查点继续用原始前馈宽度。生成由文字 token 推进，部署可沿用现有的分词器与检查点加载入口。
 
+直接用检查点续写文本时，模型逐 token 生成，并将新 token 写入本次推理的连续状态。
+
+```sh
+python -m runtime.duplex_completion \
+  --checkpoint /path/to/grown.pt \
+  --prompt "At the public library, she opened the old notebook." \
+  --max-tokens 32
+```
+
 双语语料由 WikiText-103 与中文维基分区构成，本次读取的语料清单和分词器与仓库中的文件逐位相同。依照 Duplex 实验的语料准备命令可重建训练和验证分区，二进制 token 文件的哈希见清单。[语料清单](../../duplex/text_corpus_v1.json) · [分词器](../../../tokenizer/duplex_bpe8k.json) · [语料准备](../../duplex/README.md)
 
 ## 数学形式与当前观测
