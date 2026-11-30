@@ -15,23 +15,28 @@ class KnowledgeKV:
     values: torch.Tensor
     valid: torch.Tensor
     log_support: torch.Tensor
+    copy_ids: torch.Tensor | None = None
 
     @property
     def cache_bytes(self):
         return sum(value.numel() * value.element_size()
-                   for value in (self.keys, self.values, self.valid, self.log_support))
+                   for value in (self.keys, self.values, self.valid, self.log_support, self.copy_ids)
+                   if value is not None)
 
 
 class KnowledgeLM(nn.Module):
     """Keep knowledge out of the text recurrence so a refresh can reuse its state."""
 
-    def __init__(self, config, field_width, *, knowledge=True):
+    def __init__(self, config, field_width, *, knowledge=True, pointer=False):
         super().__init__()
         if field_width < 1:
             raise ValueError("fact field width must be positive")
         self.config = config
         self.field_width = field_width
         self.knowledge = knowledge
+        if pointer and not knowledge:
+            raise ValueError("the field pointer requires knowledge attention")
+        self.pointer = pointer
         width = config.width
         self.tokens = nn.Embedding(config.vocab, width)
         nn.init.normal_(self.tokens.weight, std=.02)
@@ -45,6 +50,10 @@ class KnowledgeLM(nn.Module):
             self.read = nn.Linear(width, width, bias=False)
             self.gate = nn.Linear(2 * width, width)
             self.fusion_norm = nn.RMSNorm(width)
+        if pointer:
+            self.copy_query = nn.Linear(width, width, bias=False)
+            self.copy_slots = nn.Linear(width, 3 * field_width, bias=False)
+            self.copy_gate = nn.Linear(width, 1)
 
     def compile(self, facts, valid, support):
         """Encode [batch, fact, field, token] tensors, including a null attention slot."""
@@ -62,7 +71,11 @@ class KnowledgeLM(nn.Module):
         valid = torch.cat((valid, valid.new_ones((len(valid), 1))), dim=1)
         weights = support.float().clamp(1e-7, 1.0).log()
         weights = torch.cat((weights, weights.new_zeros((len(weights), 1))), dim=1)
-        return KnowledgeKV(keys, values, valid, weights)
+        copy_ids = None
+        if self.pointer:
+            ids = facts.flatten(2)
+            copy_ids = torch.cat((ids, ids.new_zeros((len(ids), 1, ids.size(-1)))), dim=1)
+        return KnowledgeKV(keys, values, valid, weights, copy_ids)
 
     def encode(self, tokens, *, state=None, keep_state=False):
         if tokens.ndim != 2 or not 1 <= tokens.shape[1] <= self.config.window:
@@ -87,7 +100,22 @@ class KnowledgeLM(nn.Module):
             retrieved = self.read(scores.softmax(dim=-1).to(memory.values.dtype) @ memory.values)
             gate = self.gate(torch.cat((hidden, retrieved), dim=-1)).sigmoid()
             hidden = self.fusion_norm(hidden + gate * retrieved)
-        return F.linear(hidden, self.tokens.weight)
+        logits = F.linear(hidden, self.tokens.weight)
+        if memory is None or memory.copy_ids is None:
+            return logits
+        valid = memory.valid[:, None, :, None] & (memory.copy_ids[:, None, :, :] != 0)
+        copy_keys = self.tokens(memory.copy_ids)
+        field_logits = torch.einsum("bld,bfkd->blfk", self.copy_query(hidden), copy_keys).float()
+        field_logits /= self.config.width ** .5
+        field_logits = field_logits + self.copy_slots(hidden).float()[:, :, None, :] + scores[:, :, :, None]
+        weights = field_logits.masked_fill(~valid, -1e4).flatten(2).softmax(dim=-1)
+        weights = weights * valid.flatten(2)
+        copy = logits.float().new_zeros(logits.shape)
+        indices = memory.copy_ids.flatten(1)[:, None, :].expand(-1, logits.size(1), -1)
+        copy.scatter_add_(-1, indices, weights)
+        gate = self.copy_gate(hidden).float().sigmoid() * valid.flatten(2).any(dim=-1, keepdim=True)
+        probability = (1 - gate) * logits.float().softmax(dim=-1) + gate * copy
+        return probability.clamp_min(1e-12).log()
 
     def forward(self, tokens, *, memory=None, state=None, keep_state=False):
         hidden, updated = self.encode(tokens, state=state, keep_state=keep_state)

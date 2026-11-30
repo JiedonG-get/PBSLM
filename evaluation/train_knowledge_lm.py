@@ -49,7 +49,7 @@ def train(model, rows, *, mode, device, steps, seed):
     for step in range(1, steps + 1):
         episodes = rng.choices(rows, k=48)
         tokens, labels = batch(episodes, device, mode)
-        memory = model.compile(*fact_tensors(episodes, device)) if mode == "kv" else None
+        memory = model.compile(*fact_tensors(episodes, device)) if model.knowledge else None
         logits, _ = model(tokens, memory=memory)
         loss = torch.nn.functional.cross_entropy(logits.flatten(0, 1), labels.flatten())
         optimizer.zero_grad(set_to_none=True)
@@ -95,7 +95,7 @@ def evaluate(model, episodes, device, mode, *, no_knowledge=False):
         if mode == "prefix":
             prompt = fact_prefix(episode.facts) + prompt
         started = perf_counter_ns()
-        memory = model.compile(*fact_tensors([episode], device)) if mode == "kv" and not no_knowledge else None
+        memory = model.compile(*fact_tensors([episode], device)) if model.knowledge and not no_knowledge else None
         generated = generate(model, prompt, device, memory)
         times.append(perf_counter_ns() - started)
         prediction = decoded(generated)
@@ -119,6 +119,8 @@ def main():
     parser.add_argument("--steps", type=int, default=1200)
     parser.add_argument("--test-cases", type=int, default=128)
     parser.add_argument("--seed", type=int, default=825703)
+    parser.add_argument("--modes", nargs="+", choices=("kv", "pointer", "prefix", "text"),
+                        default=("kv", "prefix", "text"))
     args = parser.parse_args()
     if min(args.steps, args.test_cases) < 1:
         parser.error("positive evaluation and training budgets are required")
@@ -133,10 +135,11 @@ def main():
         data, digest = freeze(rows)
         (args.output / f"{name}.json").write_bytes(data)
         frozen[name] = digest
-    for mode in ("kv", "prefix", "text"):
+    for mode in args.modes:
         torch.manual_seed(args.seed)
-        config = DuplexConfig(vocab=len(VOCAB), width=96 if mode == "kv" else 112, depth=2, heads=4, window=96)
-        model = KnowledgeLM(config, FIELD_WIDTH, knowledge=mode == "kv").to(device)
+        knowledge = mode in ("kv", "pointer")
+        config = DuplexConfig(vocab=len(VOCAB), width=96 if knowledge else 112, depth=2, heads=4, window=96)
+        model = KnowledgeLM(config, FIELD_WIDTH, knowledge=knowledge, pointer=mode == "pointer").to(device)
         losses = train(model, train_data, mode=mode, device=device, steps=args.steps, seed=args.seed)
         path = args.output / f"{mode}.pt"
         torch.save({"format": "pbslm.knowledge_lm.v1", "config": asdict(config), "mode": mode,
@@ -148,7 +151,7 @@ def main():
         traces[mode] = {}
         for name, rows in tests.items():
             variants[name], traces[mode][name] = evaluate(model, rows, device, mode)
-        if mode == "kv":
+        if knowledge:
             variants["disable_knowledge"], traces[mode]["disable_knowledge"] = evaluate(
                 model, tests["heldout_entities"], device, mode, no_knowledge=True)
         reports[mode] = {"parameters": sum(tensor.numel() for tensor in model.parameters()),

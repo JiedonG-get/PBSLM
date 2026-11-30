@@ -77,8 +77,9 @@ def episode(rng, entities, *, template, unknown=False):
 
 def dataset(seed, split, count, *, withheld_template=True):
     rng = random.Random(f"{seed}:{split}")
+    templates = random.Random(f"question:{seed}:{split}")
     pool = names()[split]
-    return [episode(rng, pool, template=2 if split == "test" and withheld_template else rng.randrange(2),
+    return [episode(rng, pool, template=2 if split == "test" and withheld_template else templates.randrange(2),
                     unknown=index % 7 == 0) for index in range(count)]
 
 

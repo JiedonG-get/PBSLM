@@ -124,7 +124,8 @@ def load(path, device):
     saved = torch.load(path, map_location="cpu", weights_only=True)
     if saved["format"] != "pbslm.knowledge_lm.v1" or tuple(saved["vocabulary"]) != VOCAB:
         raise ValueError("checkpoint architecture or tokenization differs")
-    model = KnowledgeLM(DuplexConfig(**saved["config"]), saved["field_width"], knowledge=saved["mode"] == "kv")
+    model = KnowledgeLM(DuplexConfig(**saved["config"]), saved["field_width"],
+                        knowledge=saved["mode"] in ("kv", "pointer"), pointer=saved["mode"] == "pointer")
     model.load_state_dict(saved["state"])
     return model.to(device).eval()
 
@@ -135,13 +136,14 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--cases", type=int, default=64)
+    parser.add_argument("--mode", choices=("kv", "pointer"), default="kv")
     args = parser.parse_args()
     if args.cases < 1:
         parser.error("provide at least one replay")
     args.output.mkdir(parents=True, exist_ok=False)
     torch.set_num_threads(2)
     device = torch.device(args.device)
-    model, prefix_model = (load(args.models / f"{mode}.pt", device) for mode in ("kv", "prefix"))
+    model, prefix_model = (load(args.models / f"{mode}.pt", device) for mode in (args.mode, "prefix"))
     records = json.loads((args.models / "heldout_entities.json").read_bytes())
     positives = [row for row in records if row["target"] is not None]
     traces = []
@@ -163,7 +165,8 @@ def main():
     atomic_json(args.output / "report.json", {"phase": "complete", "counts": dict(counts), "device": str(device),
                 "write_to_kv_refresh": quantiles([row["write_to_refresh_ns"] for row in traces]),
                 "compiled_cache_bytes": max(row["largest_compiled_cache_bytes"] for row in traces),
-                "trace_sha256": file_sha256(args.output / "traces.json"), "model_sha256": file_sha256(args.models / "kv.pt"),
+                "trace_sha256": file_sha256(args.output / "traces.json"),
+                "model_sha256": file_sha256(args.models / f"{args.mode}.pt"),
                 "provenance": capture(("evaluation/knowledge_lm_revision.py", "runtime/knowledge_lm.py",
                                        "models/knowledge_lm.py"))})
 
