@@ -107,6 +107,26 @@ class ConceptMemoryTests(unittest.TestCase):
             graph.revoke("undo withdrawal", "remove alias")
             self.assertEqual(concept_path(graph, binding, (1,))["evidence"][0]["sources"], ("editor",))
 
+    def test_anchor_witness_distinguishes_shared_alias_without_writing(self):
+        with TemporaryDirectory() as directory, MutableGraph(Path(directory) / "graph.sqlite") as graph:
+            finance = register_concept(graph, "finance", "lender", [("en", "bank")], source="lexicon")["concept"]
+            register_concept(graph, "river", "shore", [("en", "bank")], source="lexicon")
+            target = register_concept(graph, "target", "credit", [("en", "credit")], source="lexicon",
+                                      examples=[("en", "mortgage finance loan")])["concept"]
+            created = graph.apply("verified", (Edit(finance, 3, target, "observation", True),))
+            request = {"operation": "concept_anchor_candidates", "relations": [3],
+                       "binding": {"text": "bank", "context": "", "language": "en"},
+                       "anchor": {"text": "credit", "context": "mortgage finance loan", "language": "en"}}
+            output = dispatch(graph, request)
+            self.assertEqual(output["version"], created["version"])
+            self.assertEqual(output["binding"]["status"], "ambiguous")
+            self.assertEqual(output["candidates"], [{
+                "concept": finance, "matched_features": [], "score": 0.,
+                "evidence": [{"edge": [finance, 3, target], "sources": ("observation",)}],
+            }])
+            graph.revoke("remove witness", "verified")
+            self.assertEqual(dispatch(graph, request)["status"], "insufficient_evidence")
+
     def test_alias_part_of_speech_narrows_candidates_without_changing_identity(self):
         with TemporaryDirectory() as directory, MutableGraph(Path(directory) / "graph.sqlite") as graph:
             identifiers = {}

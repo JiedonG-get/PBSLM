@@ -288,6 +288,32 @@ def concept_association(graph, binding, programs, *, examples=(), **options):
         return {**outcome, "binding": root, "examples": resolutions}
 
 
+def concept_anchor_candidates(graph, binding, relations, anchor, *, repeat=False):
+    """Check which candidate senses have a witnessed path to a context-bound anchor."""
+    relations = tuple(checked_id(value) for value in relations)
+    if not relations or type(repeat) is not bool:
+        raise ValueError("provide a relation path and boolean repeat option")
+    with graph.snapshot() as view:
+        evidence = ConceptEvidenceView(view)
+        root, grounded = evidence.resolve(binding), evidence.resolve(anchor)
+        result = {"version": view.version, "binding": root, "anchor": grounded, "candidates": []}
+        if grounded["concept"] is None:
+            return {**result, "status": "unresolved_anchor"}
+        if not root["candidates"]:
+            return {**result, "status": "unknown"}
+        if len(root["candidates"]) > 64:
+            return {**result, "status": "budget_exhausted"}
+        for candidate in root["candidates"]:
+            path = evidence.path(candidate["concept"], relations, repeat=repeat)
+            if not path["complete"]:
+                return {**result, "candidates": [], "status": "budget_exhausted"}
+            if grounded["concept"] in path["targets"]:
+                found = path["targets"].index(grounded["concept"])
+                witness = [{"edge": edge, "sources": evidence.sources(*edge)} for edge in path["proofs"][found]]
+                result["candidates"].append({**candidate, "evidence": witness})
+        return {**result, "status": "proposal" if result["candidates"] else "insufficient_evidence"}
+
+
 class ConceptEvidenceView:
     """Keep facts supported while the cited observations still bind to the same concepts."""
 

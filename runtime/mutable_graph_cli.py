@@ -9,7 +9,7 @@ import sys
 from models.file_hash import file_sha256
 from models.graph_codes import GraphCodes
 from runtime.concept_memory import (
-    Binding, concept_association, concept_path, ingest_concept_fact, register_concept, resolve_concept,
+    Binding, concept_anchor_candidates, concept_association, concept_path, ingest_concept_fact, register_concept, resolve_concept,
     withdraw_concept_support,
 )
 from runtime.graph_association import AssociationExample, PathProgram, association, path_candidates
@@ -45,6 +45,9 @@ def dispatch(graph, command, *, relation_model=None, concept_model=None):
                                      part_of_speech=command.get("part_of_speech"))
     if operation == "concept_path":
         return concept_path(graph, Binding(**command["binding"]), command["relations"], repeat=command.get("repeat", False))
+    if operation == "concept_anchor_candidates":
+        return concept_anchor_candidates(graph, Binding(**command["binding"]), command["relations"],
+                                         Binding(**command["anchor"]), repeat=command.get("repeat", False))
     if operation in ("ingest_concept_fact", "confirm_concept_fact"):
         confirmation = command["confirmation"] if operation == "confirm_concept_fact" else None
         if operation == "confirm_concept_fact" and confirmation is None:
