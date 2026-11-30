@@ -1,0 +1,366 @@
+{
+  "facts": {
+    "current": {
+      "count": 32,
+      "correct": 0,
+      "stale": 0
+    },
+    "composed": {
+      "count": 24,
+      "correct": 0,
+      "stale": 0
+    }
+  },
+  "prose_token_loss": {
+    "en": 4.194353294372559,
+    "zh": 3.741580009460449
+  },
+  "free_text": [
+    [
+      "At the public library, she opened the old notebook.",
+      " Bring your card.\n\n在政治生涯中，他还在政治生涯中，他还在"
+    ],
+    [
+      "清晨，她翻开桌上的笔记本。",
+      "\n\n生平\n\n生平\n\n生平 \n1919年，他出生于南达科他。\n"
+    ]
+  ],
+  "examples": [
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Marble Shore Station should go to the city of",
+      "expected": "Cardiff",
+      "output": " the city . He also had a"
+    },
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Saffron View Station should go to the city of",
+      "expected": "Dundee",
+      "output": " the Straits . He was"
+    },
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Topaz Tower Station should go to the city of",
+      "expected": "York",
+      "output": " the Stone Station . The"
+    },
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Sequoia Field Station should go to the city of",
+      "expected": "Exeter",
+      "output": " the Stone Station . The"
+    },
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Quartz Ridge Station should go to the city of",
+      "expected": "York",
+      "output": " the Battle of the Battle"
+    },
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Violet Gate Station should go to the city of",
+      "expected": "Oxford",
+      "output": " the Stone Station . The"
+    },
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Cobalt Haven Station should go to the city of",
+      "expected": "Bristol",
+      "output": " the city . He also had a"
+    },
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Saffron Tower Station should go to the city of",
+      "expected": "Leeds",
+      "output": " the Straits . He was"
+    },
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Topaz Grove Station should go to the city of",
+      "expected": "Perth",
+      "output": " the city . He also had a"
+    },
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Pearl View Station should go to the city of",
+      "expected": "Perth",
+      "output": " the city . He also said that"
+    },
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Pearl Ridge Station should go to the city of",
+      "expected": "Exeter",
+      "output": " the city . The first pick"
+    },
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Violet Tower Station should go to the city of",
+      "expected": "Durham",
+      "output": " the Stone Station . The"
+    },
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Topaz Brook Station should go to the city of",
+      "expected": "Oxford",
+      "output": " the city . He also said that"
+    },
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Topaz Haven Station should go to the city of",
+      "expected": "Dundee",
+      "output": " the city . He also had a"
+    },
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Juniper Tower Station should go to the city of",
+      "expected": "Durham",
+      "output": " the Stone Station . The"
+    },
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Saffron Beacon Station should go to the city of",
+      "expected": "Perth",
+      "output": " the Battle of Battle of"
+    },
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Rowan Point Station should go to the city of",
+      "expected": "Bath",
+      "output": " the Stone , and the St"
+    },
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Saffron Gate Station should go to the city of",
+      "expected": "Exeter",
+      "output": " the Straits . He also"
+    },
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Rowan Hill Station should go to the city of",
+      "expected": "Leeds",
+      "output": " the Stone . He also said"
+    },
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Scarlet Brook Station should go to the city of",
+      "expected": "Bath",
+      "output": " the city . He also wrote a"
+    },
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Marble Haven Station should go to the city of",
+      "expected": "Durham",
+      "output": " the city . He was aw"
+    },
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Onyx Bridge Station should go to the city of",
+      "expected": "Cardiff",
+      "output": " the city . The first pick"
+    },
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Sequoia View Station should go to the city of",
+      "expected": "Leeds",
+      "output": " the city . The first pick"
+    },
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Juniper Cove Station should go to the city of",
+      "expected": "Exeter",
+      "output": " the city . He also had a"
+    },
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Indigo Cove Station should go to the city of",
+      "expected": "Bath",
+      "output": " the Stone , and the St"
+    },
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Sequoia Tower Station should go to the city of",
+      "expected": "Cardiff",
+      "output": " the Stone Station . The"
+    },
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Quartz Field Station should go to the city of",
+      "expected": "Norwich",
+      "output": " the Stone Station . He"
+    },
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Rowan Bridge Station should go to the city of",
+      "expected": "Perth",
+      "output": " the Stone , and the br"
+    },
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Pearl Tower Station should go to the city of",
+      "expected": "York",
+      "output": " the Stone Station . The"
+    },
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Indigo Gate Station should go to the city of",
+      "expected": "York",
+      "output": " the Stone Station . The"
+    },
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Rowan Lake Station should go to the city of",
+      "expected": "Dundee",
+      "output": " the city . He also said that"
+    },
+    {
+      "group": "current",
+      "prompt": "A traveler looking for Indigo Brook Station should go to the city of",
+      "expected": "York",
+      "output": " the Stone Station . He"
+    },
+    {
+      "group": "composed",
+      "prompt": "To file a report for Saffron View Station, send it to",
+      "expected": "Amber District",
+      "output": " be a high chorus ."
+    },
+    {
+      "group": "composed",
+      "prompt": "To file a report for Topaz Tower Station, send it to",
+      "expected": "Granite District",
+      "output": " be a high challenge"
+    },
+    {
+      "group": "composed",
+      "prompt": "To file a report for Sequoia Field Station, send it to",
+      "expected": "Granite District",
+      "output": " be a high chance of the"
+    },
+    {
+      "group": "composed",
+      "prompt": "To file a report for Violet Gate Station, send it to",
+      "expected": "Cedar District",
+      "output": " be a high chance of the"
+    },
+    {
+      "group": "composed",
+      "prompt": "To file a report for Cobalt Haven Station, send it to",
+      "expected": "Hazel District",
+      "output": " be a card . The first"
+    },
+    {
+      "group": "composed",
+      "prompt": "To file a report for Saffron Tower Station, send it to",
+      "expected": "Cedar District",
+      "output": " be a high chance of the"
+    },
+    {
+      "group": "composed",
+      "prompt": "To file a report for Pearl View Station, send it to",
+      "expected": "Willow District",
+      "output": " be a high chance of the"
+    },
+    {
+      "group": "composed",
+      "prompt": "To file a report for Pearl Ridge Station, send it to",
+      "expected": "Granite District",
+      "output": " the Pearl Ridge."
+    },
+    {
+      "group": "composed",
+      "prompt": "To file a report for Violet Tower Station, send it to",
+      "expected": "Amber District",
+      "output": " be a high chance of the"
+    },
+    {
+      "group": "composed",
+      "prompt": "To file a report for Topaz Haven Station, send it to",
+      "expected": "Amber District",
+      "output": " be a high chance of the"
+    },
+    {
+      "group": "composed",
+      "prompt": "To file a report for Juniper Tower Station, send it to",
+      "expected": "Amber District",
+      "output": " be a high chorus ."
+    },
+    {
+      "group": "composed",
+      "prompt": "To file a report for Saffron Beacon Station, send it to",
+      "expected": "Willow District",
+      "output": " be a high chance of the"
+    },
+    {
+      "group": "composed",
+      "prompt": "To file a report for Saffron Gate Station, send it to",
+      "expected": "Granite District",
+      "output": " be a high chance of the"
+    },
+    {
+      "group": "composed",
+      "prompt": "To file a report for Rowan Hill Station, send it to",
+      "expected": "Cedar District",
+      "output": " be a \" card \" and"
+    },
+    {
+      "group": "composed",
+      "prompt": "To file a report for Scarlet Brook Station, send it to",
+      "expected": "Silver District",
+      "output": " be a high challenge"
+    },
+    {
+      "group": "composed",
+      "prompt": "To file a report for Onyx Bridge Station, send it to",
+      "expected": "Willow District",
+      "output": " the Battle of Bridge."
+    },
+    {
+      "group": "composed",
+      "prompt": "To file a report for Sequoia View Station, send it to",
+      "expected": "Cedar District",
+      "output": " be a card . The p"
+    },
+    {
+      "group": "composed",
+      "prompt": "To file a report for Juniper Cove Station, send it to",
+      "expected": "Granite District",
+      "output": " be a card . The p"
+    },
+    {
+      "group": "composed",
+      "prompt": "To file a report for Sequoia Tower Station, send it to",
+      "expected": "Willow District",
+      "output": " be a card . The first"
+    },
+    {
+      "group": "composed",
+      "prompt": "To file a report for Quartz Field Station, send it to",
+      "expected": "Hazel District",
+      "output": " be a card . The p"
+    },
+    {
+      "group": "composed",
+      "prompt": "To file a report for Rowan Bridge Station, send it to",
+      "expected": "Willow District",
+      "output": " be a card . The p"
+    },
+    {
+      "group": "composed",
+      "prompt": "To file a report for Indigo Gate Station, send it to",
+      "expected": "Granite District",
+      "output": " the Battle of Station."
+    },
+    {
+      "group": "composed",
+      "prompt": "To file a report for Rowan Lake Station, send it to",
+      "expected": "Amber District",
+      "output": " be a \" card \" and"
+    },
+    {
+      "group": "composed",
+      "prompt": "To file a report for Indigo Brook Station, send it to",
+      "expected": "Granite District",
+      "output": " the Battle of Station."
+    }
+  ]
+}
