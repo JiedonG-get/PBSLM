@@ -6,7 +6,7 @@ import torch
 
 from models.duplex_lm import DuplexConfig
 from models.knowledge_lm import KnowledgeLM
-from runtime.knowledge_lm import KnowledgeCache, KnowledgeDecoder, fact_page, read_facts
+from runtime.knowledge_lm import KnowledgeCache, KnowledgeDecoder, fact_page, read_facts, read_unique_path
 from runtime.knowledge_shards import KnowledgeShards
 from runtime.mutable_graph import Edit, MutableGraph
 
@@ -79,3 +79,20 @@ class KnowledgeLMTests(unittest.TestCase):
                 output.extend(item["edge"][-1] for item in page["facts"])
                 cursor = page["next_after"]
             self.assertEqual(output, list(range(30, 41)))
+
+    def test_path_preserves_order_and_refuses_conflicting_targets_across_shards(self):
+        with TemporaryDirectory() as directory:
+            graph = KnowledgeShards(directory, subject_shift=4)
+            graph.apply("first", (Edit(5, 2, 19, "one", True),))
+            graph.apply("second", (Edit(19, 3, 25, "two", True),))
+            status, snapshot = read_unique_path(graph, 5, (2, 3))
+            self.assertEqual(status, "complete")
+            self.assertEqual([fact.edge for fact in snapshot.facts], [(5, 2, 19), (19, 3, 25)])
+            self.assertEqual([fact.sources for fact in snapshot.facts], [("one",), ("two",)])
+            conflict = graph.apply("competing fact", (Edit(19, 3, 26, "other", True),))
+            self.assertEqual(read_unique_path(graph, 5, (2, 3))[0], "conflicting_evidence")
+            with graph.revision_fence(snapshot.version) as fresh:
+                self.assertFalse(fresh)
+            graph.revoke("undo", conflict)
+            self.assertEqual(read_unique_path(graph, 5, (2, 3), scan_limit=1)[0], "scan_budget_reached")
+            self.assertEqual(read_unique_path(graph, 5, (2, 3))[1].facts, snapshot.facts)

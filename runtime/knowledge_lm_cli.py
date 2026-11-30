@@ -12,7 +12,9 @@ import torch
 from models.duplex_lm import DuplexConfig
 from models.knowledge_lm import KnowledgeLM
 from models.tuple_verifier import TupleVerifier
-from runtime.knowledge_lm import KnowledgeCache, KnowledgeDecoder, fact_page, generate_field_actions, read_facts
+from runtime.knowledge_lm import (
+    KnowledgeCache, KnowledgeDecoder, fact_page, generate_field_actions, read_facts, read_unique_path,
+)
 from runtime.knowledge_shards import KnowledgeShards, ShardEdit
 from runtime.mutable_graph import Edit, MutableGraph, checked_id
 
@@ -31,7 +33,10 @@ def load_language_model(checkpoint, device):
 
 
 def generate(graph, request, model, vocabulary):
-    addresses = tuple(tuple(checked_id(value) for value in address) for address in request["addresses"])
+    addresses = tuple(tuple(checked_id(value) for value in address) for address in request.get("addresses", ()))
+    path = request.get("path")
+    if bool(addresses) == bool(path):
+        raise ValueError("provide either fact addresses or a functional path")
     labels = {checked_id(int(key)): value for key, value in request.get("field_labels", {}).items()}
     maximum = request.get("max_tokens", 100 if vocabulary is None else 32)
     if type(maximum) is not int or not 1 <= maximum <= 512:
@@ -44,10 +49,15 @@ def generate(graph, request, model, vocabulary):
             raise ValueError("focus identifies a subject and relation")
 
     def current():
-        return read_facts(graph, addresses, max_facts=request.get("max_facts", 16), scores=scores,
-                          field_name=None if not labels else lambda _, identity: labels[identity], focus=focus)
+        if path:
+            return read_unique_path(graph, path["start"], path["relations"],
+                                    field_name=None if not labels else lambda _, identity: labels[identity])
+        return "complete", read_facts(graph, addresses, max_facts=request.get("max_facts", 16), scores=scores,
+                                      field_name=None if not labels else lambda _, identity: labels[identity], focus=focus)
 
-    snapshot = current()
+    status, snapshot = current()
+    if status != "complete":
+        return {"status": status, "version": snapshot.version}
     if not snapshot.complete or (vocabulary is not None and not snapshot.facts):
         return {"status": "insufficient_evidence", "version": snapshot.version}
     if focus is not None and sum(fact.edge[:2] == focus and fact.support >= .5 for fact in snapshot.facts) != 1:
@@ -89,7 +99,7 @@ def generate(graph, request, model, vocabulary):
             else:
                 fresh = False
         if not fresh:
-            return {"status": "revision_changed", "version": current().version, "tokens": output}
+            return {"status": "revision_changed", "version": current()[1].version, "tokens": output}
         if proposal.token == vocabulary_end:
             break
     return {"status": "complete" if output[-1] == "<end>" else "token_budget_reached",
@@ -126,6 +136,10 @@ def main():
                 elif request["operation"] == "facts" and graph is not None:
                     result = fact_page(graph, request["subject"], request["relation"], after=request.get("after", 0),
                                        limit=request.get("limit", 64))
+                elif request["operation"] == "path" and graph is not None:
+                    status, snapshot = read_unique_path(graph, request["start"], request["relations"])
+                    result = {"status": status, "version": snapshot.version,
+                              "facts": [asdict(fact) for fact in snapshot.facts]}
                 elif request["operation"] == "add_volume" and isinstance(graph, KnowledgeShards):
                     graph.add_volume(request["path"], first_shard=request["first_shard"])
                     result = {"status": "volume_added"}

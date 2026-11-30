@@ -39,18 +39,20 @@ class WorkingSet:
     complete: bool
 
 
+def snapshot_label(snapshot, identity):
+    if hasattr(snapshot, "label"):
+        return snapshot.label(identity)
+    row = snapshot.db.execute("SELECT name FROM entities WHERE id=?", (identity,)).fetchone()
+    return concept_label(row[0]) if row else str(identity)
+
+
 def read_facts(graph, addresses, *, max_facts=16, max_addresses=64, max_targets=4096, scores=None, field_name=None,
                focus=None):
     """Read current facts and witnesses. Report omissions before using the working set."""
     if any(type(limit) is not int or limit < 1 for limit in (max_facts, max_addresses, max_targets)):
         raise ValueError("fact, address and scan budgets must be positive")
     scores = {} if scores is None else scores
-    if field_name is None:
-        def field_name(snapshot, identity):
-            if hasattr(snapshot, "label"):
-                return snapshot.label(identity)
-            row = snapshot.db.execute("SELECT name FROM entities WHERE id=?", (identity,)).fetchone()
-            return concept_label(row[0]) if row else str(identity)
+    field_name = field_name or snapshot_label
 
     facts, fields = [], []
     complete = True
@@ -108,6 +110,38 @@ def fact_page(graph, subject, relation, *, after=0, limit=64, scan_limit=2048):
             if source := view.sources(*edge):
                 facts.append({"edge": edge, "sources": source})
         return {"version": snapshot.version, "facts": facts, "next_after": cursor if more else None}
+
+
+def read_unique_path(graph, start, relations, *, scan_limit=4096, field_name=None):
+    """Return a functional path and its ordered evidence from one pinned snapshot."""
+    subject = checked_id(start)
+    relations = tuple(checked_id(relation) for relation in relations)
+    if not relations or len(relations) > 64 or type(scan_limit) is not int or scan_limit < 1:
+        raise ValueError("provide one to 64 relations and a positive scan limit")
+    field_name = field_name or snapshot_label
+    facts, fields = [], []
+    remaining = scan_limit
+    with graph.snapshot() as snapshot:
+        view = ConceptEvidenceView(snapshot) if hasattr(snapshot, "db") else snapshot
+        for relation in relations:
+            selected = None
+            for target in snapshot.targets(subject, relation):
+                if remaining == 0:
+                    return "scan_budget_reached", WorkingSet(snapshot.version, (), (), False)
+                remaining -= 1
+                edge = subject, relation, target
+                sources = view.sources(*edge)
+                if not sources:
+                    continue
+                if selected is not None:
+                    return "conflicting_evidence", WorkingSet(snapshot.version, (), (), True)
+                selected = Fact(*edge, sources)
+            if selected is None:
+                return "insufficient_evidence", WorkingSet(snapshot.version, (), (), True)
+            facts.append(selected)
+            fields.append(tuple(field_name(snapshot, identity) for identity in selected.edge))
+            subject = selected.target
+        return "complete", WorkingSet(snapshot.version, tuple(facts), tuple(fields), True)
 
 
 class KnowledgeCache:
