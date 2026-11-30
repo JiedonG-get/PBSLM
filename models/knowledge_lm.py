@@ -91,7 +91,7 @@ class KnowledgeLM(nn.Module):
         state = StreamState(position + tokens.shape[1], tuple(layers)) if keep_state else None
         return self.norm(hidden), state
 
-    def logits(self, hidden, memory=None, *, return_alignment=False):
+    def logits(self, hidden, memory=None, *, return_alignment=False, return_attention=False):
         if memory is not None:
             query = self.query(hidden)
             scores = (query @ memory.keys.transpose(1, 2)).float() / self.config.width ** .5
@@ -101,6 +101,10 @@ class KnowledgeLM(nn.Module):
             gate = self.gate(torch.cat((hidden, retrieved), dim=-1)).sigmoid()
             hidden = self.fusion_norm(hidden + gate * retrieved)
         logits = F.linear(hidden, self.tokens.weight)
+        if return_attention:
+            if memory is None or return_alignment:
+                raise ValueError("return the fact attention for a compiled knowledge set")
+            return logits, scores
         if memory is None or memory.copy_ids is None:
             if return_alignment:
                 raise ValueError("alignment requires compiled field pointers")
