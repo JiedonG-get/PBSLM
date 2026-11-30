@@ -1,0 +1,166 @@
+{
+  "phase": "complete",
+  "heldout_candidates": {
+    "queries": 256,
+    "proposed": 255,
+    "candidates": 509,
+    "gold_retrieved": 219,
+    "top_correct": 168
+  },
+  "single_request_latency": {
+    "p50_microseconds": 20796.486,
+    "p95_microseconds": 27872.963,
+    "p99_microseconds": 36925.207
+  },
+  "lexical_update_probe": {
+    "before": {
+      "status": "proposal",
+      "scorer": "gloss",
+      "version": 80,
+      "candidates": [
+        {
+          "concept": 4294984024,
+          "key": "wordnet3.0:n:05638987",
+          "score": 1.2744140625,
+          "prototype_score": 0.5805540680885315,
+          "definition_evidence": {
+            "edge": [
+              4294984024,
+              9223372036854775805,
+              4294984029
+            ],
+            "sources": [
+              "wordnet3.0"
+            ]
+          }
+        },
+        {
+          "concept": 4294978310,
+          "key": "wordnet3.0:n:02743547",
+          "score": 0.494140625,
+          "prototype_score": 0.4509023129940033,
+          "definition_evidence": {
+            "edge": [
+              4294978310,
+              9223372036854775805,
+              4294978313
+            ],
+            "sources": [
+              "wordnet3.0"
+            ]
+          }
+        }
+      ],
+      "eligible_definitions": 4
+    },
+    "after": {
+      "status": "proposal",
+      "scorer": "gloss",
+      "version": 81,
+      "candidates": [
+        {
+          "concept": 4294976654,
+          "key": "wordnet3.0:n:00933420",
+          "score": 1.29296875,
+          "prototype_score": 0.44459933042526245,
+          "definition_evidence": {
+            "edge": [
+              4294976654,
+              9223372036854775805,
+              4294976661
+            ],
+            "sources": [
+              "wordnet3.0"
+            ]
+          }
+        },
+        {
+          "concept": 4294978310,
+          "key": "wordnet3.0:n:02743547",
+          "score": 0.494140625,
+          "prototype_score": 0.4509023427963257,
+          "definition_evidence": {
+            "edge": [
+              4294978310,
+              9223372036854775805,
+              4294978313
+            ],
+            "sources": [
+              "wordnet3.0"
+            ]
+          }
+        }
+      ],
+      "eligible_definitions": 3
+    },
+    "restored": {
+      "status": "proposal",
+      "scorer": "gloss",
+      "version": 82,
+      "candidates": [
+        {
+          "concept": 4294984024,
+          "key": "wordnet3.0:n:05638987",
+          "score": 1.2744140625,
+          "prototype_score": 0.5805540680885315,
+          "definition_evidence": {
+            "edge": [
+              4294984024,
+              9223372036854775805,
+              4294984029
+            ],
+            "sources": [
+              "wordnet3.0"
+            ]
+          }
+        },
+        {
+          "concept": 4294978310,
+          "key": "wordnet3.0:n:02743547",
+          "score": 0.494140625,
+          "prototype_score": 0.4509023129940033,
+          "definition_evidence": {
+            "edge": [
+              4294978310,
+              9223372036854775805,
+              4294978313
+            ],
+            "sources": [
+              "wordnet3.0"
+            ]
+          }
+        }
+      ],
+      "eligible_definitions": 4
+    }
+  },
+  "active_parameters": 47925313,
+  "prototype_tensor_bytes": 1087104,
+  "database_bytes": 17653760,
+  "metric_sha256": "a9be4917ccace90e2ebbdcc8abd422cef5d5d29cba53e935d780c8775626f52d",
+  "single_pass_sha256": "ef653f00c26df9efe35ee3ff41a913c8a52b0c29dae2dd447935da0f8d706d3e",
+  "gloss_sha256": "58d48af2fd79366c0ee2af148a939efe41426037d578e38e811664e1de56f63e",
+  "gloss_limit": 2,
+  "encoder_parameters": 33360000,
+  "metric_parameters": 221568,
+  "peak_rss_bytes": 1001349120,
+  "peak_cuda_bytes": 250543104,
+  "provenance": {
+    "git_commit": "78f4a0549d584b88265b4a129ccedbd8d89a7f3a",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/concept_proposer_audit.py": "224b0621f2f4f2c9bbd151839663e24edd0d800e799722cd78ffa03998ac14db",
+      "runtime/concept_proposer.py": "984891c9b8e33e643d1b6f788f5255323194e5df7b3445d8e1fc8728db3ac1f9"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
