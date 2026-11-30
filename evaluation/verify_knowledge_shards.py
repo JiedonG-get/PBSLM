@@ -13,7 +13,7 @@ from runtime.mutable_graph import Edit
 
 
 def subject(shard, row):
-    return (shard << 12) + row + 1
+    return (shard << 12) + row
 
 
 def populate(store, shard, count):
