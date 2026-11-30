@@ -49,7 +49,7 @@ def select_batch(new, old, corpus, *, seed, batch, length):
     return facts, text
 
 
-def train_step(model, optimizer, scaler, batch, device):
+def train_step(model, optimizer, scaler, batch, device, *, extra_loss=None):
     facts, text = batch
     x, y = fact_batch(facts, device)
     optimizer.zero_grad(set_to_none=True)
@@ -58,6 +58,8 @@ def train_step(model, optimizer, scaler, batch, device):
         factual = F.cross_entropy(model.logits(hidden).flatten(0, 1), y.flatten())
         prose = language_loss(model, text, device.type, mixed=False)
         objective = .65 * factual + .35 * prose
+        if extra_loss is not None:
+            objective = objective + extra_loss(model)
     if not torch.isfinite(objective).item():
         raise RuntimeError("training loss became nonfinite")
     scaler.scale(objective).backward()

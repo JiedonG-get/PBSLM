@@ -3,14 +3,18 @@
 import argparse
 from copy import deepcopy
 from datetime import datetime, timezone
+from functools import partial
 import json
+import math
 from pathlib import Path
+import random
 from time import monotonic
 
 import torch
+from torch.nn import functional as F
 
 from evaluation.duplex_growth_data import evaluation_examples, training_examples
-from evaluation.duplex_weight_research import encode_examples, evaluate, select_batch, train_step
+from evaluation.duplex_weight_research import encode_examples, evaluate, fact_batch, predict, select_batch, train_step
 from evaluation.provenance import capture
 from models.duplex_growth import widen_feed_forward
 from models.duplex_lm import file_sha256, load_checkpoint
@@ -72,6 +76,37 @@ def growth_delta(model, old_width, initial_up, initial_down):
     return squared**0.5
 
 
+def answer_logits(model, rows, device):
+    ids, labels = fact_batch(rows, device)
+    hidden, _ = model.encode(ids)
+    return model.logits(hidden[labels != -100]).float()
+
+
+@torch.inference_mode()
+def make_anchors(model, tokenizer, facts, device):
+    candidates = []
+    for row in facts["stations"]:
+        if row["batch"] != 0:
+            continue
+        station, city = row["station"], row["city"]
+        for template in ("For someone going to {} Station, the destination city is",
+                         "{} Station is in the city of"):
+            candidates.append((template.format(station), city))
+    model.eval()
+    guesses = predict(model, tokenizer, [prompt for prompt, _ in candidates], device)
+    rows = [(prompt, f" {city}.") for (prompt, city), guess in zip(candidates, guesses, strict=True)
+            if guess.split(".", 1)[0].strip().casefold() == city.casefold()]
+    encoded = encode_examples(tokenizer, rows, model.config.window)
+    anchors = [(row, answer_logits(model, [row], device).log_softmax(dim=-1).cpu()) for row in encoded]
+    model.train()
+    return rows, anchors
+
+
+def anchor_kl(model, rows, targets, *, device, weight):
+    logits = answer_logits(model, rows, device)
+    return weight * F.kl_div(logits.log_softmax(dim=-1), targets, reduction="batchmean", log_target=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("base", "facts", "corpus", "output"):
@@ -82,9 +117,12 @@ def main():
     parser.add_argument("--batch", type=int, default=16)
     parser.add_argument("--seed", type=int, default=671094)
     parser.add_argument("--device", default="cuda")
+    parser.add_argument("--anchor-weight", type=float, default=0.0)
     args = parser.parse_args()
     if min(args.steps, args.interval, args.extra, args.batch) < 1 or args.batch % 2:
         parser.error("steps, interval, width increment and even batch size must be positive")
+    if not math.isfinite(args.anchor_weight) or args.anchor_weight < 0:
+        parser.error("anchor weight must be finite and nonnegative")
 
     torch.set_num_threads(2)
     torch.manual_seed(args.seed)
@@ -109,6 +147,11 @@ def main():
     device = torch.device(args.device)
     for model in models.values():
         model.to(device)
+    anchor_prompts, anchors = [], []
+    if args.anchor_weight:
+        anchor_prompts, anchors = make_anchors(fixed, tokenizer, facts, device)
+        if not anchors:
+            raise RuntimeError("no truth-matching teacher targets formed the retention anchors")
 
     optimizers = {
         "full_finetune": torch.optim.AdamW(fixed.parameters(), lr=9e-5, weight_decay=0.0,
@@ -135,6 +178,7 @@ def main():
         "batch": args.batch, "extra_per_layer": args.extra, "initial_width": old_width,
         "initial_parameters": initial_parameters, "added_parameters": added_parameters,
         "updated_new_parameter_slices": added_parameters, "device": str(device),
+        "anchor_weight": args.anchor_weight, "anchor_prompts": anchor_prompts,
         "git_provenance": source,
     }
     write_json(args.output / "manifest.json", manifest)
@@ -142,8 +186,15 @@ def main():
 
     for step in range(args.steps):
         batch = select_batch(new, old, corpus, seed=args.seed + step, batch=args.batch, length=96)
+        extra_loss = None
+        if anchors:
+            chosen = random.Random(args.seed + 1000000 + step).choices(anchors, k=args.batch // 2)
+            rows, target_blocks = zip(*chosen, strict=True)
+            target_logits = torch.cat(target_blocks).to(device)
+            extra_loss = partial(anchor_kl, rows=rows, targets=target_logits, device=device, weight=args.anchor_weight)
         for name, model in models.items():
-            recent[name] = train_step(model, optimizers[name], scalers[name], batch, device)
+            recent[name] = train_step(model, optimizers[name], scalers[name], batch, device,
+                                      extra_loss=extra_loss if name == "new_weights_only" else None)
         if (step + 1) % args.interval == 0 or step + 1 == args.steps:
             metrics = {name: evaluate(model, tokenizer, corpus, cases, device, full=True)
                        for name, model in models.items()}
