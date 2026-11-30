@@ -22,6 +22,12 @@
 
 分片库按主体地址把完整事实写到不同 SQLite 文件。可以用 `add_volume` 把尚未写入的后续地址段放到新磁盘目录。可同时挂载原有的概念数据库。生成器只编译本次读取的事实，超过本次预算时返回证据不足并保留完整存储。卷路径和标识不一致时会报错。
 
+扩容对照挂载完整的 117,671 概念目录和其原始事务历史。保留 242.73 MB 的目录文件，附加事实增到 131,072 条，分布在 128 个 SQLite 分片和两个卷目录。每阶段都核对目录记录数和一条已有义项边，同时读取首、尾范围的事实。该两事实查询的知识 K/V 为 2,463 字节，四 token 文本状态为 6,912 字节。GPU 分配约 11.2 MB。从第二卷更正再撤销后重开，事实与来源都恢复。两卷目录在本次实验同属本机文件系统。[扩容与缓存报告](capacity-report.json) · [完整概念库构建](../concept_memory/catalog-report.json)
+
+## 真实实体的字节级逐 token 对照
+
+从 Re-DocRED 的标注事实构造完整句子。两种方式使用同一组关系和事实、同一输出要求以及未见主体与目标名称。输入使用标注图谱事实，生成形式是固定语义模板，附上文档和证据句编号。字节指针与文本前缀分别整句正确 21/160 和 90/160，正确事实片段各为 55/133 和 84/133，正确拒答为 4/27 和 27/27。指针版使用 72.49 万参数，前缀版使用 52.53 万参数。推理 CUDA 分配峰值分别为 24.11 MB 和 27.80 MB。[真实实体结果](document-generation-report.json) · [固定例子](document-generation-heldout.json.gz) · [逐句输出](document-generation-predictions.json.gz)
+
 ```sh
 python -m runtime.knowledge_lm_cli --database /path/to/concepts.sqlite \
   --page-shift 7 --shards /path/to/fact-ranges \

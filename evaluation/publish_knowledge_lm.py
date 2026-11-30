@@ -21,6 +21,8 @@ FILES = {
     "revision-report.json": "revision/report.json",
     "paired-generation-report.json": "paired/report.json",
     "pointer-revision-report.json": "pointer-revision/report.json",
+    "capacity-report.json": "capacity/report.json",
+    "document-generation-report.json": "document/report.json",
 }
 
 

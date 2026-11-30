@@ -1,0 +1,252 @@
+{
+  "phase": "complete",
+  "train": {
+    "examples": 3470
+  },
+  "test": {
+    "shared_entity_skips": 470,
+    "examples": 160
+  },
+  "case_sha256": "f4ee5f309061f9309cba6240ad10b34f988739dd76f6a472e8ce0454c2739c45",
+  "predictions_sha256": "6fb1e7cb2b6bdf2e80c2cf4d1b1978819a97e14fc24c0716a3b33a3c13e91d87",
+  "device": "cuda",
+  "seed": 370163,
+  "steps": 2200,
+  "result": {
+    "pointer": {
+      "parameters": 724881,
+      "checkpoint_sha256": "490975e73bdba5e6b7b52dc3f88e8a64b2be3172736aff8028b2e1d8466e67a3",
+      "checkpoint_bytes": 2912634,
+      "peak_cuda_inference_bytes": 24114688,
+      "training": [
+        {
+          "step": 100,
+          "loss": 2.1217828929424285
+        },
+        {
+          "step": 200,
+          "loss": 1.01232063382864
+        },
+        {
+          "step": 300,
+          "loss": 0.46596700713038447
+        },
+        {
+          "step": 400,
+          "loss": 0.26314310923218726
+        },
+        {
+          "step": 500,
+          "loss": 0.18063135996460913
+        },
+        {
+          "step": 600,
+          "loss": 0.1258197793364525
+        },
+        {
+          "step": 700,
+          "loss": 0.09809830490499735
+        },
+        {
+          "step": 800,
+          "loss": 0.08353884860873223
+        },
+        {
+          "step": 900,
+          "loss": 0.07260144647210837
+        },
+        {
+          "step": 1000,
+          "loss": 0.05186924496665597
+        },
+        {
+          "step": 1100,
+          "loss": 0.04574934776872396
+        },
+        {
+          "step": 1200,
+          "loss": 0.0501851986721158
+        },
+        {
+          "step": 1300,
+          "loss": 0.04478875676169992
+        },
+        {
+          "step": 1400,
+          "loss": 0.04488780934363604
+        },
+        {
+          "step": 1500,
+          "loss": 0.03942102950066328
+        },
+        {
+          "step": 1600,
+          "loss": 0.03825056212954223
+        },
+        {
+          "step": 1700,
+          "loss": 0.03402803442440927
+        },
+        {
+          "step": 1800,
+          "loss": 0.028175290944054722
+        },
+        {
+          "step": 1900,
+          "loss": 0.03698496704921126
+        },
+        {
+          "step": 2000,
+          "loss": 0.020510417837649585
+        },
+        {
+          "step": 2100,
+          "loss": 0.01891062716022134
+        },
+        {
+          "step": 2200,
+          "loss": 0.024717050427570938
+        }
+      ],
+      "questions": 160,
+      "exact": 21,
+      "absent": 27,
+      "terminated": 160,
+      "correct_refusals": 4,
+      "positive_fact_correct": 55,
+      "latency": {
+        "p50_microseconds": 168478.916,
+        "p95_microseconds": 194762.528,
+        "p99_microseconds": 202744.59
+      },
+      "peak_compiled_bytes": 6105
+    },
+    "prefix": {
+      "parameters": 525312,
+      "checkpoint_sha256": "5c390552e7f7a401cb4052b94c0c36f4999f4fba7be570068b1e68a609a16423",
+      "checkpoint_bytes": 2109637,
+      "peak_cuda_inference_bytes": 27804672,
+      "training": [
+        {
+          "step": 100,
+          "loss": 2.131568720340729
+        },
+        {
+          "step": 200,
+          "loss": 1.0267951303720475
+        },
+        {
+          "step": 300,
+          "loss": 0.7677048540115357
+        },
+        {
+          "step": 400,
+          "loss": 0.6378185734152794
+        },
+        {
+          "step": 500,
+          "loss": 0.5296670931577683
+        },
+        {
+          "step": 600,
+          "loss": 0.3558237402141094
+        },
+        {
+          "step": 700,
+          "loss": 0.2372646752744913
+        },
+        {
+          "step": 800,
+          "loss": 0.13700170712545515
+        },
+        {
+          "step": 900,
+          "loss": 0.07689560890197754
+        },
+        {
+          "step": 1000,
+          "loss": 0.04862942212261259
+        },
+        {
+          "step": 1100,
+          "loss": 0.033793932450935246
+        },
+        {
+          "step": 1200,
+          "loss": 0.023897454673424363
+        },
+        {
+          "step": 1300,
+          "loss": 0.021123345303349198
+        },
+        {
+          "step": 1400,
+          "loss": 0.018878142239991576
+        },
+        {
+          "step": 1500,
+          "loss": 0.017627100476529448
+        },
+        {
+          "step": 1600,
+          "loss": 0.013331119776703418
+        },
+        {
+          "step": 1700,
+          "loss": 0.01704413427505642
+        },
+        {
+          "step": 1800,
+          "loss": 0.016390516196843237
+        },
+        {
+          "step": 1900,
+          "loss": 0.015955572389066218
+        },
+        {
+          "step": 2000,
+          "loss": 0.00796982331055915
+        },
+        {
+          "step": 2100,
+          "loss": 0.007388444143580273
+        },
+        {
+          "step": 2200,
+          "loss": 0.008427138985134662
+        }
+      ],
+      "questions": 160,
+      "exact": 90,
+      "absent": 27,
+      "terminated": 159,
+      "correct_refusals": 27,
+      "positive_fact_correct": 84,
+      "latency": {
+        "p50_microseconds": 117626.353,
+        "p95_microseconds": 141123.708,
+        "p99_microseconds": 164144.879
+      },
+      "peak_compiled_bytes": 0
+    }
+  },
+  "peak_rss_bytes": 1169862656,
+  "provenance": {
+    "git_commit": "5220b33ae066016f8bc2822cc81e006af91350a4",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/train_document_knowledge_lm.py": "81b322e16e1f81765b263313f62ae29a9ba03d2d80c73c3e64e8d02ea16dbf86",
+      "models/knowledge_lm.py": "5d98fd9f7c9e9d3d0b108be40c6008d21e1bf3c7eaf769fd1357807bd7c402ac"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
