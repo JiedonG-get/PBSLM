@@ -12712,5 +12712,226 @@
         ]
       }
     }
+  },
+  {
+    "stage": 4,
+    "steps_per_arm": 87025,
+    "elapsed_seconds": 17143.296748879977,
+    "results": {
+      "same_width": {
+        "facts": {
+          "corrected": {
+            "count": 12,
+            "correct": 11,
+            "stale": 0
+          },
+          "composed": {
+            "count": 12,
+            "correct": 0,
+            "stale": 0
+          },
+          "old": {
+            "count": 12,
+            "correct": 12,
+            "stale": 0
+          }
+        },
+        "prose_token_loss": {
+          "en": 3.31679105758667,
+          "zh": 2.1375774145126343
+        },
+        "free_text": [
+          [
+            "At the public library, she opened the old notebook.",
+            "\n\n外部链接\n\nOfficial website\n\nOfficial website\n\nOfficial website\n\nO"
+          ],
+          [
+            "清晨，她翻开桌上的笔记本。",
+            "\n\n参考资料\n\n外部链接\n\n中国大陆电视剧\n中国大陆电视剧\n中国大陆电视剧\n中国大陆电视剧\n"
+          ]
+        ],
+        "examples": [
+          {
+            "group": "corrected",
+            "prompt": "A traveler looking for Marble Shore Station should go to the city of",
+            "expected": "Norwich",
+            "output": " Norwich.\n\n"
+          },
+          {
+            "group": "corrected",
+            "prompt": "A traveler looking for Saffron View Station should go to the city of",
+            "expected": "Bristol",
+            "output": " Bristol.\n\n外部連結"
+          },
+          {
+            "group": "corrected",
+            "prompt": "A traveler looking for Topaz Tower Station should go to the city of",
+            "expected": "Durham",
+            "output": " Durham. The film was"
+          },
+          {
+            "group": "corrected",
+            "prompt": "A traveler looking for Sequoia Field Station should go to the city of",
+            "expected": "Leeds",
+            "output": " Leeds.com. The"
+          },
+          {
+            "group": "corrected",
+            "prompt": "A traveler looking for Quartz Ridge Station should go to the city of",
+            "expected": "Perth",
+            "output": " Perth.\n\n外部連結\n"
+          },
+          {
+            "group": "corrected",
+            "prompt": "A traveler looking for Violet Gate Station should go to the city of",
+            "expected": "Bristol",
+            "output": " Bristol. The city '"
+          },
+          {
+            "group": "corrected",
+            "prompt": "A traveler looking for Cobalt Haven Station should go to the city of",
+            "expected": "Durham",
+            "output": " Durham. The city '"
+          },
+          {
+            "group": "corrected",
+            "prompt": "A traveler looking for Saffron Tower Station should go to the city of",
+            "expected": "Durham",
+            "output": " Durham.. The city"
+          },
+          {
+            "group": "corrected",
+            "prompt": "A traveler looking for Topaz Grove Station should go to the city of",
+            "expected": "Oxford",
+            "output": " Oxford. The city was"
+          },
+          {
+            "group": "corrected",
+            "prompt": "A traveler looking for Pearl View Station should go to the city of",
+            "expected": "Dundee",
+            "output": " Dundee. The film was"
+          },
+          {
+            "group": "corrected",
+            "prompt": "A traveler looking for Pearl Ridge Station should go to the city of",
+            "expected": "Dundee",
+            "output": " Perth. The film was a"
+          },
+          {
+            "group": "corrected",
+            "prompt": "A traveler looking for Violet Tower Station should go to the city of",
+            "expected": "Perth",
+            "output": " Perth. The film was a"
+          }
+        ]
+      },
+      "grown": {
+        "facts": {
+          "corrected": {
+            "count": 12,
+            "correct": 12,
+            "stale": 0
+          },
+          "composed": {
+            "count": 12,
+            "correct": 0,
+            "stale": 0
+          },
+          "old": {
+            "count": 12,
+            "correct": 12,
+            "stale": 0
+          }
+        },
+        "prose_token_loss": {
+          "en": 3.3064199686050415,
+          "zh": 2.1109578609466553
+        },
+        "free_text": [
+          [
+            "At the public library, she opened the old notebook.",
+            "\n\n外部链接\n\nAndroid\nAndroid\nAndroid\nAndroid"
+          ],
+          [
+            "清晨，她翻开桌上的笔记本。",
+            "\n\n演员\n\n制作人员\n\n制作人员\n\n制作人员\n\n制作人员\n\n制作人员\n"
+          ]
+        ],
+        "examples": [
+          {
+            "group": "corrected",
+            "prompt": "A traveler looking for Marble Shore Station should go to the city of",
+            "expected": "Norwich",
+            "output": " Norwich.\n\n"
+          },
+          {
+            "group": "corrected",
+            "prompt": "A traveler looking for Saffron View Station should go to the city of",
+            "expected": "Bristol",
+            "output": " Bristol.\n\n外部連結"
+          },
+          {
+            "group": "corrected",
+            "prompt": "A traveler looking for Topaz Tower Station should go to the city of",
+            "expected": "Durham",
+            "output": " Durham.\n\n外部連結"
+          },
+          {
+            "group": "corrected",
+            "prompt": "A traveler looking for Sequoia Field Station should go to the city of",
+            "expected": "Leeds",
+            "output": " Leeds.\n\n外部連結"
+          },
+          {
+            "group": "corrected",
+            "prompt": "A traveler looking for Quartz Ridge Station should go to the city of",
+            "expected": "Perth",
+            "output": " Perth.\n\n外部链接\n"
+          },
+          {
+            "group": "corrected",
+            "prompt": "A traveler looking for Violet Gate Station should go to the city of",
+            "expected": "Bristol",
+            "output": " Bristol.\n\n外部链接"
+          },
+          {
+            "group": "corrected",
+            "prompt": "A traveler looking for Cobalt Haven Station should go to the city of",
+            "expected": "Durham",
+            "output": " Durham.\n\n外部連結"
+          },
+          {
+            "group": "corrected",
+            "prompt": "A traveler looking for Saffron Tower Station should go to the city of",
+            "expected": "Durham",
+            "output": " Durham.\n\n外部連結"
+          },
+          {
+            "group": "corrected",
+            "prompt": "A traveler looking for Topaz Grove Station should go to the city of",
+            "expected": "Oxford",
+            "output": " Oxford. It was decided"
+          },
+          {
+            "group": "corrected",
+            "prompt": "A traveler looking for Pearl View Station should go to the city of",
+            "expected": "Dundee",
+            "output": " Dundee.. The city"
+          },
+          {
+            "group": "corrected",
+            "prompt": "A traveler looking for Pearl Ridge Station should go to the city of",
+            "expected": "Dundee",
+            "output": " Dundee. The city was"
+          },
+          {
+            "group": "corrected",
+            "prompt": "A traveler looking for Violet Tower Station should go to the city of",
+            "expected": "Perth",
+            "output": " Perth.\n\n外部链接\n"
+          }
+        ]
+      }
+    }
   }
 ]
