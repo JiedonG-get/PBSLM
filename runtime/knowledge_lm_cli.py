@@ -2,6 +2,7 @@
 
 import argparse
 from contextlib import ExitStack
+from dataclasses import asdict
 import json
 from pathlib import Path
 import sys
@@ -12,8 +13,8 @@ from models.duplex_lm import DuplexConfig
 from models.knowledge_lm import KnowledgeLM
 from models.tuple_verifier import TupleVerifier
 from runtime.knowledge_lm import KnowledgeCache, KnowledgeDecoder, read_facts
-from runtime.knowledge_shards import KnowledgeShards
-from runtime.mutable_graph import MutableGraph, checked_id
+from runtime.knowledge_shards import KnowledgeShards, ShardEdit
+from runtime.mutable_graph import Edit, MutableGraph, checked_id
 
 
 def load_language_model(checkpoint, device):
@@ -65,12 +66,16 @@ def generate(graph, request, model, vocabulary):
     output = []
     for _ in range(maximum):
         proposal = decoder.propose()
-        synced = current()
-        if not decoder.commit(proposal, current_revision=synced.version):
-            return {"status": "revision_changed", "version": synced.version, "tokens": output}
-        token = vocabulary[proposal.token]
-        output.append(token)
-        print(json.dumps({"event": "token", "token": token, "version": proposal.revision}, ensure_ascii=False), flush=True)
+        with graph.revision_fence(proposal.revision) as fresh:
+            if fresh and decoder.commit(proposal, current_revision=proposal.revision):
+                token = vocabulary[proposal.token]
+                output.append(token)
+                print(json.dumps({"event": "token", "token": token, "version": proposal.revision}, ensure_ascii=False),
+                      flush=True)
+            else:
+                fresh = False
+        if not fresh:
+            return {"status": "revision_changed", "version": current().version, "tokens": output}
         if proposal.token == vocabulary_end:
             break
     return {"status": "complete" if output[-1] == "<end>" else "token_budget_reached",
@@ -107,10 +112,19 @@ def main():
                 elif request["operation"] == "add_volume" and isinstance(graph, KnowledgeShards):
                     graph.add_volume(request["path"], first_shard=request["first_shard"])
                     result = {"status": "volume_added"}
+                elif request["operation"] == "apply" and graph is not None:
+                    edited = graph.apply(request["token"], [Edit(**item) for item in request["edits"]])
+                    result = asdict(edited) if isinstance(edited, ShardEdit) else edited
+                elif request["operation"] == "revoke" and graph is not None:
+                    event = request["event"]
+                    if isinstance(graph, KnowledgeShards):
+                        event = ShardEdit(event["shard"], event["token"], {})
+                    revoked = graph.revoke(request["token"], event)
+                    result = asdict(revoked) if isinstance(revoked, ShardEdit) else revoked
                 else:
                     raise ValueError("load the requested model and its required graph")
                 print(json.dumps(result, ensure_ascii=False), flush=True)
-            except (ValueError, KeyError, TypeError) as error:
+            except (ValueError, KeyError, TypeError, OSError) as error:
                 print(json.dumps({"error": str(error)}, ensure_ascii=False), flush=True)
 
 

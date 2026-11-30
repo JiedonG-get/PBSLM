@@ -1,6 +1,6 @@
 """Grow retained graph facts across disk files addressed by subject range."""
 
-from contextlib import ExitStack, closing, contextmanager
+from contextlib import ExitStack, closing, contextmanager, nullcontext
 from bisect import bisect_right
 from dataclasses import dataclass
 from fcntl import LOCK_EX, LOCK_SH, flock
@@ -118,6 +118,23 @@ class KnowledgeShards:
         with self.lock(), ExitStack() as stack:
             catalog = stack.enter_context(self.catalog.snapshot()) if self.catalog is not None else None
             yield ShardSnapshot(self, catalog, stack)
+
+    @contextmanager
+    def revision_fence(self, expected):
+        """Validate touched shards without rebuilding the candidate set."""
+        catalog_revision, versions = expected
+        catalog_fence = self.catalog.revision_fence(catalog_revision) if self.catalog else nullcontext(True)
+        with self.lock(), catalog_fence as valid:
+            if valid:
+                valid = all(self.shard_version(shard) == revision for shard, revision in versions)
+            yield valid
+
+    def shard_version(self, shard):
+        path = self.file(shard)
+        if not path.is_file():
+            return 0
+        with closing(sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)) as db:
+            return MutableGraph.version(db)
 
 
 class ShardSnapshot:

@@ -35,8 +35,12 @@ class KnowledgeLMTests(unittest.TestCase):
                 self.assertEqual([fact.target for fact in rows.facts], [7, 9, 17])
                 self.assertTrue(store.file(3).is_relative_to(path / "next-volume"))
                 self.assertTrue(rows.complete)
+                with store.revision_fence(rows.version) as current:
+                    self.assertTrue(current)
                 self.assertFalse(read_facts(store, [(5, 2), (15, 2), (49, 2)], max_facts=2).complete)
                 empty = store.revoke("withdraw", edited)
+                with store.revision_fence(rows.version) as current:
+                    self.assertFalse(current)
                 self.assertTrue(empty.receipt["version"] > edited.receipt["version"])
                 self.assertEqual([fact.target for fact in read_facts(store, [(5, 2), (15, 2), (49, 2)]).facts], [7, 9])
                 with self.assertRaises(ValueError):

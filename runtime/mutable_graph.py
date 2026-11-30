@@ -212,6 +212,12 @@ class MutableGraph:
         finally:
             db.close()
 
+    @contextmanager
+    def revision_fence(self, expected):
+        """Serialize delivery of a result with graph writes."""
+        with self.transaction() as db:
+            yield self.version(db) == expected
+
     def close(self):
         self.db.close()
 
