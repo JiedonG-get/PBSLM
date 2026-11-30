@@ -2897,5 +2897,1647 @@
         ]
       }
     }
+  },
+  {
+    "stage": 1,
+    "steps_per_arm": 36028,
+    "elapsed_seconds": 7064.42357833698,
+    "results": {
+      "same_width": {
+        "facts": {
+          "old": {
+            "count": 12,
+            "correct": 10,
+            "stale": 0
+          },
+          "composed": {
+            "count": 12,
+            "correct": 0,
+            "stale": 0
+          },
+          "current": {
+            "count": 12,
+            "correct": 12,
+            "stale": 0
+          }
+        },
+        "prose_token_loss": {
+          "en": 3.454841136932373,
+          "zh": 2.290356159210205
+        },
+        "free_text": [
+          [
+            "At the public library, she opened the old notebook.",
+            "\n\n外部链接\n\nOfficial website \n\n美國電視男演員\n美國電影男演員\n美國電影男"
+          ],
+          [
+            "清晨，她翻开桌上的笔记本。",
+            "\n\n生平\n\n早年 \n1942年，在中国留学，1942年毕业于中国科"
+          ]
+        ],
+        "examples": [
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Marble Shore Station should go to the city of",
+            "expected": "Cardiff",
+            "output": " Cardiff.\n\n外部連結"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Saffron View Station should go to the city of",
+            "expected": "Dundee",
+            "output": " Dundee. , where he"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Topaz Tower Station should go to the city of",
+            "expected": "York",
+            "output": " York.\n\n外部連結\n\n"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Sequoia Field Station should go to the city of",
+            "expected": "Exeter",
+            "output": " Exeter. , where he was"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Quartz Ridge Station should go to the city of",
+            "expected": "York",
+            "output": " York.\n\n外部連結\n\n"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Violet Gate Station should go to the city of",
+            "expected": "Oxford",
+            "output": " York.\n\n参考资料\n\n"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Cobalt Haven Station should go to the city of",
+            "expected": "Bristol",
+            "output": " Cardiff.\n\n外部連結"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Saffron Tower Station should go to the city of",
+            "expected": "Leeds",
+            "output": " Leeds. , where he"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Topaz Grove Station should go to the city of",
+            "expected": "Perth",
+            "output": " Perth.net , where"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Pearl View Station should go to the city of",
+            "expected": "Perth",
+            "output": " Perth. The two men were"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Pearl Ridge Station should go to the city of",
+            "expected": "Exeter",
+            "output": " Exeter. The two men were"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Violet Tower Station should go to the city of",
+            "expected": "Durham",
+            "output": " Durham. , where he"
+          }
+        ]
+      },
+      "grown": {
+        "facts": {
+          "old": {
+            "count": 12,
+            "correct": 12,
+            "stale": 0
+          },
+          "composed": {
+            "count": 12,
+            "correct": 0,
+            "stale": 0
+          },
+          "current": {
+            "count": 12,
+            "correct": 12,
+            "stale": 0
+          }
+        },
+        "prose_token_loss": {
+          "en": 3.4458913803100586,
+          "zh": 2.2784359455108643
+        },
+        "free_text": [
+          [
+            "At the public library, she opened the old notebook.",
+            "\n\n外部链接\n\nOfficial website \n\n美国男子篮球运动员\n美国男子篮球运动员"
+          ],
+          [
+            "清晨，她翻开桌上的笔记本。",
+            "\n\n生平\n\n早年 \n1942年，在北京逝世。\n\n参考文献\n\n外部链接\n\n"
+          ]
+        ],
+        "examples": [
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Marble Shore Station should go to the city of",
+            "expected": "Cardiff",
+            "output": " Cardiff.\n\n外部連結"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Saffron View Station should go to the city of",
+            "expected": "Dundee",
+            "output": " Dundee. ( Dund"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Topaz Tower Station should go to the city of",
+            "expected": "York",
+            "output": " York.\n\n外部連結\n\n"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Sequoia Field Station should go to the city of",
+            "expected": "Exeter",
+            "output": " Exeter.\n\n外部連結\n"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Quartz Ridge Station should go to the city of",
+            "expected": "York",
+            "output": " York.\n\n外部連結\n\n"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Violet Gate Station should go to the city of",
+            "expected": "Oxford",
+            "output": " Oxford.\n\n外部連結"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Cobalt Haven Station should go to the city of",
+            "expected": "Bristol",
+            "output": " Bristol. The Cob"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Saffron Tower Station should go to the city of",
+            "expected": "Leeds",
+            "output": " Leeds. Cardiff"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Topaz Grove Station should go to the city of",
+            "expected": "Perth",
+            "output": " Perth. , where he was"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Pearl View Station should go to the city of",
+            "expected": "Perth",
+            "output": " Perth. , where he was"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Pearl Ridge Station should go to the city of",
+            "expected": "Exeter",
+            "output": " Exeter. The two men were"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Violet Tower Station should go to the city of",
+            "expected": "Durham",
+            "output": " Durham. as a result"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "stage": 1,
+    "steps_per_arm": 36232,
+    "elapsed_seconds": 7129.607860794,
+    "results": {
+      "same_width": {
+        "facts": {
+          "old": {
+            "count": 32,
+            "correct": 30,
+            "stale": 0
+          },
+          "composed": {
+            "count": 48,
+            "correct": 0,
+            "stale": 0
+          },
+          "current": {
+            "count": 32,
+            "correct": 25,
+            "stale": 0
+          }
+        },
+        "prose_token_loss": {
+          "en": 3.4599842071533202,
+          "zh": 2.7461554527282717
+        },
+        "free_text": [
+          [
+            "At the public library, she opened the old notebook.",
+            "\n\n外部链接\n\nAndrea de Corini de Corini de Corini"
+          ],
+          [
+            "清晨，她翻开桌上的笔记本。",
+            "\n\n生平 \n1961年，李明明在北京逝世，享年85岁。\n\n参考文献"
+          ]
+        ],
+        "examples": [
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Marble Shore Station should go to the city of",
+            "expected": "Cardiff",
+            "output": " Cardiff.\n\n外部連結"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Saffron View Station should go to the city of",
+            "expected": "Dundee",
+            "output": " Dundee. , where he"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Topaz Tower Station should go to the city of",
+            "expected": "York",
+            "output": " York.\n\n外部連結\n\n"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Sequoia Field Station should go to the city of",
+            "expected": "Exeter",
+            "output": " Exeter. The film was released"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Quartz Ridge Station should go to the city of",
+            "expected": "York",
+            "output": " York.\n\n外部連結\n\n"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Violet Gate Station should go to the city of",
+            "expected": "Oxford",
+            "output": " Oxford.\n\n外部連結"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Cobalt Haven Station should go to the city of",
+            "expected": "Bristol",
+            "output": " Cobalta . The city"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Saffron Tower Station should go to the city of",
+            "expected": "Leeds",
+            "output": " Leeds. Cardiff"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Topaz Grove Station should go to the city of",
+            "expected": "Perth",
+            "output": " Perth. The film was released"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Pearl View Station should go to the city of",
+            "expected": "Perth",
+            "output": " Perth. The film was released"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Pearl Ridge Station should go to the city of",
+            "expected": "Exeter",
+            "output": " Exeter. The Daily"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Violet Tower Station should go to the city of",
+            "expected": "Durham",
+            "output": " Durham. , where he"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Topaz Brook Station should go to the city of",
+            "expected": "Oxford",
+            "output": " Oxford.\n\n外部連結"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Topaz Haven Station should go to the city of",
+            "expected": "Dundee",
+            "output": " Dundee. ( Dund"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Juniper Tower Station should go to the city of",
+            "expected": "Durham",
+            "output": " Durham. , where he"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Saffron Beacon Station should go to the city of",
+            "expected": "Perth",
+            "output": " Perth. The film was released"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Rowan Point Station should go to the city of",
+            "expected": "Bath",
+            "output": " Bath.\n\n外部連結\n"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Saffron Gate Station should go to the city of",
+            "expected": "Exeter",
+            "output": " Exeter. The Saffir"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Rowan Hill Station should go to the city of",
+            "expected": "Leeds",
+            "output": " Leeds. , where he"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Scarlet Brook Station should go to the city of",
+            "expected": "Bath",
+            "output": " Bath.\n\n外部連結\n"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Marble Haven Station should go to the city of",
+            "expected": "Durham",
+            "output": " Durham. , where he"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Onyx Bridge Station should go to the city of",
+            "expected": "Cardiff",
+            "output": " Cardiff. The New York"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Sequoia View Station should go to the city of",
+            "expected": "Leeds",
+            "output": " Leeds.com. The"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Juniper Cove Station should go to the city of",
+            "expected": "Exeter",
+            "output": " Norwich.\n\n"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Indigo Cove Station should go to the city of",
+            "expected": "Bath",
+            "output": " Bath.\n\n外部連結\n"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Sequoia Tower Station should go to the city of",
+            "expected": "Cardiff",
+            "output": " Cardiff.\n\n外部連結"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Quartz Field Station should go to the city of",
+            "expected": "Norwich",
+            "output": " Norwich.\n\n"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Rowan Bridge Station should go to the city of",
+            "expected": "Perth",
+            "output": " Perth. The film was released"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Pearl Tower Station should go to the city of",
+            "expected": "York",
+            "output": " York.\n\n参考资料\n\n"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Indigo Gate Station should go to the city of",
+            "expected": "York",
+            "output": " York.\n\n参考资料\n\n"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Rowan Lake Station should go to the city of",
+            "expected": "Dundee",
+            "output": " Dundee. , where he"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Indigo Brook Station should go to the city of",
+            "expected": "York",
+            "output": " York.\n\n参考资料\n\n"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Saffron View Station, send it to",
+            "expected": "Amber District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Topaz Tower Station, send it to",
+            "expected": "Granite District",
+            "output": " the Civil War.\n\n"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Sequoia Field Station, send it to",
+            "expected": "Granite District",
+            "output": " the Civil War.\n\n"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Violet Gate Station, send it to",
+            "expected": "Cedar District",
+            "output": " the Civil War.\n\n"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Cobalt Haven Station, send it to",
+            "expected": "Hazel District",
+            "output": " the Cobalt Lake District"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Saffron Tower Station, send it to",
+            "expected": "Cedar District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Pearl View Station, send it to",
+            "expected": "Willow District",
+            "output": " the Civil War.\n\n"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Pearl Ridge Station, send it to",
+            "expected": "Granite District",
+            "output": " the Civil War.\n\n"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Violet Tower Station, send it to",
+            "expected": "Amber District",
+            "output": " the Court of App"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Topaz Haven Station, send it to",
+            "expected": "Amber District",
+            "output": " the Civil War.\n\n"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Juniper Tower Station, send it to",
+            "expected": "Amber District",
+            "output": " the Juniper Tower"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Saffron Beacon Station, send it to",
+            "expected": "Willow District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Saffron Gate Station, send it to",
+            "expected": "Granite District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Rowan Hill Station, send it to",
+            "expected": "Cedar District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Scarlet Brook Station, send it to",
+            "expected": "Silver District",
+            "output": " the Civil War.\n\n"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Onyx Bridge Station, send it to",
+            "expected": "Willow District",
+            "output": " the Court of App"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Sequoia View Station, send it to",
+            "expected": "Cedar District",
+            "output": " the Civil War.\n\n"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Juniper Cove Station, send it to",
+            "expected": "Granite District",
+            "output": " the CD.A.A"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Sequoia Tower Station, send it to",
+            "expected": "Willow District",
+            "output": " the Civil War.\n\n"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Quartz Field Station, send it to",
+            "expected": "Hazel District",
+            "output": " the Civil War.\n\n"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Rowan Bridge Station, send it to",
+            "expected": "Willow District",
+            "output": " the Court of App"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Indigo Gate Station, send it to",
+            "expected": "Granite District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Rowan Lake Station, send it to",
+            "expected": "Amber District",
+            "output": " the publication of the books"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Indigo Brook Station, send it to",
+            "expected": "Granite District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Marble Cove Station, send it to",
+            "expected": "Hazel District",
+            "output": " the Cleveland Indians"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Rowan Field Station, send it to",
+            "expected": "Willow District",
+            "output": " the publication of the books"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Juniper Bridge Station, send it to",
+            "expected": "Hazel District",
+            "output": " the Court of App"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Juniper Field Station, send it to",
+            "expected": "Hazel District",
+            "output": " the Civil War.\n\n"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Cypress Field Station, send it to",
+            "expected": "Amber District",
+            "output": " the Cypress Press."
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Violet Bridge Station, send it to",
+            "expected": "Granite District",
+            "output": " the Court of App"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Marble Tower Station, send it to",
+            "expected": "Silver District",
+            "output": " the Court of App"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Violet Hill Station, send it to",
+            "expected": "Amber District",
+            "output": " the Court of App"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Marble Point Station, send it to",
+            "expected": "Cedar District",
+            "output": " the Civil War.\n\n"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Maple Brook Station, send it to",
+            "expected": "Amber District",
+            "output": " the Civil War.\n\n"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Saffron Brook Station, send it to",
+            "expected": "Amber District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Marble Field Station, send it to",
+            "expected": "Willow District",
+            "output": " the Civil War.\n\n"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Quartz Brook Station, send it to",
+            "expected": "Hazel District",
+            "output": " the Civil War.\n\n"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Onyx Point Station, send it to",
+            "expected": "Hazel District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Scarlet Ridge Station, send it to",
+            "expected": "Amber District",
+            "output": " the Civil War.\n\n"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Marble Gate Station, send it to",
+            "expected": "Amber District",
+            "output": " the Court of App"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Cobalt Tower Station, send it to",
+            "expected": "Hazel District",
+            "output": " the Cobalt Tower,"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Cobalt Beacon Station, send it to",
+            "expected": "Amber District",
+            "output": " the Cobalt Beacon"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Quartz Lake Station, send it to",
+            "expected": "Hazel District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Saffron Point Station, send it to",
+            "expected": "Cedar District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Indigo Lake Station, send it to",
+            "expected": "Silver District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Pearl Field Station, send it to",
+            "expected": "Hazel District",
+            "output": " the Civil War.\n\n"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Indigo Point Station, send it to",
+            "expected": "Cedar District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Rowan View Station, send it to",
+            "expected": "Silver District",
+            "output": " the publication of the books"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Indigo Tower Station should go to the city of",
+            "expected": "York",
+            "output": " York.\n\n参考资料\n\n"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Marble Cove Station should go to the city of",
+            "expected": "Bristol",
+            "output": " Bristol. , where he"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Rowan Field Station should go to the city of",
+            "expected": "Perth",
+            "output": " Perth.\n\n外部連結\n"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Juniper Bridge Station should go to the city of",
+            "expected": "Norwich",
+            "output": " Norwich. , where"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Cobalt Brook Station should go to the city of",
+            "expected": "Oxford",
+            "output": " Oxford.\n\n外部連結"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Juniper Field Station should go to the city of",
+            "expected": "Norwich",
+            "output": " Dundee. , where he"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Cypress Field Station should go to the city of",
+            "expected": "Durham",
+            "output": " Durham. , where he"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Violet Bridge Station should go to the city of",
+            "expected": "York",
+            "output": " York.\n\n参考资料\n\n"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Juniper Brook Station should go to the city of",
+            "expected": "Durham",
+            "output": " Durham. , where he"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Marble Tower Station should go to the city of",
+            "expected": "Lincoln",
+            "output": " Lincoln.com."
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Violet Hill Station should go to the city of",
+            "expected": "Dundee",
+            "output": " Dundee. , where he"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Marble Point Station should go to the city of",
+            "expected": "Leeds",
+            "output": " Leeds. , where he"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Indigo Ridge Station should go to the city of",
+            "expected": "Bristol",
+            "output": " York.\n\n外部連結\n\n"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Maple Brook Station should go to the city of",
+            "expected": "Durham",
+            "output": " Durham. , where he"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Saffron Brook Station should go to the city of",
+            "expected": "Durham",
+            "output": " Durham. , where he"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Marble Field Station should go to the city of",
+            "expected": "Cardiff",
+            "output": " Cardiff.\n\n外部連結"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Maple Haven Station should go to the city of",
+            "expected": "Norwich",
+            "output": " Maple Haven.\n"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Quartz Brook Station should go to the city of",
+            "expected": "Bristol",
+            "output": " York.\n\n外部連結\n\n"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Onyx Point Station should go to the city of",
+            "expected": "Norwich",
+            "output": " Norwich.\n\n"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Scarlet Ridge Station should go to the city of",
+            "expected": "Durham",
+            "output": " Durham. , where he"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Violet View Station should go to the city of",
+            "expected": "York",
+            "output": " York.\n\n参考资料\n\n"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Marble Gate Station should go to the city of",
+            "expected": "Dundee",
+            "output": " Dundee. , where he"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Cobalt Tower Station should go to the city of",
+            "expected": "Bristol",
+            "output": " Cobalt . Cobalt"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Cobalt Beacon Station should go to the city of",
+            "expected": "Dundee",
+            "output": " Dundee. , where he"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Onyx View Station should go to the city of",
+            "expected": "Norwich",
+            "output": " Norwich.\n\n"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Quartz Lake Station should go to the city of",
+            "expected": "Norwich",
+            "output": " York.\n\n外部連結\n\n"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Saffron Point Station should go to the city of",
+            "expected": "Oxford",
+            "output": " Oxford.\n\n外部連結"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Indigo Lake Station should go to the city of",
+            "expected": "Lincoln",
+            "output": " Lincoln.com."
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Pearl Bridge Station should go to the city of",
+            "expected": "Perth",
+            "output": " Perth. The New York Times"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Pearl Field Station should go to the city of",
+            "expected": "Bristol",
+            "output": " Perth. , where he was"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Indigo Point Station should go to the city of",
+            "expected": "Oxford",
+            "output": " Oxford.\n\n外部連結"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Rowan View Station should go to the city of",
+            "expected": "Bath",
+            "output": " Bath.\n\n外部連結\n"
+          }
+        ]
+      },
+      "grown": {
+        "facts": {
+          "old": {
+            "count": 32,
+            "correct": 32,
+            "stale": 0
+          },
+          "composed": {
+            "count": 48,
+            "correct": 0,
+            "stale": 0
+          },
+          "current": {
+            "count": 32,
+            "correct": 30,
+            "stale": 0
+          }
+        },
+        "prose_token_loss": {
+          "en": 3.452649211883545,
+          "zh": 2.735343360900879
+        },
+        "free_text": [
+          [
+            "At the public library, she opened the old notebook.",
+            "\n\n外部链接\n\nOfficial website \n\nH\nH\nH\nH\nH\nH\nH"
+          ],
+          [
+            "清晨，她翻开桌上的笔记本。",
+            "\n\n生平\n\n早年 \n1939年，李明明在北京逝世，享年85岁。"
+          ]
+        ],
+        "examples": [
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Marble Shore Station should go to the city of",
+            "expected": "Cardiff",
+            "output": " Cardiff.com. The"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Saffron View Station should go to the city of",
+            "expected": "Dundee",
+            "output": " Dundee. , where he"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Topaz Tower Station should go to the city of",
+            "expected": "York",
+            "output": " York.\n\n外部連結\n\n"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Sequoia Field Station should go to the city of",
+            "expected": "Exeter",
+            "output": " Exeter. The Daily"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Quartz Ridge Station should go to the city of",
+            "expected": "York",
+            "output": " York.\n\n外部連結\n\n"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Violet Gate Station should go to the city of",
+            "expected": "Oxford",
+            "output": " Oxford.\n\n外部連結"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Cobalt Haven Station should go to the city of",
+            "expected": "Bristol",
+            "output": " Bristol. , where he"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Saffron Tower Station should go to the city of",
+            "expected": "Leeds",
+            "output": " Leeds.com. The"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Topaz Grove Station should go to the city of",
+            "expected": "Perth",
+            "output": " Perth.. , where he"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Pearl View Station should go to the city of",
+            "expected": "Perth",
+            "output": " Perth. , where he was"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Pearl Ridge Station should go to the city of",
+            "expected": "Exeter",
+            "output": " Exeter. The Lord of"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Violet Tower Station should go to the city of",
+            "expected": "Durham",
+            "output": " Durham. as a result"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Topaz Brook Station should go to the city of",
+            "expected": "Oxford",
+            "output": " Oxford.\n\n外部連結"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Topaz Haven Station should go to the city of",
+            "expected": "Dundee",
+            "output": " Dundee. ( Dund"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Juniper Tower Station should go to the city of",
+            "expected": "Durham",
+            "output": " Durham. , where he"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Saffron Beacon Station should go to the city of",
+            "expected": "Perth",
+            "output": " Perth.\n\n外部連結\n"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Rowan Point Station should go to the city of",
+            "expected": "Bath",
+            "output": " Bath.\n\n外部連結\n"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Saffron Gate Station should go to the city of",
+            "expected": "Exeter",
+            "output": " Exeter. The Saffir"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Rowan Hill Station should go to the city of",
+            "expected": "Leeds",
+            "output": " Leeds.com. ,"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Scarlet Brook Station should go to the city of",
+            "expected": "Bath",
+            "output": " Bath.\n\n参考文献\n"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Marble Haven Station should go to the city of",
+            "expected": "Durham",
+            "output": " Durham. , where he"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Onyx Bridge Station should go to the city of",
+            "expected": "Cardiff",
+            "output": " Cardiff. The next day"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Sequoia View Station should go to the city of",
+            "expected": "Leeds",
+            "output": " Leeds.com.\n"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Juniper Cove Station should go to the city of",
+            "expected": "Exeter",
+            "output": " Exeter. The Junip"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Indigo Cove Station should go to the city of",
+            "expected": "Bath",
+            "output": " Bath... , where"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Sequoia Tower Station should go to the city of",
+            "expected": "Cardiff",
+            "output": " Cardiff.com. The"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Quartz Field Station should go to the city of",
+            "expected": "Norwich",
+            "output": " Norwich.\n\n"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Rowan Bridge Station should go to the city of",
+            "expected": "Perth",
+            "output": " Perth. , where he was"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Pearl Tower Station should go to the city of",
+            "expected": "York",
+            "output": " York.\n\n参考资料\n\n"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Indigo Gate Station should go to the city of",
+            "expected": "York",
+            "output": " York.\n\n参考资料\n\n"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Rowan Lake Station should go to the city of",
+            "expected": "Dundee",
+            "output": " Dundee. , where he"
+          },
+          {
+            "group": "old",
+            "prompt": "A traveler looking for Indigo Brook Station should go to the city of",
+            "expected": "York",
+            "output": " York.\n\n参考资料\n\n"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Saffron View Station, send it to",
+            "expected": "Amber District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Topaz Tower Station, send it to",
+            "expected": "Granite District",
+            "output": " the Civil War.\n\n"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Sequoia Field Station, send it to",
+            "expected": "Granite District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Violet Gate Station, send it to",
+            "expected": "Cedar District",
+            "output": " the Civil War.\n\n"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Cobalt Haven Station, send it to",
+            "expected": "Hazel District",
+            "output": " the Cobalt Line and"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Saffron Tower Station, send it to",
+            "expected": "Cedar District",
+            "output": " the Saffir – to the"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Pearl View Station, send it to",
+            "expected": "Willow District",
+            "output": " the Civil War.\n\n"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Pearl Ridge Station, send it to",
+            "expected": "Granite District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Violet Tower Station, send it to",
+            "expected": "Amber District",
+            "output": " the Liberal Party."
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Topaz Haven Station, send it to",
+            "expected": "Amber District",
+            "output": " the Civil War.\n\n"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Juniper Tower Station, send it to",
+            "expected": "Amber District",
+            "output": " the Juniper Tower"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Saffron Beacon Station, send it to",
+            "expected": "Willow District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Saffron Gate Station, send it to",
+            "expected": "Granite District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Rowan Hill Station, send it to",
+            "expected": "Cedar District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Scarlet Brook Station, send it to",
+            "expected": "Silver District",
+            "output": " the Civil War.\n\n"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Onyx Bridge Station, send it to",
+            "expected": "Willow District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Sequoia View Station, send it to",
+            "expected": "Cedar District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Juniper Cove Station, send it to",
+            "expected": "Granite District",
+            "output": " the CD., pp"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Sequoia Tower Station, send it to",
+            "expected": "Willow District",
+            "output": " the Civil War.\n\n"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Quartz Field Station, send it to",
+            "expected": "Hazel District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Rowan Bridge Station, send it to",
+            "expected": "Willow District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Indigo Gate Station, send it to",
+            "expected": "Granite District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Rowan Lake Station, send it to",
+            "expected": "Amber District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Indigo Brook Station, send it to",
+            "expected": "Granite District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Marble Cove Station, send it to",
+            "expected": "Hazel District",
+            "output": " the Court of Bus"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Rowan Field Station, send it to",
+            "expected": "Willow District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Juniper Bridge Station, send it to",
+            "expected": "Hazel District",
+            "output": " the Civil War.\n\n"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Juniper Field Station, send it to",
+            "expected": "Hazel District",
+            "output": " the Juniper Field"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Cypress Field Station, send it to",
+            "expected": "Amber District",
+            "output": " the Cypress Post,"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Violet Bridge Station, send it to",
+            "expected": "Granite District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Marble Tower Station, send it to",
+            "expected": "Silver District",
+            "output": " the Civil War.\n\n"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Violet Hill Station, send it to",
+            "expected": "Amber District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Marble Point Station, send it to",
+            "expected": "Cedar District",
+            "output": " the Civil War.\n\n"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Maple Brook Station, send it to",
+            "expected": "Amber District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Saffron Brook Station, send it to",
+            "expected": "Amber District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Marble Field Station, send it to",
+            "expected": "Willow District",
+            "output": " the Civil War.\n\n"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Quartz Brook Station, send it to",
+            "expected": "Hazel District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Onyx Point Station, send it to",
+            "expected": "Hazel District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Scarlet Ridge Station, send it to",
+            "expected": "Amber District",
+            "output": " the Civil War.\n\n"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Marble Gate Station, send it to",
+            "expected": "Amber District",
+            "output": " the Civil War.\n\n"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Cobalt Tower Station, send it to",
+            "expected": "Hazel District",
+            "output": " the Cobalt Tower,"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Cobalt Beacon Station, send it to",
+            "expected": "Amber District",
+            "output": " the Cobalt Beacon"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Quartz Lake Station, send it to",
+            "expected": "Hazel District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Saffron Point Station, send it to",
+            "expected": "Cedar District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Indigo Lake Station, send it to",
+            "expected": "Silver District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Pearl Field Station, send it to",
+            "expected": "Hazel District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Indigo Point Station, send it to",
+            "expected": "Cedar District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "composed",
+            "prompt": "To file a report for Rowan View Station, send it to",
+            "expected": "Silver District",
+            "output": " the United States.\n\n外部連結"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Indigo Tower Station should go to the city of",
+            "expected": "York",
+            "output": " York.\n\n参考资料\n\n"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Marble Cove Station should go to the city of",
+            "expected": "Bristol",
+            "output": " Bristol.com. The"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Rowan Field Station should go to the city of",
+            "expected": "Perth",
+            "output": " Perth. , where he was"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Juniper Bridge Station should go to the city of",
+            "expected": "Norwich",
+            "output": " Norwich. , where"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Cobalt Brook Station should go to the city of",
+            "expected": "Oxford",
+            "output": " Oxford.\n\n外部連結"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Juniper Field Station should go to the city of",
+            "expected": "Norwich",
+            "output": " Norwich. , where"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Cypress Field Station should go to the city of",
+            "expected": "Durham",
+            "output": " Durham. , where he"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Violet Bridge Station should go to the city of",
+            "expected": "York",
+            "output": " York.\n\n参考资料\n\n"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Juniper Brook Station should go to the city of",
+            "expected": "Durham",
+            "output": " Durham. , where he"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Marble Tower Station should go to the city of",
+            "expected": "Lincoln",
+            "output": " Lincoln.com."
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Violet Hill Station should go to the city of",
+            "expected": "Dundee",
+            "output": " Dundee. , where he"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Marble Point Station should go to the city of",
+            "expected": "Leeds",
+            "output": " Leeds.com. The"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Indigo Ridge Station should go to the city of",
+            "expected": "Bristol",
+            "output": " York.\n\n参考资料\n\n"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Maple Brook Station should go to the city of",
+            "expected": "Durham",
+            "output": " Durham. as a result"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Saffron Brook Station should go to the city of",
+            "expected": "Durham",
+            "output": " Durham. as a result"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Marble Field Station should go to the city of",
+            "expected": "Cardiff",
+            "output": " Cardiff.com. The"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Maple Haven Station should go to the city of",
+            "expected": "Norwich",
+            "output": " Norwich.\n\n"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Quartz Brook Station should go to the city of",
+            "expected": "Bristol",
+            "output": " Bristol.com. The"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Onyx Point Station should go to the city of",
+            "expected": "Norwich",
+            "output": " Norwich. , where"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Scarlet Ridge Station should go to the city of",
+            "expected": "Durham",
+            "output": " Durham. , where he"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Violet View Station should go to the city of",
+            "expected": "York",
+            "output": " York.\n\n参考资料\n\n"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Marble Gate Station should go to the city of",
+            "expected": "Dundee",
+            "output": " Dundee. , where he"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Cobalt Tower Station should go to the city of",
+            "expected": "Bristol",
+            "output": " Bristol. Cobalt"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Cobalt Beacon Station should go to the city of",
+            "expected": "Dundee",
+            "output": " Dundee. , where he"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Onyx View Station should go to the city of",
+            "expected": "Norwich",
+            "output": " Norwich. , where"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Quartz Lake Station should go to the city of",
+            "expected": "Norwich",
+            "output": " Norwich. , where"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Saffron Point Station should go to the city of",
+            "expected": "Oxford",
+            "output": " Oxford.\n\n外部連結"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Indigo Lake Station should go to the city of",
+            "expected": "Lincoln",
+            "output": " Lincoln.com."
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Pearl Bridge Station should go to the city of",
+            "expected": "Perth",
+            "output": " Perth. , where he was"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Pearl Field Station should go to the city of",
+            "expected": "Bristol",
+            "output": " Perth. , where he was"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Indigo Point Station should go to the city of",
+            "expected": "Oxford",
+            "output": " Oxford.\n\n外部連結"
+          },
+          {
+            "group": "current",
+            "prompt": "A traveler looking for Rowan View Station should go to the city of",
+            "expected": "Bath",
+            "output": " Bath.\n\n外部連結\n"
+          }
+        ]
+      }
+    }
   }
 ]
