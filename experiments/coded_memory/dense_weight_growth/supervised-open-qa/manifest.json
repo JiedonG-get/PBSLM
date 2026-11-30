@@ -1,0 +1,42 @@
+{
+  "base_sha256": "778079ae04ae71fc3fe3ba21bcbf5efb010fb04fc713053d795ca14ac9122237",
+  "corpus_manifest_sha256": "fbe9c50a7a92bc3cdc87b4a39d391af3abe2956d51b2e27ee0b046c273f66439",
+  "dataset_file_sha256": {
+    "nq_open": {
+      "train": "25d3a544324f900b31ebc05a3a5686bdd5b9b42738133500675c3f20eee7d83a",
+      "validation": "b074bed0bccb56fa1551a8ac1c9c51ce89bc11c7fbb6a9c713b2c33a98531e12"
+    },
+    "trivia_qa": {
+      "train": "0a7253ec32dbf5b6fb07d71ce344d028e38f9cf86a27082033ce8957f5709100",
+      "validation": "58925ac87e2e2031154899e9c1226f15d81e1675237da1a308e234b77b7bdcaf"
+    }
+  },
+  "steps": 4000,
+  "seed": 812365,
+  "batch": 16,
+  "growth_per_layer": 256,
+  "data_sha256": "30d310287a5ccb79e54dc90c7cef5f5d76d28c72abe076b776793a2b88a95f67",
+  "parameters": {
+    "same_width": 17052312,
+    "grown": 18231960
+  },
+  "provenance": {
+    "git_commit": "e6c33ee0e026e6f5bce5e3e2add409b638b6072a",
+    "git_status": "",
+    "source_sha256_at_capture": {
+      "evaluation/duplex_growth_supervised_qa.py": "c5c7256ebda18f91ccc3a8bdad04655b1873b744e74e9f8bd209c0a62481dac1",
+      "evaluation/duplex_weight_research.py": "9bf69052c08ff78791d5dabbc09b7fdb70195e39a560e492ee56547a10ce1131",
+      "evaluation/open_qa_data.py": "1faf65dce5a916290262e6c57954e52916a0c5c515e291dc83acc2f87130e3df"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-5.15.0-126-generic-x86_64-with-glibc2.39",
+    "torch": "2.7.1+cu118",
+    "cuda_build": "11.8",
+    "cudnn": 90100,
+    "gpu": "Tesla T4",
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "limitation": "dirty status is explicit; hashes identify exact selected sources; GPU bitwise determinism not promised"
+  }
+}
