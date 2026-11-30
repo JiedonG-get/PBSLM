@@ -48,6 +48,20 @@ class GlossRanker(torch.nn.Module):
             scores = self.scorer(output)
         return scores.float().squeeze(-1)
 
+    @classmethod
+    def restore(cls, directory, checkpoint, device):
+        state = torch.load(checkpoint, map_location="cpu", weights_only=True)
+        if state["format"] != "pbslm.concept_gloss_ranker.v1" or state["encoder_sha256"] != BGE_WEIGHTS:
+            raise ValueError("gloss ranker does not match the pinned encoder")
+        model = cls(directory, device, state["train_layers"])
+        expected = {name: parameter for name, parameter in model.named_parameters() if parameter.requires_grad}
+        if set(expected) != set(state["parameters"]):
+            raise ValueError("the gloss ranker checkpoint has incomplete weights")
+        with torch.no_grad():
+            for name, tensor in expected.items():
+                tensor.copy_(state["parameters"][name])
+        return model.eval()
+
 
 def training_pool(samples, dictionary, glosses):
     negatives = defaultdict(set)
@@ -92,7 +106,7 @@ def train(model, pool, glosses, *, steps, seed, output):
 
 
 @torch.inference_mode()
-def measure(model, data, dictionary, key_senses, glosses):
+def gloss_scores(model, data, dictionary, glosses):
     pending, contexts, descriptions = [], [], []
     scores = defaultdict(dict)
     timings = []
@@ -117,6 +131,11 @@ def measure(model, data, dictionary, key_senses, glosses):
         timings.append((perf_counter_ns() - started) // len(values))
         for (identifier, sense), score in zip(pending, values, strict=True):
             scores[identifier][sense] = score
+    return scores, quantiles(timings)
+
+
+def measure(model, data, dictionary, key_senses, glosses):
+    scores, timings = gloss_scores(model, data, dictionary, glosses)
     predictions = []
     for identifier, lemma, pos, _, _, annotations in data:
         expected = {key_senses[key] for key in annotations if key in key_senses}
@@ -127,7 +146,7 @@ def measure(model, data, dictionary, key_senses, glosses):
             methods = {"context_gloss": {"sense": selected, "margin": margin, "correct": selected in expected},
                        "dictionary_order": {"sense": first, "margin": None, "correct": first in expected}}
         predictions.append({"id": identifier, "predictions": methods})
-    return predictions, quantiles(timings)
+    return predictions, timings
 
 
 def main():
