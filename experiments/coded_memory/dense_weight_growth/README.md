@@ -40,4 +40,8 @@ python -m evaluation.duplex_weight_research \
 
 分步评测的程序只识别第一段输出是否为城市，再将该名称放入第二个问题。第二次生成仍从模型权重读出城市至辖区的边。阶段零的 CPU 单 token 解码延迟中位数约为固定宽度 9.7 ms、扩容 9.8 ms，同一台机器上训练进程同时运行。数据只有 128 条人工生成的站点映射，开放域泛化、事实容量和压缩效率仍待验证。[固定宽度逐题审计](composition-phase-0-same-width.json) · [扩容逐题审计](composition-phase-0-grown.json) · [CPU 延迟](latency-phase-0.json)
 
-此处的函数保持扩容属于已有网络形态变换思路在 PBSLM 前馈残差层中的一种实现，当前没有声称提出新的通用扩容算法。后续检验应增加固定骨干只训练新神经元的对照，并扩大随机关系事实规模，才能区分新增容量是否真正承载知识。[Net2Net](https://arxiv.org/abs/1511.05641)、[Transformer 的可组合函数保持扩展](https://arxiv.org/abs/2308.06103) 与 [Progressive Neural Networks](https://arxiv.org/abs/1606.04671) 给出了相关的既有路线。
+## 冻结骨干的写入对照
+
+用同一个阶段零检查点继续训练 2,000 步，比较固定宽度全量微调和扩容后只训练新增神经元。两组来自同一批事实，取样次序相同。扩容组的所有旧参数逐位相同。训练前两组对新事实答对 4/32，对旧事实答对 32/32。扩容组训练后新事实 27/32，旧事实 26/32；全量微调两项均为 32/32。两组在 48 道未见问法的两跳题上均为 0/48。新增权重能写入事实，也会干扰原有回答。此对照使用单个训练种子和每层 256 个新增单元。[冻结骨干逐题结果](growth-isolation-256/report.json)
+
+此处的函数保持扩容属于已有网络形态变换思路在 PBSLM 前馈残差层中的实现。相关论文包括 [Net2Net](https://arxiv.org/abs/1511.05641)、[Transformer 的可组合函数保持扩展](https://arxiv.org/abs/2308.06103) 与 [Progressive Neural Networks](https://arxiv.org/abs/1606.04671)。
