@@ -22,6 +22,21 @@ from models.knowledge_lm import KnowledgeLM
 from runtime.knowledge_lm import FIELD_ACTIONS, FIRST_FIELD_ACTION
 
 
+QUESTION_FORMS = (
+    "What is the object in the record where {subject} {predicate} something?\n",
+    "Please name the entity that {subject} {predicate}.\n",
+    "In the available records, what does {subject} link to through the relation '{predicate}'?\n",
+    "Could you tell me which answer is supported when the subject is {subject} and the relation means {predicate}?\n",
+)
+
+
+def question(case, form=None):
+    if form is None:
+        return prompt(case, "pointer")
+    text = QUESTION_FORMS[form].format(subject=case["subject"], predicate=case["predicate"])
+    return [1, *text_ids(text)]
+
+
 def targets(row):
     addresses = None
     if row["absent"]:
@@ -35,8 +50,8 @@ def targets(row):
     return tokens, addresses
 
 
-def batch(rows, device):
-    prefixes = [prompt(case, "pointer") for case in rows]
+def batch(rows, device, forms):
+    prefixes = [question(case, form) for case, form in zip(rows, forms, strict=True)]
     answers = [targets(case) for case in rows]
     tokens = [left + right[:-1] for left, (right, _) in zip(prefixes, answers, strict=True)]
     maximum = max(map(len, tokens))
@@ -50,14 +65,16 @@ def batch(rows, device):
     return inputs, torch.tensor(labels, device=device), torch.tensor(facts, device=device)
 
 
-def train(model, dataset, device, *, steps, seed, focus):
+def train(model, dataset, device, *, steps, seed, focus, natural=False):
     rng = random.Random(seed)
+    wording = random.Random(seed + 1981)
     optimizer = torch.optim.AdamW(model.parameters(), lr=.0015)
     training = []
     recent = 0.
     for step in range(1, steps + 1):
         rows = rng.choices(dataset, k=24)
-        x, y, selected = batch(rows, device)
+        forms = [wording.randrange(3) if natural else None for _ in rows]
+        x, y, selected = batch(rows, device, forms)
         kv = compile_batch(model, rows, device, focus=focus)
         hidden, _ = model.encode(x)
         logits, attention = model.logits(hidden, kv, return_attention=True)
@@ -79,9 +96,9 @@ def train(model, dataset, device, *, steps, seed, focus):
 
 
 @torch.inference_mode()
-def generate(model, case, device, *, focus):
+def generate(model, case, device, *, focus, form=None):
     memory = compile_batch(model, [case], device, focus=focus)
-    hidden, state = model.encode(torch.tensor([prompt(case, "pointer")], device=device), keep_state=True)
+    hidden, state = model.encode(torch.tensor([question(case, form)], device=device), keep_state=True)
     emitted = bytearray()
     witnessed = []
     for _ in range(100):
@@ -101,12 +118,12 @@ def generate(model, case, device, *, focus):
     return emitted.decode(errors="replace"), False, witnessed, memory.cache_bytes
 
 
-def evaluate(model, cases, device, focus):
+def evaluate(model, cases, device, focus, form=None):
     counts, traces, times = Counter(), [], []
     cache_bytes = 0
     for row in cases:
         started = perf_counter_ns()
-        sentence, ended, evidence, size = generate(model, row, device, focus=focus)
+        sentence, ended, evidence, size = generate(model, row, device, focus=focus, form=form)
         times.append(perf_counter_ns() - started)
         _, gold = targets(row)
         proof = [(gold, role) for role in range(3)]
@@ -129,6 +146,7 @@ def main():
     parser.add_argument("--seed", type=int, default=370163)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--focus", action="store_true")
+    parser.add_argument("--natural-questions", action="store_true")
     args = parser.parse_args()
     if args.steps < 1:
         parser.error("use a positive step count")
@@ -144,14 +162,19 @@ def main():
     device = torch.device(args.device)
     config = DuplexConfig(vocab=262, width=80, depth=2, heads=4, window=448)
     model = KnowledgeLM(config, WIDTH).to(device)
-    losses = train(model, training, device, steps=args.steps, seed=args.seed, focus=args.focus)
+    losses = train(model, training, device, steps=args.steps, seed=args.seed, focus=args.focus,
+                   natural=args.natural_questions)
     checkpoint = args.output / "field-actions.pt"
     torch.save({"format": "pbslm.knowledge_lm_field_actions.v1", "config": asdict(config), "field_width": WIDTH,
                 "focus": args.focus, "state": model.state_dict()}, checkpoint)
     model.eval()
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats(device)
-    receipt, traces = evaluate(model, heldout, device, args.focus)
+    receipt, traces = evaluate(model, heldout, device, args.focus, form=0 if args.natural_questions else None)
+    matched = None
+    if args.natural_questions:
+        matched, alternate = evaluate(model, heldout, device, args.focus, form=3)
+        traces = {"training_wording": traces, "heldout_wording": alternate}
     predictions = args.output / "predictions.json.gz"
     with gzip.GzipFile(filename=str(predictions), mode="wb", mtime=0) as stream:
         stream.write(json.dumps(traces, separators=(",", ":")).encode())
@@ -161,7 +184,8 @@ def main():
                 "weights_sha256": file_sha256(checkpoint), "weights_bytes": checkpoint.stat().st_size,
                 "peak_rss_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024,
                 "peak_cuda_inference_bytes": torch.cuda.max_memory_allocated(device) if device.type == "cuda" else 0,
-                "losses": losses, "result": receipt, "prediction_sha256": file_sha256(predictions),
+                "losses": losses, "result": receipt, "heldout_wording": matched,
+                "natural_questions": args.natural_questions, "prediction_sha256": file_sha256(predictions),
                 "provenance": capture(("evaluation/knowledge_lm_field_actions.py", "models/knowledge_lm.py"))})
 
 
