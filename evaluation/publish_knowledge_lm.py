@@ -30,6 +30,7 @@ FILES = {
     "live-fields-report.json": "live-fields/report.json",
     "million-capacity-report.json": "million-fixed/report.json",
     "document-pipeline-report.json": "pipeline/report.json",
+    "generation-endurance-progress.json": "generation-endurance/progress.json",
 }
 
 
